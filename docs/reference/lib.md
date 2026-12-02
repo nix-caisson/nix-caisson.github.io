@@ -53,6 +53,9 @@ mkLib :
                       : lib -> attrsOf configuration       # package configs by name, given the registered lib
   , defaultEcosystemSrc ? (dependencies: { })
                       : dependencies -> attrs              # the tree's default source per ecosystem key, as a function of dependencies
+  , upgrades          ? { }
+                      : attrsOf { updater : str; args ? attrsOf (str | number | bool); }
+                                                           # the default updater of each dependency, by dependency name
   , systems           ? null : listOf str                  # the platforms the tree builds on
   , projects          ? { } : attrs                        # consumed upstream contributions, by project name
   } -> lib
@@ -173,6 +176,29 @@ naming `mkLib` and pointing at the pattern.
   composes reads its source
   through `ecosystemSrc "nixpkgs-lib"`, the same resolution every
   ecosystem uses; the integrations interpret the rest.
+- `upgrades` names the default updater of a dependency, the program
+  on the workstation that `topside upgrade` runs to move it to a newer
+  revision, with the arguments of that updater. It is plain data, an
+  attribute set by dependency name:
+  `upgrades.colmena = { updater = "tag"; args.pattern = "^v[0-9.]+$"; };`.
+  An entry leaves `args` out where the updater takes none. mkLib
+  records each entry on its dependency in the manifest, as
+  `dependencies.<name>.upgrade` (see `manifest` below). A dependency
+  that `upgrades` does not name moves by the updater of its pin
+  system (`nix flake update <name>`, `npins update <name>`). The
+  updater name is a string and not a registry key, because the updater
+  is a program installed on the workstation and not part of the
+  composition. mkLib refuses an entry that names a dependency
+  `dependencies` does not hold, and the message names the dependencies
+  it holds. It refuses an entry with fields other than `updater` and
+  `args`, an updater that is not a non-empty string, and an argument
+  that is not a string, a number or a boolean. A function, a path, a
+  derivation, a list or a string with a store path in it could carry
+  code for the workstation to run, and the composition supplies none.
+  It refuses an entry for a dependency given as a bare path or string,
+  which has no pin system to move it. `upgrades` is an argument of
+  `mkLib` alone: a configuration declared inside the caisson top takes
+  none.
 - `projects` consumes whole upstream contributions
   (`{ my-dep = inputs.my-dep; }`). A project contributes the
   dictionaries `libOverlays`, `pkgOverlays` and class-keyed `modules`.
@@ -373,7 +399,8 @@ registered manifest as its `parent`.
 `projects` and `configs` are the `mkLib` arguments as given, except
 that a directory reader's pin files are stated relative to the root
 when the directory lies in the root's tree (`pin.dir` is kept
-otherwise); `libOverlays`, `modules` and `pkgOverlays` are the
+otherwise), and that each dependency carries `upgrade`, described
+below; `libOverlays`, `modules` and `pkgOverlays` are the
 registered dictionaries, so consumed projects' entries appear under
 `<project>/<name>` beside
 the local registrations, with a local winning a name collision. Each
@@ -391,6 +418,39 @@ exports and the `flake.modules` output from it, so an
 `exported` selection can re-export a project-borne entry the same
 way as a hand-registered entry); a producer validates the manifest it
 publishes in its CI.
+
+Each dependency that is an attribute set, as every pin reader returns
+it, carries `upgrade`, its default updater as the `upgrades` argument
+of `mkLib` declares it:
+
+```
+upgrade : { updater : str;
+            args : attrsOf (str | number | bool);
+            position : nullOr { file : str; line : int; }; }
+```
+
+```nix
+dependencies.colmena.upgrade = {
+  updater = "tag";
+  args = { pattern = "^v[0-9.]+$"; };
+  position = { file = "flake.nix"; line = 42; };
+};
+dependencies.nixpkgs.upgrade = { updater = "native"; args = { }; position = null; };
+```
+
+`args` is `{ }` where the entry leaves it out. `position` is the file
+and line number of the entry in `upgrades`. An entry with no position,
+as in an attribute set a function built, takes the position of the
+`upgrades` attribute. A file inside a source in the Nix store is
+written relative to that source, so the `flake.nix` of a flake is
+`flake.nix`. A dependency that `upgrades` does not name carries
+`{ updater = "native"; args = { }; position = null; }`, and a null
+`position` tells that default from a declared `native`. A dependency
+that a flake-parts configuration declared inside the caisson top adds
+with its `dependencies` argument carries the same default. A
+dependency given as a bare path or string is recorded as it is,
+without `upgrade`: it has no `pin` and so no pin system whose writer
+could move it, and `mkLib` refuses an `upgrades` entry that names it.
 
 `_type = "caisson-manifest"` marks the attrset as a manifest, which
 is how `manifestOf` recognizes a manifest.

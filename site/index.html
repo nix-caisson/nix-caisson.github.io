@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>caisson: the foundation framework for composable Nix</title>
-<meta name="description" content="caisson is a structural framework for composing Nix libraries, modules and configurations across ecosystems: closed-over dependencies, disciplined library overlays, class-keyed module composition, and integrations for NixOS, nix-darwin, Home Manager and the rest.">
+<meta name="description" content="caisson is a structural framework for composing Nix libraries, modules and configurations across ecosystems: closed-over dependencies, disciplined library overlays, class-keyed module composition, and integrations for NixOS, nix-darwin, Home Manager and more.">
 <meta property="og:title" content="caisson">
 <meta property="og:description" content="The foundation framework for composable Nix.">
 <meta property="og:image" content="assets/social-card.png">
@@ -58,7 +58,7 @@
     libraries, modules and configurations across ecosystems:
     closed-over dependencies, disciplined library composition, module
     classes, and integrations that bring the same conventions to NixOS,
-    nix-darwin, Home Manager and the rest.
+    nix-darwin, Home Manager and more.
   </p>
   <p class="hero-actions">
     <a class="button" href="#get-started">Get started</a>
@@ -284,6 +284,8 @@
       <tr><td><code>nixpkgs</code></td><td>package sets and overlays</td></tr>
       <tr><td><code>nixos</code></td><td>NixOS configurations</td></tr>
       <tr><td><code>nixos-minimal</code></td><td>the nixos class under the minimal evaluator</td></tr>
+      <tr><td><code>nixos-test</code></td><td>NixOS VM tests, published as checks</td></tr>
+      <tr><td><code>nix-unit</code></td><td>unit tests of Nix code, run with nix-unit</td></tr>
       <tr><td><code>darwin</code></td><td>nix-darwin configurations, published as <code>darwinConfigurations</code></td></tr>
       <tr><td><code>home-manager</code></td><td>Home Manager configurations</td></tr>
       <tr><td><code>home-manager-minimal</code></td><td>the homeManager class with Home Manager's necessary modules alone</td></tr>
@@ -295,9 +297,15 @@
       <tr><td><code>disko</code></td><td>a standalone disk layout, published as <code>diskoConfigurations</code></td></tr>
       <tr><td><code>caisson-facter</code></td><td>the hardware of a machine, as a nixos-facter report</td></tr>
       <tr><td><code>facter</code></td><td>a <code>facter.json</code> as nixos-facter writes it</td></tr>
+      <tr><td><code>caisson-microvm</code></td><td>microvm.nix guests declared inside the NixOS host that runs them</td></tr>
+      <tr><td><code>microvm</code></td><td>a microvm.nix guest written as microvm.nix reads it</td></tr>
+      <tr><td><code>caisson-nixops4-composite</code></td><td>a composite of a NixOps4 deployment</td></tr>
+      <tr><td><code>caisson-nixops4-resource</code></td><td>a resource of a NixOps4 deployment</td></tr>
+      <tr><td><code>nixops4</code></td><td>the root modules of a NixOps4 deployment, for porting an existing deployment</td></tr>
       <tr><td><code>treefmt</code></td><td>the formatters of a tree, as treefmt-nix modules</td></tr>
       <tr><td><code>nvf</code></td><td>a Neovim written as nvf modules</td></tr>
       <tr><td><code>nixvim</code></td><td>a Neovim written as nixvim modules</td></tr>
+      <tr><td><code>nemacs</code></td><td>an Emacs written as nemacs modules</td></tr>
       <tr><td><code>topology</code></td><td>the diagram of the NixOS configurations declared inside it</td></tr>
       <tr><td><code>kubenix</code></td><td>Kubernetes resources written as kubenix modules</td></tr>
       <tr><td><code>nixidy</code></td><td>an Argo CD environment written as nixidy modules</td></tr>

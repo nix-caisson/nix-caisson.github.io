@@ -68,16 +68,17 @@ pkgs/<package>/            # or, in flakes with many packages:
 pkgs/<flake-name>/<package>/
 ```
 
-Package definitions. How package sets and package overlays are composed
-and surfaced as outputs is the domain of `caisson-nixpkgs` (in active
-use, not yet published); until its documentation is available, `pkgs/`
-is best read as the conventional home for package expressions.
+Package definitions. How package sets are built is the domain of the
+`nixpkgs` integration, and package overlays are registered through the
+`pkgOverlays` argument of `mkLib` (see [Library Overlays](concepts/library-overlays.md));
+`pkgs/` is the conventional home for package expressions.
 
 ## Package overlays
 
 Package overlays follow the same safety ideas as library overlays
-(namespacing, input closure) but their tooling belongs to
-`caisson-nixpkgs`, not to caisson itself. See
+(namespacing, input closure, declared dependencies), with their entries
+registered through `mkLib`'s `pkgOverlays` argument and read from the
+`pkgOverlays` registry. See
 [Library Overlays](concepts/library-overlays.md) for the
 shared principles.
 

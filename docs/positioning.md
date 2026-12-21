@@ -23,7 +23,7 @@ dependencies composed by caisson-core, class-keyed
 module registration and export, integrations that take their
 ecosystems as explicit `ecosystemSrc` arguments, and measured
 evaluation-cost gates. Use plain flake-parts when you want the module
-system and your own conventions; use caisson when you want these
+system and your conventions; use caisson when you want these
 conventions machine-enforced, particularly across several flakes that
 consume each other's libraries and modules.
 

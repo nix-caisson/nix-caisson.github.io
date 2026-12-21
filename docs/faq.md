@@ -63,7 +63,7 @@ A few things:
 
 ### Do I pin nixpkgs, home-manager, and the rest myself?
 
-Yes, you manage the ecosystem pins in your own flake, which is the
+Yes, you manage the ecosystem pins in your flake, which is the
 point: a caisson integration is glue over the ecosystem's evaluator,
 composing with whatever ecosystem source version you give it, so
 caisson imposes no transitive pins and two consumers of the same

@@ -1,7 +1,8 @@
 # How `lib` is composed
 
-A caisson flake's `lib` is canonically built by a call to
-`caisson-core.mkLib`. This page traces what happens between that
+A caisson flake's `lib` is built by a call to `lib.caisson.mkLib`,
+which composes the library with the composition machinery of
+caisson-core. This page traces what happens between that
 call and the finished attrset: what goes in, the order things apply,
 the rules that decide conflicts, and how to drive the same machinery
 without `mkLib` when you want to.
@@ -31,19 +32,19 @@ as an entry like everything else.
   A flake that declares no source fails only where that entry is
   composed, with a message naming the declaration.
 - `libOverlays`: the flake's overlay registrations, built with
-  `lib.caisson-core.mkLibOverlay` of the core lib the function
+  `lib.caisson.mkLibOverlay` of the core lib the function
   receives, or registered directly when already built (another
   flake's export, for example).
 - `modules`: the flake's class-keyed module registrations.
 - `projects`: whole upstream contributions, each holding exported
   overlays and modules that register under `<project>/<name>`.
 
-The registry also holds the entries caisson-core publishes,
-`caisson-core` (the machinery) and `nixpkgs-lib`, under those names.
-Neither is selectable, and a registration under either name replaces
-the entry for every overlay that imports it, so a polyfill over
-upstream's library or a replacement of caisson-core is an ordinary
-registration.
+The registry also holds the entries caisson publishes, `caisson-core`
+(the machinery) and `nixpkgs-lib`, under those names, beside the
+registered integrations and tooling. A registration under one of
+those names replaces the entry for every overlay that imports it, so a
+polyfill over upstream's library or a replacement of caisson-core is an
+ordinary registration.
 
 Registration and application are separate steps: `libOverlayImports`
 selects which of the registered overlays apply to this flake's
@@ -180,25 +181,16 @@ specified in
 [caisson-core](https://github.com/nix-caisson/caisson-core), where
 the code lives.
 
-caisson exports its contributions in entry form through
-`lib.composition.entriesFor`:
-
-```nix
-caisson.lib.composition.entriesFor {
-  # a directory importable as nixpkgs' lib, e.g. "${nixpkgs}/lib"
-  # or "${nixpkgs-lib}/lib" for the nixpkgs.lib mirror
-  ecosystemSrc = "${inputs.nixpkgs-lib}/lib";
-}
-# => { base, caisson-lib,
-#      flake-parts, tooling,
-#      nixpkgs, nixos, nixos-minimal, home-manager,
-#      colmena, terranix, system-manager }
-```
-
-`base` contributes the nixpkgs library the composition builds on;
-`caisson-lib` imports it and contributes the `caisson-core`
-machinery, the same injection `mkLib` performs; the rest are the
-integrations and tooling, each importing `caisson-lib`.
+caisson exports its contributions as entries in the `libOverlays`
+registry of its composition, each with the key it is registered under
+(`flake-parts`, `tooling`, `nixpkgs`, `nixos`, `nixos-minimal`,
+`home-manager`, `colmena`, `terranix`, `system-manager`, and so on).
+Each is an `{ key, imports, overlay }` entry: the integrations and
+tooling import the `nixpkgs-lib` entry by key, which composes the
+nixpkgs library into the composition, and `caisson-core` is registered
+under that key. An overlay outside caisson that calls upstream's
+functions imports the `nixpkgs-lib` entry by its registry name,
+`imports = [ "caisson/nixpkgs-lib" ];`, when `projects` lists caisson.
 
 ## Where the composed `lib` goes
 

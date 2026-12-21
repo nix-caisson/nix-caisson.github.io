@@ -162,9 +162,9 @@
       <div class="feature-text">
         <h2>Closed-over dependencies</h2>
         <p>
-          Modules and overlays close over <em>your</em> flake's dependencies,
-          not your consumer's. Downstream users are not required to re-declare
-          your internal dependencies, and can still override any input
+          Modules and overlays close over the dependencies of the flake that
+          defines them. Downstream users are not required to re-declare
+          those dependencies, and can still override an input
           through standard flake mechanisms.
         </p>
       </div>
@@ -185,7 +185,7 @@
       <div class="feature-text">
         <h2>Library overlays</h2>
         <p>
-          Flakes should export their logic under <code>lib.&lt;namespace&gt;</code>:
+          Flakes export their logic under <code>lib.&lt;namespace&gt;</code>:
           namespacing instead of a fight over the global namespace.
           Overlays declare their dependencies explicitly and compose in
           dependency order, so layered abstractions stay predictable.
@@ -210,20 +210,21 @@
         <h2>Module classes</h2>
         <p>
           Modules register under a class key naming the module system
-          they belong to: <code>flake</code> for flake-parts modules.
-          The class keeps a module from being imported into an
-          evaluation that can't understand it. Each shipped
-          integration registers a class for its module ecosystem.
+          they belong to: <code>flake</code> for flake-parts modules,
+          <code>nixos</code> for NixOS configurations, and so on. The
+          class keeps a module from being imported into an evaluation
+          that cannot understand it; each integration declares the class
+          it evaluates.
         </p>
       </div>
 <pre><code>modules = lib: {
   flake = {
     default = lib.caisson.flake-parts.mkModule
-      ./modules/flake-parts/default;
+      ./modules/flake/default;
   };
 };
 <span class="c"># exportable to consumers,</span>
-<span class="c"># closed over your inputs</span></code></pre>
+<span class="c"># closed over the flake's dependencies</span></code></pre>
     </article>
   </section>
 
@@ -231,33 +232,37 @@
     <h2>Get started</h2>
     <ol class="steps">
       <li><strong>Add the input.</strong> <code>inputs.caisson.url = "github:nix-caisson/caisson";</code></li>
-      <li><strong>Compose your library.</strong> <code>caisson-core.mkLib</code> merges your overlays with caisson's into your flake's <code>lib</code>.</li>
-      <li><strong>Emit your outputs.</strong> <code>caisson.flake-parts.mkConfiguration</code> evaluates your config module and module selections into flake outputs.</li>
+      <li><strong>Compose your library.</strong> <code>lib.caisson.mkLib</code> merges your overlays with caisson's into your flake's <code>lib</code>.</li>
+      <li><strong>Emit your outputs.</strong> <code>lib.caisson.flake-parts.mkTopConfiguration</code> evaluates your config module and module selections into flake outputs.</li>
     </ol>
 <pre><code><span class="c"># flake.nix</span>
 {
-  inputs.caisson.url = "github:nix-caisson/caisson";
+  inputs = {
+    caisson.url = "github:nix-caisson/caisson";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    flake-parts.url = "github:hercules-ci/flake-parts";
+    flake-parts.inputs.nixpkgs-lib.follows = "nixpkgs";
+  };
 
   outputs = inputs@{ caisson, ... }:
     let
-      lib = caisson.lib.caisson-core.mkLib {
-        inherit inputs;
+      lib = caisson.lib.caisson.mkLib {
+        inherit (caisson.lib.caisson.pins.flake inputs) dependencies root;
+        name = "my-flake";
+        systems = [ "x86_64-linux" ];
         projects = { inherit caisson; };
-        libOverlays = mkLibOverlay: {
-          default = mkLibOverlay ./lib-overlays/default;
-        };
+        modules = lib: lib.caisson.mkModules ./modules;
+        configs = lib: lib.caisson.mkModules ./configs;
+        libOverlays = lib: lib.caisson.mkLibOverlays ./lib-overlays;
       };
-    in lib.caisson.flake-parts.mkConfiguration {
-      configModule =
-        lib.caisson.flake-parts.mkModule ./configs/flake-parts/my-flake;
-    };
+    in lib.caisson.flake-parts.mkTopConfiguration { };
 }</code></pre>
     <p>
       The <a href="https://github.com/nix-caisson/caisson">repository</a>'s
       <code>examples/literate-flake</code> walks the whole structure with
       commentary; <a href="docs/">the docs</a> explain each concept
-      (closed-over dependencies, module classes, library overlays, and the library
-      lifecycle) with the reasoning behind the design, and the
+      (closed-over dependencies, module classes, library overlays, and how
+      <code>lib</code> is composed) with the reasoning behind the design, and the
       <a href="docs/layout.html">layout conventions</a> cover how a
       caisson repository is arranged.
     </p>
@@ -268,18 +273,35 @@
     <p>
       caisson ships integrations that apply the same conventions
       (closed-over dependencies, library overlays, class-keyed modules) to
-      other module ecosystems. Each integration registers a module class
-      for its ecosystem. flake-parts itself is among them:
+      other module ecosystems. Each integration wraps an ecosystem, and
+      one ecosystem may be wrapped by several integrations. flake-parts
+      itself is among them:
     </p>
     <table class="where">
-      <tr><th>Integration</th><th>brings caisson's conventions to…</th></tr>
-      <tr><td><code>flake-parts</code></td><td>flake outputs, plus exporting modules and overlays</td></tr>
-      <tr><td><code>nixpkgs</code></td><td>nixpkgs package sets and overlays</td></tr>
+      <tr><th>Integration</th><th>wraps</th></tr>
+      <tr><td><code>flake-parts</code></td><td>flake outputs</td></tr>
+      <tr><td><code>nixpkgs</code></td><td>package sets and overlays</td></tr>
       <tr><td><code>nixos</code></td><td>NixOS configurations</td></tr>
+      <tr><td><code>nixos-minimal</code></td><td>the nixos class under the minimal evaluator</td></tr>
+      <tr><td><code>darwin</code></td><td>nix-darwin configurations, published as <code>darwinConfigurations</code></td></tr>
       <tr><td><code>home-manager</code></td><td>Home Manager configurations</td></tr>
-      <tr><td><code>terranix</code></td><td>Terranix / Terraform configurations</td></tr>
-      <tr><td><code>colmena</code></td><td>Colmena deployment hives</td></tr>
-      <tr><td><code>system-manager</code></td><td>system-manager configurations on foreign distros</td></tr>
+      <tr><td><code>home-manager-minimal</code></td><td>the homeManager class with Home Manager's necessary modules alone</td></tr>
+      <tr><td><code>hjem</code></td><td>the files and packages of a user, as hjem manifests</td></tr>
+      <tr><td><code>terranix</code></td><td>Terraform configurations written as terranix modules</td></tr>
+      <tr><td><code>caisson-colmena</code></td><td>colmena configurations whose nodes are NixOS configurations declared inside them</td></tr>
+      <tr><td><code>colmena</code></td><td>a hive written for colmena, taken as it is</td></tr>
+      <tr><td><code>caisson-disko</code></td><td>disk layouts, with the NixOS configurations installed onto each declared inside them</td></tr>
+      <tr><td><code>disko</code></td><td>a standalone disk layout, published as <code>diskoConfigurations</code></td></tr>
+      <tr><td><code>caisson-facter</code></td><td>the hardware of a machine, as a nixos-facter report</td></tr>
+      <tr><td><code>facter</code></td><td>a <code>facter.json</code> as nixos-facter writes it</td></tr>
+      <tr><td><code>treefmt</code></td><td>the formatters of a tree, as treefmt-nix modules</td></tr>
+      <tr><td><code>nvf</code></td><td>a Neovim written as nvf modules</td></tr>
+      <tr><td><code>nixvim</code></td><td>a Neovim written as nixvim modules</td></tr>
+      <tr><td><code>topology</code></td><td>the diagram of the NixOS configurations declared inside it</td></tr>
+      <tr><td><code>kubenix</code></td><td>Kubernetes resources written as kubenix modules</td></tr>
+      <tr><td><code>nixidy</code></td><td>an Argo CD environment written as nixidy modules</td></tr>
+      <tr><td><code>system-manager</code></td><td>system-manager configurations on other Linux distributions</td></tr>
+      <tr><td><code>structural</code></td><td>a configuration that only exports and holds configurations inside it</td></tr>
     </table>
     <p>
       Each integration is a library overlay exported by this flake,

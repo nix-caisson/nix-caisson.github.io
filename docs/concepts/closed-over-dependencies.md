@@ -20,14 +20,14 @@ None of these compose well when modules are re-exported for downstream consumpti
 ### mkModule
 
 A flake registers a module with the `mkModule` of the integration that
-owns its class (`lib.caisson.nixos.mkModule`,
+evaluates its class (`lib.caisson.nixos.mkModule`,
 `lib.caisson.flake-parts.mkModule`, and so on). Each is
 `lib.caisson.mkModule`, a function of the class, applied to that
 integration's class:
 
 ```nix
 mkModule = class: freeformModule: ...
-caisson.flake-parts.mkModule = mkModule "flake"
+lib.caisson.flake-parts.mkModule = mkModule "flake"
 ```
 
 Everything passed to the class-specific normalizer takes the closure attrset as its first arg list, followed by an ordinary module:
@@ -90,7 +90,7 @@ The string names an entry of the registry. `some-flake/default` is the lib overl
 | `mkModules`, `mkLibOverlays` | Derive the registrations from `modules/<class>/<name>` (also `configs/`) and `lib-overlays/<name>`, applying `mkModule` and `mkLibOverlay` |
 | `importApply` | Applies static arguments to a module through the import chain |
 | `mkLib` | Bootstraps a composed library with closed overlays |
-| `caisson.flake-parts.mkTopConfiguration` | Creates flake outputs with closed modules |
+| `lib.caisson.flake-parts.mkTopConfiguration` | Creates flake outputs with closed modules |
 
 ## Further Reading
 

@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>caisson: the foundation framework for composable Nix flakes</title>
-<meta name="description" content="caisson is a structural framework for building composable Nix flakes on flake-parts: closed-over dependencies, disciplined library overlays, and class-keyed module composition.">
+<title>caisson: the foundation framework for composable Nix</title>
+<meta name="description" content="caisson is a structural framework for composing Nix libraries, modules and configurations across flakes and ecosystems: closed-over dependencies, disciplined library overlays, class-keyed module composition, and integrations for NixOS, nix-darwin, Home Manager and the rest.">
 <meta property="og:title" content="caisson">
-<meta property="og:description" content="The foundation framework for composable Nix flakes.">
+<meta property="og:description" content="The foundation framework for composable Nix.">
 <meta property="og:image" content="assets/social-card.png">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="stylesheet" href="style.css">
@@ -50,13 +50,16 @@
 <div class="hero-scene">
 <section class="hero">
   <h1>caisson</h1>
-  <p class="tagline">The foundation framework for composable Nix flakes.</p>
+  <p class="tagline">The foundation framework for composable Nix.</p>
   <p class="lede">
     A caisson is sunk to bedrock, sealed, and becomes the foundation:
     the part of the bridge no one sees, and the part everything else
-    stands on. caisson can provide that structure for your flake: closed-over dependencies,
-    disciplined library composition, and module classes, based upon
-    <a href="https://flake.parts">flake.parts</a>.
+    stands on. caisson provides that structure for composing Nix
+    libraries, modules and configurations across flakes and ecosystems:
+    closed-over dependencies, disciplined library composition, module
+    classes, and integrations that bring the same conventions to NixOS,
+    nix-darwin, Home Manager and the rest. Flakes are one way to enter
+    it, and flake-parts is one of its integrations.
   </p>
   <p class="hero-actions">
     <a class="button" href="#get-started">Get started</a>
@@ -273,9 +276,10 @@
     <p>
       caisson ships integrations that apply the same conventions
       (closed-over dependencies, library overlays, class-keyed modules) to
-      other module ecosystems. Each integration wraps an ecosystem, and
-      one ecosystem may be wrapped by several integrations. flake-parts
-      itself is among them:
+      the module ecosystems of Nix. Each integration wraps an ecosystem,
+      and one ecosystem may be wrapped by several integrations. The
+      flake-parts integration is one of them, beside the integrations for
+      the NixOS, Home Manager and the rest:
     </p>
     <table class="where">
       <tr><th>Integration</th><th>wraps</th></tr>
@@ -304,7 +308,7 @@
       <tr><td><code>structural</code></td><td>a configuration that only exports and holds configurations inside it</td></tr>
     </table>
     <p>
-      Each integration is a library overlay exported by this flake,
+      Each integration is a library overlay exported by caisson,
       also consumable as keyed entries through
       <a href="https://github.com/nix-caisson/caisson-core">caisson-core</a>
       directly. Integrations take their ecosystem as
@@ -319,7 +323,7 @@
   <p>
     <a href="docs/">Docs</a> ·
     <a href="https://github.com/nix-caisson/caisson">GitHub</a> ·
-    MIT licensed · Built on <a href="https://flake.parts">flake-parts</a>
+    MIT licensed
   </p>
   <p class="colophon">Despite the org name, caisson is an independent project, not affiliated with or endorsed
   by the NixOS Foundation. Nix and NixOS are trademarks of the NixOS

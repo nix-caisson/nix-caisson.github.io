@@ -1,6 +1,6 @@
 [book]
 title = "caisson"
-description = "The foundation framework for composable Nix flakes"
+description = "The foundation framework for composable Nix"
 src = "docs"
 language = "en"
 

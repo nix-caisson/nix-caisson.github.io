@@ -119,26 +119,26 @@ naming `mkLib` and pointing at the pattern.
   registration, built with the
   integrations' `mkModule` helpers (`lib.caisson.nixos.mkModule`,
   `lib.caisson.flake-parts.mkModule`, and so on).
-  `lib.caisson-core.mkModule "<class>"` is for a class no integration
-  covers. `lib: lib.caisson-core.mkModules ./modules` reads the
+  `lib.caisson.mkModule "<class>"` is for a class no integration
+  covers. `lib: lib.caisson.mkModules ./modules` reads the
   conventional layout.
 - `configs` receives the bootstrap lib the same way and returns the
   configurations of the flake, keyed by module class then name, the
   layout `configs/<class>/<name>` on disk (colmena's class is
-  `caisson-colmena`); `lib: lib.caisson-core.mkModules ./configs` reads that
+  `caisson-colmena`); `lib: lib.caisson.mkModules ./configs` reads that
   layout. They come back in the manifest, which
   `lib.caisson.configs.<class>.<name>` reads, so a caisson top and a
   configuration that evaluates another configuration declared inside
   it read them by name rather than by a path out of their directory.
 - `libOverlays` receives the core lib and returns the registered
-  overlays. An entry is made with `lib.caisson-core.mkLibOverlay`,
+  overlays. An entry is made with `lib.caisson.mkLibOverlay`,
   which closes it over the composition;
-  `lib: lib.caisson-core.mkLibOverlays ./lib-overlays` reads the
+  `lib: lib.caisson.mkLibOverlays ./lib-overlays` reads the
   layout.
 - `pkgOverlays` receives the bootstrap lib and returns the registered
   package overlays. An entry is made with
-  `lib.caisson-core.mkPkgOverlay`;
-  `lib: lib.caisson-core.mkPkgOverlays ./pkg-overlays` reads the
+  `lib.caisson.mkPkgOverlay`;
+  `lib: lib.caisson.mkPkgOverlays ./pkg-overlays` reads the
   layout (see `pkgOverlays` below).
   These four arguments take exactly the function shape shown; passing
   anything else is an error.
@@ -230,10 +230,10 @@ function of `mkLib` receives a lib, so a flake with the conventional
 layout takes the reader from it and names the directory:
 
 ```nix
-modules = lib: lib.caisson-core.mkModules ./modules;
-configs = lib: lib.caisson-core.mkModules ./configs;
-libOverlays = lib: lib.caisson-core.mkLibOverlays ./lib-overlays;
-pkgOverlays = lib: lib.caisson-core.mkPkgOverlays ./pkg-overlays;
+modules = lib: lib.caisson.mkModules ./modules;
+configs = lib: lib.caisson.mkModules ./configs;
+libOverlays = lib: lib.caisson.mkLibOverlays ./lib-overlays;
+pkgOverlays = lib: lib.caisson.mkPkgOverlays ./pkg-overlays;
 ```
 
 The readers are the registered entry `caisson-core/readers`, so a
@@ -2521,7 +2521,7 @@ argument error points at that block. The pattern of the
 `WithEcosystemArgs` variant repeats the pattern of the entry point plus
 `ecosystemArgs`, merged over the composed call
 before evaluating, so the caller can set or replace anything the
-evaluator takes. `mkModule` is `lib.caisson-core.mkModule` bound to
+evaluator takes. `mkModule` is `lib.caisson.mkModule` bound to
 `class`. `extra` is for the members a declaration cannot generate,
 such as a variant entry point, an adapter, or the composition an alt
 over this class builds on.
@@ -2650,7 +2650,7 @@ Common conventions:
 - Every integration exports `mkConfiguration` (evaluate the module
   system of the ecosystem with the selected class modules) and, where
   it has a module class, `mkModule`, the form a flake registers the
-  modules of that class with (`caisson-core.mkModule` bound to the
+  modules of that class with (`lib.caisson.mkModule` bound to the
   class). Variants and helpers specific to the ecosystem sit beside
   them under the same namespace.
 - Every integration exports `types`, the option types that
@@ -2793,7 +2793,7 @@ integration wraps no ecosystem, so the signature has no `ecosystemSrc`.
 
 - **Source:** `lib-overlays/flake-parts/default.nix`
 - `mkModule : freeformModule -> module`: the registration form for
-  flake-parts modules (`caisson-core.mkModule` bound to the `flake`
+  flake-parts modules (`lib.caisson.mkModule` bound to the `flake`
   class).
 - `mkConfiguration`:
 

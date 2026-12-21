@@ -54,7 +54,7 @@ caisson solves this. A registered overlay is an `{ imports ? [ ], overlay }` att
 }
 ```
 
-When `mkExtendedLib` encounters this structure, it recursively applies the `imports` before applying the `overlay` itself. This guarantees that `prev.myProject.greet` exists by the time `fullName` is evaluated, regardless of the order overlays were listed in `libOverlays`.
+When `mkLib` encounters this structure, it recursively applies the `imports` before applying the `overlay` itself. This guarantees that `prev.myProject.greet` exists by the time `fullName` is evaluated, regardless of the order overlays were listed in `libOverlays`.
 
 The resolution is recursive: imported overlays can themselves declare imports, and the framework handles the full dependency graph.
 
@@ -62,7 +62,7 @@ The resolution is recursive: imported overlays can themselves declare imports, a
 
 The safety techniques described here (namespacing, input closure, dependency tracking) apply equally to package overlays and library overlays. The underlying mechanism is the same: both are functions of `final: prev:` that extend an attribute set.
 
-caisson provides the tooling for safe library overlays. The same principles apply to package overlays, but package overlay tooling is the domain of `caisson-nixpkgs`, an unpublished project that builds on caisson.
+caisson provides the tooling for safe library overlays. The same principles apply to package overlays: the `pkgOverlays` registry of `mkLib` declares each entry's imports, and a package config selects entries from the registry. See the [library reference](../reference/lib.md) for `pkgOverlays` and `mkPkgOverlay`.
 
 ## Tradeoffs
 

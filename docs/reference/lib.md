@@ -2603,9 +2603,13 @@ cannot produce different configurations from the same arguments;
 
 Every integration caisson ships is declared with these
 constructors: `mkIntegration` for the owners of a class (nixos,
-flake-parts, structural, home-manager, colmena, terranix,
-system-manager) and `mkAltIntegration` for `caisson.nixos-minimal`
-and `caisson.home-manager-minimal`. Each overlay file holds the
+nixos-test, nix-unit, flake-parts, structural, home-manager, colmena,
+caisson-colmena, disko, caisson-disko, terranix, system-manager,
+darwin, hjem, caisson-facter, facter, caisson-microvm, microvm,
+caisson-nixops4-composite, caisson-nixops4-resource, nixops4, treefmt,
+nvf, nixvim, nemacs, topology, kubenix, nixidy and nixpkgs) and
+`mkAltIntegration` for `caisson.nixos-minimal` and
+`caisson.home-manager-minimal`. Each overlay file holds the
 composition, the evaluator step, the patterns and the extras of
 its integration, and nothing else.
 
@@ -2623,6 +2627,32 @@ deterministic metrics against a committed baseline. Documented in
 - **Source:** `lib-overlays/tooling/mk-memoized-derivation-read.nix`
 
 Builds memoized derivation-content readers; see the source header.
+
+### `mkVolatileCheck`
+
+- **Source:** `lib-overlays/tooling/mk-volatile-check.nix`
+
+Builds the derivation of a check whose category is volatile: a check
+whose result depends on something outside the build, such as a service
+reached over the network. A configuration declares such a check with the
+derivation it returns:
+
+```nix
+caisson.checks.mirror-answers = {
+  category = "online";
+  derivation = lib.caisson.mkVolatileCheck {
+    inherit pkgs;
+    name = "mirror-answers";
+    program = pkgs.writeShellApplication { ... };
+  };
+};
+```
+
+The derivation is a fixed-output derivation. Nix lets the builder of a
+fixed-output derivation reach the network, and in exchange the
+derivation declares the hash of its output in advance. The builder runs
+the program. When the program exits with status 0, the builder writes the
+pass marker, a file holding the line `pass`, as its output.
 
 ## Integration namespaces
 
@@ -2642,14 +2672,17 @@ returns for `<name>` (`defaultEcosystemSrc` is an mkLib argument,
 carried by the manifest); then the source named exactly `<name>` in
 the `dependencies` passed to mkLib. The name is the integration's
 ecosystem, and an ecosystem may be used by several integrations:
-`nixos` for the nixos and nixos-minimal integrations, `nixpkgs` for
-the nixpkgs integration, `colmena` for the caisson-colmena and colmena
-integrations, `disko` for the caisson-disko and disko integrations,
-`nix-darwin` for the darwin integration, then `home-manager`, `hjem`,
-`terranix`, `system-manager` and `flake-parts` for the integration of
-the same name
+`nixos` for the nixos, nixos-minimal and nixos-test integrations,
+`nixpkgs` for the nixpkgs integration, `colmena` for the
+caisson-colmena and colmena integrations, `disko` for the
+caisson-disko and disko integrations, `microvm` for the caisson-microvm
+and microvm integrations, `nix-darwin` for the darwin integration, then
+`home-manager`, `hjem`, `terranix`, `system-manager` and `flake-parts`
+for the integration of the same name
 (the table in
-[Ecosystem sources](../concepts/ecosystem-sources.md)). A full
+[Ecosystem sources](../concepts/ecosystem-sources.md)). The
+integrations `structural`, `nemacs`, `caisson-facter`, `facter` and
+`nix-unit` resolve no ecosystem source. A full
 miss throws at the adapter, naming those places; a composition
 built without mkLib (no manifest) accepts only the explicit argument.
 Common conventions:
@@ -2659,7 +2692,11 @@ Common conventions:
   it has a module class, `mkModule`, the form a flake registers the
   modules of that class with (`lib.caisson.mkModule` bound to the
   class). Variants and helpers specific to the ecosystem sit beside
-  them under the same namespace.
+  them under the same namespace. An integration whose configurations
+  are evaluated once per system and can be declared at a top also
+  exports `mkTopConfiguration`; `caisson.nixos-test` and
+  `caisson.nix-unit` declare their configurations inside other
+  configurations and have none.
 - Every integration exports `types`, the option types that
   `mkIntegration` builds from its name and its class. `types.module`
   is the option type of a module of the class. It is the
@@ -2697,14 +2734,24 @@ Common conventions:
 - `specialArgs`: extra module arguments; the same name on every entry
   point, translated to the evaluator's spelling where it differs
   (home-manager's `extraSpecialArgs`, terranix's `extraArgs`).
-- `defaultPkgs` is accepted by the nixos, nixos-minimal, darwin, hjem,
-  home-manager, home-manager-minimal, terranix, flake-parts, structural,
-  caisson-colmena, colmena, caisson-disko and disko entry points. It
-  selects the package set the configuration runs on from the package
-  configs the composition declares (see
+- `defaultPkgs` is accepted by the nixos, nixos-minimal, nixos-test,
+  nix-unit, darwin, hjem, home-manager, home-manager-minimal, terranix,
+  flake-parts, structural, caisson-colmena, colmena, caisson-disko,
+  disko, caisson-microvm, microvm, nemacs, caisson-facter, facter,
+  caisson-nixops4-composite, caisson-nixops4-resource, nixops4, nvf,
+  nixvim, treefmt, topology, kubenix, nixidy and system-manager entry
+  points. It selects the package set the configuration runs on from the
+  package configs the composition declares (see
   `caisson.integrations.pkgSetOf`). In a configuration evaluated per
   system, the modules get the package sets by config name as the
   `pkgSets` special argument.
+- `checks`: an integration whose evaluation result has a system
+  declares default checks in its declaration (a NixOS configuration
+  declares `toplevel`, a nixos-test configuration `test`, a nix-unit
+  configuration `unit`). A configuration declares or annotates its
+  checks under `caisson.checks`; the caisson top gathers them under
+  `checks.<system>` and `caisson.exportedChecks` selects which it
+  publishes. See the [options reference](./options.md).
 - `pkgSets`: on the colmena and disko entry points, an attrset of
   package sets passed through as the `pkgSets` special argument, where
   `pkgSets.pkgs` is the package set of `colmena eval`. flake-parts and
@@ -4195,6 +4242,161 @@ facter configuration, from the report of nixpkgs' facter test. Each
 NixOS configuration gets the report and the kernel modules of its initrd that a
 NixOS configuration setting `hardware.facter.reportPath` itself gets.
 
+### `caisson.caisson-microvm` (module class `caisson-microvm`)
+
+- **Source:** `lib-overlays/caisson-microvm/default.nix`
+
+The native microvm.nix integration. A caisson-microvm configuration
+holds the guests a NixOS host runs as microvm.nix virtual machines. It
+is declared inside the host as
+`caisson.caisson-microvm.configurations.<name>`, and it declares its
+guests as NixOS configurations, under `caisson.nixos.configurations`.
+Each guest sets its `microvm.*` options in the modules of the guest.
+The configuration is not published itself; its guests are published as
+`nixosConfigurations.<guest>`.
+
+caisson evaluates the configuration with `evalModules`, on the composed
+library, over the start options `autostart` and `restartIfChanged`,
+the framework modules, the selection and the configuration's module.
+The start options say how the host starts the guests. caisson's
+`microvm-host` NixOS module defines them as microvm.nix's
+`microvm.vms.<guest>.autostart` and `microvm.vms.<guest>.restartIfChanged`,
+and it is what a host selects to run the guests: it imports microvm.nix's
+host module and defines `microvm.vms.<guest>` from them. The default
+module of the class adds caisson's `microvm-guest` NixOS module to the
+nearest NixOS configurations declared inside it, the guests; that
+module imports microvm.nix's guest module from the microvm.nix source
+this configuration resolved.
+
+- `mkModule : freeformModule -> module`.
+- `mkConfiguration : { configModule?, ecosystemSrc?, defaultPkgs?,
+  moduleImports?, extraModuleImports?, specialArgs? } -> configuration`.
+  `ecosystemSrc` resolves under the `microvm` key. `configModule`
+  defaults to the configuration registered under its name in
+  `configs/caisson-microvm`.
+- `mkConfigurationWithEcosystemArgs`: the variant with `ecosystemArgs`,
+  merged over the `evalModules` call.
+
+### `caisson.microvm` (module class `nixos`)
+
+- **Source:** `lib-overlays/microvm/default.nix`
+
+The upstream-compatible microvm.nix integration. A microvm
+configuration is a microvm.nix guest written as microvm.nix's users
+write one: a NixOS configuration that imports microvm.nix's guest
+module and sets its `microvm.*` options itself. It is declared inside
+the NixOS host that runs it, as
+`caisson.microvm.configurations.<name>`, and caisson's `microvm-host`
+NixOS module of the host defines `microvm.vms.<name>` from it. The
+native integration, `caisson-microvm`, takes caisson's form: a
+caisson-microvm configuration whose guests are caisson NixOS
+configurations declared inside it, which get microvm.nix's guest module
+through the default of the class.
+
+A microvm configuration is evaluated as the nixos integration evaluates
+a NixOS configuration, over the composition the nixos integration
+publishes (`lib.caisson.nixos.compose`), with microvm.nix's guest module
+after the modules of that composition, so its modules are modules of
+the `nixos` class. It is published as `nixosConfigurations.<name>`, as
+a NixOS configuration is. The integration owns no class; the class, its
+registration form and its framework module belong to `caisson.nixos`.
+
+- `mkConfiguration : { configModule?, ecosystemSrc?, defaultPkgs?,
+  moduleImports?, extraModuleImports?, specialArgs? } -> configuration`.
+  `ecosystemSrc` resolves under the `microvm` key, through the
+  `caisson-microvm` integration's resolution. `configModule` defaults
+  to the configuration registered under its name in `configs/microvm`.
+- `mkConfigurationWithEcosystemArgs`: the variant with `ecosystemArgs`.
+
+### `caisson.nixos-test` (module class `nixosTest`)
+
+- **Source:** `lib-overlays/nixos-test/default.nix`
+
+The class of the test modules of the NixOS test framework, evaluated
+with `evalTest` from `nixos/lib` of a nixpkgs source tree. A test such
+as `nixos/tests/login.nix` of nixpkgs is a module of this class: it
+names the test, declares its nodes under `nodes.<name>` and gives the
+Python test script as `testScript`.
+
+A test is evaluated per system, once for each system its parent
+evaluates its children for. The package set the selection of the test
+picks for that system is the `hostPkgs` of the test framework, the set
+the test driver and the VMs run with, and its `pkgsLinux` is
+`node.pkgs`, the set the nodes run on. `pkgs.testers.runNixOSTest` of
+nixpkgs sets the two options the same way, so a test declared through
+this integration builds the same derivation as that call with the same
+test module.
+
+The test framework evaluates the nodes of a test itself, so the nodes
+are not NixOS configurations of caisson; the manifest of the test
+records the modules each node is given as `declaration` events of the
+test that carry the name of the node. A test leaves the flake only as a
+check: its default check `test` is the run of the test driver, of the
+category `vm`, and no output attribute set publishes the test. A test
+declared inside a NixOS configuration reads the result of the childless
+evaluation of that NixOS configuration as `nearest.nixos` of its
+manifest, `lib.caisson-core.evalManifest.nearest.nixos.value.config`,
+as a home-manager configuration declared there does.
+
+A test is declared inside another configuration, so the integration has
+no `mkTopConfiguration`.
+
+- `mkModule : freeformModule -> module`.
+- `mkConfiguration : { configModule?, ecosystemSrc?, defaultPkgs?,
+  moduleImports?, extraModuleImports?, specialArgs? } -> configuration`.
+  `ecosystemSrc` resolves under the `nixos` key. `configModule` defaults
+  to the configuration registered under the name of the test in
+  `configs/nixos-test`.
+- `mkConfigurationWithEcosystemArgs`: the variant with `ecosystemArgs`.
+
+### `caisson.nix-unit` (module class `nixUnit`)
+
+- **Source:** `lib-overlays/nix-unit/default.nix`
+
+The class of the modules of a nix-unit configuration. A nix-unit
+configuration names a file of unit tests, `tests`, and the nix-unit
+program that runs them, `package` (`modules/nixUnit/core`). The file is
+a function that returns nix-unit's suite: an attribute set of test
+cases whose names begin with `test`, each an `expr` and its `expected`
+value.
+
+A nix-unit configuration is evaluated per system, once for each system
+its parent evaluates its children for. Its default check `unit`, of the
+category `unit`, runs nix-unit over the file in a derivation. A nix-unit
+configuration is published in no output attribute set: it leaves the
+flake as its check alone.
+
+nix-unit runs inside the build sandbox, where Nix can fetch nothing,
+and it evaluates the file there. The file receives `lib`, the library a
+module of the configuration that declares the nix-unit configuration
+receives, `manifest`, the manifest of that library, and
+`dependencies`, the pinned dependencies of the nix-unit configuration. A
+library cannot be handed from this evaluation to the evaluation in the
+sandbox, so the check composes the library again there, from its
+record: every source the library and the configuration reach is named
+by its store path and evaluated again with caisson's `callFlake` over
+its inputs, every registry entry of the library is named by the file it
+was registered from and registered again from that file, and the lib
+overlays applied are named by registry name in the order the library
+applied them. The record does not hold the declarations of the package
+configs of the library, which are functions, so the library composed in
+the sandbox has the names of its package configs, and a test that reads
+a package config fails. A registry entry that was given as a value, with
+no file, cannot be registered again, and a file outside the Nix store
+is not in the sandbox: either makes the check fail at evaluation,
+naming the entry.
+
+A nix-unit configuration is declared inside another configuration, whose
+library its tests receive, so the integration has no
+`mkTopConfiguration`.
+
+- `mkModule : freeformModule -> module`.
+- `mkConfiguration : { configModule?, defaultPkgs?, moduleImports?,
+  extraModuleImports?, specialArgs? } -> configuration`.
+  `configModule` defaults to the configuration registered under the
+  configuration's name in `configs/nix-unit`.
+- `mkConfigurationWithEcosystemArgs`: the variant with `ecosystemArgs`.
+
 ### `caisson.terranix` (module class `terranix`)
 
 - **Source:** `lib-overlays/terranix/default.nix`
@@ -4363,6 +4565,48 @@ activates it. See [profiles](#profiles-caissonprofile-activation).
 - `mkTopConfiguration`: the same arguments; finalizes the configuration
   at a caisson top and returns its evaluation result, or the evaluation results by system
   where it is evaluated for several systems.
+- `mkConfigurationWithEcosystemArgs`: the variant with `ecosystemArgs`,
+  merged over the `evalModules` call.
+
+### `caisson.nemacs` (module class `nemacs`)
+
+- **Source:** `lib-overlays/nemacs/default.nix`
+
+A nemacs configuration is an Emacs, written as nemacs modules
+(`bundles`, `init`, `packages`, `overrides`), evaluated per system, once
+for each system its parent evaluates its children for, on the package
+set selected for it (`defaultPkgs`, else the set named `default`). The
+integration needs no ecosystem source: the core module of nemacs is the
+module named `core` that the flake of nemacs registers for the class,
+and the evaluator is the module system on the composed library, with
+`pkgs` supplied as a module argument, as nemacs's own `evalNemacs`
+supplies it.
+
+The output is `package`, the editor, the `config.build.package` of the
+evaluation. A caisson top publishes the configuration as
+`nemacsConfigurations.<system>.<name>`: `package`, `activationPackage`,
+`profile`, `config` and `options`, where `activationPackage` holds the
+`activate` of the profile described next, and `profile` says where that
+profile is.
+
+A nemacs configuration is kept in a separate Nix profile, the way a
+home-manager configuration keeps its generations
+(`lib.caisson.integrations.profileOf`): its output `activationPackage`
+holds `activate`, which points the profile at the editor, and `profile`
+says where the profile is. A NixOS, nix-darwin or system-manager
+configuration, a home-manager configuration or a hjem configuration
+activates the nemacs configurations declared inside it each time it is
+activated itself, with the module `profile-activation` of its class, and
+`activate` switches the editor alone.
+
+- `mkModule : freeformModule -> module`.
+- `mkConfiguration : { configModule?, defaultPkgs?, moduleImports?,
+  extraModuleImports?, specialArgs? } -> configuration`.
+  `configModule` defaults to the configuration registered under its
+  name in `configs/nemacs`.
+- `mkTopConfiguration`: the same arguments; finalizes the configuration
+  at a caisson top and returns its evaluation result, or the evaluation
+  results by system where it is evaluated for several systems.
 - `mkConfigurationWithEcosystemArgs`: the variant with `ecosystemArgs`,
   merged over the `evalModules` call.
 

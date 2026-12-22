@@ -15,6 +15,18 @@ versions.
 Second, collisions: Overlays that write top-level attributes tend to
 fight over the same flat namespace.
 
+Third, configuration composition: a NixOS configuration, a
+home-manager configuration, a nix-darwin configuration and the
+configurations of the other ecosystems are evaluated by separate
+evaluators that each take their own module list and package set. A
+flake that needs several of them, nested inside each other, has to
+wire each evaluator by hand and to decide which module collection
+and package set each one runs on. caisson gives every ecosystem an
+integration with the same arguments, the same module registry, the
+same package configs and the same manifest, so a configuration of one
+ecosystem can declare configurations of another inside it and the
+top publishes them all.
+
 ### Where does a registered file find the dependencies of its flake?
 
 A registered file reads them as `closure-lib.caisson.dependencies.<name>`.

@@ -1,4 +1,4 @@
-# Where caisson sits among Nix composition tools
+# Where caisson sits relative to other flake tools
 
 Where caisson sits relative to plain flake-parts, flakelight,
 snowfall-lib, and the dendritic pattern, characterized from the
@@ -7,12 +7,9 @@ produce working configurations, and the differences are about which
 conventions you want enforced by machinery rather than by
 discipline.
 
-caisson is not only a flake framework: the same library and module
-machinery carries its conventions to NixOS, nix-darwin, Home Manager
-and the rest through its integrations, and flake-parts is one of them.
-The tools below are flake-oriented, so the comparison is with the
-flake-level entry to caisson, and the integration side is set out
-under [What is caisson-specific](#what-is-caisson-specific).
+The tools below are flake tools; caisson's flake-parts integration is
+the flake-level entry to it, beside its integrations for NixOS,
+nix-darwin, Home Manager and the rest.
 
 ## Plain flake-parts
 
@@ -107,8 +104,8 @@ distinctive here rather than variations on a shared theme:
   ecosystems; the consumer hands each in, so a caisson
   revision works with any nixpkgs, home-manager, or colmena revision
   with a compatible evaluation contract.
-- **One configuration model across ecosystems**: the integrations for
-  NixOS, nix-darwin, Home Manager, hjem, colmena, disko, terranix,
+- **Configurations of different ecosystems compose**: the integrations
+  for NixOS, nix-darwin, Home Manager, hjem, colmena, disko, terranix,
   system-manager, microvm.nix, NixOps4 and the rest take the same
   arguments, select from the same module registry, run on the same
   package configs and record the same manifest, so a configuration of

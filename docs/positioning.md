@@ -1,11 +1,18 @@
-# Choosing a flake framework
+# Where caisson sits among Nix composition tools
 
 Where caisson sits relative to plain flake-parts, flakelight,
 snowfall-lib, and the dendritic pattern, characterized from the
 documentation of those projects. The honest summary first: all of them
-produce working flakes, and the differences are about which
+produce working configurations, and the differences are about which
 conventions you want enforced by machinery rather than by
 discipline.
+
+caisson is not only a flake framework: the same library and module
+machinery carries its conventions to NixOS, nix-darwin, Home Manager
+and the rest through its integrations, and flake-parts is one of them.
+The tools below are flake-oriented, so the comparison is with the
+flake-level entry to caisson, and the integration side is set out
+under [What is caisson-specific](#what-is-caisson-specific).
 
 ## Plain flake-parts
 
@@ -24,8 +31,9 @@ module registration and export, integrations that take their
 ecosystems as explicit `ecosystemSrc` arguments, and measured
 evaluation-cost gates. Use plain flake-parts when you want the module
 system and your conventions; use caisson when you want these
-conventions machine-enforced, particularly across several flakes that
-consume each other's libraries and modules.
+conventions machine-enforced, particularly across several repositories
+that consume each other's libraries and modules, or across the
+configurations of several ecosystems.
 
 ## flakelight
 
@@ -37,10 +45,10 @@ stance that what can be done automatically, should be.
 caisson leans the other way: registration is explicit, namespaces are
 explicit, dependencies between overlays are declared, and nothing is
 inferred from file layout. If you value minimal ceremony in a single
-project, flakelight gets a working flake with fewer lines. If you
-value being able to trace any attribute of a composed library to a
-declared registration, especially across several flakes that depend
-on each other, that explicitness is caisson's point.
+project, flakelight gets a working configuration with fewer lines. If
+you value being able to trace any attribute of a composed library to
+a declared registration, especially across several repositories that
+depend on each other, that explicitness is caisson's point.
 
 ## snowfall-lib
 
@@ -99,6 +107,13 @@ distinctive here rather than variations on a shared theme:
   ecosystems; the consumer hands each in, so a caisson
   revision works with any nixpkgs, home-manager, or colmena revision
   with a compatible evaluation contract.
+- **One configuration model across ecosystems**: the integrations for
+  NixOS, nix-darwin, Home Manager, hjem, colmena, disko, terranix,
+  system-manager, microvm.nix, NixOps4 and the rest take the same
+  arguments, select from the same module registry, run on the same
+  package configs and record the same manifest, so a configuration of
+  one ecosystem can declare configurations of another inside it and a
+  caisson top publishes them all.
 - **Evaluation-weight gates** ([guide](eval-weight.md)): framework
   overhead is measured and held to committed ceilings in CI rather
   than described.
@@ -120,7 +135,7 @@ Everything caisson adds is published through the output the
 flake schema leaves freeform, `lib`: composed libraries, the module
 registry, and the manifest (the composition's self-description) all
 live there, and the remaining flake outputs (`modules.<class>`,
-`libOverlays`, per-system products) are derived from it and keep
+`overlays`, per-system products) are derived from it and keep
 the standard schema's addresses. A flake built this way needs only a
 small, regular subset of the flake schema; nothing about it requires
 upstream changes to evaluate.

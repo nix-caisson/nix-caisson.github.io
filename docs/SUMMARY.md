@@ -2,7 +2,7 @@
 
 [Overview](overview.md)
 [Getting started](getting-started.md)
-[Choosing a flake framework](positioning.md)
+[Where caisson sits among Nix composition tools](positioning.md)
 [FAQ](faq.md)
 
 # Reference

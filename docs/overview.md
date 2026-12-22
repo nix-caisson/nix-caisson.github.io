@@ -10,10 +10,10 @@ NixOps4 and others, and its library and module machinery is the same
 under each.
 
 New here? [Getting started](getting-started.md) walks through a first
-flake step by step; [Choosing a flake framework](positioning.md)
-places caisson relative to plain flake-parts, flakelight, and
-snowfall-lib; the [FAQ](faq.md) answers the questions the concept
-pages tend to raise.
+flake step by step; [Where caisson sits among Nix composition
+tools](positioning.md) places caisson relative to plain flake-parts,
+flakelight, snowfall-lib and the dendritic pattern; the [FAQ](faq.md)
+answers the questions the concept pages tend to raise.
 
 **Reference** documents the exported surface: the
 [Library](reference/lib.md) functions and the

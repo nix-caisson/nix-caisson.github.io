@@ -1,10 +1,10 @@
-# Caisson and other flake tools
+# Compared with flake tools
 
 Plain flake-parts, flakelight, snowfall-lib and the dendritic pattern,
-side by side with caisson, characterized from the documentation of
-those projects. The honest summary first: all of them produce working
-configurations, and the differences are about which conventions you
-want enforced by machinery rather than by discipline.
+characterized from the documentation of those projects. The honest
+summary first: all of them produce working configurations, and the
+differences are about which conventions you want enforced by machinery
+rather than by discipline.
 
 These are flake tools; caisson's flake-parts integration is the
 flake-level entry to it, beside its integrations for NixOS, nix-darwin,

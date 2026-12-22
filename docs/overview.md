@@ -10,8 +10,8 @@ NixOps4 and others, and its library and module machinery is the same
 under each.
 
 New here? [Getting started](getting-started.md) walks through a first
-flake step by step; [Caisson and other flake tools](positioning.md)
-compares it with plain flake-parts, flakelight, snowfall-lib and the
+flake step by step; [Compared with flake tools](positioning.md) sets
+caisson beside plain flake-parts, flakelight, snowfall-lib and the
 dendritic pattern; the [FAQ](faq.md) answers the questions the concept
 pages tend to raise.
 

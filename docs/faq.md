@@ -18,14 +18,14 @@ fight over the same flat namespace.
 Third, configuration composition: a NixOS configuration, a
 home-manager configuration, a nix-darwin configuration and the
 configurations of the other ecosystems are evaluated by separate
-evaluators that each take their own module list and package set. A
-flake that needs several of them, nested inside each other, has to
-wire each evaluator by hand and to decide which module collection
-and package set each one runs on. caisson gives every ecosystem an
-integration with the same arguments, the same module registry, the
-same package configs and the same manifest, so a configuration of one
-ecosystem can declare configurations of another inside it and the
-top publishes them all.
+evaluators, and each evaluator takes a module list and a package set.
+A flake that nests several of them wires each evaluator by hand and
+decides which module collection and package set each runs on. caisson
+has an integration for each of these ecosystems. The integrations take
+the same arguments and read the module registry, the package configs
+and the manifest of the composition, so a configuration of one
+ecosystem can declare configurations of another inside it, and the
+caisson top publishes them.
 
 ### Where does a registered file find the dependencies of its flake?
 

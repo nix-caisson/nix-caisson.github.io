@@ -2693,8 +2693,7 @@ Common conventions:
   modules of that class with (`lib.caisson.mkModule` bound to the
   class). Variants and helpers specific to the ecosystem sit beside
   them under the same namespace. An integration whose configurations
-  are evaluated once per system and can be declared at a top also
-  exports `mkTopConfiguration`; `caisson.nixos-test` and
+  can stand as a caisson top also exports `mkTopConfiguration`; `caisson.nixos-test` and
   `caisson.nix-unit` declare their configurations inside other
   configurations and have none.
 - Every integration exports `types`, the option types that
@@ -4579,8 +4578,8 @@ set selected for it (`defaultPkgs`, else the set named `default`). The
 integration needs no ecosystem source: the core module of nemacs is the
 module named `core` that the flake of nemacs registers for the class,
 and the evaluator is the module system on the composed library, with
-`pkgs` supplied as a module argument, as nemacs's own `evalNemacs`
-supplies it.
+`pkgs` supplied as a module argument, as the `evalNemacs` function
+of nemacs supplies it.
 
 The output is `package`, the editor, the `config.build.package` of the
 evaluation. A caisson top publishes the configuration as

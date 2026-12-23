@@ -76,10 +76,10 @@ so they write `{ ... }:`. `modules/nixos/default/default.nix`:
 Inside a configuration, a registered module is
 `lib.caisson.modules.<class>.<name>`, such as
 `lib.caisson.modules.nixos.desktop`. The functions that select modules,
-shown below, receive the modules of a class as their argument, so
-there the module is `modules.desktop`. Modules of a project listed in
-`projects` get the project's name as a prefix: caisson's default NixOS
-module is `modules.nixos."caisson/default"`.
+shown below, receive the lib of the evaluation as their argument and
+name modules the same way. Modules of a project listed in `projects`
+get the project's name as a prefix, so caisson's default NixOS module
+is `lib.caisson.modules.nixos."caisson/default"`.
 
 ## Modules a configuration imports without listing them
 
@@ -171,11 +171,12 @@ children.structural.workstations.children.system.x86_64-linux.children.nixos.lap
 
 ## Choosing exactly which modules a configuration imports
 
-`server-1` passes `moduleImports`, a function that receives the
-registered NixOS modules and returns the modules to import:
+`server-1` passes `moduleImports`, a function that receives the lib
+and returns the modules to import, read from the registered NixOS
+modules in `lib.caisson.modules.nixos`:
 
 ```nix
-moduleImports = modules: [ modules."caisson/default" ];
+moduleImports = lib: [ lib.caisson.modules.nixos."caisson/default" ];
 ```
 
 The list replaces the modules `server-1` would import by default, so
@@ -191,7 +192,7 @@ Alice's home-manager configuration passes `extraModuleImports`
 instead:
 
 ```nix
-extraModuleImports = modules: [ modules.dev-tools ];
+extraModuleImports = lib: [ lib.caisson.modules.homeManager.dev-tools ];
 ```
 
 The list comes after the modules alice's configuration imports by

@@ -1,0 +1,36 @@
+# The examples the guides include, evaluated against the main branch of
+# caisson by tests/examples/check.sh. The daily run catches a change in
+# caisson that breaks an example before a reader copies it.
+name: examples
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+    inputs:
+      caisson-ref:
+        description: "The caisson revision to evaluate against, as a flake reference"
+        required: false
+        default: "github:nix-caisson/caisson"
+permissions:
+  contents: read
+jobs:
+  examples:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: DeterminateSystems/nix-installer-action@ef8a148080ab6020fd15196c2084a2eea5ff2d25 # v22
+        with:
+          # Upstream Nix, as in check.yml.
+          determinate: false
+      - run: bash tests/examples/check.sh
+        env:
+          CAISSON_REF: ${{ inputs.caisson-ref || 'github:nix-caisson/caisson' }}
+          # topside is a private repository. With the secret
+          # TOPSIDE_READ_TOKEN, a token that can read it, Nix fetches
+          # topside and the script reads the examples with it; without
+          # the secret the script skips topside and says so.
+          NIX_CONFIG: ${{ secrets.TOPSIDE_READ_TOKEN && format('access-tokens = github.com={0}', secrets.TOPSIDE_READ_TOKEN) || '' }}
+          EXAMPLES_TOPSIDE: ${{ secrets.TOPSIDE_READ_TOKEN && 'run' || 'skip' }}

@@ -10,6 +10,12 @@ the other nix-caisson projects, published at <https://nix-caisson.github.io/>.
 | `theme/` | The mdBook theme overrides |
 | `assets/brand/` | Brand sources: emblem, wordmark, favicon, and social card, with the palette and usage rules; published at `/assets/brand/` |
 
+`examples/` holds the projects the guides include, as directories a
+reader can copy. `tests/examples/check.sh` evaluates them against the
+main branch of caisson and the pins of `tests/examples/flake.lock`,
+and reads them with topside. `.github/workflows/examples.yml` runs it
+on pull requests, on pushes to `main` and daily.
+
 `flake.nix`, `configs/` and `pkg-overlays/` make up the caisson flake
 that builds the website as its `site` package. `tests/dependencies/`
 pins the inputs of the checks and of the formatter.

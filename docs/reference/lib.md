@@ -1534,7 +1534,10 @@ declared inside a NixOS configuration that is itself inside this
 NixOS configuration, and those evaluated for another system. A NixOS
 configuration that would activate
 two hjem configurations with the same `user` fails an assertion naming
-the user.
+the user. A hjem configuration whose user has no enabled account in
+`users.users` of the NixOS configuration fails an assertion naming the
+hjem configuration and the user, whichever modules the hjem
+configuration selects.
 
 The module defines nothing in the childless evaluation, and nothing in
 a NixOS evaluation result that declares no systemd options, such as an
@@ -1547,10 +1550,11 @@ evaluation result of the nixos-minimal integration.
 The hjem module that a NixOS configuration adds to the modules that the
 hjem configurations declared inside it import by default, through
 `caisson/default`. It sets `directory` to `users.users.<user>.home` of
-the NixOS configuration, at `mkDefault` priority. It refuses an enabled
-hjem configuration whose user has no enabled account in the NixOS
-configuration, with an
-assertion naming the user, as hjem's NixOS module does.
+the NixOS configuration, at `mkDefault` priority. When the NixOS
+configuration has no account for the user, reading `directory` fails
+with a message naming the user, and
+[`caisson/hjem-activation`](#modulesnixoscaissonhjem-activation)
+refuses the hjem configuration.
 
 A hjem configuration that passes `moduleImports` gets this module only
 if its list names it. The module reads the NixOS configuration through the manifest
@@ -1743,7 +1747,10 @@ nix-darwin configuration names, and runs the CLI of the hjem configuration of th
 for. The module also adds each user's `packages` to
 `users.users.<user>.packages`, and lists each user's
 `extraDependencies` in `/etc/hjem/extra-dependencies`, which keeps them
-in the system.
+in the system. A hjem configuration whose user has no account in
+`users.users` of the nix-darwin configuration, or an account without a
+home directory, fails an assertion naming the hjem configuration and
+the user.
 
 The module differs from hjem's nix-darwin module in where it declares
 the agents and in how it applies the files at an activation:
@@ -2978,8 +2985,9 @@ nix-darwin source in the version of the system.
 Like a NixOS configuration, a darwin configuration is evaluated per
 system, for each system its parent evaluates its children for, and runs on the package
 set selected for it (`defaultPkgs`, else the set named `default`),
-which caisson hands to `nixpkgs.pkgs`. `nixpkgs.hostPlatform`
-defaults to the system of the evaluation. nix-darwin records no
+which caisson hands to `nixpkgs.pkgs`. caisson defines
+`nixpkgs.hostPlatform` as the system of the evaluation result, so a
+module that sets another platform is a conflict of definitions. nix-darwin records no
 nixpkgs revision for a package set it did not build itself, so the
 system carries none, as with `darwinSystem` given `pkgs`.
 
@@ -3137,9 +3145,12 @@ with the options of hjem's user module (`files`, `xdg.config.files`,
 `packages`, `directory`). hjem evaluates a user only inside its NixOS
 and nix-darwin modules, as an entry of `hjem.users`. caisson evaluates
 the user module itself, with the arguments those modules pass: hjem's
-library as `hjem-lib`, the name of the user as `name`, the package set
-as `pkgs`, and the `config` of the NixOS or nix-darwin configuration
-above the hjem configuration as `osConfig`, null when there is none.
+library as `hjem-lib`, the name the configuration is declared under as
+`name`, the package set as `pkgs`, and, when a NixOS, nix-darwin or
+system-manager configuration is above the hjem configuration, its
+`config` as `osConfig` and its `options` as `osOptions`. A hjem
+configuration with no such configuration above it gets neither, since
+hjem evaluates a user nowhere else.
 
 A hjem configuration is evaluated per system, once for each system its
 parent evaluates its children for, and runs on the package set selected for it (`defaultPkgs`,
@@ -3191,14 +3202,15 @@ agent of
 [`caisson/hjem-activation`](#modulesdarwincaissonhjem-activation), and
 gives each of them the hjem module `caisson/darwin-parent`, which sets
 `directory` from the account of the user in the nix-darwin
-configuration.
+configuration. The agent module refuses a hjem configuration whose user
+has no account there, or whose account sets no home directory.
 
 **Inside a system-manager configuration.** A system-manager
 configuration activates the hjem configurations declared inside it
 with the same `caisson/hjem-activation` module and units as a NixOS
 configuration, and
-gives each of them the hjem module `caisson/system-manager-parent`, the
-same module as `caisson/nixos-parent` under a second name. See
+gives each of them the hjem module `caisson/nixos-parent`, which reads
+the nearest NixOS or system-manager configuration above it. See
 [`modules.systemManager."caisson/default"`](#modulessystemmanagercaissondefault).
 
 caisson's tests compare the manifest of a hjem configuration inside a

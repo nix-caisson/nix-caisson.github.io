@@ -1,10 +1,9 @@
 # Compared with flake tools
 
 Plain flake-parts, flakelight, snowfall-lib and the dendritic pattern,
-characterized from the documentation of those projects. The honest
-summary first: all of them produce working configurations, and the
-differences are about which conventions you want enforced by machinery
-rather than by discipline.
+characterized from the documentation of those projects. All of them
+produce working configurations. They differ in which conventions are
+enforced by machinery and which are left to discipline.
 
 These are flake tools; caisson's flake-parts integration is the
 flake-level entry to it, beside its integrations for NixOS, nix-darwin,
@@ -18,8 +17,9 @@ deliberately avoids broader opinions, positioning itself as "a single
 module that other repositories can build upon" with an ecosystem of
 independent compatible modules.
 
-caisson is built on flake-parts and keeps all of it. What it adds is
-a set of enforced conventions on top: closed-over dependencies (every registered
+caisson's flake-parts integration evaluates flake-parts with the
+composed library, and plain flake-parts modules work in it. What
+caisson adds is a set of enforced conventions: closed-over dependencies (every registered
 file takes an explicit closure argument list instead of reaching for
 inputs ambiently), namespaced library overlays with declared
 dependencies composed by caisson-core, class-keyed

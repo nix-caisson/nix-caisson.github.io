@@ -3496,8 +3496,11 @@ same system.
   by the configuration that declares it under
   `caisson.caisson-colmena.configurations.<name>`. `configModule` defaults to
   the configuration registered under its name in `configs/caisson-colmena`.
-  `ecosystemSrc` is the colmena flake, resolved from the composition
-  when absent. `pkgSets.pkgs` is used by `colmena eval` (`introspect`)
+  `ecosystemSrc` selects the colmena flake from the dependencies passed
+  to mkLib (`dependencies: dependencies.colmena`), and is resolved from
+  the composition when absent; the NixOS configurations declared inside
+  read the colmena source of the caisson top for their `deployment`
+  options. `pkgSets.pkgs` is used by `colmena eval` (`introspect`)
   and nothing else.
 - `mkConfigurationWithEcosystemArgs`: the variant with `ecosystemArgs`,
   merged over the `evalModules` call (`class`, `modules`,
@@ -3937,14 +3940,26 @@ The outputs are the layout product:
 - `nixosConfig`: the NixOS settings the devices produce, `fileSystems`,
   `boot` and `swapDevices`, each a definition for a NixOS option.
 - `meta`: disko's record of which device depends on which.
-- `scripts`: a function of a package set returning the scripts disko
-  makes from the layout: `format`, `mount`, `unmount`, `destroy`,
-  `formatMount`, `destroyFormatMount`, and each of them without its
-  dependencies (`formatNoDeps` and so on).
-- `packages`: a function of a package set returning the packages the
-  scripts run.
+- `scripts`: by system, the scripts disko makes from the layout:
+  `format`, `mount`, `unmount`, `destroy`, `formatMount`,
+  `destroyFormatMount`, and each of them without its dependencies
+  (`formatNoDeps` and so on).
+- `packages`: by system, the packages the scripts run.
 - `rootMountPoint`: the directory the mount script mounts the layout
   under.
+
+The systems of `scripts` and `packages` are the systems the NixOS
+configurations declared beside the layout are evaluated for, and a
+layout declared inside a NixOS configuration has the system of that
+NixOS configuration. On each system the scripts are built with the
+package set the layout selects, as a NixOS configuration selects its
+set: the set `defaultPkgs` picks where the layout is constructed, else
+the selection of the nearest configuration above, else the set named
+`default`.
+
+The integration's default check is `format`, category `build`: the
+format script of the layout builds, for each system. A layout turns it
+off with `caisson.checks.format.enable = false`.
 
 The default module of the class adds caisson's NixOS module
 `caisson-disko-layout` to the default selection of the NixOS
@@ -3995,17 +4010,25 @@ describes.
   `{ name, parent }`, finalized by the configuration that declares it
   under `caisson.caisson-disko.configurations.<name>`. `configModule`
   defaults to the configuration registered under its name in
-  `configs/caisson-disko`. `ecosystemSrc` is the disko flake or source
-  tree, resolved from the composition when absent. `rootMountPoint`
-  defaults to `/mnt`. `checked` says whether the scripts are checked
-  with shellcheck when they are built, and defaults to false.
+  `configs/caisson-disko`. `ecosystemSrc` selects the disko source, a
+  disko flake or source tree, from the dependencies passed to mkLib
+  (`dependencies: dependencies.disko`), and is resolved from the
+  composition when absent. `defaultPkgs` selects the package set the
+  scripts are built with and the NixOS configurations declared inside
+  run on. `rootMountPoint` defaults to `/mnt`. `checked` says whether
+  the scripts are checked with shellcheck when they are built, and
+  defaults to false.
 - `mkConfigurationWithEcosystemArgs`: the variant with `ecosystemArgs`,
   merged over the `evalModules` call.
-- `ecosystemSrcOf`, `diskoLibOf`, `devicesOptions`, `layoutOf`,
-  `exportsTo`: the resolution of the disko source, disko's type library
-  from a source, the module declaring `disko.devices`, the layout
-  product of an evaluated layout, and how a layout is published. The
-  upstream-compatible `disko` integration builds on them.
+- The namespace also carries what the upstream-compatible `disko`
+  integration builds on. `ecosystemSrcOf` resolves the disko source,
+  `diskoLibOf` builds disko's type library from a source, and
+  `devicesOptions` is the module that declares `disko.devices`.
+  `layoutOf` makes the layout product of an evaluated layout,
+  `pkgsBySystemOf` picks the package set of its scripts for each
+  system, `checkDeclarationsOf` reads the checks it declares for each
+  system, and `checks` is its default check, `format`. `exportsTo`
+  says how a layout is published.
 
 ### `caisson.disko` (module class `disko`)
 
@@ -4047,7 +4070,8 @@ The layout is evaluated as disko evaluates a standalone layout:
 `evalModules` over `disko.devices`, typed with disko's type library,
 with the framework modules, the selection and the configuration's
 module beside it. The outputs are the layout product of
-`caisson-disko`, without assertions.
+`caisson-disko`, without assertions, with the scripts and their
+packages by system, and the default check is `format`, as there.
 
 The NixOS module `disko` imports disko's NixOS module, from the disko
 source the composition declares or pins under the name `disko`. A

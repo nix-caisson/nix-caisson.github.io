@@ -63,6 +63,42 @@ attrs[getting-started]="
   devShells.x86_64-linux.default.drvPath
 "
 verbs[getting-started]="tree|selections|pkgsets"
+attrs[nixos]="
+  nixosConfigurations.laptop.config.system.build.toplevel.drvPath
+  nixosConfigurations.laptop.config.networking.hostName==\"laptop\"
+"
+verbs[nixos]="tree"
+attrs[nixos-home-manager]="
+  nixosConfigurations.laptop.config.system.build.toplevel.drvPath
+  nixosConfigurations.laptop.config.systemd.services.home-manager-alice.serviceConfig.User==\"alice\"
+  homeConfigurations.alice@laptop.activationPackage.drvPath
+  homeConfigurations.alice@laptop.config.home.homeDirectory==\"/home/alice\"
+"
+attrs[colmena]="
+  colmenaHive.toplevel.laptop.drvPath
+  colmenaHive.toplevel.server-1.drvPath
+  colmenaHive.deploymentConfig.server-1.targetHost==\"server-1.example.org\"
+  colmenaHive.deploymentConfig.laptop.targetHost==\"laptop\"
+  colmenaHive.deploymentConfig.laptop.allowLocalDeployment==true
+  colmenaHive.deploymentConfig.server-1.tags==[\"servers\"]
+  nixosConfigurations.laptop.config.systemd.services.home-manager-alice.serviceConfig.User==\"alice\"
+  homeConfigurations.alice@laptop.activationPackage.drvPath
+"
+verbs[colmena]="tree|exports|checks"
+attrs[modules]="
+  nixosConfigurations.laptop.config.programs.firefox.enable==true
+  nixosConfigurations.laptop-installer.config.programs.firefox.enable==true
+  nixosConfigurations.laptop.config.services.restic.backups.home.repository==\"/var/backup/restic\"
+  nixosConfigurations.laptop-installer.config.services.restic.backups=={}
+  nixosConfigurations.laptop.config.time.timeZone==\"UTC\"
+  nixosConfigurations.server-1.config.time.timeZone==null
+  nixosConfigurations.server-1.config.programs.firefox.enable==false
+  homeConfigurations.alice@laptop.config.programs.bash.enable==true
+  nixosConfigurations.laptop.config.system.build.toplevel.drvPath
+  homeConfigurations.alice@laptop.activationPackage.drvPath
+"
+verbs[modules]="tree|selections nixosConfigurations.laptop|selections nixosConfigurations.laptop.laptop-installer|selections nixosConfigurations.server-1"
+verbs[nixos-home-manager]="tree|ancestors nixosConfigurations.laptop.alice|selections nixosConfigurations.laptop.alice"
 
 # The examples without flakes: the expressions are attribute paths of
 # the value of their default.nix.

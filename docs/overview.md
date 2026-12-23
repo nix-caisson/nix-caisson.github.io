@@ -9,8 +9,8 @@ Manager, hjem, colmena, disko, terranix, system-manager, microvm.nix,
 NixOps4 and others, and its library and module machinery is the same
 under each.
 
-New here? [Getting started](getting-started.md) walks through a first
-flake step by step; the [FAQ](faq.md) answers the questions the concept
+New here? [Getting started](getting-started.md) sets up a first
+project, as a flake or pinned with npins; the [FAQ](faq.md) answers the questions the concept
 pages tend to raise.
 
 **Reference** documents the exported surface: the
@@ -45,10 +45,18 @@ traces the closure attrset from `mkLib` to a registered file,
 including what each kind of registration receives and which values
 cross flake boundaries.
 
-**Guides**: [Testing](./testing.md) covers unit and integration testing
-(including `callConsumerFlake`) and the checks caisson publishes, and
-[Evaluation weight](eval-weight.md) covers measuring and gating
-evaluation cost.
+**Guides** are worked examples that CI evaluates against caisson:
+
+- [NixOS, home-manager and colmena](guides/nixos-home-manager-colmena.md):
+  a home-manager configuration inside a NixOS configuration, inside a
+  colmena configuration.
+- [Modules and default selections](guides/modules.md): registering
+  modules, the defaults a configuration adds for the configurations
+  declared inside it, and selections that replace or append.
+- [Testing](./testing.md): unit and integration testing, including
+  `callConsumerFlake`, and the checks caisson publishes.
+- [Evaluation weight](eval-weight.md): measuring and gating evaluation
+  cost.
 
 The [library reference](reference/lib.md) documents every shipped
 integration, the `lib.caisson` API and the module options, and the

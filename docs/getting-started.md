@@ -247,6 +247,11 @@ the `default.nix` then build from the same pinned trees.
 
 ## Where next
 
+- [NixOS, home-manager and colmena](guides/nixos-home-manager-colmena.md)
+  nests a home-manager configuration inside a NixOS configuration, and
+  that NixOS configuration inside a colmena configuration.
+- [Modules and default selections](guides/modules.md) registers modules
+  and selects them.
 - [Repository layout](layout.md) lists the conventions of the
   directories.
 - [Module classes](concepts/module-classes.md) and

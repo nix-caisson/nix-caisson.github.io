@@ -3775,11 +3775,18 @@ A resource may hold caisson configurations declared inside it. NixOps4 does
 not see them. A module of the class turns them into the inputs of the
 resource. The NixOS adapter is registered as `nixos` in the class, and
 the default module of the class selects it. It deploys the NixOS
-configuration declared inside a resource as the NixOS resource of
-nixops4-nixos does. It makes the resource an `exec` resource of
+configuration that belongs to a resource as the NixOS resource of
+nixops4-nixos does. That NixOS configuration is declared inside the
+resource, directly or inside a structural group or a disk layout
+declared inside it; a NixOS configuration declared inside that NixOS
+configuration does not belong to the resource. The adapter reads it
+from the configurations the resource passes up, so the
+`caisson.<integration>.exported` selectors of the resource decide
+which it sees. It makes the resource an `exec` resource of
 NixOps4's `local` provider, unless the resource sets `type` itself.
-The inputs of that resource copy the toplevel to the host with
-`nix copy` and run its `bin/apply switch` over SSH. The SSH settings
+The inputs of that resource copy the toplevel to the computer the
+configuration describes with `nix copy` and run its
+`bin/apply switch` over SSH. The SSH settings
 take the names nixops4-nixos gives them. `ssh.host` is the host, and
 it defaults to the name of the resource. `ssh.user` is the user, and
 it defaults to `root`. `ssh.hostPublicKey` is the only key the SSH
@@ -3788,8 +3795,8 @@ client accepts for the host. The other settings are `ssh.opts`,
 `nixos.configuration` is the NixOS configuration as caisson evaluated
 it. The shell that runs the script is `bash` from the package set
 caisson selects for the resource, for the deploying system. A resource
-deploys one NixOS configuration, evaluated for one system, and the
-adapter refuses more.
+deploys a single evaluation result of a single NixOS configuration,
+and the adapter refuses more, naming the path of each.
 
 The default module of the class also adds caisson's NixOS module
 `nixops4-apply` to the default selection of the nearest NixOS
@@ -3824,22 +3831,23 @@ checks as anywhere else. Composites and resources have none.
 
 - **Source:** `lib-overlays/nixops4/default.nix`
 
-`nixops4` is the upstream-compatible NixOps4 integration. It takes the
-root modules of a deployment as NixOps4 users write them for NixOps4's
-`mkRoot`, of NixOps4's class `nixops4Component`. caisson evaluates
-every component. A nixops4 configuration is the root composite of the
-deployment, a deferred configuration as a native composite is.
-Declared under the name `nixops4`, it is published as the `nixops4`
-output, as the native root is:
+`nixops4` is the upstream-compatible NixOps4 integration. Its
+configuration's module is a root module of a deployment as NixOps4
+users write root modules for NixOps4's `mkRoot`, of NixOps4's class
+`nixops4Component`. caisson evaluates every component. A nixops4
+configuration is the root composite of the deployment, a deferred
+configuration as a native composite is. Declared under the name
+`nixops4`, it is published as the `nixops4` output, as the native root
+is:
 
 ```nix
-caisson.nixops4.configurations.nixops4 = lib.caisson.nixops4.mkConfiguration {
-  modules = [ lib.caisson.modules.nixops4Component.deployment ];
-};
+caisson.nixops4.configurations.nixops4 = lib.caisson.nixops4.mkConfiguration { };
 ```
 
 Here the flake registers the root module as
-`modules/nixops4Component/deployment/default.nix`.
+`configs/nixops4/nixops4/default.nix`, which the configuration takes
+because it is declared under that name. A deployment written as a list
+of root modules passes `configModule.imports = [ … ];`.
 
 Each component is evaluated with NixOps4's class name, so a module
 that sets `_class = "nixops4Component"` loads. Each component has
@@ -3874,12 +3882,14 @@ module of nixops4-nixos.
 
 - `mkModule : freeformModule -> module`: class-bound `mkModule` for
   modules of the `nixops4Component` class.
-- `mkConfiguration : { modules?, specialArgs?, cacheableOutputs?,
+- `mkConfiguration : { configModule?, specialArgs?, cacheableOutputs?,
   defaultPkgs?, ecosystemSrc?, moduleImports?, extraModuleImports? }`:
   the root composite of a deployment, a deferred configuration of
   class `nixops4Component`, declared as
-  `caisson.nixops4.configurations.nixops4`. `modules` are the modules
-  of the root component, as `mkRoot` takes them. `specialArgs` reaches
+  `caisson.nixops4.configurations.nixops4`. `configModule` is the
+  module of the root component, a root module as `mkRoot` takes root
+  modules, and defaults to the configuration registered under its name
+  in `configs/nixops4`. `specialArgs` reaches
   every component. `cacheableOutputs` is the allow-list of outputs a
   tool may cache, by member path, the names from the root joined with
   `.`. The allow-list `{ "web.address" = [ "stdout" ]; }` lets a tool
@@ -4249,21 +4259,22 @@ type treefmt-nix's `submoduleWith` returns.
 | `configFile` | the `treefmt.toml` |
 | `programs` | the formatters by name |
 | `check` | a function from a source tree to a derivation that fails when the tree is not formatted |
+| `rootCheck` | for the configuration named `formatter`, in a composition whose `mkLib` is given a `root`, its `check` over that root; null otherwise |
 
 A flake registers the configuration as `configs/treefmt/formatter/default.nix`
 and declares it with
 `caisson.treefmt.configurations.formatter = lib.caisson.treefmt.mkConfiguration { };`.
 A caisson top publishes only the configuration named for the output it fills,
-`formatter`:
+`formatter`, as `formatter.<system>`, its wrapper, which `nix fmt` runs.
 
-| Output | Value |
-| --- | --- |
-| `formatter.<system>` | its wrapper, which `nix fmt` runs |
-| `checks.<system>.treefmt` | its `check` over the root of the flake, `root` on `mkLib`, which `nix flake check` builds; it fails when the source tree is not formatted |
-
-The check is published where `mkLib` is given a `root`. caisson's tests check that the wrapper is the derivation treefmt-nix's
-`mkWrapper` builds from the same module on the same package set, and
-that the published check is the configuration's `check` over the root.
+Its `rootCheck` is the check `treefmt` of the configuration, of the
+category `format`. The caisson top gathers it into its `checks`, as
+`checks.<system>.treefmt` where no other check shares the name, and
+lists it in its check record, so `nix flake check` builds it and fails
+when the source tree is not formatted. caisson's tests check that the
+wrapper is the derivation treefmt-nix's `mkWrapper` builds from the
+same module on the same package set, and that the gathered check is
+the configuration's `check` over the root.
 
 - `mkModule : freeformModule -> module`.
 - `mkConfiguration : { configModule?, ecosystemSrc?, defaultPkgs?,
@@ -4360,30 +4371,46 @@ activates it. See [profiles](#profiles-caissonprofile-activation).
 - **Source:** `lib-overlays/topology/default.nix`
 
 A topology configuration is the diagram of a network: the NixOS
-configurations declared inside it under `caisson.nixos.configurations`,
-whose `topology` options nix-topology reads, and modules of the class
-that add nodes and networks. It is evaluated per system,
-once for each system its parent evaluates its children for, on the
-package set selected for it, extended with the packages of nix-topology.
+configurations declared inside it, whose `topology` options
+nix-topology reads, and modules of the class that add nodes and
+networks. It is evaluated per system, once for each system its parent
+evaluates its children for, on the package set selected for it,
+extended with the packages of nix-topology.
 
 caisson evaluates nix-topology's `topology` modules with
 `evalModules` on the composed library, and sets `nixosConfigurations`
-to the NixOS configurations declared inside it, evaluated for its
-system. Those NixOS configurations get nix-topology's NixOS module by
-default, through `caisson.forChildren`. `ecosystemSrc` is the
-nix-topology flake or source tree, resolved under the name
-`nix-topology`.
+to the NixOS configurations that belong to the topology configuration,
+evaluated for its system, under the names they are published under. A
+NixOS configuration belongs to it when no other NixOS configuration
+sits between the two: a NixOS configuration declared inside it,
+directly or inside a structural group, is drawn, and a NixOS
+configuration declared inside one of those is not. They are read from
+the configurations the topology configuration passes up, so its
+`caisson.nixos.exported` selector decides which are drawn.
 
-The output is `output`, the rendered diagram. A caisson top publishes the
+The default module of the class adds caisson's NixOS module
+`topology` to the nearest NixOS configurations declared inside a
+topology configuration, through `caisson.forNearestChildren`. That
+module imports nix-topology's NixOS module, which declares the
+`topology` options, from the nix-topology source the topology
+configuration resolved. A NixOS configuration that passes
+`moduleImports` lists it as `caisson/topology` in a flake that lists
+caisson in `projects`. `ecosystemSrc` is the nix-topology flake or
+source tree, resolved under the name `nix-topology`.
+
+The outputs are `output`, the rendered diagram, and `ecosystemSrc`, the
+nix-topology source. A caisson top publishes the
 configuration named for that output, `topology`, as
 `topology.<system>`, the evaluation result,
 where nix-topology's flake module publishes it, so
 `nix build '.#topology.x86_64-linux.config.output'` builds the diagram.
 The NixOS configurations declared inside it are published as
 `nixosConfigurations` like any NixOS configuration. caisson's tests
-check that two NixOS configurations declared inside a topology
-configuration give the nodes and the diagram that nix-topology gives
-for the same NixOS configurations evaluated with its NixOS module.
+check that the NixOS configurations drawn by a topology configuration,
+two declared inside it and one declared inside a structural group
+inside it, give the nodes and the diagram that nix-topology gives for
+the same NixOS configurations evaluated with its NixOS module, and
+that a NixOS configuration declared inside one of them is not drawn.
 
 ### `caisson.kubenix` (module class `kubenix`)
 

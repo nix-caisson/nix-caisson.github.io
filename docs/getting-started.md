@@ -64,8 +64,10 @@ rest of `flake.nix` reads from that library.
 - `systems` lists the systems that caisson evaluates per-system
   configurations for, such as the `perSystem` outputs of flake-parts
   and NixOS configurations.
-- `projects` lists other caisson projects whose registries join the
-  registries of this project. Listing caisson adds its integrations to
+- `projects` is a function of the dependencies that the pin reader
+  returned. It returns the other caisson projects whose registries join
+  the registries of this project. Under `pins.flake` a dependency is
+  the flake input itself. Listing caisson adds its integrations to
   the library, as `lib.caisson.<integration>`, and its modules to the
   module registry, as `caisson/<name>`.
 - `modules`, `configs`, `libOverlays`, and `pkgOverlays` read the
@@ -293,6 +295,9 @@ npins add github nix-caisson caisson -b main
   flake of caisson publishes as its `lib` output.
 - `pins.npins ./npins` reads `npins/sources.json` into
   `dependencies`, with the revision of each pin.
+- Under `pins.npins` a dependency is the source tree that npins
+  fetched, with no manifest. The `projects` function imports it, so
+  the project is the value of the `default.nix` of caisson.
 - npins records no revision for the repository that holds the pins,
   so `pins.gitRoot ./.` reads `root` from the git working tree. That
   read needs an impure evaluation, and `--file` evaluations are impure

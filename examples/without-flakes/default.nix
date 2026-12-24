@@ -17,7 +17,7 @@ let
 
     name = "my-project";
     systems = [ "x86_64-linux" ];
-    projects = { inherit caisson; };
+    projects = dependencies: { caisson = import dependencies.caisson; };
 
     # The library and the NixOS module collection come from the nixpkgs
     # pin. The package sets resolve to the pin named nixpkgs.

@@ -36,7 +36,8 @@ arguments:
   such as the export of another flake.
 - `modules` holds the module registrations of the flake, keyed by
   class.
-- `projects` lists upstream projects. The overlays and modules that a
+- `projects` is a function of the `dependencies` that returns the
+  upstream projects by name. The overlays and modules that a
   project exports are registered as `<project>/<name>`.
 
 The registry also holds the entries `caisson-core` and `nixpkgs-lib`,

@@ -99,8 +99,8 @@ mkLib :
                             args ? attrsOf (str | number | bool); }
     # the platforms the tree builds on
   , systems           ? null : listOf str
-    # consumed upstream contributions, by project name
-  , projects          ? { } : attrs
+    # consumed upstream contributions, selected from the dependencies
+  , projects          ? (dependencies: { }) : dependencies -> attrs
   } -> lib
 ```
 
@@ -279,14 +279,38 @@ unexpected argument is an error of Nix at the call site, which names
   composition supplies no such code. `upgrades` is an argument of
   `mkLib` alone. A configuration nested in the caisson top, such as a
   NixOS configuration, has no `upgrades`.
-- `projects` lists upstream projects by name:
-  `{ my-dep = inputs.my-dep; }`. A project provides the attribute sets
+- `projects` is a function of `dependencies`, the set that
+  `defaultEcosystemSrc` also receives, and returns the upstream
+  projects by name: `dependencies: { inherit (dependencies) my-dep; }`.
+  A value that is not a function is refused with a message that shows
+  this form. A project provides the attribute sets
   `libOverlays`, `pkgOverlays`, and `modules` (keyed by class). For a
   flake built with caisson, `mkLib` reads them from the manifest of the
   flake, `lib.caisson-core.evalManifest` in the `lib` output, under
   `outputs.exports`. `mkLib` ignores the other outputs of that flake. A
   value with no manifest is read as an attribute set that holds these
   attribute sets itself.
+
+  What the function returns for a project depends on the pin reader
+  that produced `dependencies`:
+
+  - Under `pins.flake`, a dependency is the flake input as Nix
+    resolved it, outputs included, so the dependency is the project.
+  - Under `pins.flake-compat`, a flake input is the flake as
+    flake-compat evaluates it, the same shape, so the selection is the
+    same. An input with `flake = false` is its source tree.
+  - Under `pins.npins`, a dependency is the source tree that npins
+    fetched, which carries no manifest. The project is the value of
+    the `default.nix` at its root, the caisson top of a caisson
+    project.
+
+  ```nix
+  # pins.flake or pins.flake-compat
+  projects = dependencies: { inherit (dependencies) my-dep; };
+
+  # pins.npins
+  projects = dependencies: { my-dep = import dependencies.my-dep; };
+  ```
 
   The overlays and package overlays of a project are added to their
   registries, and its modules to the module registry, as
@@ -528,7 +552,8 @@ The manifest is an attribute set that describes the composition.
   the registered manifest as its `parent`.
 - `dependencies`, `root`, `defaultEcosystemSrc`, `systems`,
   `projects`, and `configs` are the `mkLib` arguments as given, with
-  these changes. When a directory pin reader reads a directory in the
+  these changes. `projects` is what the `projects` function returned.
+  When a directory pin reader reads a directory in the
   tree of the root, its pin files are written relative to the root,
   and `pin.dir` is kept otherwise. Each dependency also carries
   `upgrade`, described below.
@@ -1247,7 +1272,7 @@ lib = caisson.lib.caisson.mkLib {
     dependencies
     root
     ;
-  projects = { inherit caisson; };
+  projects = dependencies: { inherit (dependencies) caisson; };
   inherit (caisson.lib.caisson.conventions ./.)
     modules
     configs
@@ -1411,7 +1436,7 @@ lib = caisson.lib.caisson.mkLib {
     root
     ;
   name = "my-flake";
-  projects = { inherit caisson; };
+  projects = dependencies: { inherit (dependencies) caisson; };
   inherit (caisson.lib.caisson.conventions ./.)
     modules
     configs
@@ -1424,7 +1449,7 @@ lib = caisson.lib.caisson.mkLib {
 The arguments that the layout does not settle stay in the `mkLib`
 call: `dependencies` and `root` from a pin reader, and `name`,
 `systems`, `defaultEcosystemSrc`, `upgrades`, and the selections.
-`projects` names the dependencies that are caisson projects, which
+`projects` selects the dependencies that are caisson projects, which
 only evaluating each dependency would show.
 
 Each function takes its reader from the lib `mkLib` hands it, as the

@@ -117,9 +117,10 @@ Modules are added to the registry in these ways:
   registration from the conventional layout, and helpers such as
   `lib.caisson.flake-parts.mkModule` build entries by hand. This is
   how a flake registers the modules it defines.
-- **Projects.** An entry of the `projects` argument of `mkLib`, such
-  as `projects.my-dep = inputs.my-dep`, adds the modules that the
-  project exports to the registry. They are registered as
+- **Projects.** An entry that the `projects` function of `mkLib`
+  returns, such as `my-dep` in
+  `projects = dependencies: { inherit (dependencies) my-dep; }`, adds
+  the modules that the project exports to the registry. They are registered as
   `<project>/<name>` in each class, and the overlays of the project
   are added to the overlay registry the same way. A configuration
   selects each entry by name. A local registration beats a project

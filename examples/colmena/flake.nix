@@ -19,7 +19,7 @@
           ;
         name = "homelab";
         systems = [ "x86_64-linux" ];
-        projects = { inherit caisson; };
+        projects = dependencies: { inherit (dependencies) caisson; };
 
         # The NixOS module collection comes from the nixpkgs input.
         defaultEcosystemSrc = dependencies: { nixos = dependencies.nixpkgs; };

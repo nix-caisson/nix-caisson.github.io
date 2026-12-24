@@ -33,7 +33,7 @@
         # The integrations of caisson join the library under
         # `lib.caisson`, and its modules join the module registry under
         # `caisson/<name>`.
-        projects = { inherit caisson; };
+        projects = dependencies: { inherit (dependencies) caisson; };
 
         # The registrations, read from the directories.
         inherit (caisson.lib.caisson.conventions ./.)

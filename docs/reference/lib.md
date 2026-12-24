@@ -2684,7 +2684,9 @@ The configuration can declare child configurations of any
 integration. The configurations that its modules declare under
 `caisson.<integration>.configurations` are its children. Its `exports`
 output is `caisson.exports`, which holds the registry entries its
-selectors choose and the configurations nested in it that it exports.
+selectors choose, the configurations nested in it that it exports, and
+the checks that `caisson.exportedChecks` selects from it and from the
+configurations nested in it.
 What its modules define under `caisson.forChildren` is what it gives
 its nested configurations (see `lib.caisson-core.mkConfiguration`).
 

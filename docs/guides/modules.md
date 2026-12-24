@@ -19,6 +19,8 @@ and CI evaluates it against caisson's main branch. It is a flake, but
 caisson works without flakes too:
 [Without flakes](../getting-started.md#without-flakes) shows the same
 `mkLib` call pinned with npins.
+[Configurations and modules](../concepts/configurations-and-modules.md)
+explains how a module differs from a configuration.
 
 ## Registering modules
 
@@ -123,6 +125,9 @@ these options:
 The value is a function that takes the library of the configuration
 receiving the modules. The function names a module of this project as
 `lib.caisson.modules.<class>.<name>`.
+[Nested configurations](../concepts/nested-configurations.md#default-modules)
+covers what else a configuration gives the configurations nested in
+it.
 
 The laptop's NixOS configuration declares an installer for the laptop
 and alice's home-manager configuration:

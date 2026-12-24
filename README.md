@@ -14,19 +14,19 @@ the other nix-caisson projects, published at <https://nix-caisson.github.io/>.
 reader can copy. `tests/examples/check.sh` evaluates them against the
 main branch of caisson and the pins of `tests/examples/flake.lock`,
 and reads them with topside. `.github/workflows/examples.yml` runs it
-on pull requests, on pushes to `main` and daily.
+on pull requests, on pushes to `main`, and daily.
 
-`flake.nix`, `configs/` and `pkg-overlays/` make up the caisson flake
+`flake.nix`, `configs/`, and `pkg-overlays/` make up the caisson flake
 that builds the website as its `site` package. `tests/dependencies/`
 pins the inputs of the checks and of the formatter.
 
 The documentation describes the caisson revision it was last checked
-against, and the framework repository does not carry it, so a change
-in caisson that affects the documented behaviour is followed by a
-change here.
+against. The caisson repository does not contain the documentation,
+so a change in caisson that affects the documented behaviour needs a
+matching change here.
 
 `docs/positioning.md` is a comparison of caisson with plain
-flake-parts, flakelight, snowfall-lib and the dendritic pattern. It is
+flake-parts, flakelight, snowfall-lib, and the dendritic pattern. It is
 not part of the book's table of contents and is linked only here, as a
 reference for someone comparing tools rather than for a user of
 caisson.

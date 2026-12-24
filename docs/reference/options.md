@@ -228,28 +228,6 @@ Here the standalone activation runs with no check.
 
 See [drift detection](./lib.md#drift-detection-caissonactivation-marker-moduleshomemanagercaissonactivation-drift) for what the marker holds and what is compared.
 
-### `caisson.profiles.selected`
-
-- **Type:** `attrsOf str`
-- **Default:** `{ }`
-- **Source:** `modules/*/profile-activation/`
-- **Declared in:** a NixOS, nix-darwin, or system-manager configuration, a home-manager configuration, or a hjem configuration that imports `caisson/profile-activation`, which the `default` module of each of these classes imports
-
-The default profile for each environment variable that chooses among profiles. The attribute name is the variable, such as `CAISSON_NVIM_PROFILE`. The value is the profile that a shell runs when it does not set the variable, written as `<kind>/<name>`. `nvf/editor` is the nvf configuration declared as `editor`.
-
-A configuration installs a program for each program of the profiles that it declares as children, such as `nvim`, which runs the profile the variable names, and the default profile when the variable is unset. With one profile for a variable, that profile is the default. With more than one, this option names it, and the evaluation fails until it does.
-
-```nix
-{ ... }:
-{
-  caisson.profiles.selected.CAISSON_NVIM_PROFILE = "nvf/editor";
-}
-```
-
-Here a shell that sets no `CAISSON_NVIM_PROFILE` runs the Neovim of the nvf configuration `editor`.
-
-See [profiles](./lib.md#profiles-caissonprofile-activation).
-
 ### `caisson.forChildren.extraDefaultModuleImports`
 
 - **Type:** `attrsOf (functionTo (listOf module))`, by class

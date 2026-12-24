@@ -9,9 +9,10 @@ lists the integrations.
 
 - **Module class** is the class of the modules the configurations
   import, as in `modules/<class>/<name>/`.
-- **Ecosystem key** is the key in `defaultEcosystemSrc` where the
-  integration looks for the source it evaluates, such as nixpkgs for
-  `nixos`. [Ecosystem sources](../concepts/ecosystem-sources.md)
+- **Ecosystem key** is the name the integration looks up the source it
+  evaluates by, such as `nix-darwin` for `darwin`. The source is the entry of
+  that name in `defaultEcosystemSrc`, or else the dependency of that
+  name. [Ecosystem sources](../concepts/ecosystem-sources.md)
   describes the keys.
 - **Published as** is the flake output a configuration appears under.
 - **Check** is the check that the integration declares for each

@@ -4,6 +4,10 @@
   inputs = {
     caisson.url = "github:nix-caisson/caisson";
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    # caisson takes the library of nixpkgs from the input named
+    # nixpkgs-lib. This input follows the nixpkgs input, so the library
+    # comes from the same nixpkgs checkout.
+    nixpkgs-lib.follows = "nixpkgs";
     flake-parts.url = "github:hercules-ci/flake-parts";
   };
 
@@ -30,12 +34,6 @@
         # `lib.caisson`, and its modules join the module registry under
         # `caisson/<name>`.
         projects = { inherit caisson; };
-
-        # The library of nixpkgs comes from the nixpkgs input. The
-        # other ecosystems resolve to the input of their name.
-        defaultEcosystemSrc = dependencies: {
-          nixpkgs-lib = dependencies.nixpkgs;
-        };
 
         # The registrations, read from the directories.
         inherit (caisson.lib.caisson.conventions ./.)

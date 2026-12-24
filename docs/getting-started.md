@@ -68,13 +68,6 @@ rest of `flake.nix` reads from that library.
   registries of this project. Listing caisson adds its integrations to
   the library, as `lib.caisson.<integration>`, and its modules to the
   module registry, as `caisson/<name>`.
-- `defaultEcosystemSrc` says which dependency each ecosystem comes
-  from. An ecosystem is an upstream project that caisson evaluates
-  code from, such as nixpkgs or flake-parts, and its source is the
-  dependency that provides it. Here the library of nixpkgs,
-  `nixpkgs-lib`, comes from the `nixpkgs` input. flake-parts and the
-  package sets come from the inputs named `flake-parts` and `nixpkgs`
-  without an entry here. See [Ecosystem sources](concepts/ecosystem-sources.md).
 - `modules`, `configs`, `libOverlays`, and `pkgOverlays` read the
   directories above. `caisson.lib.caisson.conventions ./.` returns the
   arguments of `mkLib` that the layout decides, so `flake.nix` does not
@@ -84,6 +77,17 @@ rest of `flake.nix` reads from that library.
   and each but `pkgSets` reads the directory of its name. The library does not exist yet when `flake.nix` calls
   `conventions`, so `flake.nix` reads `conventions` from the `lib`
   output of the `caisson` input, as it reads `mkLib`.
+
+An ecosystem is an upstream project that caisson evaluates code from,
+such as nixpkgs or flake-parts. caisson takes the source of each
+ecosystem from the dependency with the name of the ecosystem: flake-parts
+from the input `flake-parts`, and the package sets from the input
+`nixpkgs`. The library of nixpkgs, with the module system,
+`lib.types`, and the rest, is the ecosystem `nixpkgs-lib`. The line
+`nixpkgs-lib.follows = "nixpkgs";` in the inputs declares an input
+named `nixpkgs-lib` that is the `nixpkgs` input under a second name,
+so the library comes from the same nixpkgs checkout as the package
+sets. See [Ecosystem sources](concepts/ecosystem-sources.md).
 
 A package config describes how nixpkgs is instantiated for each
 system: the nixpkgs source, the overlays, and the nixpkgs settings.
@@ -293,6 +297,9 @@ npins add github nix-caisson caisson -b main
   so `pins.gitRoot ./.` reads `root` from the git working tree. That
   read needs an impure evaluation, and `--file` evaluations are impure
   by default.
+- npins has nothing like the `follows` of a flake input, so
+  `defaultEcosystemSrc` names the `nixpkgs` pin under the `nixpkgs-lib`
+  key, and under the `nixos` key for the NixOS module collection.
 - `structural` is the integration for configurations that declare
   other configurations and publish them, without flake-parts. Its
   `mkTopConfiguration` returns the published outputs, such as

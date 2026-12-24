@@ -241,9 +241,10 @@ result holds every option of the laptop's NixOS configuration that does
 not depend on a child.
 
 `osConfig` is particular to home-manager. A module of any class gets
-the settings of the nearest configuration of an integration above it
-from its manifest, as `nixos-parent` gets the settings of the laptop's
-NixOS configuration:
+the settings of a configuration above it from its manifest with
+`nearestOf`, which takes a list of integrations and finds the nearest
+configuration above of one of them. `nixos-parent` passes `[ "nixos" ]`,
+so it gets the settings of the laptop's NixOS configuration:
 
 ```nix
 (lib.caisson.integrations.nearestOf [ "nixos" ] lib.caisson.evalManifest).value.config
@@ -263,7 +264,8 @@ that uses the settings of a child is guarded with
 The laptop's NixOS configuration above writes
 `/etc/alice-git-name` from alice's home-manager configuration this way.
 A child that used the value of `environment.etc."alice-git-name".text`
-would get the empty string of the childless evaluation.
+would get `""`, which the `then` branch of the guard in the laptop's
+file sets for the childless evaluation.
 
 ## Using settings across sibling configurations
 

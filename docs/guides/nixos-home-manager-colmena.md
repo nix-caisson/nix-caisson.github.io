@@ -115,7 +115,7 @@ without setting them:
   laptop's `nix.package`.
 
 [Nested configurations](../concepts/nested-configurations.md#using-settings-from-the-parent)
-explains how a nested configuration reads the options of the
+explains how a nested configuration uses the settings of the
 configuration it is nested in.
 
 Switching the laptop activates alice's configuration: caisson adds a

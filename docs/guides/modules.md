@@ -86,9 +86,9 @@ module is `modules.nixos."caisson/default"`.
 A configuration imports some registered modules without listing them.
 When it passes no `moduleImports` to `mkConfiguration`, it imports the
 modules of its class named `default`, from this project and from each
-project in `projects`. It also imports the modules that the
-configurations it is declared inside add for it, as the next section
-shows. caisson calls these modules the default selection of the
+project in `projects`. It also imports modules that a configuration
+above it adds for it. The next section shows how a configuration adds
+them. caisson calls these modules the default selection of the
 configuration. For a NixOS configuration of this project, the modules
 named `default` are this project's `modules/nixos/default` and
 caisson's `caisson/default`. A module named
@@ -97,7 +97,7 @@ configuration that passes `moduleImports`.
 [Module classes](../concepts/module-classes.md) explains `core` and
 `default`.
 
-## Adding a module to every configuration declared inside a structural configuration
+## Adding modules to the configurations declared inside another
 
 The project's
 [caisson top](../getting-started.md#the-caisson-top-configsflake-partsmy-project)
@@ -117,7 +117,7 @@ import `desktop` and `backup` without listing them:
 {{#include ../../examples/modules/configs/structural/workstations/default.nix}}
 ```
 
-Any configuration, structural or not, adds modules to what the
+Any configuration, structural or not, can add modules to what the
 configurations declared inside it import by default with these
 options:
 

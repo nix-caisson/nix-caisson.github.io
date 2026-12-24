@@ -1,7 +1,7 @@
 # Repository Layout
 
 With the layout on this page, a project registers all of its files
-with a single line: `lib.caisson.defaultDirs ./.` returns the
+with a single line of `flake.nix`: `caisson.lib.caisson.defaultDirs ./.` returns the
 `modules`, `configs`, `libOverlays`, and `pkgOverlays` arguments of
 `mkLib`, and each of them reads the directory of that name. A
 directory that does not exist registers nothing (see

@@ -283,12 +283,12 @@
       <tr><td><code>flake-parts</code></td><td>flake outputs</td></tr>
       <tr><td><code>nixpkgs</code></td><td>package sets and overlays</td></tr>
       <tr><td><code>nixos</code></td><td>NixOS configurations</td></tr>
-      <tr><td><code>nixos-minimal</code></td><td>the nixos class under the minimal evaluator</td></tr>
+      <tr><td><code>nixos-minimal</code></td><td>NixOS configurations evaluated without the NixOS base modules, so a configuration declares each option it uses</td></tr>
       <tr><td><code>nixos-test</code></td><td>NixOS VM tests, published as checks</td></tr>
       <tr><td><code>nix-unit</code></td><td>unit tests of Nix code, run with nix-unit</td></tr>
       <tr><td><code>darwin</code></td><td>nix-darwin configurations, published as <code>darwinConfigurations</code></td></tr>
       <tr><td><code>home-manager</code></td><td>Home Manager configurations</td></tr>
-      <tr><td><code>home-manager-minimal</code></td><td>the homeManager class with Home Manager's necessary modules alone</td></tr>
+      <tr><td><code>home-manager-minimal</code></td><td>home-manager configurations evaluated with home-manager's minimal module list, so a configuration imports each other home-manager module it uses from <code>modulesPath</code></td></tr>
       <tr><td><code>hjem</code></td><td>the files and packages of a user, as hjem manifests</td></tr>
       <tr><td><code>terranix</code></td><td>Terraform configurations written as terranix modules</td></tr>
       <tr><td><code>caisson-colmena</code></td><td>a colmena hive whose nodes are NixOS configurations nested in the hive</td></tr>

@@ -76,10 +76,11 @@ rest of `flake.nix` reads from that library.
   without an entry here. See [Ecosystem sources](concepts/ecosystem-sources.md).
 - `modules`, `configs`, `libOverlays`, and `pkgOverlays` read the
   directories above. `caisson.lib.caisson.defaultDirs ./.` returns all
-  of them, each reading the directory of its name, and the call
-  inherits them. `defaultDirs` is called from the `lib` output of
-  caisson, as `mkLib` is, because it takes no library. The readers it
-  returns receive the library being built.
+  of them, and the call inherits them. Each of them is a function that
+  takes the library being built and reads the directory of its name.
+  The library does not exist yet when `flake.nix` calls `defaultDirs`,
+  so `flake.nix` reads `defaultDirs` from the `lib` output of the
+  `caisson` input, as it reads `mkLib`.
 - `pkgSets` declares the package configs. A package config is a
   nixpkgs configuration: the overlays and nixpkgs settings that a
   package set for each system is built with. A configuration uses the

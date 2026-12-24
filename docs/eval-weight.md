@@ -23,7 +23,10 @@ evaluated. The check finds those pieces by stable markers in the
 evaluated source, not by line numbers:
 
 - `nixpkgsEvals`: full nixpkgs instantiations
-- `nixpkgsLibEvals`: nixpkgs-lib bootstraps (distinct lib sources)
+- `nixpkgsLibEvals`: how many times the nixpkgs library is built from
+  `lib/default.nix`. Nix imports a file from the same source only
+  once, so this counts the different sources of the library that the
+  evaluation uses.
 - `moduleSystemEvals`: `evalModules` runs, including submodules
 
 These counts have to match the baseline exactly. An extra

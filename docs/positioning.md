@@ -6,9 +6,10 @@ project describes it. All of them produce working configurations. They
 differ in which conventions a tool enforces and which conventions the
 author has to keep by discipline.
 
-These are flake tools. In caisson, the flake-parts integration is what
-a flake uses, and caisson has integrations for NixOS, nix-darwin, Home
-Manager, and other tools beside it.
+These tools organize a flake. caisson organizes a flake too, through
+its flake-parts integration. It also evaluates NixOS, nix-darwin,
+Home Manager, and other configurations, and it nests them in the
+configuration of the flake.
 
 ## Plain flake-parts
 
@@ -108,8 +109,10 @@ in conventions above:
 - **Library composition with identity**
   ([deep dive](deep-dives/how-lib-is-composed.md)): each library
   overlay has a key. An overlay that two projects import is applied
-  once, a project can replace an overlay wholesale by its key, and
-  polyfills work reliably. caisson-core implements this, and it is a
+  once, and a project can replace an overlay wholesale by its key. A
+  polyfill, an overlay that adds a function missing from an older
+  version of a library, imports the overlay it patches, so it always
+  applies after that overlay. caisson-core implements this, and it is a
   flake without dependencies that works without caisson.
 - **Explicit ecosystem sources**: the integrations pin no version of
   the tools they evaluate. The project passes in each source, so a
@@ -135,9 +138,12 @@ integrity of dependencies. They also do composition: deciding which
 copy of each dependency an evaluation uses, through `follows`. caisson
 separates the two. Flakes keep acquisition, and composition happens
 during evaluation. An overlay that two projects import is applied
-once, because it has the same key. A project overrides an overlay by
-replacing the entry with that key. Local patches are overlays without
-a key, applied last. The sources of tools such as nixpkgs and
+once, because each overlay entry has a key, a string such as
+`"example.base"`, and an import of the overlay is recognized by that
+key. A
+project overrides an overlay by replacing the entry with that key. A
+local patch is an overlay entry with `key = null`. It cannot be
+imported, and it is applied after the overlays that have a key. The sources of tools such as nixpkgs and
 home-manager are passed in as `ecosystemSrc` arguments, instead of
 being pinned again and wired through `follows`.
 

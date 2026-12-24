@@ -46,8 +46,11 @@ under their input names and without `self`. The line
 `inherit (caisson.lib.caisson.pins.flake inputs) dependencies root;`
 in the `mkLib` call passes them. `closure-lib` is part of the closure,
 the first argument set that `mkLibOverlay` and `mkModule` pass to each
-registered file. `closure-lib.caisson.dependencies` is read from
-`closure-lib.caisson-core.libManifest.dependencies`.
+registered file. caisson-core records the arguments given to `mkLib`,
+such as `dependencies` and `systems`, in
+`closure-lib.caisson-core.libManifest`, and
+`closure-lib.caisson.dependencies` is read from its `dependencies`
+field.
 
 A file always reads the dependencies of the flake that registered it.
 When another flake imports the overlay or module, the file still sees
@@ -58,13 +61,15 @@ describes the convention in full.
 
 ### What happens when two overlays define the same thing?
 
-Composition is done via an ordered pass across the specified overlays,
-traversing dependencies in a depth-first, postfix manner. For attrSets
-and lists, following the conventions results in a merge. For atomic
-attributes, contentions mean that the later overlay's definition
-wins. I say "convention" because overlays are actually capable of
-addressing their predecessor directly, so they can technically
-implement whatever merging logic they deem appropriate.
+caisson applies the overlays in order. It walks the imports depth
+first and applies each overlay after the overlays it imports. An
+overlay that adds to an attribute set or a list from an earlier
+overlay writes `prev.<name> // { … }` or `prev.<name> ++ [ … ]`, and
+then the definitions of both overlays are kept. For any other value,
+the definition of the later overlay wins. These are conventions, not
+rules that caisson enforces: an overlay reads the result of the
+overlays before it as `prev`, so it can combine the values in any way
+it needs.
 
 
 ### Can I adopt this incrementally in an existing flake-parts flake?
@@ -123,5 +128,5 @@ weight](eval-weight.md) documents the harness and the current numbers.
 
 ### How mature is this?
 
-Pre-release. At the time of writing, it is used heavily by the author
-and by no one else.
+caisson is pre-release. Its author uses it heavily, and nobody else
+uses it yet.

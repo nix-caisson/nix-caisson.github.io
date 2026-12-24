@@ -1701,7 +1701,11 @@ those configurations import by default.
 name of the NixOS configuration, at `mkDefault` priority. So the NixOS
 configuration declared as `caisson.nixos.configurations.nas-1` sets the
 host name `nas-1`,
-and a host name that its modules set replaces it. A NixOS
+and a host name that its modules set replaces it. A NixOS host name
+has no dots, so a name with dots is split at its first dot: the NixOS
+configuration `caisson.nixos.configurations."db.example.org"` gets the
+host name `db` and `networking.domain` `example.org`, also at
+`mkDefault` priority. A NixOS
 configuration with no name keeps NixOS's default. So does a NixOS
 configuration evaluated without NixOS's networking module, as the
 minimal NixOS evaluator does.
@@ -1724,7 +1728,10 @@ configuration:
 A NixOS configuration whose user is managed by systemd-homed has no
 entry for that user in `users.users`. For such a home-manager configuration,
 `nixos-parent` leaves `home.homeDirectory` and `home.uid` alone, and
-the home-manager configuration sets its home directory itself.
+the home-manager configuration sets its home directory itself. The
+NixOS configuration refuses such a home-manager configuration unless
+it lists the user in
+[`caisson.home-manager.activation.usersDeclaredElsewhere`](./options.md#caissonhome-manageractivationusersdeclaredelsewhere).
 
 home-manager leaves its command-line program out of a home-manager
 configuration that has `submoduleSupport.enable` set. `nixos-parent` puts it back, because

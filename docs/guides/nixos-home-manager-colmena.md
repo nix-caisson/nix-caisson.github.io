@@ -109,8 +109,13 @@ without setting them:
 - `home.username` is `alice`, from the attribute name in
   `caisson.home-manager.configurations.alice`.
 - `home.homeDirectory` and `home.uid` come from `users.users.alice` on
-  the laptop. A user with no `users.users` entry sets
-  `home.homeDirectory` in their home-manager configuration.
+  the laptop. A user with no `users.users` entry, such as one that
+  systemd-homed manages, sets `home.homeDirectory` in their
+  home-manager configuration, and the laptop lists the user in
+  [`caisson.home-manager.activation.usersDeclaredElsewhere`](../reference/options.md#caissonhome-manageractivationusersdeclaredelsewhere).
+  Without that, the laptop's NixOS configuration refuses the
+  home-manager configuration, since a user without an account is
+  usually a misspelled name.
 - `pkgs` is the laptop's package set, and `nix.package` is the
   laptop's `nix.package`.
 

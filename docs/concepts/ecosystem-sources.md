@@ -97,23 +97,35 @@ on purpose: the nixpkgs.lib mirror can supply the library, and a
 revision of the NixOS modules can run on the library of another
 revision.
 
-A flake that pins nixpkgs under the input name `nixpkgs` names that
-checkout under the keys `nixpkgs-lib` and `nixos` with
-`defaultEcosystemSrc`:
+A flake with a single nixpkgs checkout pins it under the input name
+`nixpkgs`, and declares a second input, `nixpkgs-lib`, that follows
+it:
+
+```nix
+inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+inputs.nixpkgs-lib.follows = "nixpkgs";
+```
+
+An input declared with `follows` is another input under a second
+name: Nix resolves it to the input it names, and the lock records no
+separate revision for it. `pins.flake` reads it as the dependency
+`nixpkgs-lib`, with the source tree of `nixpkgs` and
+`pin.follows = [ "nixpkgs" ]`. The `nixpkgs-lib` key then resolves to
+the nixpkgs checkout through the exact-name fallback below. The
+`nixpkgs` key resolves to the input `nixpkgs` the same way. A flake
+with NixOS configurations names the checkout under the `nixos` key
+with `defaultEcosystemSrc`:
 
 ```nix
 caisson.lib.caisson.mkLib {
   inherit dependencies root;
-  defaultEcosystemSrc = dependencies: {
-    nixpkgs-lib = dependencies.nixpkgs;
-    nixos = dependencies.nixpkgs;
-  };
+  defaultEcosystemSrc = dependencies: { nixos = dependencies.nixpkgs; };
 };
 ```
 
-The `nixpkgs` key needs no entry here: the source pinned under the
-input name `nixpkgs` already resolves there, through the exact-name
-fallback below.
+A project pinned with npins, which has no `follows`, names its
+nixpkgs pin under the `nixpkgs-lib` key in `defaultEcosystemSrc` as
+well.
 
 ### The library of a project that other flakes list
 
@@ -228,7 +240,7 @@ caisson looks for a source in these places, in priority order:
 2. **Composition default.** `defaultEcosystemSrc` on `mkLib` is a
    function of `dependencies`, returning the source of each ecosystem by
    its exact key:
-   `defaultEcosystemSrc = dependencies: { nixpkgs-lib = dependencies.nixpkgs; nixos = dependencies.nixpkgs; };`.
+   `defaultEcosystemSrc = dependencies: { nixos = dependencies.nixpkgs; };`.
    An attribute set given in place of the function is refused.
 3. **Exact-name source.** As a final fallback, the source named
    exactly like the key (`nixpkgs`, `home-manager`, and the rest) in
@@ -250,7 +262,7 @@ places above supplied the source, and which pinned source it is.
 
 ```nix
 {
-  nixpkgs-lib = { from = "defaultEcosystemSrc"; source = "nixpkgs"; };
+  nixpkgs-lib = { from = "dependencies"; source = "nixpkgs-lib"; };
   nixos = { from = "ecosystemSrc"; source = "nixpkgs"; };
 }
 ```

@@ -237,10 +237,13 @@ unexpected argument is an error of Nix at the call site, which names
 - `defaultEcosystemSrc` is a function that takes `dependencies` and
   returns the default source of the flake for each ecosystem key. The
   keys are the exact names that the integrations resolve.
-  `dependencies: { nixpkgs-lib = dependencies.nixpkgs; nixos = dependencies.nixpkgs; }`
-  gives the library and the NixOS module collection from a checkout
-  pinned under the `nixpkgs` key. An attribute set given in place of
-  the function is refused. `mkLib` records what the function selects in
+  `dependencies: { nixos = dependencies.nixpkgs; }` gives the NixOS
+  module collection from a checkout pinned under the `nixpkgs` key.
+  A flake that takes the library from the same checkout declares the
+  input `inputs.nixpkgs-lib.follows = "nixpkgs";`. `pins.flake` reads
+  it as the dependency `nixpkgs-lib`, so the `nixpkgs-lib` key needs no
+  entry here. An attribute set given in place of the function is
+  refused. `mkLib` records what the function selects in
   the manifest as `defaultEcosystemSrc`. It records the name of each
   selected source in `dependencies` as `defaultEcosystemSrcNames`, or
   null for a value that the function builds in another way. The
@@ -2708,12 +2711,12 @@ for each part of the stack the configuration used, keyed as the parts are
 resolved. `nixpkgs-lib` is always there, since every evaluation runs on
 the lib. An integration adds the ecosystems it resolves, and its
 `evaluate` returns them as `ecosystems`. For a NixOS configuration
-that selects its module collection, in a flake whose
-`defaultEcosystemSrc` names its `nixpkgs` input for the library:
+that selects its module collection, in a flake whose input
+`nixpkgs-lib` follows its `nixpkgs` input:
 
 ```nix
 {
-  nixpkgs-lib = { from = "defaultEcosystemSrc"; source = "nixpkgs"; };
+  nixpkgs-lib = { from = "dependencies"; source = "nixpkgs-lib"; };
   nixos = { from = "ecosystemSrc"; source = "nixpkgs"; };
 }
 ```

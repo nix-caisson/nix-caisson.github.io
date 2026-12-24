@@ -2,6 +2,8 @@
   inputs = {
     caisson.url = "github:nix-caisson/caisson";
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    # The library comes from the nixpkgs input.
+    nixpkgs-lib.follows = "nixpkgs";
     flake-parts.url = "github:hercules-ci/flake-parts";
     # Another caisson project. Here it is the flake in ./provider; in
     # practice it is a repository, such as github:acme/acme.
@@ -23,10 +25,7 @@
         # project, their entries under `caisson/<name>` and `acme/<name>`.
         projects = { inherit caisson acme; };
 
-        defaultEcosystemSrc = dependencies: {
-          nixpkgs-lib = dependencies.nixpkgs;
-          nixos = dependencies.nixpkgs;
-        };
+        defaultEcosystemSrc = dependencies: { nixos = dependencies.nixpkgs; };
         # `pkgSets` declares a package config for each configuration
         # registered in configs/nixpkgs, here `default`.
         inherit (caisson.lib.caisson.conventions ./.)

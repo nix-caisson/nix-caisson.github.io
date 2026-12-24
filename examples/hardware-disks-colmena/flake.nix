@@ -2,6 +2,8 @@
   inputs = {
     caisson.url = "github:nix-caisson/caisson";
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    # The library comes from the nixpkgs input.
+    nixpkgs-lib.follows = "nixpkgs";
     flake-parts.url = "github:hercules-ci/flake-parts";
     disko.url = "github:nix-community/disko";
     colmena.url = "github:zhaofengli/colmena";
@@ -18,10 +20,7 @@
         name = "homelab";
         systems = [ "x86_64-linux" ];
         projects = { inherit caisson; };
-        defaultEcosystemSrc = dependencies: {
-          nixpkgs-lib = dependencies.nixpkgs;
-          nixos = dependencies.nixpkgs;
-        };
+        defaultEcosystemSrc = dependencies: { nixos = dependencies.nixpkgs; };
         inherit (caisson.lib.caisson.conventions ./.) configs;
 
         # `topside upgrade` moves disko to its newest release, and the

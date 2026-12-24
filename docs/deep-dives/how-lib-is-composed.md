@@ -13,10 +13,12 @@ arguments:
 - `defaultEcosystemSrc` is a function that takes the `dependencies` of
   the flake and returns the default source for each ecosystem key (see
   [Ecosystem sources](../concepts/ecosystem-sources.md)). An attribute
-  set given in place of the function is refused. A flake declares
-  `nixpkgs-lib` in it for the nixpkgs.lib mirror
-  (`nix-community/nixpkgs.lib`), when the flake pins no nixpkgs, or
-  when it pins nixpkgs under another input name.
+  set given in place of the function is refused. A flake supplies the
+  library of nixpkgs through an input named `nixpkgs-lib`, which
+  resolves under the `nixpkgs-lib` key by its name with no entry here.
+  That input is the nixpkgs.lib mirror (`nix-community/nixpkgs.lib`),
+  or an input that follows the nixpkgs input of the flake
+  (`inputs.nixpkgs-lib.follows = "nixpkgs";`).
   The `nixpkgs-lib` integration of caisson, in `lib-overlays/nixpkgs-lib`
   of the caisson source tree, is the entry that imports the `lib`
   directory of the source resolved under the `nixpkgs-lib` key, with

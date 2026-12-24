@@ -2,6 +2,8 @@
   inputs = {
     caisson.url = "github:nix-caisson/caisson";
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    # The library comes from the nixpkgs input.
+    nixpkgs-lib.follows = "nixpkgs";
     flake-parts.url = "github:hercules-ci/flake-parts";
     home-manager.url = "github:nix-community/home-manager";
     colmena.url = "github:zhaofengli/colmena";
@@ -19,12 +21,8 @@
         systems = [ "x86_64-linux" ];
         projects = { inherit caisson; };
 
-        # The library and the NixOS module collection come from the
-        # nixpkgs input.
-        defaultEcosystemSrc = dependencies: {
-          nixpkgs-lib = dependencies.nixpkgs;
-          nixos = dependencies.nixpkgs;
-        };
+        # The NixOS module collection comes from the nixpkgs input.
+        defaultEcosystemSrc = dependencies: { nixos = dependencies.nixpkgs; };
 
         inherit (caisson.lib.caisson.conventions ./.) configs;
       };

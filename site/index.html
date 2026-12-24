@@ -246,8 +246,8 @@
   <span class="a">inputs</span> = {
     <span class="a">caisson.url</span> = <span class="s">"github:nix-caisson/caisson"</span>;
     <span class="a">nixpkgs.url</span> = <span class="s">"github:NixOS/nixpkgs/nixos-unstable"</span>;
+    <span class="a">nixpkgs-lib.follows</span> = <span class="s">"nixpkgs"</span>;
     <span class="a">flake-parts.url</span> = <span class="s">"github:hercules-ci/flake-parts"</span>;
-    <span class="a">flake-parts.inputs.nixpkgs-lib.follows</span> = <span class="s">"nixpkgs"</span>;
   };
 
   <span class="a">outputs</span> = inputs@{ caisson, ... }:

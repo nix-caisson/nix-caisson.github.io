@@ -55,9 +55,9 @@ declared in it, or in a configuration declared in it, and the call
 ```
 
 This is the `mkLib` call from [Getting started](../getting-started.md)
-with an entry added to `defaultEcosystemSrc`, which says where the
-NixOS modules come from (`nixos = dependencies.nixpkgs`), because a NixOS
-configuration needs them.
+with `defaultEcosystemSrc` added. `defaultEcosystemSrc` says where
+the NixOS modules come from (`nixos = dependencies.nixpkgs`), because
+a NixOS configuration needs them.
 
 The caisson top declares a NixOS configuration, `laptop`:
 

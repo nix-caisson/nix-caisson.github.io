@@ -12,7 +12,10 @@
     inputs@{ caisson, acme, ... }:
     let
       lib = caisson.lib.caisson.mkLib {
-        inherit (caisson.lib.caisson.pins.flake inputs) dependencies root;
+        inherit (caisson.lib.caisson.pins.flake inputs)
+          dependencies
+          root
+          ;
         name = "homelab";
         systems = [ "x86_64-linux" ];
 
@@ -26,7 +29,11 @@
         };
         # `pkgSets` declares a package config for each configuration
         # registered in configs/nixpkgs, here `default`.
-        inherit (caisson.lib.caisson.conventions ./.) configs pkgOverlays pkgSets;
+        inherit (caisson.lib.caisson.conventions ./.)
+          configs
+          pkgOverlays
+          pkgSets
+          ;
       };
     in
     lib.caisson.flake-parts.mkTopConfiguration { };

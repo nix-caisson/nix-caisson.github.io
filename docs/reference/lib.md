@@ -1178,9 +1178,16 @@ This section also lists the flake modules that caisson registers.
 
 ```nix
 lib = caisson.lib.caisson.mkLib {
-  inherit (caisson.lib.caisson.pins.flake inputs) dependencies root;
+  inherit (caisson.lib.caisson.pins.flake inputs)
+    dependencies
+    root
+    ;
   projects = { inherit caisson; };
-  inherit (caisson.lib.caisson.conventions ./.) modules configs libOverlays;
+  inherit (caisson.lib.caisson.conventions ./.)
+    modules
+    configs
+    libOverlays
+    ;
 };
 ```
 
@@ -1290,7 +1297,10 @@ for a dirty working tree.
 
 ```nix
 # flake.nix outputs
-inherit (caisson.lib.caisson.pins.flake inputs) dependencies root;
+inherit (caisson.lib.caisson.pins.flake inputs)
+  dependencies
+  root
+  ;
 
 # test-only pins beside the pins of the flake
 inherit (lib.caisson.pins.flake-compat ./tests/dependencies) dependencies;
@@ -1331,10 +1341,18 @@ the ones it uses; in a flake:
 
 ```nix
 lib = caisson.lib.caisson.mkLib {
-  inherit (caisson.lib.caisson.pins.flake inputs) dependencies root;
+  inherit (caisson.lib.caisson.pins.flake inputs)
+    dependencies
+    root
+    ;
   name = "my-flake";
   projects = { inherit caisson; };
-  inherit (caisson.lib.caisson.conventions ./.) modules configs libOverlays pkgSets;
+  inherit (caisson.lib.caisson.conventions ./.)
+    modules
+    configs
+    libOverlays
+    pkgSets
+    ;
 };
 ```
 
@@ -1356,7 +1374,11 @@ let
 in
 caisson.lib.caisson.mkLib {
   # …
-  inherit (conventions) modules configs pkgSets;
+  inherit (conventions)
+    modules
+    configs
+    pkgSets
+    ;
   libOverlays = lib: conventions.libOverlays lib // {
     extra = lib.caisson.mkLibOverlay ./some/path;
   };

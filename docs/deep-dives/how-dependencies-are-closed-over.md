@@ -26,7 +26,10 @@ The flake defines the closure by calling `mkLib`:
 
 ```nix
 lib = caisson.lib.caisson.mkLib {
-  inherit (caisson.lib.caisson.pins.flake inputs) dependencies root;
+  inherit (caisson.lib.caisson.pins.flake inputs)
+    dependencies
+    root
+    ;
   libOverlays = lib: { ... };
   modules = lib: { ... };
 };

@@ -136,7 +136,7 @@ dependency. The flake of [Hardware and disks](hardware-and-disks.md)
 does that for disko:
 
 ```nix
-{{#include ../../examples/hardware-disks/flake.nix:24:28}}
+{{#include ../../examples/hardware-disks/flake.nix:27:31}}
 ```
 
 `topside dependencies` prints the updater of each dependency:

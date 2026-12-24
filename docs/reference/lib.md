@@ -3859,8 +3859,8 @@ with `manifest`, `packages`, and `caisson.activationPackage`.
 against the configurations above, then runs `activate` of the output
 `activationPackage`. That runs `hjem standalone switch --config` with
 `manifest` and `packages`. When a configuration above the hjem
-configuration has an activation, it then activates the profiles nested
-in the hjem configuration. Otherwise the hjem module
+configuration has an activation, `activate` of `activationPackage`
+then activates the profiles nested in the hjem configuration. Otherwise the hjem module
 `profile-activation` adds units to the files of the hjem
 configuration, and those units activate the profiles. Run directly,
 `hjem standalone switch --flake` does not check for drift.

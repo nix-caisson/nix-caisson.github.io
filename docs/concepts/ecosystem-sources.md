@@ -5,7 +5,7 @@ it integrates. Your project pins them, and you tell caisson which pin
 each integration uses. The NixOS integration, for example, evaluates
 `nixos/lib/eval-config.nix` from the nixpkgs that your flake pins. A
 caisson revision therefore works with any nixpkgs, home-manager, or
-colmena revision with a compatible evaluation contract, and two
+colmena revision with a compatible evaluation contract, and
 projects that use the same caisson revision can pin different
 revisions of nixpkgs.
 
@@ -22,7 +22,7 @@ it takes:
 - `caisson.nixos` takes the NixOS module collection under the `nixos`
   key (it evaluates `nixos/lib/eval-config.nix` from it);
   `caisson.nixos-minimal` takes the same key and evaluates
-  `nixos/lib`'s `evalModules` from it; `caisson.nixos-test` takes the
+  `evalModules` of `nixos/lib` from it; `caisson.nixos-test` takes the
   same key and evaluates the test modules of the NixOS test framework
   with `evalTest` from `nixos/lib`.
 - `caisson.nixpkgs` takes a nixpkgs source tree under the `nixpkgs`
@@ -60,8 +60,8 @@ it takes:
   `caisson.nixvim` takes the nixvim flake or source tree and imports
   nixvim's library overlay from its `lib/overlay.nix` and its modules
   from `modules/top-level`. Neither evaluates the flake, so the nixpkgs
-  and the other inputs that flake pins are not part of the
-  configuration's closure.
+  and the other inputs that flake pins are not part of the closure
+  of the configuration.
 - `caisson.system-manager` takes the system-manager flake (it calls
   `lib.makeSystemConfig` on it) and the `nixos` key, for the NixOS
   module collection it mixes into the evaluation.
@@ -74,7 +74,7 @@ it takes:
 ## The library, the package set, and NixOS from a nixpkgs checkout
 
 caisson reads the library, the package set, and the NixOS modules of
-nixpkgs from separate keys. A key never falls back to another key:
+nixpkgs from separate keys. A key does not fall back to another key:
 
 - `nixpkgs-lib`: the library (`lib/`: the module system
   `lib.evalModules`, `lib.types`, `lib.mkOption`, and the rest), which
@@ -84,13 +84,13 @@ nixpkgs from separate keys. A key never falls back to another key:
 - `nixos`: the NixOS module collection (`nixos/modules`,
   `nixos/lib/eval-config.nix`). NixOS configurations read it, and
   system-manager reads its NixOS modules from it. The key names the
-  module collection. The Linux distribution is one use of that
+  module collection. The Linux distribution is a use of that
   collection.
 
 A key that a flake does not declare resolves to the source pinned
 under exactly that name in `dependencies`. A flake that takes the
 library and NixOS from the same checkout names that checkout under
-both keys. A flake that uses caisson uses `nixpkgs-lib`. A flake with
+the `nixpkgs-lib` and `nixos` keys. A flake that uses caisson uses `nixpkgs-lib`. A flake with
 package sets also uses `nixpkgs`. A flake with NixOS or system-manager
 configurations also uses `nixos`. The keys may name different sources
 on purpose: the nixpkgs.lib mirror can supply the library, and a
@@ -129,7 +129,7 @@ A flake that lists a project reads the outputs of that project, and
 reading them builds the lib of the project. Building that lib fetches
 the library source the project pins. The nixpkgs.lib mirror is about 1.4 MB in the
 store, and a nixpkgs checkout is about 210 MB. A flake that lists
-several projects fetches the library source of each project, once for
+projects fetches the library source of each project, once for
 each distinct revision.
 
 The nixpkgs.lib mirror follows the `master` branch of nixpkgs and is updated about
@@ -142,17 +142,17 @@ the difference does not affect them. A project that also builds packages or conf
 them on general utilities and a module system of the revision of the
 nixpkgs.lib mirror.
 
-The library of nixpkgs holds two kinds of library. The general utilities
+In the library of nixpkgs, the general utilities
 (`strings`, `lists`, `attrsets`, and the rest) and the module system
 (`modules`, `options`, `types`) are used by each evaluation, and a flake
 supplies them from its `nixpkgs-lib` key. The package-set libraries
 describe and build packages:
 
 - `systems` and `platforms`, the platform model;
-- `meta`, `licenses`, `sourceTypes`, `maintainers` and `teams`, the
+- `meta`, `licenses`, `sourceTypes`, `maintainers`, and `teams`, the
   package metadata;
 - `customisation`, which holds `callPackageWith` and `makeOverridable`;
-- `derivations`, `fetchers` and `versions`.
+- `derivations`, `fetchers`, and `versions`.
 
 Inside a package set, the nixpkgs integration takes the package-set
 libraries from the source of that package set, together with the
@@ -171,8 +171,8 @@ module collection on the module system of the nixpkgs.lib mirror.
 
 ## Which integration uses which ecosystem
 
-Several integrations can evaluate the same ecosystem, each with a
-different evaluator over the same source. The ecosystem name is the
+Integrations can share an ecosystem, each with a different evaluator
+over the same source. The ecosystem name is the
 key that the integration resolves its source by, in the places listed
 in the next section.
 

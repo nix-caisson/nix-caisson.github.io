@@ -1,16 +1,16 @@
 # Library Overlays
 
-## The Problem People Actually Had
+## The Problem
 
-Nix overlays have a reputation problem. Package overlays in nixpkgs caused real pain (attribute collisions, silent shadowing, unpredictable evaluation order), and the community learned to be cautious. That caution has grown into a broader skepticism that prevented the community from really embracing library overlays, out of fear that a worse version of the same problems might occur.
+Nix overlays have a reputation problem. Package overlays in nixpkgs caused attribute collisions, silent shadowing, and unpredictable evaluation order, and the community learned to be cautious. That caution turned into a skepticism of library overlays, out of fear that a worse version of the same problems might occur.
 
-The skepticism is understandable but misdirected. The problems were never inherent to overlays as a mechanism. They came from how overlays were used: global modifications to shared namespaces, no convention for scoping additions, no way to declare dependencies between overlays, and no isolation between unrelated consumers. Fix those problems and overlays become a safe, composable extension mechanism.
+The problems were not inherent to overlays as a mechanism. They came from how overlays were used: global modifications to shared namespaces, no convention for scoping additions, no way to declare dependencies between overlays, and no isolation between unrelated consumers. With those problems fixed, overlays extend an attribute set safely and compose.
 
-caisson fixes those problems for library overlays. The result is something the Nix ecosystem has been missing: composed, layered `lib` extensions that multiple flakes can contribute to without stepping on each other.
+caisson fixes those problems for library overlays. Flakes can then add functions to a composed `lib` in layers without colliding.
 
 ## What Makes Overlays Safe
 
-The following properties, applied together, address the collision and ordering risks that gave overlays a bad name:
+Applied together, namespacing, merging with `prev`, closed-over dependencies, and declared dependencies address the collision and ordering risks of overlays.
 
 ### Namespacing
 
@@ -24,15 +24,15 @@ overlay = final: prev: {
 };
 ```
 
-Two independent projects collide only when their names do: `lib.projectA.helper` and `lib.projectB.helper` exist side by side. A project declares its name as the `name` argument of `mkLib`, and its library overlays add functions under `lib.<name>`. Choose a distinctive name for a flake. Generic names like `utils` or `helpers` invite collisions, and project-specific names like `caisson` or `acme-infra` make them rare. caisson does not enforce the convention: if two upstream flakes choose the same `name`, the functions of both are merged into the same attribute set.
+Two independent projects collide only when their names do: `lib.projectA.helper` and `lib.projectB.helper` exist side by side. A project declares its name as the `name` argument of `mkLib`, and its library overlays add functions under `lib.<name>`. Choose a distinctive name for a flake. Generic names like `utils` or `helpers` invite collisions, and project-specific names like `caisson` or `acme-infra` make them rare. caisson does not enforce the convention: if upstream flakes choose the same `name`, their functions are merged into the same attribute set.
 
 ### prev-Based Merging
 
-With the `(prev.myProject or {}) // { ... }` pattern, several overlays can add functions to `lib.myProject`, such as a base overlay and an extension overlay of the same project. The functions of each overlay are merged with those of the overlays before it, and none replaces another. This is the standard contract of Nix overlays.
+With the `(prev.myProject or {}) // { ... }` pattern, overlays can add functions to `lib.myProject`, such as a base overlay and an extension overlay of the same project. The functions of each overlay are merged with those of the overlays before it, and none replaces another. This is the standard contract of Nix overlays.
 
 ### Dependency Closure
 
-`mkLibOverlay` passes the dependencies of the registering flake to the overlay when it registers the overlay, through the closure. Each overlay reads the pinned sources it was written against, whichever flake composes the final `lib`. Overlays from different upstream flakes each read the dependencies of their flake, even when they are composed into the same `lib`.
+`mkLibOverlay` passes the dependencies of the registering flake to the overlay when it registers the overlay, through an argument set called the closure. Each overlay reads the pinned sources it was written against, whichever flake composes the final `lib`. Overlays from different upstream flakes each read the dependencies of their flake, even when they are composed into the same `lib`.
 
 See [Closed-over Dependencies](./closed-over-dependencies.md) for the full mechanism.
 
@@ -60,7 +60,7 @@ An imported overlay can declare further imports, and `mkLib` applies the whole d
 
 ## Package Overlays and Library Overlays
 
-Namespacing, the closure, and declared dependencies apply to package overlays as well as library overlays. Both are `final: prev:` functions that extend an attribute set.
+Namespacing, the closure, and declared dependencies apply to package overlays as well as library overlays. Each is a `final: prev:` function that extends an attribute set.
 
 For package overlays, the `pkgOverlays` registry of `mkLib` declares the imports of each entry, and a package config selects entries from the registry. See the [library reference](../reference/lib.md) for `pkgOverlays` and `mkPkgOverlay`.
 
@@ -76,7 +76,7 @@ For most flakes the overhead is small. It is larger when a flake composes many u
 
 ### A Simple Library Overlay
 
-The most common case: adding namespaced functions to `lib`.
+The most common overlay adds namespaced functions to `lib`.
 
 ```nix
 # lib-overlays/default/default.nix

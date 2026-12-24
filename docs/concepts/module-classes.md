@@ -136,7 +136,7 @@ The [library reference](../reference/lib.md) describes each integration.
 
 ## Consuming Exported Modules
 
-A downstream flake can import modules published under any class via the upstream flake's `modules` output:
+A downstream flake can import modules published under any class via the `modules` output of the upstream flake:
 
 ```nix
 # In a downstream NixOS configuration:

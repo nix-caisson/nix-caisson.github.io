@@ -2,9 +2,6 @@
 
 A file registered through caisson is a function whose first argument
 set is the closure: `{ closure-lib, mkModule, ... }:` for a module.
-This page traces where the closure comes from, when caisson applies
-it, what it contains for each kind of registration, and what a
-registered file sees when another flake evaluates it.
 
 ## The convention
 
@@ -116,8 +113,8 @@ already applied their closures.
 
 ## The registering flake and the evaluating flake
 
-A registered module has access to values from two flakes, and they
-look alike:
+A registered module has access to values from the flake that
+registered it and from the flake being evaluated, and they look alike:
 
 | Value | Which flake |
 |---|---|
@@ -169,8 +166,8 @@ error messages would not point at the file.
 
 ## Seeing it in the example
 
-`examples/literate-flake/` is a working flake that uses each part of
-this page. Its `flake.nix` passes the dependencies to `mkLib`, and a
+`examples/literate-flake/` is a working flake that uses this
+convention. Its `flake.nix` passes the dependencies to `mkLib`, and a
 comment there explains how a file reads them as
 `closure-lib.caisson.dependencies`. Its modules take the closure and
 the module arguments. Step 5 of [Getting started](../getting-started.md)

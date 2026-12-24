@@ -2,10 +2,7 @@
 
 The `lib` of a caisson flake is the result of a call to
 `lib.caisson.mkLib`, which composes the library with the functions of
-caisson-core. This page traces what happens between that call and the
-finished attribute set: what goes in, the order in which overlays
-apply, the rules that decide conflicts, and how to call
-`caisson-core.compose` without `mkLib`.
+caisson-core.
 
 ## What goes in
 
@@ -42,7 +39,7 @@ arguments:
 
 The registry also holds the entries `caisson-core` and `nixpkgs-lib`,
 which caisson publishes, beside the registered integrations and
-tooling. A registration under one of those names replaces the entry
+tooling. A registration under either name replaces the entry
 for each overlay that imports it. So a polyfill over the nixpkgs
 library, or a replacement of caisson-core, is an ordinary
 registration.
@@ -115,12 +112,12 @@ function runs, whatever the order of registration.
 Each registered overlay has a key, its name in the registry, and a
 key is applied once. It takes the position where the key first
 occurs, and the value of its last occurrence, so a registration under
-the same key replaces the entry. An overlay that two registrations
-import is therefore applied once. An overlay built in place in
+the same key replaces the entry. An overlay that more than one
+registration imports is therefore applied once. An overlay built in place in
 `imports` gets a key made from its importer and its position, so it is
 applied once for each overlay that imports it. An overlay with no key
-that is selected directly is applied each time it is listed. Two
-entries built from different files under the same key are refused.
+that is selected directly is applied each time it is listed.
+Entries built from different files under the same key are refused.
 
 ## Applying the overlays
 

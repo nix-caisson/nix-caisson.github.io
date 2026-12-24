@@ -61,30 +61,46 @@ Terms used below:
 
 ```
 mkLib :
-  { dependencies      : attrs                              # the tree's pinned trees, as a pin reader returns them
-  , root              ? null : root                        # the tree's identity; null for a composition that is not a caisson top
-  , name              ? null : str                         # the project's name, also the namespace it contributes
+    # the tree's pinned trees, as a pin reader returns them
+  { dependencies      : attrs
+    # the tree's identity; null for a composition that is not a caisson top
+  , root              ? null : root
+    # the project's name, also the namespace it contributes
+  , name              ? null : str
+    # class -> name -> module
   , modules           ? (lib: { })
-                      : lib -> attrsOf (attrsOf module)    # class -> name -> module
+                      : lib -> attrsOf (attrsOf module)
+    # class -> name -> configuration
   , configs           ? (lib: { })
-                      : lib -> attrsOf (attrsOf module)    # class -> name -> configuration
+                      : lib -> attrsOf (attrsOf module)
+    # given the core lib
   , libOverlays       ? (lib: { })
-                      : lib -> attrsOf libOverlay          # given the core lib
+                      : lib -> attrsOf libOverlay
+    # given the core lib
   , libOverlayImports ? (lib: <every project and local registration>)
-                      : lib -> listOf libOverlay           # given the core lib
+                      : lib -> listOf libOverlay
+    # given the core lib
   , extraLibOverlayImports ? (lib: [ ])
-                      : lib -> listOf libOverlay           # given the core lib
+                      : lib -> listOf libOverlay
+    # given the bootstrap lib
   , pkgOverlays       ? (lib: { })
-                      : lib -> attrsOf pkgOverlay          # given the bootstrap lib
+                      : lib -> attrsOf pkgOverlay
+    # package configs by name, given the registered lib
   , pkgSets           ? (lib: { })
-                      : lib -> attrsOf configuration       # package configs by name, given the registered lib
+                      : lib -> attrsOf configuration
+    # the tree's default source per ecosystem key, as a function of
+    # dependencies
   , defaultEcosystemSrc ? (dependencies: { })
-                      : dependencies -> attrs              # the tree's default source per ecosystem key, as a function of dependencies
+                      : dependencies -> attrs
+    # the default updater of each dependency, by dependency name
   , upgrades          ? { }
-                      : attrsOf { updater : str; args ? attrsOf (str | number | bool); }
-                                                           # the default updater of each dependency, by dependency name
-  , systems           ? null : listOf str                  # the platforms the tree builds on
-  , projects          ? { } : attrs                        # consumed upstream contributions, by project name
+                      : attrsOf
+                          { updater : str;
+                            args ? attrsOf (str | number | bool); }
+    # the platforms the tree builds on
+  , systems           ? null : listOf str
+    # consumed upstream contributions, by project name
+  , projects          ? { } : attrs
   } -> lib
 ```
 
@@ -273,9 +289,12 @@ unexpected argument is an error of Nix at the call site, which names
 ### `mkModules`, `mkLibOverlays`, `mkPkgOverlays`
 
 ```
-mkModules     : path -> attrsOf (attrsOf module)   # <dir>/<class>/<name>/default.nix
-mkLibOverlays : path -> attrsOf libOverlay         # <dir>/<name>/default.nix
-mkPkgOverlays : path -> attrsOf pkgOverlay         # <dir>/<name>/default.nix
+# <dir>/<class>/<name>/default.nix
+mkModules     : path -> attrsOf (attrsOf module)
+# <dir>/<name>/default.nix
+mkLibOverlays : path -> attrsOf libOverlay
+# <dir>/<name>/default.nix
+mkPkgOverlays : path -> attrsOf pkgOverlay
 ```
 
 The directory readers. A reader belongs to the lib it is read from:
@@ -319,7 +338,8 @@ same functions and `pkgSets` beside them.
 
 ```
 mkPkgOverlay   : freeformOverlay -> pkgOverlay
-pkgOverlay     : { key; imports : listOf pkgOverlay; overlay : final -> prev -> attrs; origin; project; }
+pkgOverlay     : { key; imports : listOf pkgOverlay;
+                   overlay : final -> prev -> attrs; origin; project; }
 pkgOverlaysFor : listOf pkgOverlay -> listOf (final -> prev -> attrs)
 ```
 
@@ -337,7 +357,9 @@ same project from the registry of that project,
 { closure-lib, ... }:
 {
   imports = [ closure-lib.caisson-core.libManifest.pkgOverlays.extra ];
-  overlay = final: prev: { my-project = prev.callPackage ./my-package.nix { }; };
+  overlay = final: prev: {
+    my-project = prev.callPackage ./my-package.nix { };
+  };
 }
 ```
 
@@ -374,9 +396,9 @@ mkLibOverlay : freeformOverlay -> libOverlay
 
 freeformOverlay = path | (closure -> { imports ? listOf libOverlay
                                      ; overlay : overlayFn })
-closure = { closure-lib        : lib      # the defining composition's lib, lazily bound
-          ; mkLibOverlay       : freeformOverlay -> libOverlay
-          ; mkModule           : string -> freeformModule -> module
+closure = { closure-lib  : lib # the defining composition's lib, lazily bound
+          ; mkLibOverlay : freeformOverlay -> libOverlay
+          ; mkModule     : string -> freeformModule -> module
           }
 ```
 
@@ -409,8 +431,8 @@ are added to it.
 mkModule : string -> freeformModule -> module
 
 freeformModule = path | (closure -> module)
-closure = { closure-lib           : lib      # the defining flake's composed lib
-          ; mkModule              : freeformModule -> module   # bound to the class
+closure = { closure-lib : lib  # the defining flake's composed lib
+          ; mkModule    : freeformModule -> module  # bound to the class
           }
 ```
 
@@ -467,7 +489,8 @@ manifest : { _type : "caisson-manifest"; type : "lib";
              configs : attrsOf (attrsOf module);
              libOverlays : attrsOf libOverlay;
              pkgOverlays : attrsOf pkgOverlay;
-             defaultEcosystemSrc : dependencies -> attrs; systems : nullOr (listOf str);
+             defaultEcosystemSrc : dependencies -> attrs;
+             systems : nullOr (listOf str);
              projects : attrs;
              childless : bool; inputs : list; parent : nullOr manifest;
              ancestors : listOf manifest; nearest : attrsOf manifest;
@@ -538,7 +561,11 @@ dependencies.colmena.upgrade = {
   args = { pattern = "^v[0-9.]+$"; };
   position = { file = "flake.nix"; line = 42; };
 };
-dependencies.nixpkgs.upgrade = { updater = "native"; args = { }; position = null; };
+dependencies.nixpkgs.upgrade = {
+  updater = "native";
+  args = { };
+  position = null;
+};
 ```
 
 `args` is `{ }` where the entry leaves it out. `position` is the file
@@ -579,12 +606,13 @@ A layer event carries `prev` and `result` as the stage that recorded
 it composed them.
 
 ```
-event : { manifest : listOf { type : str; name : str; };   # [ ] for the root lib and the caisson top
-          type : str;                                        # "lib", or the integration
+event : { # [ ] for the root lib and the caisson top
+          manifest : listOf { type : str; name : str; };
+          type : str;                              # "lib", or the integration
           operation : "registry" | "layer" | "declaration";
-          key : str; index : int;                            # index within its operation
+          key : str; index : int;                  # index within its operation
           origin : { project : nullOr str; file : nullOr str; };
-          prev ? attrs; result ? attrs; }                    # layer events only, lazy
+          prev ? attrs; result ? attrs; }          # layer events only, lazy
 ```
 
 `origin.project` is the project that registered the entry: the `name`
@@ -674,7 +702,8 @@ configurations it applies to is a Nix infinite recursion.
 
 ```
 definers : manifest -> listOf str
-         -> listOf { key; index; origin; value; position : nullOr { file; line; column; }; }
+         -> listOf { key; index; origin; value;
+                     position : nullOr { file; line; column; }; }
 ```
 
 Returns the layers that define an attribute path of the lib, in the
@@ -693,7 +722,18 @@ passed on when its value is equal.
 
 ```nix
 definers lib.caisson-core.libManifest [ "my-project" "greet" ]
-# [ { key = "default"; value = <function>; position = { file = ".../lib-overlays/default/default.nix"; line = 6; ... }; ... } ]
+# [
+#   {
+#     key = "default";
+#     value = <function>;
+#     position = {
+#       file = ".../lib-overlays/default/default.nix";
+#       line = 6;
+#       ...
+#     };
+#   }
+#   ...
+# ]
 ```
 
 ### `manifestOf`
@@ -819,11 +859,12 @@ configuration as an entry instead
 
 ```
 lib.caisson-core.mkConfiguration :
-  { type     : str                                 # the name of the integration
+  { type     : str                        # the name of the integration
   , evaluate : { lib, manifest } ->
                { value; outputs ? { }; children ? { }; forChildren ? { };
-                 argsNeeded ? { }; discoverArgs ? { system } -> nullOr derivation; }
-  , record   ? { }                                 # plain data added to the manifest
+                 argsNeeded ? { };
+                 discoverArgs ? { system } -> nullOr derivation; }
+  , record   ? { }                        # plain data added to the manifest
   } -> configuration
 ```
 
@@ -967,9 +1008,21 @@ does the same within each branch.
 
 ```nix
 elide [
-  [ { type = "structural"; name = "a"; } { type = "system"; name = "x86_64-linux";  } { type = "nixos"; name = "host-1"; } ]
-  [ { type = "structural"; name = "b"; } { type = "system"; name = "aarch64-linux"; } { type = "nixos"; name = "host-1"; } ]
-  [ { type = "structural"; name = "a"; } { type = "system"; name = "x86_64-linux";  } { type = "nixos"; name = "host-2"; } ]
+  [
+    { type = "structural"; name = "a"; }
+    { type = "system"; name = "x86_64-linux"; }
+    { type = "nixos"; name = "host-1"; }
+  ]
+  [
+    { type = "structural"; name = "b"; }
+    { type = "system"; name = "aarch64-linux"; }
+    { type = "nixos"; name = "host-1"; }
+  ]
+  [
+    { type = "structural"; name = "a"; }
+    { type = "system"; name = "x86_64-linux"; }
+    { type = "nixos"; name = "host-2"; }
+  ]
 ]
 # [ [ "a" "host-1" ] [ "b" "host-1" ] [ "host-2" ] ]
 ```
@@ -1001,8 +1054,10 @@ lib.caisson-core.mkDeferredConfiguration :
     configuration : { name, parent, args } -> manifest; }
   -> deferredConfiguration
 lib.caisson-core.deferChild :
-  { name : str; parent : manifest; what ? str; } -> deferredConfiguration -> entry
-lib.caisson-core.mkArg : { cacheable ? bool; type ? str; description ? str; } -> arg
+  { name : str; parent : manifest; what ? str; }
+  -> deferredConfiguration -> entry
+lib.caisson-core.mkArg :
+  { cacheable ? bool; type ? str; description ? str; } -> arg
 lib.caisson-core.isDeferred : value -> bool
 lib.caisson-core.isDeferredConfiguration : value -> bool
 lib.caisson-core.isArg : value -> bool
@@ -1517,7 +1572,8 @@ test flake, the function fetches 24 sources where the unit tests read
 evaluate as flakes, and list the other inputs directly:
 
 ```nix
-nix-unit.inputs = inputs // lib.caisson.realizeInputs { inherit (inputs) caisson; };
+nix-unit.inputs =
+  inputs // lib.caisson.realizeInputs { inherit (inputs) caisson; };
 ```
 
 An input that the test flake declares with `flake = false` has no
@@ -2308,7 +2364,8 @@ composition supplies the value of an omitted argument.
 #### `selectedEcosystemSrc`
 
 ```
-lib.caisson.integrations.selectedEcosystemSrc : context -> manifest -> explicit -> src | null
+lib.caisson.integrations.selectedEcosystemSrc :
+  context -> manifest -> explicit -> src | null
 ```
 
 `selectedEcosystemSrc` applies the `ecosystemSrc` argument of a
@@ -2321,7 +2378,8 @@ refusal.
 #### `resolveEcosystemSrc`
 
 ```
-resolveEcosystemSrc : { name, context } -> { explicit ? null, manifest ? libManifest } -> src
+resolveEcosystemSrc :
+  { name, context } -> { explicit ? null, manifest ? libManifest } -> src
 ```
 
 `resolveEcosystemSrc` finds the source of an ecosystem in the order
@@ -2400,16 +2458,22 @@ defines.
 
 ```
 frameworkModules      : str -> attrsOf module -> listOf module
-mkModuleConfiguration : { type : str; perSystem ? false; defaultPkgs ? null; exportsTo ? null; selection ? null; evaluate : { lib, manifest } -> evaluated; } -> configuration
-evaluated = { value; outputs ? { }; config ? value.config; modules ? listOf (module | unit);
+mkModuleConfiguration :
+  { type : str; perSystem ? false; defaultPkgs ? null; exportsTo ? null;
+    selection ? null; evaluate : { lib, manifest } -> evaluated; }
+  -> configuration
+evaluated = { value; outputs ? { }; config ? value.config;
+              modules ? listOf (module | unit);
               children ? attrsOf (attrsOf manifest); argsNeeded ? attrs;
               discoverArgs ? { system } -> nullOr derivation; }
 ecosystemUnit : { key : str; project : str; file : nullOr str; } -> unit
-inEcosystem   : { name : str; src : path; } -> listOf module -> listOf (module | unit)
+inEcosystem   : { name : str; src : path; }
+              -> listOf module -> listOf (module | unit)
 exportsTo = export | listOf export
 export    = { attrset : str; value : manifest -> value; single ? false : bool;
               bySystem ? false : bool; only ? : manifest -> bool;
-              name ? : { name, manifest } -> { value : str; description ? : str; }; }
+              name ? : { name, manifest }
+                     -> { value : str; description ? : str; }; }
 ```
 
 `mkModuleConfiguration` builds a configuration that caisson evaluates
@@ -2556,7 +2620,8 @@ takes them.
 selectionAccountOf : { class : str; args } -> { lib, manifest } -> account
 account = { act : "default" | "appended" | "reset";
             position : nullOr { file; line; };
-            default : listOf { key : nullOr str; level : nullOr namePath; file : nullOr str; };
+            default : listOf { key : nullOr str; level : nullOr namePath;
+                               file : nullOr str; };
             selected : listOf (nullOr str); }
 ```
 
@@ -2586,10 +2651,16 @@ nested in the NixOS configuration `laptop` records:
   default = [
     { key = "modules.homeManager.caisson/default"; level = null; file = null; }
     { key = "modules.homeManager.nixos-parent";
-      level = [ { type = "system"; name = "x86_64-linux"; } { type = "nixos"; name = "laptop"; } ];
+      level = [
+        { type = "system"; name = "x86_64-linux"; }
+        { type = "nixos"; name = "laptop"; }
+      ];
       file = "modules/nixos/default/caisson"; }
   ];
-  selected = [ "modules.homeManager.caisson/default" "modules.homeManager.nixos-parent" ];
+  selected = [
+    "modules.homeManager.caisson/default"
+    "modules.homeManager.nixos-parent"
+  ];
 }
 ```
 
@@ -2603,7 +2674,8 @@ its source.
 #### `ecosystemAccountOf`
 
 ```
-ecosystemAccountOf : { name : str; context : str; } -> { explicit ? null; manifest ? libManifest; } -> account
+ecosystemAccountOf : { name : str; context : str; }
+                   -> { explicit ? null; manifest ? libManifest; } -> account
 account = { from : "ecosystemSrc" | "defaultEcosystemSrc" | "dependencies";
             source : nullOr str; }
 ```
@@ -2702,9 +2774,9 @@ and ``what = "the NixOS configuration `builder-arm` for aarch64-linux"``,
 the message reads:
 
 ```
-lib.caisson.nixos.mkConfiguration: the package config `cuda` builds no set for aarch64-linux,
-which the NixOS configuration `builder-arm` for aarch64-linux needs. Add the system to
-`caisson.nixpkgs.systems` in the config's module.
+lib.caisson.nixos.mkConfiguration: the package config `cuda` builds no set for
+aarch64-linux, which the NixOS configuration `builder-arm` for aarch64-linux
+needs. Add the system to `caisson.nixpkgs.systems` in the config's module.
 ```
 
 The nixos, nixos-minimal, home-manager, home-manager-minimal,
@@ -2716,7 +2788,8 @@ for its nested configurations.
 #### `pkgSetAccountOf`
 
 ```
-pkgSetAccountOf : { own : bool; perSystem : bool; } -> manifest -> attrsOf pkgs -> account
+pkgSetAccountOf : { own : bool; perSystem : bool; }
+                -> manifest -> attrsOf pkgs -> account
 account = { name : nullOr str; level : nullOr namePath; }
 ```
 
@@ -2754,7 +2827,8 @@ configuration `group` that selects `pkgSets: pkgSets.other` records:
 #### `namespacesOf`
 
 ```
-namespacesOf : lib -> { caisson : attrsOf (nullOr (listOf str)); caisson-core : listOf str; }
+namespacesOf : lib -> { caisson : attrsOf (nullOr (listOf str));
+                        caisson-core : listOf str; }
 ```
 
 The attribute names under `lib.caisson` and `lib.caisson-core` of a
@@ -2774,7 +2848,8 @@ the nixos integration.
 entriesOf   : attrsOf level -> attrsOf (attrsOf finalized) -> listOf entry
 publish     : listOf entry -> attrsOf (attrsOf value)
 recordOf    : listOf entry -> attrsOf (attrsOf recordEntry)
-entry       = { path; namePath; notes; code; manifest; attrset; value; description ?; }
+entry       = { path; namePath; notes; code; manifest; attrset; value;
+                description ?; }
 level       = { notes : listOf str; code : listOf position; }
 recordEntry = { from.namePath; notes; code; }
 position    = { file; line : int | null; }
@@ -2853,9 +2928,12 @@ is the value, and more than one give the values by system.
 mkIntegration :
   { name       : string            # the namespace, lib.caisson.<name>
   , class      : string            # the module class this integration owns
-  , mkConfiguration                  : pattern -> result  # the entry point, a pattern function
-  , mkConfigurationWithEcosystemArgs : pattern -> result  # the same pattern plus ecosystemArgs
-  , top        ? null : manifest -> value  # what a configuration with no parent returns
+    # the entry point, a pattern function
+  , mkConfiguration                  : pattern -> result
+    # the same pattern plus ecosystemArgs
+  , mkConfigurationWithEcosystemArgs : pattern -> result
+    # what a configuration with no parent returns
+  , top        ? null : manifest -> value
   , extra      ? { } : attrs       # further members of the namespace
   } -> { namespace : attrs }
 ```
@@ -2935,7 +3013,8 @@ overlay = final: prev:
 
 ```
 mkAltIntegration :
-  { over     : attrs               # the integration that owns the class, e.g. final.caisson.nixos
+    # the integration that owns the class, e.g. final.caisson.nixos
+  { over     : attrs
   , mkConfiguration                  : pattern -> result
   , mkConfigurationWithEcosystemArgs : pattern -> result
   , top      ? null : manifest -> value  # as for mkIntegration
@@ -3176,12 +3255,15 @@ structural configuration has these uses:
 
 ```
 mkConfiguration :
+    # structural class
   { configModule  ? (the configuration registered under the name)
-                  : module                                  # structural class
+                  : module
+    # selection from the structural class registry
   , moduleImports ? (every entry named default)
-                  : attrsOf module -> listOf module          # selection from the structural class registry
+                  : attrsOf module -> listOf module
   , specialArgs   ? { }
-  , pkgSets       ? null : attrs                            # the pkgSets special argument
+    # the pkgSets special argument
+  , pkgSets       ? null : attrs
   } -> configuration
 ```
 
@@ -3236,13 +3318,18 @@ The integration wraps no ecosystem, so the signature has no
 
 ```
 mkConfiguration :
+    # flake class
   { configModule  ? (the configuration registered under the name)
-                  : module                                  # flake class
-  , pkgSets       ? null                                    # the `pkgSets` special argument
-  , ecosystemSrc  ? null : dependencies -> source           # the flake-parts source
+                  : module
+    # the `pkgSets` special argument
+  , pkgSets       ? null
+    # the flake-parts source
+  , ecosystemSrc  ? null : dependencies -> source
+    # selection from the flake class registry
   , moduleImports ? (every entry named default)
-                  : attrsOf module -> listOf module          # selection from the flake class registry
-  , specialArgs   ? { }                                     # beside `lib`, the composed library
+                  : attrsOf module -> listOf module
+    # beside `lib`, the composed library
+  , specialArgs   ? { }
   } -> configuration
 ```
 
@@ -3300,11 +3387,14 @@ mkConfiguration :
 
 ```
 mkConfiguration :
+    # nixos class
   { configModule  ? (the configuration registered under the name)
-                  : module                                  # nixos class
-  , ecosystemSrc  ? null : dependencies -> source           # the source under the `nixos` key
+                  : module
+    # the source under the `nixos` key
+  , ecosystemSrc  ? null : dependencies -> source
+    # selection from the nixos class registry
   , moduleImports ? (every entry named default)
-                  : attrsOf module -> listOf module          # selection from the nixos class registry
+                  : attrsOf module -> listOf module
   , specialArgs   ? { }
   } -> configuration
 ```
@@ -3731,9 +3821,11 @@ registered under `modules/nixpkgsConfig/<name>`.
 
 ```
 lib.caisson.nixpkgs.mkConfiguration :
-  { configModule  ? null : module      # the config's module
+    # the config's module
+  { configModule  ? null : module
   , moduleImports ? null : registry -> listOf module
-  , ecosystemSrc  ? null : dependencies -> path  # the nixpkgs source tree for this config
+    # the nixpkgs source tree for this config
+  , ecosystemSrc  ? null : dependencies -> path
   } -> configuration
 ```
 
@@ -3844,11 +3936,13 @@ config, so nothing else is added to it.
 ```
 <package config manifest>.traced.children.nixpkgs.<system>.value : pkgs
 lib.caisson.nixpkgs.traceChainOf : drv -> nullOr (listOf step)
-step = { step : "callPackage" | "override" | "overrideAttrs" | "overrideDerivation";
+step = { step : "callPackage" | "override" | "overrideAttrs"
+              | "overrideDerivation";
          drvPath : str; from : nullOr str;
          touched : nullOr (listOf str); position : nullOr { file; line; };
          # on the callPackage step:
-         file : nullOr str; resolved : listOf str; set : { config : str; system : str; }; }
+         file : nullOr str; resolved : listOf str;
+         set : { config : str; system : str; }; }
 ```
 
 How each package of a package set was made. nixpkgs keeps no link
@@ -3881,7 +3975,7 @@ step names `pkgs/by-name/he/hello/package.nix` and
 #### `pkgSets`
 
 ```
-lib.caisson.nixpkgs.pkgSets : attrsOf manifest     # the package configs, by name
+lib.caisson.nixpkgs.pkgSets : attrsOf manifest # the package configs, by name
 ```
 
 `pkgSets` is read from the manifest. It holds the package configs
@@ -3930,11 +4024,13 @@ NixOS configurations under `caisson.nixos.configurations.<name>`, the
 way any configuration declares them:
 
 ```nix
-caisson.caisson-colmena.configurations.colmenaHive = lib.caisson.caisson-colmena.mkConfiguration {
-  configModule = { lib, ... }: {
-    meta.allowApplyAll = false;
-    caisson.nixos.configurations.nas-1 = lib.caisson.nixos.mkConfiguration {
-      configModule = { deployment.targetHost = "nas-1.lan"; /* ... */ };
+caisson.caisson-colmena.configurations = {
+  colmenaHive = lib.caisson.caisson-colmena.mkConfiguration {
+    configModule = { lib, ... }: {
+      meta.allowApplyAll = false;
+      caisson.nixos.configurations.nas-1 = lib.caisson.nixos.mkConfiguration {
+        configModule = { deployment.targetHost = "nas-1.lan"; /* ... */ };
+      };
     };
   };
 };
@@ -4024,11 +4120,13 @@ becomes a caisson NixOS configuration nested in the colmena
 configuration, and is published as `nixosConfigurations.<node>`:
 
 ```nix
-caisson.colmena.configurations.colmenaHive = lib.caisson.colmena.mkConfiguration {
-  hive = {
-    meta.nixpkgs = pkgSets.default;
-    defaults = { name, ... }: { networking.hostName = name; };
-    nas-1 = ./hosts/nas-1.nix;
+caisson.colmena.configurations = {
+  colmenaHive = lib.caisson.colmena.mkConfiguration {
+    hive = {
+      meta.nixpkgs = pkgSets.default;
+      defaults = { name, ... }: { networking.hostName = name; };
+      nas-1 = ./hosts/nas-1.nix;
+    };
   };
 };
 ```
@@ -4331,7 +4429,9 @@ Declared under the name `nixops4`, it is published as the `nixops4`
 output, as the native root is:
 
 ```nix
-caisson.nixops4.configurations.nixops4 = lib.caisson.nixops4.mkConfiguration { };
+caisson.nixops4.configurations = {
+  nixops4 = lib.caisson.nixops4.mkConfiguration { };
+};
 ```
 
 Here the flake registers the root module as
@@ -4437,7 +4537,9 @@ registered under its attribute name, here
 `configs/caisson-disko/nas-1`:
 
 ```nix
-caisson.caisson-disko.configurations.nas-1 = lib.caisson.caisson-disko.mkConfiguration { };
+caisson.caisson-disko.configurations = {
+  nas-1 = lib.caisson.caisson-disko.mkConfiguration { };
+};
 ```
 
 The layout is evaluated with an `evalModules` call in caisson over
@@ -4752,7 +4854,9 @@ it is published as `nixosConfigurations.<name>`.
 ```nix
 { lib, ... }:
 {
-  caisson.nixos.configurations.builder = lib.caisson.microvm.mkConfiguration { };
+  caisson.nixos.configurations = {
+    builder = lib.caisson.microvm.mkConfiguration { };
+  };
 }
 ```
 

@@ -11,8 +11,12 @@ arguments that the file ordinarily takes:
 ```nix
 { closure-lib, ... }:            # the closure
 { config, lib, pkgs, ... }:      # the ordinary module arguments
+let
+  foo-flake = closure-lib.caisson.dependencies.foo-flake;
+  system = pkgs.stdenv.hostPlatform.system;
+in
 {
-  services.foo.package = closure-lib.caisson.dependencies.foo-flake.packages.${pkgs.stdenv.hostPlatform.system}.default;
+  services.foo.package = foo-flake.packages.${system}.default;
 }
 ```
 

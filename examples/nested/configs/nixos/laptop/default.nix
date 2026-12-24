@@ -15,7 +15,9 @@
 
   # The home-manager configuration of alice, registered in
   # configs/home-manager/alice.
-  caisson.home-manager.configurations.alice = lib.caisson.home-manager.mkConfiguration { };
+  caisson.home-manager.configurations = {
+    alice = lib.caisson.home-manager.mkConfiguration { };
+  };
 
   # Every home-manager configuration declared inside this NixOS
   # configuration imports git-identity unless it selects its modules
@@ -28,10 +30,13 @@
   # home-manager configuration. The childless evaluation of this NixOS
   # configuration holds no home-manager configuration to read.
   environment.etc."alice-git-name".text =
+    let
+      alice = config.caisson.home-manager.configurations.alice.x86_64-linux;
+    in
     if lib.caisson.evalManifest.childless then
       ""
     else
-      config.caisson.home-manager.configurations.alice.x86_64-linux.value.config.programs.git.settings.user.name;
+      alice.value.config.programs.git.settings.user.name;
 
   system.stateVersion = "25.11";
 }

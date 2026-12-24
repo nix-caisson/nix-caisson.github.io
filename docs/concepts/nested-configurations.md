@@ -247,7 +247,11 @@ configuration above of one of them. `nixos-parent` passes `[ "nixos" ]`,
 so it gets the settings of the laptop's NixOS configuration:
 
 ```nix
-(lib.caisson.integrations.nearestOf [ "nixos" ] lib.caisson.evalManifest).value.config
+let
+  parent =
+    lib.caisson.integrations.nearestOf [ "nixos" ] lib.caisson.evalManifest;
+in
+parent.value.config
 ```
 
 ## Using a nested configuration's settings in its parent

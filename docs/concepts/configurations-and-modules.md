@@ -150,7 +150,7 @@ the default NixOS module of caisson alone:
 ```console
 $ topside selections nixosConfigurations.server-1
 children.system.x86_64-linux.children.nixos.server-1  (nixos)
-  moduleImports   reset   modules.nixos."caisson/default"   configs/flake-parts/homelab/default.nix:9
+  moduleImports   reset   modules.nixos."caisson/default"   configs/flake-parts/homelab/default.nix:12
   ...
 ```
 

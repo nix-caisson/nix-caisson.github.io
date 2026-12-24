@@ -2,9 +2,13 @@
 {
   overlay = final: prev: {
     my-project = (prev.my-project or { }) // {
-      greet = final.writeShellScriptBin "greet" ''
-        echo ${final.lib.escapeShellArg (closure-lib.my-project.greeting "world")}
-      '';
+      greet =
+        let
+          greeting = closure-lib.my-project.greeting "world";
+        in
+        final.writeShellScriptBin "greet" ''
+          echo ${final.lib.escapeShellArg greeting}
+        '';
     };
   };
 }

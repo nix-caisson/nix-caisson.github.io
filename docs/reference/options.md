@@ -35,7 +35,9 @@ The child configurations of an integration that this configuration declares, by 
 ```nix
 { config, lib, ... }:
 {
-  caisson.structural.configurations.inner = lib.caisson.structural.mkConfiguration { };
+  caisson.structural.configurations = {
+    inner = lib.caisson.structural.mkConfiguration { };
+  };
 }
 ```
 
@@ -67,7 +69,9 @@ Function that selects which of the configurations declared under `caisson.<integ
 ```nix
 { lib, ... }:
 {
-  caisson.structural.configurations.impl = lib.caisson.structural.mkConfiguration { };
+  caisson.structural.configurations = {
+    impl = lib.caisson.structural.mkConfiguration { };
+  };
 }
 ```
 
@@ -110,7 +114,8 @@ A sentence saying what `caisson.<integration>.exported` does to the configuratio
     lib.mapAttrs' (name: lib.nameValuePair "office-${name}") (
       lib.filterAttrs (name: _: !lib.hasPrefix "lab-" name) configurations
     );
-  caisson.nixos.exportNote = "office configurations carry the site prefix; lab configurations stay unpublished";
+  caisson.nixos.exportNote =
+    "office configurations carry the site prefix; lab ones stay unpublished";
 }
 ```
 
@@ -136,9 +141,11 @@ An account that systemd-homed manages is not in `users.users`. systemd-homed kee
 
   caisson.home-manager.activation.usersDeclaredElsewhere = [ "alice" ];
 
-  caisson.home-manager.configurations.alice = lib.caisson.home-manager.mkConfiguration {
-    configModule = {
-      home.homeDirectory = "/home/alice";
+  caisson.home-manager.configurations = {
+    alice = lib.caisson.home-manager.mkConfiguration {
+      configModule = {
+        home.homeDirectory = "/home/alice";
+      };
     };
   };
 }
@@ -170,10 +177,12 @@ When it is true, the NixOS configuration builds `/etc/profiles/per-user/<user>` 
 
   caisson.home-manager.activation.usersDeclaredElsewhere = [ "alice" ];
 
-  caisson.home-manager.configurations.alice = lib.caisson.home-manager.mkConfiguration {
-    configModule = {
-      home.homeDirectory = "/home/alice";
-      caisson.useUserPackages = true;
+  caisson.home-manager.configurations = {
+    alice = lib.caisson.home-manager.mkConfiguration {
+      configModule = {
+        home.homeDirectory = "/home/alice";
+        caisson.useUserPackages = true;
+      };
     };
   };
 }
@@ -252,7 +261,8 @@ Additions to the default selection of a class for the configurations nested in t
 ```nix
 { ... }:
 {
-  caisson.forChildren.extraDefaultModuleImports.nixos = lib: [ lib.caisson.modules.nixos.gaming ];
+  caisson.forChildren.extraDefaultModuleImports.nixos =
+    lib: [ lib.caisson.modules.nixos.gaming ];
 }
 ```
 
@@ -319,7 +329,8 @@ Additions to the default selection of a class for the nearest configurations of 
 ```nix
 { ... }:
 {
-  caisson.forNearestChildren.extraDefaultModuleImports.nixos = lib: [ lib.caisson.modules.nixos.colmena-deployment ];
+  caisson.forNearestChildren.extraDefaultModuleImports.nixos =
+    lib: [ lib.caisson.modules.nixos.colmena-deployment ];
 }
 ```
 
@@ -412,8 +423,9 @@ The exported modules are the modules that the `caisson.modules.<class>.exported`
 The `modules` output is for an import by hand, as `inputs.<input>.modules.<class>.<name>`. Leave a module out of the output when it only works inside an evaluation that caisson makes, because it reads the options under `caisson` or the library under `lib.caisson`.
 
 ```nix
-caisson.flakeOutputs.modules =
-  modules: modules // { nixos = removeAttrs modules.nixos [ "needs-caisson" ]; };
+caisson.flakeOutputs.modules = modules: modules // {
+  nixos = removeAttrs modules.nixos [ "needs-caisson" ];
+};
 ```
 
 caisson sets the option to `_: { }`. Each module that caisson exports works only inside an evaluation that caisson makes. The `modules` output of caisson holds the empty `default` entry of the `flake` class and nothing else.

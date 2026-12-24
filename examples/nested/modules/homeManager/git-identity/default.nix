@@ -3,5 +3,6 @@
 # home-manager configuration is declared inside.
 { config, osConfig, ... }:
 {
-  programs.git.settings.user.name = osConfig.users.users.${config.home.username}.description;
+  programs.git.settings.user.name =
+    osConfig.users.users.${config.home.username}.description;
 }

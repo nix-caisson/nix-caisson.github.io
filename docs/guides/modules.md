@@ -200,7 +200,7 @@ default, which stay:
 ```console
 $ topside selections nixosConfigurations.laptop.alice
 children.structural.workstations.children.system.x86_64-linux.children.nixos.laptop.children.system.x86_64-linux.children.home-manager.alice  (home-manager)
-  moduleImports   appended   modules.homeManager."caisson/default" modules.homeManager.default modules.homeManager.nixos-parent modules.homeManager.dev-tools   configs/nixos/laptop/default.nix:17
+  moduleImports   appended   modules.homeManager."caisson/default" modules.homeManager.default modules.homeManager.nixos-parent modules.homeManager.dev-tools   configs/nixos/laptop/default.nix:18
   ...
 ```
 

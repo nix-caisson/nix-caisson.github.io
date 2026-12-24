@@ -33,7 +33,9 @@
 
         # The library of nixpkgs comes from the nixpkgs input. The
         # other ecosystems resolve to the input of their name.
-        defaultEcosystemSrc = dependencies: { nixpkgs-lib = dependencies.nixpkgs; };
+        defaultEcosystemSrc = dependencies: {
+          nixpkgs-lib = dependencies.nixpkgs;
+        };
 
         # The registrations, read from the directories.
         inherit (caisson.lib.caisson.conventions ./.)

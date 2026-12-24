@@ -2898,8 +2898,9 @@ integration wraps no ecosystem, so the signature has no `ecosystemSrc`.
 - `mkTopConfiguration`: the same arguments. It finalizes the
   configuration with `lib.caisson-core.finalizeTop` and returns
   `outputs.exports` with the configuration's manifest beside it as
-  `caisson.manifest`, which is what `default.nix` returns for a reader
-  that indexes attributes of the file's value.
+  `caisson.manifest` and the composed library the configuration is
+  evaluated with as `lib`, which is what `default.nix` returns for a
+  reader that indexes attributes of the file's value.
 
 ### `caisson.flake-parts` (module class `flake`)
 

@@ -2,10 +2,10 @@ let
   # The trees npins pins, fetched by the default.nix npins writes.
   sources = import ./npins;
 
-  # The flake outputs of caisson, evaluated by flake-compat from the
-  # flake.lock of caisson, so that `caisson.lib` is the library caisson
-  # publishes.
-  caisson = (import sources.flake-compat { src = sources.caisson; }).outputs;
+  # The value of the default.nix of caisson: what caisson exports, with
+  # its composed library as `lib` and its manifest as
+  # `caisson.manifest`.
+  caisson = import sources.caisson;
 
   lib = caisson.lib.caisson.mkLib {
     # The pinned dependencies, read from npins/sources.json.

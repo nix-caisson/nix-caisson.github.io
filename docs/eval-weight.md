@@ -81,7 +81,7 @@ checks.eval-weight = lib.caisson.eval-weight.mkCheck {
   that includes nixpkgs, but obvious in the difference.
 - **baseline**: with `null`, the check only measures. It prints the
   metrics and a baseline ready to paste, and passes. Commit the
-  baseline (this repository keeps it in
+  baseline (the caisson repository keeps it in
   `tests/eval-weight/baseline.json`), and later runs compare against
   it. A deterministic metric may increase by up to `maxGrowth`, 10% by
   default. The counts of nixpkgs, nixpkgs-lib, and module-system

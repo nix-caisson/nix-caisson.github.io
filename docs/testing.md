@@ -3,13 +3,13 @@
 A caisson project can run unit tests of its library with nix-unit,
 test itself from the point of view of another flake with nested
 flakes, and keep its test-only pins out of its `flake.lock`. The test
-suite of this repository, in `tests/`, does each of these, and this
+suite of the caisson repository, in its `tests/`, does each of these, and this
 page describes the conventions and tools it uses.
 
 ## Unit tests
 
-`tests/unit/` holds pure evaluation tests, wired into `checks`. This
-repository runs them with nix-unit. Anything that can be tested by
+`tests/unit/` holds pure evaluation tests, wired into `checks`. The
+caisson repository runs them with nix-unit. Anything that can be tested by
 evaluating `lib` belongs here.
 
 When nix-unit runs as a flake check, it runs inside a Nix build. The

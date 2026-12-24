@@ -130,7 +130,7 @@ in conventions above:
 
 ## The relationship to flakes
 
-Flakes do acquisition today: fetching, pinning, and checking the
+Flakes do acquisition: fetching, pinning, and checking the
 integrity of dependencies. They also do composition: deciding which
 copy of each dependency an evaluation uses, through `follows`. caisson
 separates the two. Flakes keep acquisition, and composition happens

@@ -49,10 +49,15 @@ declares the disk layout:
 
 `facter.json` is the report `nixos-facter` writes on the computer,
 here the report of the facter test of nixpkgs. caisson-facter refuses a
-report whose `version` it does not know. The NixOS configurations
-declared inside, at any depth, get the module
-`caisson-facter-hardware`, which sets `hardware.facter.report` to the
-report at `mkDefault` priority.
+report whose `version` it does not know. Each value in the file is a
+default of `facter.report` at its attribute path, so a module that
+defines one value, such as `facter.report.uefi.supported = true;`,
+replaces it and keeps the rest. A definition of a list replaces the
+list whole. The nearest NixOS configurations declared inside get the
+NixOS module `caisson-facter-hardware`, which defines each value of
+`hardware.facter.report` from the report at `mkDefault` priority. The
+nearest disk layouts declared inside get the caisson-disko module of
+the same name, which gives the layout the report as `facter.report`.
 
 `lib.caisson-core.evalManifest.name` is the name the configuration is
 declared under, `box-1`. Declaring the layout under that name selects

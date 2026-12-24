@@ -1145,8 +1145,9 @@ root = lib.caisson.pins.gitRoot ./.;
 conventions : path -> { modules; configs; libOverlays; pkgOverlays; pkgSets; }
 ```
 
-The arguments of `mkLib` that the layout settles for the tree under a
-root, each the function written by hand at a `mkLib` call site:
+`conventions root` returns the arguments of `mkLib` that the layout
+settles for the tree under `root`. Each value is the function that a
+`mkLib` call site would otherwise write by hand:
 
 | Name | Value |
 | --- | --- |

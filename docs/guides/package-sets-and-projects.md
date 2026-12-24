@@ -130,8 +130,8 @@ pkgSets = lib: { default = lib.caisson.nixpkgs.mkConfiguration { }; };
 ```
 
 The homelab declares its package configs. The homelab's `flake.nix`
-inherits `pkgSets` from `lib.caisson.conventions`, which returns
-`lib: lib.caisson.nixpkgs.mkConfigurations { }`. That function
+inherits `pkgSets` from `lib.caisson.conventions`, which returns it
+as `lib: lib.caisson.nixpkgs.mkConfigurations { }`. That function
 declares a package config for each file in `configs/nixpkgs`.
 
 `configs/nixpkgs/default/default.nix` is a module whose options are

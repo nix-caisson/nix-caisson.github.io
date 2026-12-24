@@ -75,10 +75,11 @@ rest of `flake.nix` reads from that library.
   without an entry here. See [Ecosystem sources](concepts/ecosystem-sources.md).
 - `modules`, `configs`, `libOverlays`, and `pkgOverlays` read the
   directories above. `caisson.lib.caisson.conventions ./.` returns the
-  arguments of `mkLib` that the layout decides, these and `pkgSets`,
-  and the call inherits the ones it uses. Each of them is a function
-  that takes the library being built and reads the directory of its
-  name. The library does not exist yet when `flake.nix` calls
+  arguments of `mkLib` that the layout decides, so `flake.nix` does not
+  write them by hand: `modules`, `configs`, `libOverlays`,
+  `pkgOverlays`, and `pkgSets`. The `mkLib` call inherits the ones it
+  uses. Each of them is a function that takes the library being built,
+  and each but `pkgSets` reads the directory of its name. The library does not exist yet when `flake.nix` calls
   `conventions`, so `flake.nix` reads `conventions` from the `lib`
   output of the `caisson` input, as it reads `mkLib`.
 

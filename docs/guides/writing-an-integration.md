@@ -17,8 +17,8 @@ them into its `.git/hooks`.
 
 The project is
 [`examples/git-hooks`](https://github.com/nix-caisson/nix-caisson.github.io/tree/main/examples/git-hooks)
-of the repository of this site, and CI evaluates it against the main
-branch of caisson. Its caisson top declares a configuration of the
+in this site's repository, and CI evaluates it against caisson's main
+branch. Its caisson top declares a configuration of the
 new integration, which needs
 [caisson #206](https://github.com/nix-caisson/caisson/pull/206).
 Until that pull request merges, caisson declares
@@ -48,8 +48,8 @@ configs/flake-parts/homelab/default.nix   the caisson top
 
 The input `git-hooks` is the source tree of git-hooks.nix. The
 integration evaluates the modules of git-hooks.nix itself, so the
-input is not a flake and brings none of the inputs of the flake of
-git-hooks.nix. The entry `git-hooks` of `defaultEcosystemSrc` tells
+input is not a flake and brings none of the inputs of git-hooks.nix's
+flake. The entry `git-hooks` of `defaultEcosystemSrc` tells
 the integration which dependency holds that source.
 [Ecosystem sources](../concepts/ecosystem-sources.md) explains how an
 integration finds the source of the tool it evaluates.
@@ -75,7 +75,7 @@ configuration for one system:
 and the manifest of the configuration. A manifest is the attribute set
 that caisson records about a configuration: its name, its system, its
 parent, and what it was evaluated with. Each call under
-`lib.caisson.integrations` does one part of the work:
+`lib.caisson.integrations` does a part of the work:
 
 - `resolveEcosystemSrc` finds the source of git-hooks.nix: the
   `ecosystemSrc` of the configuration, the entry `git-hooks` of
@@ -91,9 +91,9 @@ parent, and what it was evaluated with. Each call under
   configuration, `configs/git-hooks/<name>/default.nix`.
 - `ecosystemSpecialArgs` and `ecosystemArgsBeside` merge the
   `ecosystemArgs` into the call. `ecosystemArgs` is an attribute set
-  of arguments to `lib.evalModules`, such as `specialArgs`, that a
-  configuration made with `mkConfigurationWithEcosystemArgs` passes to
-  the evaluator of the tool.
+  of arguments to `lib.evalModules`, such as `specialArgs`. A
+  configuration made with `mkConfigurationWithEcosystemArgs` passes it
+  to the evaluator of the tool.
 
 `upstream` is the module that stands in for `nix/run.nix`: it sets the
 module argument `pkgs` and the options `tools` and `rootSrc`.
@@ -137,7 +137,8 @@ caisson evaluates where a module declares it:
 ```
 
 `mkIntegration` takes the name of the integration, its class, and its
-two entry points. The class is the module system its configurations
+entry points `mkConfiguration` and `mkConfigurationWithEcosystemArgs`.
+The class is the module system its configurations
 evaluate, here `gitHooks`. caisson keeps no list of classes, so a
 module registered as `modules/gitHooks/<name>/default.nix` is of that
 class. Each entry point names the arguments it takes, without `...`,
@@ -145,8 +146,9 @@ so a misspelled argument is refused with the name of the entry point.
 `mkConfigurationWithEcosystemArgs` takes `ecosystemArgs` as well.
 
 The overlay sets `lib.caisson.git-hooks` to the `namespace` that
-`mkIntegration` returns. The namespace holds the two entry points,
-the `class`, and what `mkIntegration` adds:
+`mkIntegration` returns. The namespace holds `mkConfiguration`,
+`mkConfigurationWithEcosystemArgs`, the `class`, and what
+`mkIntegration` adds:
 
 - `mkModule`, which makes a module of the class;
 - `types`, the option types `module` and `configuration`, for an
@@ -158,7 +160,7 @@ the `class`, and what `mkIntegration` adds:
   `caisson.git-hooks.configurations` alone.
 
 caisson declares that option for every attribute of `lib.caisson`
-that holds a `configurationsModule`, so every configuration of the
+that holds a `configurationsModule`. So every configuration of the
 homelab has the option `caisson.git-hooks.configurations`, as it has
 `caisson.nixos.configurations`.
 
@@ -203,16 +205,15 @@ the formatter of the project uses.
 configuration `default`, and the integration finds its file,
 `configs/git-hooks/default/default.nix`, under that name.
 
-The development shell uses the `shellHook` and the `enabledPackages`
-of the configuration for the system of the shell. The caisson top
+The development shell uses the configuration's `shellHook` and
+`enabledPackages` for the shell's system. The caisson top
 gets the manifest of the configuration from
 `config.caisson.git-hooks.configurations.default.<system>`, and its
 `outputs` are the `outputs` that `evaluate` returned. When a
-configuration declares others, caisson evaluates it twice, and in the
+configuration declares others, caisson evaluates it twice. In the
 first evaluation, the childless one, the git-hooks configuration does
-not exist. So
-the shell takes them only when `lib.caisson.evalManifest.childless`
-is false.
+not exist, so the shell takes them only when
+`lib.caisson.evalManifest.childless` is false.
 [Using a nested configuration's settings in its parent](../concepts/nested-configurations.md#using-a-nested-configurations-settings-in-its-parent)
 explains the two evaluations.
 
@@ -253,12 +254,12 @@ registries   eval                        every registry entry that defines an op
 ## Using the integration in another project
 
 A project that lists the homelab in `projects` on `mkLib`, beside
-caisson, composes the library overlays that the homelab exports, and
-the overlay `default` of the homelab is one of them. The library of
-that project then has `lib.caisson.git-hooks`, and its configurations
-have the option `caisson.git-hooks.configurations`. Its git-hooks
-configurations can select the module of the homelab, which is named
-`homelab/default` there, and they read their files from
+caisson, composes the library overlays that the homelab exports. The
+homelab's overlay `default` is one of them. The library of that
+project then has `lib.caisson.git-hooks`, and its configurations have
+the option `caisson.git-hooks.configurations`. Its git-hooks
+configurations can select the homelab's module, which is named
+`homelab/default` there. They read their files from
 `configs/git-hooks/` of that project.
 
 ## Where to read more

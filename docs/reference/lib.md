@@ -182,13 +182,15 @@ unexpected argument is an error of Nix at the call site, which names
 
   `modules`, `configs`, `libOverlays`, and `pkgOverlays` take exactly
   the function shape shown, and any other value is an error.
-  `defaultDirs` (below) gives them for the conventional layout.
+  [`conventions`](#conventions) gives them for the conventional
+  layout.
 - `pkgSets` receives the registered lib and returns the package
   configs of the flake by name. Each is a configuration that the
   constructor of an integration built.
   `pkgSets = lib: lib.caisson.nixpkgs.mkConfigurations { };` declares
   a package config for each configuration in `configs/nixpkgs`
-  (see `caisson.nixpkgs` below). `mkLib` finalizes each package config.
+  (see `caisson.nixpkgs` below), and `conventions` gives that
+  function. `mkLib` finalizes each package config.
   The name of the package config is its attribute name in `pkgSets`,
   such as `stable` for `pkgSets.stable`. Its parent is the registered
   manifest. `mkLib` records the package configs in `pkgSets` of the
@@ -308,56 +310,10 @@ the empty set. In a flake, a directory that git does not track is not
 in the source of the flake, so it registers nothing too. A flake with
 another layout writes the registration by hand.
 
-### `defaultDirs`
-
-```
-defaultDirs : path -> { modules; configs; libOverlays; pkgOverlays; }
-```
-
-Gives the registration arguments of `mkLib` for the conventional
-directories under a root. Each value is the function that a `mkLib`
-call would otherwise write by hand:
-
-| Name | Value |
-| --- | --- |
-| `modules` | `lib: lib.caisson-core.mkModules (root + "/modules")` |
-| `configs` | `lib: lib.caisson-core.mkModules (root + "/configs")` |
-| `libOverlays` | `lib: lib.caisson-core.mkLibOverlays (root + "/lib-overlays")` |
-| `pkgOverlays` | `lib: lib.caisson-core.mkPkgOverlays (root + "/pkg-overlays")` |
-
-The root is any directory, whatever pins it: a flake, a `default.nix`
-that reads `pins.npins`, or a plain path. `defaultDirs` takes no lib.
-It is called where `mkLib` is called, before the library exists, from
-the same library that `mkLib` comes from. The `mkLib` call inherits
-the arguments it uses. In a flake:
-
-```nix
-lib = caisson.lib.caisson.mkLib {
-  inherit (caisson.lib.caisson.pins.flake inputs) dependencies root;
-  name = "my-flake";
-  projects = { inherit caisson; };
-  inherit (caisson.lib.caisson.defaultDirs ./.) modules configs libOverlays;
-};
-```
-
-Each function takes its reader from the lib that `mkLib` passes it,
-as the hand-written form does. The result has `modules`, `configs`,
-`libOverlays`, and `pkgOverlays` whatever the root holds, and an attribute whose directory does not
-exist registers nothing. To register more, bind the result in a `let`
-and add to the function it gives:
-
-```nix
-let
-  dirs = caisson.lib.caisson.defaultDirs ./.;
-in
-caisson.lib.caisson.mkLib {
-  # …
-  inherit (dirs) modules configs;
-  libOverlays = lib: dirs.libOverlays lib // {
-    extra = lib.caisson.mkLibOverlay ./some/path;
-  };
-}
-```
+`defaultDirs root` gives `modules`, `configs`, `libOverlays`, and
+`pkgOverlays` as above, for the directories under `root`. A caisson
+top calls [`lib.caisson.conventions`](#conventions), which gives the
+same functions and `pkgSets` beside them.
 
 ### `pkgOverlays`, `mkPkgOverlay`, `pkgOverlaysFor`
 
@@ -1224,20 +1180,20 @@ This section also lists the flake modules that caisson registers.
 lib = caisson.lib.caisson.mkLib {
   inherit (caisson.lib.caisson.pins.flake inputs) dependencies root;
   projects = { inherit caisson; };
-  inherit (caisson.lib.caisson.defaultDirs ./.) modules configs libOverlays;
+  inherit (caisson.lib.caisson.conventions ./.) modules configs libOverlays;
 };
 ```
 
 | Group | Names under `lib.caisson` |
 | --- | --- |
-| composing | `mkLib`, `pins`, `callFlake`, `callConsumerFlake`, `realizeInputs` |
-| making and reading entries | `mkModule`, `mkModules`, `mkLibOverlay`, `mkLibOverlays`, `mkPkgOverlay`, `mkPkgOverlays`, `defaultDirs`, `importApply` |
+| composing | `mkLib`, `pins`, `conventions`, `callFlake`, `callConsumerFlake`, `realizeInputs` |
+| making and reading entries | `mkModule`, `mkModules`, `mkLibOverlay`, `mkLibOverlays`, `mkPkgOverlay`, `mkPkgOverlays`, `importApply` |
 | registries | `modules`, `configs`, `libOverlays`, `pkgOverlays`, `pkgOverlaysFor` |
 | manifests | `libManifest`, `pkgsManifest`, `evalManifest`, `manifestOf` |
 | for an integration written outside caisson | `finalizeTop`, `elide`, `ecosystemSrc` |
 
-- `pins`, `callFlake`, `callConsumerFlake`, and `realizeInputs` are
-  defined in caisson and documented below.
+- `pins`, `conventions`, `callFlake`, `callConsumerFlake`, and
+  `realizeInputs` are defined in caisson and documented below.
 - `modules`, `configs`, `libOverlays`, and `pkgOverlays` are read from
   the manifest of the library (`lib.caisson-core.libManifest`). They
   are empty in a library that no `mkLib` built.
@@ -1342,6 +1298,69 @@ inherit (lib.caisson.pins.flake-compat ./tests/dependencies) dependencies;
 # a flakeless caisson top pinned with npins
 inherit (lib.caisson.pins.npins ./npins) dependencies;
 root = lib.caisson.pins.gitRoot ./.;
+```
+
+### `conventions`
+
+```
+conventions : path -> { modules; configs; libOverlays; pkgOverlays; pkgSets; }
+```
+
+`conventions root` returns the arguments of `mkLib` that the layout
+settles for the tree under `root`. Each value is the function that a
+`mkLib` call site would otherwise write by hand:
+
+| Name | Value |
+| --- | --- |
+| `modules` | `lib: lib.caisson-core.mkModules (root + "/modules")` |
+| `configs` | `lib: lib.caisson-core.mkModules (root + "/configs")` |
+| `libOverlays` | `lib: lib.caisson-core.mkLibOverlays (root + "/lib-overlays")` |
+| `pkgOverlays` | `lib: lib.caisson-core.mkPkgOverlays (root + "/pkg-overlays")` |
+| `pkgSets` | `lib: lib.caisson.nixpkgs.mkConfigurations { }` |
+
+`pkgSets` declares a package config for each configuration registered
+in `configs/nixpkgs`. Where that directory registers nothing, it
+returns the empty set, and `mkLib` declares the package config
+`default`, `lib.caisson.nixpkgs.mkConfiguration { }`.
+
+The root is any directory, whatever pins it: a flake, a `default.nix`
+reading `pins.npins`, or a plain path. `conventions` takes no lib, so
+it is called at the `mkLib` call site, before any library exists,
+from the library `mkLib` is called from. The `mkLib` call inherits
+the ones it uses; in a flake:
+
+```nix
+lib = caisson.lib.caisson.mkLib {
+  inherit (caisson.lib.caisson.pins.flake inputs) dependencies root;
+  name = "my-flake";
+  projects = { inherit caisson; };
+  inherit (caisson.lib.caisson.conventions ./.) modules configs libOverlays pkgSets;
+};
+```
+
+The arguments that the layout does not settle stay in the `mkLib`
+call: `dependencies` and `root` from a pin reader, and `name`,
+`systems`, `defaultEcosystemSrc`, `upgrades`, and the selections.
+`projects` names the dependencies that are caisson projects, which
+only evaluating each dependency would show.
+
+Each function takes its reader from the lib `mkLib` hands it, as the
+hand-written form does. Every name is present whatever the root
+holds, and one whose directory does not exist registers nothing. To
+register more, bind the result in a `let` and append to the function
+it gives:
+
+```nix
+let
+  conventions = caisson.lib.caisson.conventions ./.;
+in
+caisson.lib.caisson.mkLib {
+  # …
+  inherit (conventions) modules configs pkgSets;
+  libOverlays = lib: conventions.libOverlays lib // {
+    extra = lib.caisson.mkLibOverlay ./some/path;
+  };
+}
 ```
 
 ### `callFlake`, `callConsumerFlake`
@@ -3761,8 +3780,9 @@ Declares a package config for each configuration registered in
 `configs/nixpkgs`, by its name, each as `mkConfiguration` builds it
 without `configModule`. The arguments apply to all of them.
 `pkgSets = lib: lib.caisson.nixpkgs.mkConfigurations { };` is the
-usual declaration. A flake that wants only some package configs, or a
-package config that differs, declares them with `mkConfiguration`.
+usual declaration, and [`conventions`](#conventions) gives this
+`pkgSets`. A flake that wants only some package configs, or a package
+config that differs, declares them with `mkConfiguration`.
 `mkIntegration` generates this function for each integration whose
 `mkConfiguration` finds its module by name.
 

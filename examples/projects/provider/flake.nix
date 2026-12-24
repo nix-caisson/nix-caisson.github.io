@@ -16,7 +16,7 @@
         systems = [ "x86_64-linux" ];
         projects = { inherit caisson; };
         defaultEcosystemSrc = dependencies: { nixpkgs-lib = dependencies.nixpkgs; };
-        inherit (caisson.lib.caisson.defaultDirs ./.)
+        inherit (caisson.lib.caisson.conventions ./.)
           modules
           configs
           libOverlays

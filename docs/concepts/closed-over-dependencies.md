@@ -104,7 +104,7 @@ The string in `imports` names an entry of the registry. `some-flake/default` is 
 | `mkModule` | Creates the `mkModule` of a class, which applies the closure of the registering project to a module file |
 | `mkLibOverlay` | Applies the closure to registered library overlays |
 | `mkModules`, `mkLibOverlays` | Derive the registrations from `modules/<class>/<name>` (also `configs/`) and `lib-overlays/<name>`, applying `mkModule` and `mkLibOverlay` |
-| `defaultDirs` | Gives those registrations for the conventional directories under a root |
+| `conventions` | Gives those registrations for the conventional directories under a root, and a package config for each configuration in `configs/nixpkgs` |
 | `importApply` | Applies static arguments to a module through the import chain |
 | `mkLib` | Composes the library of a project from its registered overlays |
 | `lib.caisson.flake-parts.mkTopConfiguration` | Evaluates the caisson top of a flake into the flake outputs |

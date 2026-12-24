@@ -114,6 +114,10 @@ without setting them:
 - `pkgs` is the laptop's package set, and `nix.package` is the
   laptop's `nix.package`.
 
+[Nested configurations](../concepts/nested-configurations.md#reading-the-parent)
+explains how a nested configuration reads the options of the
+configuration it is nested in.
+
 Switching the laptop activates alice's configuration: caisson adds a
 systemd service, `home-manager-alice`, that runs her activation script
 as `alice` whenever the laptop's NixOS configuration is switched to.

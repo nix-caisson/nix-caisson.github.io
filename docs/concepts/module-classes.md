@@ -18,15 +18,17 @@ directory into the registration, keyed by class. It reads
 nixos and nixos-minimal share the class `nixos`, and a configuration
 written for nixos is not a configuration for nixos-minimal, or the
 other way round.
+[Configurations and modules](configurations-and-modules.md) describes
+how a configuration and a module differ.
 
 ```nix
 modules = lib: lib.caisson.mkModules ./modules;
 configs = lib: lib.caisson.mkModules ./configs;
 ```
 
-`lib.caisson.defaultDirs` gives these registrations for the
+`lib.caisson.conventions` gives these registrations for the
 conventional directories under a root (see
-[`defaultDirs`](../reference/lib.md#defaultdirs)).
+[`conventions`](../reference/lib.md#conventions)).
 
 The first directory level is the class, whatever its name. Each entry
 is registered with `lib.caisson.mkModule`, with the name of that

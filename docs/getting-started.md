@@ -39,7 +39,9 @@ entries, keyed by the name of the directory that holds each entry.
 An entry named `default` is what caisson uses when nothing else is
 selected. A NixOS configuration imports the NixOS modules named
 `default`, for example, unless it asks for others.
-[Repository layout](layout.md) has the full set of conventions.
+[Repository layout](layout.md) has the full set of conventions, and
+[Configurations and modules](concepts/configurations-and-modules.md)
+explains how a configuration and a module differ.
 
 ## flake.nix
 
@@ -74,12 +76,14 @@ rest of `flake.nix` reads from that library.
   package sets come from the inputs named `flake-parts` and `nixpkgs`
   without an entry here. See [Ecosystem sources](concepts/ecosystem-sources.md).
 - `modules`, `configs`, `libOverlays`, and `pkgOverlays` read the
-  directories above. `caisson.lib.caisson.defaultDirs ./.` returns all
-  of them, and the call inherits them. Each of them is a function that
-  takes the library being built and reads the directory of its name.
-  The library does not exist yet when `flake.nix` calls `defaultDirs`,
-  so `flake.nix` reads `defaultDirs` from the `lib` output of the
-  `caisson` input, as it reads `mkLib`.
+  directories above. `caisson.lib.caisson.conventions ./.` returns the
+  arguments of `mkLib` that the layout decides, so `flake.nix` does not
+  write them by hand: `modules`, `configs`, `libOverlays`,
+  `pkgOverlays`, and `pkgSets`. The `mkLib` call inherits the ones it
+  uses. Each of them is a function that takes the library being built,
+  and each but `pkgSets` reads the directory of its name. The library does not exist yet when `flake.nix` calls
+  `conventions`, so `flake.nix` reads `conventions` from the `lib`
+  output of the `caisson` input, as it reads `mkLib`.
 
 A package config describes how nixpkgs is instantiated for each
 system: the nixpkgs source, the overlays, and the nixpkgs settings.
@@ -88,7 +92,8 @@ package config named `default`. It builds a package set from the
 `nixpkgs` source for each of the `systems` and applies the package
 overlays named `default`. A configuration uses the package set of
 `default` unless it selects another. A project declares its package
-configs with the `pkgSets` argument of `mkLib`, as
+configs with the `pkgSets` argument of `mkLib`, which `conventions`
+also returns, as
 [Package sets and projects](guides/package-sets-and-projects.md)
 shows.
 
@@ -300,6 +305,10 @@ the `default.nix` then build from the same pinned trees.
   integrations.
 - [Repository layout](layout.md) lists the conventions for the
   directories.
+- [Configurations and modules](concepts/configurations-and-modules.md)
+  says what a configuration evaluates, and
+  [Nested configurations](concepts/nested-configurations.md) says what
+  a configuration gives the configurations nested in it.
 - [Module classes](concepts/module-classes.md) and
   [Library overlays](concepts/library-overlays.md) explain the
   registries.

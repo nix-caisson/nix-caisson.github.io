@@ -1,11 +1,12 @@
 # Repository Layout
 
 With this layout, a project registers all of its files with the
-expression `caisson.lib.caisson.defaultDirs ./.` in `flake.nix`, which
+expression `caisson.lib.caisson.conventions ./.` in `flake.nix`, which
 returns the `modules`, `configs`, `libOverlays`, and `pkgOverlays`
-arguments of `mkLib`. Each of them reads the directory of that name. A
-directory that does not exist registers nothing (see
-[`defaultDirs`](reference/lib.md#defaultdirs)).
+arguments of `mkLib`. Each of them reads the directory of that name.
+It also returns `pkgSets`, which declares a package config for each
+configuration in `configs/nixpkgs`. A directory that does not exist
+registers nothing (see [`conventions`](reference/lib.md#conventions)).
 
 caisson accepts any layout, because each registration is a path. A
 project with another layout writes its registrations by hand. We
@@ -95,8 +96,8 @@ module is imported into each evaluation of its class, and the
 `default.nix` is the entry point of the module, and at first it holds
 the whole definition. An attribute of the definition can move to a
 file named for its attribute path: in caisson,
-`modules/generic/core/caisson/lib.nix` defines the `caisson.lib`
-options of the module `core`. When such a file is split again, it
+`modules/nixos/default/caisson/forChildren.nix` defines
+`caisson.forChildren` for the NixOS module `default`. When such a file is split again, it
 becomes a directory with a `default.nix`, split by the same rule.
 
 ## tests/

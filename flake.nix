@@ -28,9 +28,7 @@
           inherit caisson;
         };
 
-        inherit (caisson.lib.caisson.defaultDirs ./.) configs pkgOverlays;
-
-        pkgSets = lib: lib.caisson.nixpkgs.mkConfigurations { };
+        inherit (caisson.lib.caisson.conventions ./.) configs pkgOverlays pkgSets;
       };
     in
     lib.caisson.flake-parts.mkTopConfiguration { };

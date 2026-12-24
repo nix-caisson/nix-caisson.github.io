@@ -26,7 +26,7 @@ let
       nixos = dependencies.nixpkgs;
     };
 
-    inherit (caisson.lib.caisson.defaultDirs ./.) configs;
+    inherit (caisson.lib.caisson.conventions ./.) configs;
   };
 in
 # The structural configuration registered under the name of the

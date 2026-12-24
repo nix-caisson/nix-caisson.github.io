@@ -15,7 +15,7 @@ of the repository of this site, which CI evaluates against the main
 branch of caisson. [Configurations and modules](configurations-and-modules.md)
 describes a single configuration.
 
-## Nesting one configuration in another
+## Declaring one configuration inside another
 
 The caisson top, `configs/flake-parts/homelab/default.nix`, declares
 the NixOS configurations `laptop` and `server-1` and a flake-parts

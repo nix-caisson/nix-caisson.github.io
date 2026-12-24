@@ -13,11 +13,11 @@
   };
 
   caisson.home-manager.configurations.alice = lib.caisson.home-manager.mkConfiguration {
-    # Appended to the default selection, which stays.
+    # Imported on top of the modules alice imports by default.
     extraModuleImports = modules: [ modules.dev-tools ];
   };
 
-  # An installer for the laptop, nested in the laptop's NixOS
+  # An installer for the laptop, declared inside the laptop's NixOS
   # configuration.
   caisson.nixos.configurations.laptop-installer = lib.caisson.nixos.mkConfiguration { };
 

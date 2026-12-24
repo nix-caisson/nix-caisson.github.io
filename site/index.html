@@ -253,9 +253,7 @@
         name = "my-flake";
         systems = [ "x86_64-linux" ];
         projects = { inherit caisson; };
-        modules = lib: lib.caisson.mkModules ./modules;
-        configs = lib: lib.caisson.mkModules ./configs;
-        libOverlays = lib: lib.caisson.mkLibOverlays ./lib-overlays;
+        inherit (caisson.lib.caisson.defaultDirs ./.) modules configs libOverlays;
       };
     in lib.caisson.flake-parts.mkTopConfiguration { };
 }</code></pre>

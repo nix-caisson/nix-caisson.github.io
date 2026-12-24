@@ -16,10 +16,12 @@
         systems = [ "x86_64-linux" ];
         projects = { inherit caisson; };
         defaultEcosystemSrc = dependencies: { nixpkgs-lib = dependencies.nixpkgs; };
-        modules = lib: lib.caisson.mkModules ./modules;
-        configs = lib: lib.caisson.mkModules ./configs;
-        libOverlays = lib: lib.caisson.mkLibOverlays ./lib-overlays;
-        pkgOverlays = lib: lib.caisson.mkPkgOverlays ./pkg-overlays;
+        inherit (caisson.lib.caisson.defaultDirs ./.)
+          modules
+          configs
+          libOverlays
+          pkgOverlays
+          ;
       };
     in
     lib.caisson.flake-parts.mkTopConfiguration { };

@@ -24,8 +24,7 @@
           nixpkgs-lib = dependencies.nixpkgs;
           nixos = dependencies.nixpkgs;
         };
-        configs = lib: lib.caisson.mkModules ./configs;
-        pkgOverlays = lib: lib.caisson.mkPkgOverlays ./pkg-overlays;
+        inherit (caisson.lib.caisson.defaultDirs ./.) configs pkgOverlays;
 
         # A package config for each configuration registered in
         # configs/nixpkgs, here `default`.

@@ -5139,9 +5139,12 @@ configuration that sets one of them is refused. A configuration whose
 package set is refused too. Package configs and package overlays are
 declared in the `mkLib` call. The modules get the composed library as
 `lib`, and the package sets of the composition as `pkgSets`. caisson
-adds a compatibility module for the current restructuring of the nix
-module of NixOS in nixos-unstable. Each half of it removes itself when
-it is no longer needed, as the comments in the source describe.
+adds compatibility modules for a restructuring of the nix module of
+NixOS in nixos-unstable that system-manager does not handle yet. When
+system-manager or nixpkgs handles the restructuring, each
+compatibility module either stops applying or fails with an error,
+such as a duplicate option declaration, so that the module can be
+deleted.
 
 - `mkModule : freeformModule -> module` is `mkModule` bound to the
   `systemManager` class.

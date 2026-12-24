@@ -118,7 +118,18 @@ Each configuration selects its modules from the registry.
 
 A package config describes how caisson imports nixpkgs: the overlays
 it applies and the `config` it passes. caisson builds a package set
-from the package config for each system. In the homelab's `flake.nix`,
+from the package config for each system.
+
+A project that leaves `pkgSets` out of its `mkLib` call still gets a
+package config named `default`, provided the call declares `systems`
+and a `nixpkgs` source resolves. `mkLib` then behaves as if the call
+declared this:
+
+```nix
+pkgSets = lib: { default = lib.caisson.nixpkgs.mkConfiguration { }; };
+```
+
+The homelab declares its package configs. In the homelab's `flake.nix`,
 `pkgSets = lib: lib.caisson.nixpkgs.mkConfigurations { };` declares a
 package config for each file in `configs/nixpkgs`.
 

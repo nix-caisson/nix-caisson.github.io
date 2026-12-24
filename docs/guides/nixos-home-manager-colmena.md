@@ -1,6 +1,6 @@
 # NixOS, home-manager, and colmena
 
-A small homelab flake is built step by step:
+The examples below build a small homelab flake step by step:
 
 1. a NixOS configuration for a laptop;
 2. a home-manager configuration for the user `alice`, nested in the

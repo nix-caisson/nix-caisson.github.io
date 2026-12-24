@@ -13,19 +13,6 @@
       "url": "https://github.com/nix-caisson/caisson/archive/a9672ca50b38104fbd7f2e3521de633730c8deb6.tar.gz",
       "hash": "sha256-Ip0JacA8Ch+F6cmfj8FrKj2RJS+NLRgMo06JdgW1E5s="
     },
-    "flake-compat": {
-      "type": "Git",
-      "repository": {
-        "type": "GitHub",
-        "owner": "NixOS",
-        "repo": "flake-compat"
-      },
-      "branch": "master",
-      "submodules": false,
-      "revision": "5edf11c44bc78a0d334f6334cdaf7d60d732daab",
-      "url": "https://github.com/NixOS/flake-compat/archive/5edf11c44bc78a0d334f6334cdaf7d60d732daab.tar.gz",
-      "hash": "sha256-vNpUSpF5Nuw8xvDLj2KCwwksIbjua2LZCqhV1LNRDns="
-    },
     "nixpkgs": {
       "type": "Git",
       "repository": {

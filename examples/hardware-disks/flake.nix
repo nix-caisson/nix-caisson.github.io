@@ -19,7 +19,6 @@
           nixos = dependencies.nixpkgs;
         };
         inherit (caisson.lib.caisson.defaultDirs ./.) configs;
-        pkgSets = lib: { default = lib.caisson.nixpkgs.mkConfiguration { }; };
 
         # `topside upgrade` moves disko to its newest release, and the
         # other dependencies as `nix flake update` moves them.

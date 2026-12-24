@@ -103,8 +103,8 @@ from `flake.lock` here. Every configuration of the project is evaluated
 with them, and each child records the dependencies of its parent in its
 manifest.
 
-A flake-parts configuration can add pins for itself and its child
-configurations, with the argument `dependencies`.
+A flake-parts configuration can add pins for itself and the
+configurations nested in it, with the argument `dependencies`.
 The `checks` configuration of the caisson top above does that with the
 pins of `tests/dependencies`, a directory holding a `flake.nix` and a
 `flake.lock` that `lib.caisson.pins.flake-compat` loads:

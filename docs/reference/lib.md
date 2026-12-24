@@ -683,9 +683,9 @@ depend on each other in a loop.
 A configuration can set `unsafeCrossChildReferences` for a class in
 `caisson.forChildren`, `caisson.forNearestChildren`, or
 `caisson.forDirectChildren`. The nested configurations of that class
-that the setting applies to then read the result of the full
-evaluation of the configuration that sets it. They can read any
-configuration nested in that configuration. The manifest of such a
+that the setting applies to then get the result of the full
+evaluation of the configuration that sets it. They can refer to the
+settings of any configuration nested in that configuration. The manifest of such a
 nested configuration records the full manifest of the setting
 configuration as `crossChildLevel`, and the name path of the setting
 configuration as `crossChildLevelPath`. On the manifest of any other
@@ -1072,7 +1072,7 @@ applies. A deferred configuration is a function of exactly
 `{ name, parent, args }`, where a configuration is a function of
 exactly `{ name, parent }`. The args are passed to it only through `args`.
 Apart from that, it is an ordinary configuration. It is declared under
-its parent, and it reads the result of the childless evaluation of
+its parent, and it gets the result of the childless evaluation of
 its parent, as every configuration does. Its `type` and `class` are
 known when the flake is evaluated. So a configuration above it that
 adds modules for the nearest configurations of its class, through
@@ -2559,7 +2559,8 @@ from the `exportsTo` its `record` holds
 ([Deferred configurations](#deferred-configurations)). `value` and
 `only` then receive the entry, which holds the name, the type, the
 class, and the parent. No configuration nested in the entry is
-evaluated at flake time, so the entry passes nothing else up.
+evaluated at flake time, so the entry exports nothing else to its
+parent.
 
 The configuration can declare child configurations of any
 integration. The configurations that its modules declare under
@@ -4297,9 +4298,9 @@ Its module reads its members through the `members` module argument.
 args of the composite. `members.<name>.absoluteMemberPath` holds the
 member path, which NixOps4's `state` option takes. These come from the
 args and the names the members are declared under. The config of a
-member is not reachable through `members`. A member reads the result
+member is not reachable through `members`. A member gets the result
 of the childless evaluation of its composite, as every configuration
-reads the result of the childless evaluation of its parent. Data the members share is therefore
+gets the result of the childless evaluation of its parent. Data the members share is therefore
 declared on the composite. A composite connects one member to another
 by setting an option of a member from `members` in the module it gives
 that member.
@@ -4794,8 +4795,8 @@ caisson by default. That module defines each value of
 `hardware.facter` module of nixpkgs turns the report into the settings
 of the hardware. A module of such a NixOS configuration
 replaces a value of the report by defining it. A module that needs
-more of the hardware uses the report of the hardware configuration
-through `lib.caisson-core.evalManifest.nearest.caisson-facter`.
+more of the hardware uses the caisson-facter configuration through
+`lib.caisson-core.evalManifest.nearest.caisson-facter`.
 
 The nearest disk layouts nested in the caisson-facter configuration
 get the caisson-disko module of caisson, `caisson-facter-hardware` by default. That module

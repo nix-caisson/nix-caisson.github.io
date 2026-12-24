@@ -96,7 +96,7 @@ configuration that passes `moduleImports`.
 [Module classes](../concepts/module-classes.md) explains `core` and
 `default`.
 
-## Adding modules to the child configurations of a parent
+## Adding modules to the configurations nested in a parent
 
 The project's
 [caisson top](../getting-started.md#the-caisson-top-configsflake-partsmy-project)
@@ -116,8 +116,8 @@ import `desktop` and `backup` without listing them:
 {{#include ../../examples/modules/configs/structural/workstations/default.nix}}
 ```
 
-Any configuration, structural or not, can add modules to what its
-child configurations import by default with these options:
+Any configuration, structural or not, can add modules to what the
+configurations nested in it import by default with these options:
 
 - `caisson.forChildren.extraDefaultModuleImports.<class>` adds modules
   to each configuration of that class nested in the configuration that
@@ -135,7 +135,7 @@ The value is a function that takes the library of the configuration
 receiving the modules. The function names a module of this project as
 `lib.caisson.modules.<class>.<name>`.
 [Nested configurations](../concepts/nested-configurations.md#adding-modules-to-the-configurations-nested-in-a-parent)
-covers what else a configuration gives its child configurations.
+covers what else a configuration gives the configurations nested in it.
 
 The laptop's NixOS configuration declares an installer for the laptop
 and alice's home-manager configuration:
@@ -205,5 +205,5 @@ children.structural.workstations.children.system.x86_64-linux.children.nixos.lap
 
 Alice's configuration imports caisson's `caisson/default`, this
 project's `default`, `nixos-parent`, and `dev-tools`. The laptop's
-NixOS configuration adds `nixos-parent` to the modules that its
-home-manager child configurations import by default.
+NixOS configuration adds `nixos-parent` to the modules that the
+home-manager configurations nested in it import by default.

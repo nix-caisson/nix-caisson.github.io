@@ -88,7 +88,7 @@ The string names an entry of the registry. `some-flake/default` is the lib overl
 | `mkModule` | Creates class-specific module normalizers that close over the defining flake's dependencies |
 | `mkLibOverlay` | Applies the closure to registered library overlays |
 | `mkModules`, `mkLibOverlays` | Derive the registrations from `modules/<class>/<name>` (also `configs/`) and `lib-overlays/<name>`, applying `mkModule` and `mkLibOverlay` |
-| `defaultDirs` | Gives those registrations for the conventional directories under a root |
+| `conventions` | Gives those registrations for the conventional directories under a root, and a package config for each configuration in `configs/nixpkgs` |
 | `importApply` | Applies static arguments to a module through the import chain |
 | `mkLib` | Bootstraps a composed library with closed overlays |
 | `lib.caisson.flake-parts.mkTopConfiguration` | Creates flake outputs with closed modules |

@@ -4,11 +4,13 @@ caisson mandates no layout: registration takes paths, and any
 arrangement evaluates. We recommend the conventions below. They say
 where a thing belongs, and someone new to a repository that keeps them
 finds things where the other repositories put them. A repository that
-keeps them registers by naming its root: `lib.caisson.defaultDirs ./.`
+keeps them registers by naming its root. `lib.caisson.conventions ./.`
 gives the `modules`, `configs`, `libOverlays` and `pkgOverlays`
-arguments of `mkLib`, each reading the directory of that name, and a
-directory that does not exist registers nothing (see
-[`defaultDirs`](reference/lib.md#defaultdirs)). A repository with
+arguments of `mkLib`, each reading the directory of that name. It
+also gives `pkgSets`, which declares a package config for each
+configuration in `configs/nixpkgs`. A directory that does not exist
+registers nothing (see
+[`conventions`](reference/lib.md#conventions)). A repository with
 another layout writes its registrations by hand. caisson, the
 repositories of nix-caisson and the examples of this documentation
 keep them.

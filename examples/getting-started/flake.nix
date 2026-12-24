@@ -32,17 +32,17 @@
         # other ecosystems resolve to the input of their name.
         defaultEcosystemSrc = dependencies: { nixpkgs-lib = dependencies.nixpkgs; };
 
-        # The registrations, read from the directories.
-        inherit (caisson.lib.caisson.defaultDirs ./.)
+        # The registrations, read from the directories, and the package
+        # configs. With no configuration in configs/nixpkgs, the
+        # project has the package config named `default`, whose sets
+        # apply the package overlays named `default`.
+        inherit (caisson.lib.caisson.conventions ./.)
           modules
           configs
           libOverlays
           pkgOverlays
+          pkgSets
           ;
-
-        # The package config named `default`, whose sets apply the
-        # package overlays named `default`.
-        pkgSets = lib: { default = lib.caisson.nixpkgs.mkConfiguration { }; };
       };
     in
     lib.caisson.flake-parts.mkTopConfiguration { };

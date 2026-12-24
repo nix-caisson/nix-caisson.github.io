@@ -99,8 +99,9 @@ and each configuration selects its modules from the registry.
 
 ## A package config
 
-`pkgSets = lib: lib.caisson.nixpkgs.mkConfigurations { };` declares a
-package config for each configuration registered in `configs/nixpkgs`.
+The `pkgSets` that `lib.caisson.conventions` gives,
+`lib: lib.caisson.nixpkgs.mkConfigurations { }`, declares a package
+config for each configuration registered in `configs/nixpkgs`.
 `configs/nixpkgs/default/default.nix` is a module of the options that
 `import nixpkgs { config = …; }` takes, with the options of caisson
 under `caisson.nixpkgs`:

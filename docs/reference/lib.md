@@ -174,7 +174,12 @@ at the call site, which names `mkLib` and points at the pattern.
   The name of the package config is its attribute name in `pkgSets`,
   such as `stable` for `pkgSets.stable`. Its parent is the registered
   manifest. `mkLib` records the package configs in `pkgSets` of the
-  manifest, and the flake reads its package sets from there.
+  manifest, and the flake reads its package sets from there. When
+  `pkgSets` is left out or returns an empty attribute set,
+  `lib.caisson.mkLib` declares
+  `default = lib.caisson.nixpkgs.mkConfiguration { };`. It does so
+  when the library composes the nixpkgs integration, a source resolves
+  under the `nixpkgs` key, and the call declares `systems`.
 - `libOverlayImports` selects which registered overlays apply to the
   `lib` of this flake. It receives the core lib and names entries from
   the `libOverlays` registry described below.
@@ -2167,9 +2172,10 @@ of `mkLib` (see `caisson.nixpkgs` below), and exports from them:
 
 - The `pkgSets` argument of `perSystem` holds the package set of each
   package config for that system, keyed by the name of the package
-  config. `pkgs` is the package set of the `default` package config. A
-  flake that declares no `default` package config keeps the `pkgs`
-  that flake-parts provides.
+  config. `pkgs` is the package set that the package set selection of
+  the flake picks. Where nothing selects, `pkgs` is the package set of
+  the `default` package config. A flake with no package set for a
+  system keeps the `pkgs` that flake-parts provides for that system.
 - The `overlays` output of the flake holds the entries of
   `caisson.pkgOverlays.exported` as plain overlays. Each has the
   entries it imports composed in, so a consumer that does not use
@@ -3125,8 +3131,10 @@ The integration wraps no ecosystem, so the signature has no
 - `mkTopConfiguration` takes the same arguments. It finalizes the
   configuration with `lib.caisson-core.finalizeTop`. It returns
   `outputs.exports`, with the manifest of the configuration beside it
-  as `caisson.manifest`. That is what `default.nix` returns, for a
-  reader that indexes attributes of the value of the file.
+  as `caisson.manifest` and the composed library that the
+  configuration is evaluated with as `lib`. That is what `default.nix`
+  returns, for a reader that indexes attributes of the value of the
+  file.
 
 ### `caisson.flake-parts` (module class `flake`)
 

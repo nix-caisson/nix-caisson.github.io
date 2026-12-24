@@ -114,6 +114,20 @@ registries of the homelab, each named `acme/<name>`:
 `libOverlayImports` on `mkLib` selects which library overlays apply.
 Each configuration selects its modules from the registry.
 
+`topside dependencies` lists the pins of the homelab, acme among them:
+
+```console
+$ topside dependencies
+pins from flake   (refs in flake.nix, revisions in flake.lock)
+root   homelab   ...   no revision
+  acme          native   null   rev null                                       narHash null
+  caisson       native   null   rev 4d2e343f3fd4a117349fe1a9242ee9243cf7587a   narHash sha256-…
+  flake-parts   native   null   rev 31729ca8cbdb4fa927b34e5f4353e6a83f39e993   narHash sha256-…
+  nixpkgs       native   null   rev 20b1ddd1aa5ace70c9468305030aa4f9ef79671b   narHash sha256-…
+```
+
+acme is a `path:` input, so it has no revision.
+
 ## A package config
 
 A package config describes how caisson imports nixpkgs: the overlays
@@ -191,6 +205,24 @@ publishes the package `tools`:
 ```nix
 {{#include ../../examples/projects/configs/flake-parts/homelab/default.nix}}
 ```
+
+`topside selections` shows where each module of the laptop's NixOS
+configuration came from:
+
+```console
+$ topside selections nixosConfigurations.laptop
+children.system.x86_64-linux.children.nixos.laptop  (nixos)
+  moduleImports   appended   modules.nixos."caisson/default" modules.nixos."acme/motd"   configs/flake-parts/homelab/default.nix:5
+  default selection here
+    modules.nixos."caisson/default"   the registry entry named default
+  ...
+```
+
+`caisson/default` is the default NixOS module of caisson, and the
+homelab registers no NixOS module named `default`. `extraModuleImports`
+at line number 5 of the caisson top appends `acme/motd` to the
+modules the laptop imports by default. Here the laptop imports
+`caisson/default` alone by default.
 
 The laptop's NixOS configuration, `configs/nixos/laptop/default.nix`,
 installs `pkgs.homelab.tools` from the overlay `tools`:

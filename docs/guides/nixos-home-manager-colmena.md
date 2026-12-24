@@ -17,9 +17,9 @@ caisson works without flakes too:
 setup pinned with npins, and every file below except `flake.nix` stays
 the same.
 
-## How the files are laid out
+## How the files are organized
 
-caisson keeps each configuration in a separate file, at
+caisson expects you to keep each configuration in a separate file, at
 `configs/<kind>/<name>/default.nix`. The laptop's NixOS configuration
 is `configs/nixos/laptop/default.nix`, alice's home-manager
 configuration is `configs/home-manager/alice/default.nix`, and so on.
@@ -80,7 +80,7 @@ The flake publishes it as `nixosConfigurations.laptop`, and
 nixos-rebuild build --flake .#laptop
 ```
 
-## Step 2: nest a home-manager configuration in the laptop's NixOS configuration
+## Step 2: deploy a home-manager configuration to the laptop
 
 Add a `home-manager` input to the flake. caisson's home-manager support
 finds home-manager through the input of that name:
@@ -114,7 +114,7 @@ without setting them:
 - `pkgs` is the laptop's package set, and `nix.package` is the
   laptop's `nix.package`.
 
-[Nested configurations](../concepts/nested-configurations.md#reading-the-parent)
+[Nested configurations](../concepts/nested-configurations.md#using-settings-from-the-parent)
 explains how a nested configuration reads the options of the
 configuration it is nested in.
 
@@ -144,7 +144,7 @@ configurations
     home-manager   alice    x86_64-linux   homeConfigurations."alice@laptop"
 ```
 
-## Step 3: deploy the laptop and a server with colmena
+## Step 3: manage both the laptop and a server with colmena
 
 Add a `colmena` input:
 

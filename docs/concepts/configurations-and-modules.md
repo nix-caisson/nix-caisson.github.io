@@ -1,7 +1,7 @@
 # Configurations and modules
 
-A caisson project keeps its NixOS, home-manager, and flake-parts
-modules in `configs/` and `modules/`. A file in `configs/` is a configuration,
+In a caisson project, caisson expects you to keep the NixOS,
+home-manager, and flake-parts modules in `configs/` and `modules/`. A file in `configs/` is a configuration,
 and a file in `modules/` is a module. The files look alike, and the
 difference is in how caisson uses each one.
 
@@ -11,7 +11,7 @@ of the repository of this site, the project of
 [Modules and default selections](../guides/modules.md). The site's CI
 evaluates that example against the main branch of caisson.
 
-## A configuration and a module side by side
+## A configuration file and a module file look alike
 
 `configs/nixos/laptop/default.nix` is the configuration of the laptop:
 
@@ -34,12 +34,12 @@ that project. The word is caisson's term for this argument set, not a
 closure of the Nix store.
 [Closed-over dependencies](closed-over-dependencies.md) describes it.
 
-`mkLib` reads `configs/` and `modules/` into registries. A registry is an
-attribute set of the files a project registered, read from the
-directory of the same name: `lib.caisson.modules` holds the modules,
+`mkLib` collects the files of `configs/` and `modules/` into
+registries. A registry is an attribute set of the files a project
+registered, taken from the directory of the same name: `lib.caisson.modules` holds the modules,
 and `lib.caisson.configs` holds the configurations.
 
-## A module
+## A module is registered by class and imported by configurations
 
 A module is registered as `modules/<class>/<name>/default.nix`. The
 class is the module system the module is written for: `nixos` for
@@ -54,7 +54,7 @@ exports its modules, so a project that lists it in `projects` on
 project `acme`
 ([Package sets and other projects](../guides/package-sets-and-projects.md)).
 
-## A configuration
+## A configuration exists when a module declares it
 
 An integration is the part of caisson that evaluates a kind of
 configuration: `lib.caisson.nixos` evaluates NixOS configurations, and
@@ -66,7 +66,7 @@ and its result is a NixOS system, a home-manager activation package, or
 whatever the integration builds. A configuration exists when a module
 declares it. The outermost configuration of a project is its caisson
 top, the configuration that `flake.nix` evaluates
-([The caisson top](#the-caisson-top) below). The caisson top of
+([The caisson top is the outermost configuration](#the-caisson-top-is-the-outermost-configuration) below). The caisson top of
 `examples/modules`, `configs/flake-parts/homelab/default.nix`, declares
 the NixOS configuration `server-1`:
 
@@ -81,7 +81,7 @@ integration `nixos` under that name, and evaluates it as the module of
 the configuration. The laptop's NixOS configuration is named `laptop`
 because `workstations`, a configuration the caisson top above declares,
 declares it at `caisson.nixos.configurations.laptop`
-([What one evaluation holds](#what-one-evaluation-holds) shows that
+([Which modules a configuration evaluates, in order](#which-modules-a-configuration-evaluates-in-order) shows that
 file). The NixOS integration finds
 its file, `configs/nixos/laptop/default.nix`, under that name.
 
@@ -96,7 +96,7 @@ exports its modules, library overlays, and package overlays, and a
 project that lists it in `projects` gets those. The project that lists
 it gets none of its configurations.
 
-## What an evaluation holds
+## Which modules a configuration evaluates, in order
 
 The integration hands the module system a list of modules, in this
 order:
@@ -110,7 +110,7 @@ order:
    configuration declared in the module of another configuration is
    nested in it, and the outer configuration can add modules to the
    defaults of the configurations nested in it
-   ([Nested configurations](nested-configurations.md#default-modules)).
+   ([Nested configurations](nested-configurations.md#adding-modules-to-the-configurations-nested-in-a-parent)).
    With `moduleImports`, the selection is what `moduleImports` returns.
    `extraModuleImports` appends to whichever it is.
 3. The file of the configuration.
@@ -169,7 +169,7 @@ a configuration of either. A configuration file written for
 already declares, so it is not a configuration for `nixos`. It is kept
 in `configs/nixos-minimal/`, and only `nixos-minimal` finds it there.
 
-## Which one to write
+## When a setting belongs in a module instead of a configuration
 
 A setting goes in the file of the configuration when it describes that
 computer, user, or deployment alone: the file systems of the laptop, or
@@ -185,11 +185,11 @@ configuration:
 {{#include ../../examples/modules/modules/nixos/default/default.nix}}
 ```
 
-As a module named `default`, it reaches every NixOS configuration of
-the project that selects nothing itself. A module with any other name
-reaches the configurations that select it.
+As a module named `default`, it is imported by every NixOS
+configuration of the project that selects nothing itself. A module with
+any other name is imported by the configurations that select it.
 
-## The caisson top
+## The caisson top is the outermost configuration
 
 The [caisson top](../getting-started.md#the-caisson-top-configsflake-partsmy-project)
 is the outermost configuration of a project. `mkTopConfiguration` in `flake.nix` evaluates it, and finds its file
@@ -199,5 +199,6 @@ is a configuration like the others, and it declares the configurations
 of the project in its modules. A configuration it declares can declare
 more configurations in turn: the laptop above declares an installer
 and a home-manager configuration.
-[Nested configurations](nested-configurations.md) describes what passes
-between a configuration and the configurations declared in its modules.
+[Nested configurations](nested-configurations.md) describes what a
+configuration gives the configurations declared in its modules, and how
+each uses the settings of the other.

@@ -125,7 +125,7 @@ these options:
 The value is a function that takes the library of the configuration
 receiving the modules. The function names a module of this project as
 `lib.caisson.modules.<class>.<name>`.
-[Nested configurations](../concepts/nested-configurations.md#default-modules)
+[Nested configurations](../concepts/nested-configurations.md#adding-modules-to-the-configurations-nested-in-a-parent)
 covers what else a configuration gives the configurations nested in
 it.
 

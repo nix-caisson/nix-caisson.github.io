@@ -6,8 +6,8 @@ NixOS configuration declares alice's home-manager configuration. The
 configuration that declares another is its parent, and the declared
 configuration is a child of that parent. A child is evaluated with what
 its parent gives it: the library and pins of the project, the systems,
-the package set, and modules added to its defaults. It can read the
-configuration of its parent, and its parent publishes it.
+the package set, and modules added to its defaults. Its modules can use
+the settings of its parent, and its parent publishes it.
 
 The files below are
 [`examples/nested`](https://github.com/nix-caisson/nix-caisson.github.io/tree/main/examples/nested)
@@ -15,7 +15,7 @@ of the repository of this site, which CI evaluates against the main
 branch of caisson. [Configurations and modules](configurations-and-modules.md)
 describes a single configuration.
 
-## Declaring a configuration in another
+## Declaring one configuration inside another
 
 The caisson top, `configs/flake-parts/homelab/default.nix`, declares
 the NixOS configurations `laptop` and `server-1` and a flake-parts
@@ -56,8 +56,10 @@ configurations
   nixos            server-1   x86_64-linux   nixosConfigurations.server-1
 ```
 
-## Which configurations a configuration can declare
+## Any configuration can contain configurations of any integration of caisson
 
+Nesting is not restricted between the integrations of caisson: a
+configuration of any of them can declare configurations of all of them.
 The option `caisson.<integration>.configurations` exists in an
 evaluation when a module of that evaluation imports the
 `configurationsModule` of the integration, a module that
@@ -69,11 +71,14 @@ home-manager configuration can declare configurations of
 [nvf](https://github.com/NotAShelf/nvf), a Neovim distribution built
 from modules. A structural configuration evaluates no tool's modules:
 it groups the configurations declared in it, and it can declare
-configurations of any integration.
+configurations of any integration of caisson. An integration from
+another project is not in that `core` module, so its configurations can
+be declared only in an evaluation where a module imports its
+`configurationsModule`.
 
-## What a child is evaluated with
+## What a nested configuration gets from its parent
 
-### The library
+### Nested configurations use the library of the project
 
 A child is evaluated on the composed library of the project, the same
 library as the caisson top. In that library, `lib.caisson.evalManifest`
@@ -88,12 +93,12 @@ Each file a project registers takes a first argument set from caisson,
 before the arguments of the module system. In it, `closure-lib` is the
 library of the project that registered the file. It stays that library
 wherever the configuration that imports the file is declared, so a
-module of another project keeps reading the library and pins of the
+module of another project keeps using the library and pins of the
 project that registered it ([Closed-over dependencies](closed-over-dependencies.md)).
 
-### The pins
+### Which pins a nested configuration uses, and how to add pins for one
 
-The pins of a project are the `dependencies` passed to `mkLib`, read
+The pins of a project are the `dependencies` passed to `mkLib`, taken
 from `flake.lock` here. Every configuration of the project is evaluated
 with them, and each child records the dependencies of its parent in its
 manifest.
@@ -102,13 +107,13 @@ A flake-parts configuration can add pins for itself and the
 configurations declared inside it, with the argument `dependencies`.
 The `checks` configuration of the caisson top above does that with the
 pins of `tests/dependencies`, a directory holding a `flake.nix` and a
-`flake.lock` that `lib.caisson.pins.flake-compat` reads:
+`flake.lock` that `lib.caisson.pins.flake-compat` loads:
 
 ```nix
 {{#include ../../examples/nested/tests/dependencies/flake.nix}}
 ```
 
-`configs/flake-parts/checks/default.nix` reads the added pin
+`configs/flake-parts/checks/default.nix` uses the added pin
 `treefmt-nix` from `inputs`, which flake-parts gives every module:
 
 ```nix
@@ -131,7 +136,7 @@ the formatting check `treefmt` from the added pin. The caisson top
 refuses `dependencies`, because its pins are the ones passed to
 `mkLib`.
 
-### The systems
+### Which systems a nested configuration is evaluated for
 
 A NixOS configuration and a home-manager configuration are evaluated
 per system: each has an evaluation result for each system. A child of
@@ -148,7 +153,7 @@ for a Raspberry Pi sets `caisson.forChildren.systems = [ "aarch64-linux" ];`,
 so the configuration of the Raspberry Pi is evaluated for
 `aarch64-linux`.
 
-### The package set
+### Which package set a nested configuration uses
 
 A package config is a nixpkgs package set that a project declares on
 `mkLib`, by name, with its overlays and settings. When a project
@@ -160,7 +165,7 @@ configuration selects a set for itself and its children with
 children alone with `caisson.forChildren.defaultPkgs`
 ([Package sets and other projects](../guides/package-sets-and-projects.md)).
 
-### Default modules
+### Adding modules to the configurations nested in a parent
 
 A parent puts configuration into its children by adding registered
 modules to their default selection. The laptop's NixOS configuration
@@ -187,28 +192,30 @@ from `users.users.alice`. The default module of caisson-colmena adds
 
 `forChildren`, `forNearestChildren`, and `forDirectChildren` add
 modules this way, and they differ in which
-configurations they reach. Take a NixOS configuration `laptop` that
+configurations get the modules. Take a NixOS configuration `laptop` that
 declares a structural configuration `users`, which declares the
 home-manager configuration `alice`, and let `laptop` set each option
 for the class `homeManager`:
 
-- `caisson.forChildren.extraDefaultModuleImports.homeManager` reaches
-  every home-manager configuration nested in `laptop`, at any depth, so
-  `alice` gets its modules.
+- `caisson.forChildren.extraDefaultModuleImports.homeManager` adds
+  its modules to every home-manager configuration nested in `laptop`, at
+  any depth, so `alice` gets them.
 - `caisson.forNearestChildren.extraDefaultModuleImports.homeManager`
-  reaches the nearest home-manager configurations below `laptop`. It
+  adds its modules to the nearest home-manager configurations below
+  `laptop`. It
   passes through configurations of other classes, such as `users`, so
   `alice` gets its modules too. A configuration of the class
   `homeManager` nested in `alice` would not get them.
 - `caisson.forDirectChildren.extraDefaultModuleImports.homeManager`
-  reaches only the configurations that `laptop` declares itself.
+  adds its modules only to the configurations that `laptop` declares
+  itself.
   `users` declares `alice`, so `alice` gets none of its modules.
 
 [Modules and default selections](../guides/modules.md) works through
 `forChildren` and `forNearestChildren` with NixOS configurations nested
 in NixOS configurations.
 
-## Reading the parent
+## Using settings from the parent
 
 `modules/homeManager/git-identity/default.nix` sets the name git
 records in alice's commits from the account the laptop's NixOS
@@ -226,55 +233,58 @@ home-manager configuration, `osConfig.users.users.alice.description` is
 
 caisson evaluates a configuration that declares children twice. The
 childless evaluation is the evaluation with its children left out, and
-the full evaluation holds them. A child reads the result of the
+the full evaluation holds them. A child gets the result of the
 childless evaluation of its parent. The full result of the laptop's NixOS configuration holds
 alice's home-manager configuration, so alice's home-manager
-configuration cannot read it without reading itself. The childless
+configuration cannot use it without depending on itself. The childless
 result holds every option of the laptop's NixOS configuration that does
 not depend on a child.
 
-`osConfig` is particular to home-manager. A module of any class reads
-the nearest configuration of an integration above it from its
-manifest, as `nixos-parent` reads the laptop's NixOS configuration:
+`osConfig` is particular to home-manager. A module of any class gets
+the settings of the nearest configuration of an integration above it
+from its manifest, as `nixos-parent` gets the settings of the laptop's
+NixOS configuration:
 
 ```nix
 (lib.caisson.integrations.nearestOf [ "nixos" ] lib.caisson.evalManifest).value.config
 ```
 
-## A parent reading its children
+## Using a nested configuration's settings in its parent
 
-A module of the parent that reads
+A module of the parent that refers to
 `config.caisson.<integration>.configurations.<name>` gets the manifest
 of the child. For a configuration evaluated per system it gets an
 attribute set of manifests by system, so alice's manifest is
 `config.caisson.home-manager.configurations.alice.x86_64-linux`. The
 options of the child are under `.value.config` of its manifest. In the childless
 evaluation the children do not exist, so a definition in the parent
-that reads a child is guarded with `lib.caisson.evalManifest.childless`.
+that uses the settings of a child is guarded with
+`lib.caisson.evalManifest.childless`.
 The laptop's NixOS configuration above writes
 `/etc/alice-git-name` from alice's home-manager configuration this way.
-A child that read `environment.etc."alice-git-name".text` would see the
-empty string of the childless evaluation.
+A child that used the value of `environment.etc."alice-git-name".text`
+would get the empty string of the childless evaluation.
 
-## Configurations that read each other
+## Using settings across sibling configurations
 
-The children of a parent read its childless result, so a child cannot
-read another child. `caisson.forChildren.unsafeCrossChildReferences`, set by
+The children of a parent get its childless result, so a child cannot
+use the settings of another child. `caisson.forChildren.unsafeCrossChildReferences`, set by
 class on the parent, gives its children of that class the full result
-of the parent in place of the childless one. They can then read each
-other, and a loop between them is an infinite recursion that Nix
+of the parent in place of the childless one. They can then use the
+settings of each other, and a loop between them is an infinite recursion that Nix
 reports at evaluation time. The integration `colmena` takes a colmena
 hive in the form colmena documents, which makes it an
 [upstream-compatible integration](../guides/integrations.md#native-and-upstream-compatible-integrations).
 It sets `caisson.forNearestChildren.unsafeCrossChildReferences.nixos`,
-which is how each node of a hive reads the others as colmena's `nodes`
-argument. The [options reference](../reference/options.md) describes
+which is how each node of a hive refers to the settings of the others
+through colmena's `nodes` argument. The [options reference](../reference/options.md) describes
 the scopes of the setting.
 
-## What passes up
+## What a parent publishes from the configurations nested in it
 
-A parent passes up the configurations declared inside it, and the
-caisson top publishes each under the output of its integration:
+A parent exports the configurations declared inside it to its parent,
+which exports them in turn, and the caisson top publishes each under
+the output of its integration:
 `nixosConfigurations.laptop`, and alice's home-manager configuration as
 `homeConfigurations."alice@laptop"`. A configuration is published under
 its name alone when that name is unique in the project. Names that
@@ -282,13 +292,13 @@ collide gain the names of the configurations above them that tell them
 apart.
 
 `caisson.<integration>.exported` on the parent selects which of its
-children of an integration it passes up. The caisson top of
+children of an integration it exports. The caisson top of
 `examples/nested` sets `caisson.flake-parts.exported = _: { };`, which
-passes up none of its flake-parts children, so a project that reads
+exports none of its flake-parts children, so a project that uses
 what `homelab` exports evaluates neither the `checks` configuration nor
 its pins. The caisson top still gathers the checks of every
 configuration declared inside it into its `checks` output, whatever
 `exported` selects, so `nix flake check` builds `treefmt`. The
 [options reference](../reference/options.md) describes `exported`, and
 `caisson.<integration>.exportNote`, a sentence that says what a
-selector does to the configurations it passes up.
+selector does to the configurations it exports.

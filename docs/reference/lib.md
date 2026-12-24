@@ -4224,11 +4224,16 @@ the same modules.
 
 A caisson-facter configuration is the hardware of a computer: a module
 of the class with `facter.report`, the hardware report nixos-facter
-writes, as data, or `facter.reportPath`, the `facter.json` it writes,
-which `facter.report` defaults to. It declares the NixOS configurations
-that run on the hardware under `caisson.nixos.configurations`. A
-project can extend the class with further options about the
-hardware.
+writes, as data. Each value in `facter.reportPath`, the `facter.json`
+nixos-facter writes, is a default of `facter.report` at the same
+attribute path. A module that defines one value of the report, such as
+`facter.report.uefi.supported = true;`, replaces that value or adds it,
+and the other values in the file stay. A definition of a list replaces
+the list in the file whole. The configuration declares the NixOS
+configurations that run on the hardware under
+`caisson.nixos.configurations`, and the disk layouts on it under
+`caisson.caisson-disko.configurations`. A project can extend the class
+with further options about the hardware.
 
 caisson evaluates the configuration with `evalModules`, on the
 composed library, over the report options, `assertions`, the framework
@@ -4242,13 +4247,24 @@ modules, the selection and the configuration's module. Its outputs are:
 | `hash` | the hash of `serializableConfig` |
 
 Every output fails with the messages of the assertions that do not
-hold. The NixOS configurations declared inside it get caisson's NixOS
-module `caisson-facter-hardware` by default. That module sets
-`hardware.facter.report` to the report, at `mkDefault` priority, and
-nixpkgs' `hardware.facter` module turns the report into the settings
-of the hardware. A module of such a NixOS configuration that needs more
-of the hardware reads it through
+hold.
+
+The nearest NixOS configurations declared inside it get caisson's NixOS
+module `caisson-facter-hardware` by default. That module defines each
+value of `hardware.facter.report` from the report, at `mkDefault`
+priority, and nixpkgs' `hardware.facter` module turns the report into
+the settings of the hardware. A module of such a NixOS configuration
+replaces one value of the report by defining it. A module that needs
+more of the hardware reads it through
 `lib.caisson-core.evalManifest.nearest.caisson-facter`.
+
+The nearest disk layouts declared inside it get caisson's
+caisson-disko module `caisson-facter-hardware` by default. That module
+declares `facter.report` in the layout and defines each value of it
+from the report, at `mkDefault` priority. A module of the layout can
+compute what it lays out from `config.facter.report`, and replaces one
+value of the report by defining it. The module defines no other option
+of the layout.
 
 A flake registers the hardware as
 `configs/caisson-facter/box-1/default.nix`, with `facter.reportPath =
@@ -4267,33 +4283,13 @@ output attribute set; its outputs are on its manifest.
 - `supportedReportVersions`: the report versions the integration
   accepts.
 
-### `caisson.facter` (module class `facter`)
+caisson's tests declare a NixOS configuration inside a caisson-facter
+configuration, from the report of nixpkgs' facter test. It gets the
+report and the kernel modules of its initrd that a NixOS configuration
+setting `hardware.facter.reportPath` itself gets.
 
-- **Source:** `lib-overlays/facter/default.nix`
-
-A facter configuration is a `facter.json` as nixos-facter writes it,
-named by `reportPath`, the only option of the class, with the NixOS
-configurations that run on that hardware declared inside it. The
-NixOS configurations get caisson's NixOS module `facter-hardware` by
-default, which sets `hardware.facter.reportPath` to that file at
-`mkDefault` priority, as a NixOS configuration written for
-nixos-facter sets it. The outputs are `reportPath` and `report`, the
-content of the file. For a report checked against the versions caisson
-knows or extended with options of a project, see
-[`caisson.caisson-facter`](#caissoncaisson-facter-module-class-caisson-facter).
-
-- `mkModule : freeformModule -> module`.
-- `mkConfiguration : { configModule?, defaultPkgs?, moduleImports?,
-  extraModuleImports?, specialArgs? } -> configuration`.
-  `configModule` defaults to the configuration registered under its
-  name in `configs/facter`.
-- `mkConfigurationWithEcosystemArgs`: the variant with `ecosystemArgs`,
-  merged over the `evalModules` call.
-
-caisson's tests declare a NixOS configuration inside each kind of
-facter configuration, from the report of nixpkgs' facter test. Each
-NixOS configuration gets the report and the kernel modules of its initrd that a
-NixOS configuration setting `hardware.facter.reportPath` itself gets.
+A NixOS configuration with no caisson-facter configuration above it
+reads a `facter.json` by setting nixpkgs' `hardware.facter.reportPath`.
 
 ### `caisson.caisson-microvm` (module class `caisson-microvm`)
 

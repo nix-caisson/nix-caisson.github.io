@@ -1,21 +1,50 @@
-# NixOS, home-manager and colmena
+# NixOS, home-manager, and colmena
 
-This guide builds a project in three steps:
+The examples below build a small homelab flake step by step:
 
-1. a NixOS configuration;
-2. a home-manager configuration declared inside that NixOS
-   configuration, which the NixOS configuration activates;
-3. that NixOS configuration declared inside a colmena configuration,
-   with a second NixOS configuration beside it.
+1. a NixOS configuration for a laptop;
+2. a home-manager configuration for the user `alice`, nested in the
+   laptop's NixOS configuration, so that switching the laptop also
+   activates alice's home-manager configuration;
+3. a colmena hive with the laptop and a server as its nodes.
 
-The project of each step is an example in
+Each step is a complete example in
 [`examples/`](https://github.com/nix-caisson/nix-caisson.github.io/tree/main/examples)
-of the repository of this site (`nixos`, `nixos-home-manager` and
-`colmena`), which CI evaluates against the main branch of caisson. The
-examples are flakes. caisson does not require flakes:
-[Without flakes](../getting-started.md#without-flakes) sets up the
-same `mkLib` call with npins, and the configurations below are the same
-files in such a project.
+(`nixos`, `nixos-home-manager`, and `colmena`), and CI evaluates each
+of them against caisson's main branch. The examples are flakes, but
+caisson works without flakes too:
+[Without flakes](../getting-started.md#without-flakes) shows the same
+setup pinned with npins, and every file below except `flake.nix` stays
+the same.
+
+## How the files are laid out
+
+caisson keeps each configuration in a separate file, at
+`configs/<kind>/<name>/default.nix`. The laptop's NixOS configuration
+is `configs/nixos/laptop/default.nix`, alice's home-manager
+configuration is `configs/home-manager/alice/default.nix`, and so on.
+
+Each file is a function of the arguments caisson passes in, and it
+returns an ordinary module:
+
+```nix
+{ closure-lib, mkModule, ... }:   # what caisson passes in; most files ignore it
+{ config, lib, pkgs, ... }:       # the usual module arguments
+{
+  # an ordinary NixOS (or home-manager, or colmena) module
+}
+```
+
+The first argument set is explained in
+[Closed-over dependencies](../concepts/closed-over-dependencies.md);
+the files of these examples don't use it, so they write `{ ... }:`.
+
+The outermost configuration is the flake-parts configuration named
+after the project, here `configs/flake-parts/homelab/default.nix`.
+caisson calls it the caisson top. Every other configuration is
+declared in it, or in a configuration declared in it, and the call
+`lib.caisson.flake-parts.mkTopConfiguration { }` at the end of
+`flake.nix` evaluates it into the flake's outputs.
 
 ## Step 1: a NixOS configuration
 
@@ -25,83 +54,79 @@ files in such a project.
 {{#include ../../examples/nixos/flake.nix}}
 ```
 
-The `mkLib` call is the one of
-[Getting started](../getting-started.md), with the `nixos` ecosystem
-added to `defaultEcosystemSrc`: the NixOS integration evaluates the
-module collection of the source under the key `nixos`, and this
-project takes it from the `nixpkgs` input.
+This is the `mkLib` call from [Getting started](../getting-started.md)
+with an entry added to `defaultEcosystemSrc`, which says where the
+NixOS modules come from (`nixos = dependencies.nixpkgs`), because a NixOS
+configuration needs them.
 
-The configuration of the caisson top,
-`configs/flake-parts/homelab/default.nix`, declares the NixOS
-configuration:
+The caisson top declares a NixOS configuration, `laptop`:
 
 ```nix
 {{#include ../../examples/nixos/configs/flake-parts/homelab/default.nix}}
 ```
 
-`lib.caisson.nixos.mkConfiguration { }` evaluates the NixOS
-configuration registered in `configs/nixos/laptop/`, the name it is
-declared under:
+`mkConfiguration { }` with no arguments uses the file that matches the
+attribute name: `caisson.nixos.configurations.laptop` gets
+`configs/nixos/laptop/default.nix`, which is an ordinary NixOS module:
 
 ```nix
 {{#include ../../examples/nixos/configs/nixos/laptop/default.nix}}
 ```
 
-The file is a NixOS module under the closure argument set. The NixOS
-configuration is published as `nixosConfigurations.laptop`, and
-`networking.hostName` defaults to `laptop`.
+The flake publishes it as `nixosConfigurations.laptop`, and
+`networking.hostName` defaults to `laptop`:
 
 ```sh
 nixos-rebuild build --flake .#laptop
 ```
 
-## Step 2: a home-manager configuration inside it
+## Step 2: nest a home-manager configuration in the laptop's NixOS configuration
 
-The flake gets a `home-manager` input. The home-manager integration
-resolves the ecosystem `home-manager` to the input of that name.
+Add a `home-manager` input to the flake. caisson's home-manager support
+finds home-manager through the input of that name:
 
 ```nix
 {{#include ../../examples/nixos-home-manager/flake.nix:2:7}}
 ```
 
-The NixOS configuration declares the home-manager configuration of
-`alice`:
+The laptop's NixOS configuration declares alice's home-manager
+configuration, the same way the caisson top declared the laptop:
 
 ```nix
 {{#include ../../examples/nixos-home-manager/configs/nixos/laptop/default.nix}}
 ```
 
-The home-manager configuration is registered in
-`configs/home-manager/alice/`:
+Her configuration is in `configs/home-manager/alice/default.nix`:
 
 ```nix
 {{#include ../../examples/nixos-home-manager/configs/home-manager/alice/default.nix}}
 ```
 
-home-manager evaluates the home-manager configuration on the package
-set that the NixOS configuration selects for the configurations
-declared inside it. `home.username` is the name the home-manager
-configuration is declared under. caisson adds the module
-`nixos-parent` to the home-manager configurations declared inside a
-NixOS configuration. It sets `home.homeDirectory` and `home.uid` from
-`users.users.alice`, and the Nix package from the NixOS configuration.
-A home-manager configuration whose user has no account in
-`users.users` sets `home.homeDirectory` itself.
+Because it's nested in the laptop's NixOS configuration, alice's
+home-manager configuration gets values from the laptop
+without setting them:
 
-The NixOS configuration activates the home-manager configuration: the
-default NixOS module of caisson writes a systemd service
-`home-manager-alice`, which runs the activation script as `alice` when
-the NixOS configuration is switched to. The home-manager configuration
-is also published as `homeConfigurations."alice@laptop"`, so
-home-manager can activate it alone:
+- `home.username` is `alice`, from the attribute name in
+  `caisson.home-manager.configurations.alice`.
+- `home.homeDirectory` and `home.uid` come from `users.users.alice` on
+  the laptop. A user with no `users.users` entry sets
+  `home.homeDirectory` in their home-manager configuration.
+- `pkgs` is the laptop's package set, and `nix.package` is the
+  laptop's `nix.package`.
+
+Switching the laptop activates alice's configuration: caisson adds a
+systemd service, `home-manager-alice`, that runs her activation script
+as `alice` whenever the laptop's NixOS configuration is switched to.
+The flake also publishes her configuration as
+`homeConfigurations."alice@laptop"`, so she can switch it separately:
 
 ```sh
 nixos-rebuild switch --flake .#laptop
 home-manager switch --flake .#alice@laptop
 ```
 
-topside shows the nesting and where each module of the home-manager
-configuration comes from:
+`topside tree` shows which configuration is nested in which, and the
+flake output each one is published as:
 
 ```console
 $ topside tree
@@ -113,63 +138,51 @@ package configs
 configurations
   nixos            laptop   x86_64-linux   nixosConfigurations.laptop
     home-manager   alice    x86_64-linux   homeConfigurations."alice@laptop"
-$ topside selections nixosConfigurations.laptop.alice
-children.system.x86_64-linux.children.nixos.laptop.children.system.x86_64-linux.children.home-manager.alice  (home-manager)
-  moduleImports   default   modules.homeManager."caisson/default" modules.homeManager.nixos-parent
-  default selection here
-    modules.homeManager."caisson/default"   the registry entry named default
-    modules.homeManager.nixos-parent        from children.system.x86_64-linux.children.nixos.laptop   modules/nixos/default/caisson
-  added above, by class
-    hjem          from children.system.x86_64-linux.children.nixos.laptop   modules/nixos/default/caisson
-    homeManager   from children.system.x86_64-linux.children.nixos.laptop   modules/nixos/default/caisson
-  added to the defaults of the configurations declared inside it
-    (none)
 ```
 
-## Step 3: inside a colmena configuration
+## Step 3: deploy the laptop and a server with colmena
 
-The flake gets a `colmena` input, which caisson-colmena resolves as
-the ecosystem `colmena`:
+Add a `colmena` input:
 
 ```nix
 {{#include ../../examples/colmena/flake.nix:2:8}}
 ```
 
-The configuration of the caisson top declares a colmena configuration
-named `colmenaHive`:
+The caisson top now declares a colmena hive instead of the laptop:
 
 ```nix
 {{#include ../../examples/colmena/configs/flake-parts/homelab/default.nix}}
 ```
 
-The colmena configuration, `configs/caisson-colmena/colmenaHive/`,
-declares the NixOS configurations that colmena deploys, its nodes:
+The hive's file, `configs/caisson-colmena/colmenaHive/default.nix`,
+declares the NixOS configurations colmena deploys, its nodes:
 
 ```nix
 {{#include ../../examples/colmena/configs/caisson-colmena/colmenaHive/default.nix}}
 ```
 
-The default module of caisson-colmena adds the NixOS module
-`colmena-deployment`, which declares the `deployment` options of
-colmena, to the nearest NixOS configurations declared inside it. The
-laptop is the NixOS configuration of step 2 with a deployment option:
+Every NixOS configuration nested in the hive gets colmena's
+`deployment.*` options. The laptop is the configuration from step 2,
+with alice's home-manager configuration still nested in it, plus a
+deployment option:
 
 ```nix
 {{#include ../../examples/colmena/configs/nixos/laptop/default.nix}}
 ```
 
 `server-1` is deployed over SSH. `deployment.targetHost` defaults to
-the name of the node, and this one sets it:
+the node's name, `server-1`; the configuration of `server-1` sets it
+to a full hostname:
 
 ```nix
 {{#include ../../examples/colmena/configs/nixos/server-1/default.nix}}
 ```
 
-The colmena configuration named `colmenaHive` is published as the
-`colmenaHive` output, the hive colmena reads from a flake. The nodes
-are published as `nixosConfigurations` as well, and the home-manager
-configuration of `alice` as `homeConfigurations."alice@laptop"`, so
-`nixos-rebuild` and `home-manager` build what colmena deploys.
+The flake publishes the hive as `colmenaHive`, the output colmena
+reads. The nodes are still published as `nixosConfigurations.laptop`
+and `nixosConfigurations.server-1`, and alice's configuration as
+`homeConfigurations."alice@laptop"`, so `nixos-rebuild` and
+`home-manager` build exactly what colmena deploys:
 
 ```sh
 colmena apply --on server-1
@@ -191,9 +204,12 @@ configurations
     nixos            server-1      x86_64-linux   nixosConfigurations.server-1
 ```
 
-The integrations declare a check for each configuration that has an
-artifact to build. `nix flake check` builds them, and topside lists
-them:
+## Checks
+
+caisson adds a flake check for each configuration that builds
+something: the system closure of each NixOS configuration, and the
+activation package of each home-manager configuration. `nix flake
+check` builds them, and `topside checks` lists them:
 
 ```console
 $ topside checks
@@ -206,11 +222,11 @@ registries          eval                        every registry entry that define
 server-1/toplevel   build                       the system closure of the NixOS configuration builds
 ```
 
-## The other colmena integration
+## If you already have a colmena hive
 
-caisson-colmena, used here, declares the nodes as NixOS configurations,
-and we recommend it for new configurations. The integration `colmena` takes a hive written for the
-`makeHive` function of colmena, with `meta` and `defaults`, and is for
-porting an existing hive. [Choosing an integration](integrations.md)
-lists the other tools with a native and an upstream-compatible
-integration.
+caisson-colmena, used above, declares each node as a NixOS
+configuration. To bring over a hive written for colmena's `makeHive`
+(with `meta` and `defaults`), use the `colmena` integration instead.
+[Choosing an integration](integrations.md) lists the other tools that
+have a caisson-native integration and an integration compatible with
+the upstream interface.

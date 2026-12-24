@@ -129,7 +129,7 @@ Use class `flake` for flake-parts modules and other class keys for other module 
 - The class of caisson-colmena is `caisson-colmena`, and the class of caisson-disko is `caisson-disko`.
 - The classes of the native NixOps4 integrations have the names of the integrations. The class of the `nixops4` integration is the NixOps4 class `nixops4Component`.
 - The classes of `nixos-test`, `nix-unit`, `nemacs`, and `caisson-microvm` are `nixosTest`, `nixUnit`, `nemacs`, and `caisson-microvm`.
-- The nodes of a colmena configuration, what a NixOps4 resource deploys, what a disko configuration lays out disks for, and the guests of a microvm configuration are NixOS configurations.
+- The nodes of a colmena configuration, what a NixOps4 resource deploys, what a disko configuration lays out disks for, the guests of a caisson-microvm configuration, and the configurations of `caisson.microvm` are NixOS configurations.
 
 The [library reference](../reference/lib.md) describes each integration.
 

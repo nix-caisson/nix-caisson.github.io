@@ -1,81 +1,82 @@
 # Overview
 
-This is the documentation for the framework's design and API.
+caisson lets a Nix project keep its library functions, modules, and
+configurations in separate files, and evaluates them with NixOS,
+nix-darwin, Home Manager, hjem, colmena, disko, terranix,
+system-manager, microvm.nix, NixOps4, flake-parts, and other tools. A
+project can be a flake, or a plain `default.nix` with its
+dependencies pinned by another tool, such as npins. The library functions, the module registry, and the configuration
+files work the same way with each tool.
 
-caisson composes Nix libraries, modules and configurations across
-ecosystems. Flakes are one way to enter it, and flake-parts is one of
-its integrations; the framework also wraps NixOS, nix-darwin, Home
-Manager, hjem, colmena, disko, terranix, system-manager, microvm.nix,
-NixOps4 and others, and its library and module machinery is the same
-under each.
+To set up a first project, start with
+[Getting started](getting-started.md). The [FAQ](faq.md) answers
+questions that come up when reading the concept pages.
 
-New here? [Getting started](getting-started.md) sets up a first
-project, as a flake or pinned with npins; the [FAQ](faq.md) answers the questions the concept
-pages tend to raise.
-
-**Reference** documents the exported surface: the
-[Library](reference/lib.md) functions and the
-[Options](reference/options.md).
+**Reference** lists what caisson exports: the
+[library functions](reference/lib.md) and the
+[module options](reference/options.md). The library reference also
+documents each integration that caisson ships.
 
 **Conventions**: [Repository layout](layout.md) describes the
-directory conventions the documentation and examples assume.
+directories that the documentation and the examples use.
 
-**Concepts** explain the machinery and the reasoning behind it, in
-reading order:
+**Concepts** explain how caisson works and why. Read them in this
+order:
 
 - [Closed-over Dependencies](concepts/closed-over-dependencies.md): how
-  modules and library overlays close over the defining flake's
-  dependencies, and the explicit closure convention every registered
-  thing follows.
-- [Module classes](concepts/module-classes.md): class-keyed module
-  registration and export.
-- [Library overlays](concepts/library-overlays.md): namespaced,
-  dependency-declaring `lib` composition, and the patterns for writing
-  overlays.
-- [Ecosystem sources](concepts/ecosystem-sources.md): why
-  integrations pin nothing, and the places a source can come
-  from.
+  a module or a library overlay reads the pinned dependencies of the
+  project that registered it, through the first argument that each
+  registered file takes.
+- [Module classes](concepts/module-classes.md): how modules are
+  registered and exported, keyed by module class, such as `nixos` or
+  `homeManager`.
+- [Library overlays](concepts/library-overlays.md): how projects add
+  functions to `lib` under their names and declare the overlays they
+  depend on, with patterns for writing overlays.
+- [Ecosystem sources](concepts/ecosystem-sources.md): where an
+  integration gets nixpkgs, home-manager, or another upstream project
+  from, and why the integrations pin none of them.
 
 **Deep dives**:
-[How `lib` is composed](deep-dives/how-lib-is-composed.md) traces a
-`mkLib` call from arguments to finished attrset, including the rules
-that decide conflicts and composing through caisson-core directly.
+[How `lib` is composed](deep-dives/how-lib-is-composed.md) follows a
+`mkLib` call from its arguments to the finished attribute set. It
+covers the rules that decide conflicts, and building a library with
+caisson-core directly.
 [How dependencies are closed over](deep-dives/how-dependencies-are-closed-over.md)
-traces the closure attrset from `mkLib` to a registered file,
-including what each kind of registration receives and which values
-cross flake boundaries.
+follows the pinned dependencies from `mkLib` to a registered file. It covers what
+each kind of registered file receives, and which values pass from one
+flake to another.
 
-**Guides** are worked examples that CI evaluates against caisson:
+**Guides** are worked examples, and CI evaluates each of them against
+caisson:
 
-- [NixOS, home-manager and colmena](guides/nixos-home-manager-colmena.md):
-  a home-manager configuration inside a NixOS configuration, inside a
-  colmena configuration.
+- [NixOS, home-manager, and colmena](guides/nixos-home-manager-colmena.md):
+  a home-manager configuration nested in a NixOS configuration, and
+  the NixOS configuration nested in a colmena configuration.
 - [Modules and default selections](guides/modules.md): registering
-  modules, the defaults a configuration adds for the configurations
-  declared inside it, and selections that replace or append.
+  modules, the defaults a configuration sets for its child
+  configurations, and selections that replace the defaults or append
+  to them.
 - [Package sets and other projects](guides/package-sets-and-projects.md):
-  package configs and overlays, consuming another caisson project, and
+  package configs and overlays, using another caisson project, and
   what a project exports.
 - [Hardware and disks](guides/hardware-and-disks.md): a nixos-facter
-  report, a disko layout and the NixOS configuration installed onto it.
-- [Checks, upgrades and topside](guides/checks-and-topside.md):
-  inspecting a project, building its checks and moving its pins.
+  report, a disko layout, and the NixOS configuration installed onto
+  the disks.
+- [Checks, upgrades, and topside](guides/checks-and-topside.md):
+  inspecting a project, building its checks, and updating its pins.
 - [Choosing an integration](guides/integrations.md): the integrations,
-  what each publishes and checks, and the native and upstream-compatible
-  pairs.
-- [Testing](./testing.md): unit and integration testing, including
+  what each one publishes and checks, and the tools that have both a
+  caisson-native integration and an integration compatible with the
+  upstream interface.
+- [Testing](./testing.md): unit and integration tests, including
   `callConsumerFlake`, and the checks caisson publishes.
-- [Evaluation weight](eval-weight.md): measuring and gating evaluation
-  cost.
+- [Evaluation weight](eval-weight.md): measuring and limiting the
+  evaluation cost that caisson adds.
 
-The [library reference](reference/lib.md) documents every shipped
-integration, the `lib.caisson` API and the module options, and the
-[options reference](reference/options.md) documents the `caisson.*`
-options of every evaluation.
-
-For a complete working flake with commentary, see
+For a complete working flake with comments, see
 `examples/literate-flake/` in the repository. The repository README
-covers the quick start.
+has a quick start.
 
 ---
 

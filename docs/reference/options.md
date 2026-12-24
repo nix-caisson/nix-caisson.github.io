@@ -247,7 +247,7 @@ See [profiles](./lib.md#profiles-caissonprofile-activation).
 - **Default:** `{ }`
 - **Source:** `modules/generic/core/caisson/forChildren.nix`
 
-Additions to the default selection of a class for the configurations nested in this configuration, at any depth. Each addition is a function that takes the lib of the nested configuration and returns registered modules. A module listed here is registered in the composition, on `mkLib` or by a project.
+Additions to the default selection of a class for the configurations nested in this configuration, at any depth. Each addition is a function that takes the lib of the nested configuration and returns registered modules. A module listed here is registered in the composition, on `mkLib` or by a project. caisson refuses a module with no registry key, such as a module written inline. It does so when a nested configuration that keeps its default is evaluated, and the message names the class, this configuration, the option, and the files that define it. The same holds for `caisson.forNearestChildren.extraDefaultModuleImports` and `caisson.forDirectChildren.extraDefaultModuleImports`.
 
 ```nix
 { ... }:

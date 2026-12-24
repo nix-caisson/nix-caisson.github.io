@@ -22,7 +22,7 @@ it takes:
 - `caisson.nixos` takes the NixOS module collection under the `nixos`
   key (it evaluates `nixos/lib/eval-config.nix` from it);
   `caisson.nixos-minimal` takes the same key and evaluates
-  `evalModules` of `nixos/lib` from it; `caisson.nixos-test` takes the
+  `nixos/lib`'s `evalModules` from it; `caisson.nixos-test` takes the
   same key and evaluates the test modules of the NixOS test framework
   with `evalTest` from `nixos/lib`.
 - `caisson.nixpkgs` takes a nixpkgs source tree under the `nixpkgs`
@@ -60,8 +60,8 @@ it takes:
   `caisson.nixvim` takes the nixvim flake or source tree and imports
   nixvim's library overlay from its `lib/overlay.nix` and its modules
   from `modules/top-level`. Neither evaluates the flake, so the nixpkgs
-  and the other inputs that flake pins are not part of the closure
-  of the configuration.
+  and the other inputs that flake pins are not part of the
+  configuration's closure.
 - `caisson.system-manager` takes the system-manager flake (it calls
   `lib.makeSystemConfig` on it) and the `nixos` key, for the NixOS
   module collection it mixes into the evaluation.

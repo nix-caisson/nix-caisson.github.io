@@ -48,7 +48,7 @@ Terms used below:
 
 ## The caisson-core namespace
 
-- **Source:** `lib/default.nix` of caisson-core (the `compose`
+- **Source:** caisson-core's `lib/default.nix` (the `compose`
   primitive, and the composition of the entries below) and
   `lib-overlays/<name>/default.nix` (`compose`, `resolve`,
   `lifecycle`, `readers`, `lists`, `attrsets`, `strings`,
@@ -154,7 +154,7 @@ unexpected argument is an error of Nix at the call site, which names
 
 - `modules` receives the bootstrap lib and returns the class-keyed
   registration, built with the
-  `mkModule` helpers of the integrations (`lib.caisson.nixos.mkModule`,
+  integrations' `mkModule` helpers (`lib.caisson.nixos.mkModule`,
   `lib.caisson.flake-parts.mkModule`, and so on).
   `lib.caisson.mkModule "<class>"` is for a class no integration
   covers. `lib: lib.caisson.mkModules ./modules` reads the
@@ -872,8 +872,8 @@ lib.caisson-core.mkConfiguration :
 ```
 
 Builds the configuration of a module evaluation: the function of
-`{ name, parent }` that `finalizeChild` calls. It is what the
-`mkConfiguration` of an integration is written with. Nothing is evaluated
+`{ name, parent }` that `finalizeChild` calls. It is what an
+integration's `mkConfiguration` is written with. Nothing is evaluated
 when it is called; the manifest the configuration returns reads
 `value`, `outputs`, and `children` from `evaluate` when they are read.
 
@@ -897,8 +897,8 @@ and each runs on the declaring lib rebuilt with that manifest as
   Its result has `childless = true` and no `children`.
 - The result of the **full evaluation** is the manifest returned. It
   carries the result of the childless evaluation as
-  `childlessManifest`, and children are finalized against that, so the
-  `parent` and `nearest.<integration>` of a child are the childless
+  `childlessManifest`, and children are finalized against that, so a
+  child's `parent` and `nearest.<integration>` are the childless
   manifest of the configuration that declares it.
 
 caisson evaluates a configuration with no children once.
@@ -966,8 +966,8 @@ the parent evaluates its children for no system; nothing is refused.
 Each evaluation result is a manifest as described above. It is named
 by its attribute name, such as `hostname2` for
 `caisson.nixos.configurations.hostname2`, and carries its system as
-`system`. Its parent is the system, a manifest of type `system`. The full manifest of
-the parent holds each system under `children.system`, beside the
+`system`. Its parent is the system, a manifest of type `system`. The parent's full
+manifest holds each system under `children.system`, beside the
 configurations evaluated once for every system, which stay under
 `children.<integration>`.
 
@@ -1034,7 +1034,7 @@ lib.caisson-core.finalizeTop : configuration -> manifest
 Finalizes the configuration a caisson top ends with. A caisson top has no parent that
 declares it under an attribute, so its name is the name the composition
 declares on `mkLib`, absent when it declares none, and its parent is
-the manifest of the lib. The `mkTopConfiguration` of an integration is this
+the lib's manifest. An integration's `mkTopConfiguration` is this
 followed by the step that turns the result into what a tool reads.
 
 ### Deferred configurations
@@ -1082,8 +1082,8 @@ the parent, because the parent has no args to give. The `caisson.<integration>.c
 entry that `deferChild` makes in its place. The entry holds the
 `record`, the name, the type, and the class. It holds the childless
 manifest of the parent as `parent`, and the function `finalize`.
-Nothing in the entry is evaluated at flake time. The `history`
-and `inputs` of the parent leave the entry out, and the entry passes no
+Nothing in the entry is evaluated at flake time. The parent's
+`history` and `inputs` leave the entry out, and the entry passes no
 registries up. `isDeferred` tells an entry from other values.
 `isDeferredConfiguration` tells a deferred configuration from other
 values.
@@ -1933,7 +1933,7 @@ It adds the home-manager module `caisson/darwin-parent` to the modules
 that the home-manager configurations nested in the nix-darwin
 configuration import by default, and the hjem module
 `caisson/darwin-parent` to those of the hjem configurations. They set
-what the nix-darwin modules of home-manager and hjem set from the
+what home-manager's and hjem's nix-darwin modules set from the
 nix-darwin configuration:
 
 | Module | Option | Value |
@@ -1984,7 +1984,7 @@ which leaves the profile alone.
 
 The darwin module with which a nix-darwin configuration applies the
 hjem configurations nested in it. `caisson/default` imports it. It writes the
-launchd agents of the nix-darwin module of hjem, with the same labels and
+launchd agents of hjem's nix-darwin module, with the same labels and
 scripts:
 
 | Agent | Runs |
@@ -4110,8 +4110,8 @@ there fails, as it does in NixOps4. Providers declared by the members
 of the root are not built there, and NixOps4 builds none of them there
 either.
 
-A composite finalizes each member once, with the part of its args for
-that member. A member `x` receives `outputValues.x` of the composite as its
+A composite finalizes each member once, with that member's part of its
+args. A member `x` receives `outputValues.x` of the composite as its
 `outputValues`, and the `resourceProviderSystem` of the composite. The
 manifest of a finalized composite holds the manifests of its members
 under `children`, by integration and then name. A tool that walks the
@@ -4436,11 +4436,11 @@ The default check of the integration is `format`, in the category
 `build`. It builds the format script of the layout for each system. A layout turns it
 off with `caisson.checks.format.enable = false`.
 
-The default module of the class adds the NixOS module
-`caisson-disko-layout` of caisson to the default selection of the NixOS
+The default module of the class adds caisson's NixOS module
+`caisson-disko-layout` to the default selection of the NixOS
 configurations nested in the layout. That module defines
-`fileSystems`, `boot`, and `swapDevices` from the `nixosConfig` of the
-layout, at default priority, and refuses a layout that produces
+`fileSystems`, `boot`, and `swapDevices` from the layout's
+`nixosConfig`, at default priority, and refuses a layout that produces
 settings under any other key. A NixOS configuration that passes
 `moduleImports` lists the module itself, as
 `caisson/caisson-disko-layout` in a flake that lists caisson in
@@ -4453,9 +4453,9 @@ layout `nas-1` is published as `nixosConfigurations.nas-1`, and is
 the node `nas-1` of a colmena configuration that declares the layout.
 
 Where a layout holds a single NixOS configuration, we recommend naming
-the NixOS configuration after the layout. The module of the layout
-declares it under the name of the layout, read from the manifest, and
-the default NixOS module of caisson sets the host name to the name the NixOS
+the NixOS configuration after the layout. The layout's module declares
+it under the layout's name, read from the manifest, and caisson's
+default NixOS module sets the host name to the name the NixOS
 configuration is declared under:
 
 ```nix

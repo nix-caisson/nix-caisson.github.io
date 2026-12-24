@@ -16,5 +16,4 @@
         ;
     };
   };
-  caisson.flake-parts.exported = _: { };
 }

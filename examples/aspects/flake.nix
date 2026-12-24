@@ -2,6 +2,8 @@
   inputs = {
     caisson.url = "github:nix-caisson/caisson";
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    # The library comes from the nixpkgs input.
+    nixpkgs-lib.follows = "nixpkgs";
     flake-parts.url = "github:hercules-ci/flake-parts";
     home-manager.url = "github:nix-community/home-manager";
   };
@@ -21,10 +23,7 @@
           lib.caisson-core.libManifest.libOverlays."caisson/denish"
         ];
 
-        defaultEcosystemSrc = dependencies: {
-          nixpkgs-lib = dependencies.nixpkgs;
-          nixos = dependencies.nixpkgs;
-        };
+        defaultEcosystemSrc = dependencies: { nixos = dependencies.nixpkgs; };
 
         modules = lib: lib.caisson.mkModules ./modules;
         configs = lib: lib.caisson.mkModules ./configs;

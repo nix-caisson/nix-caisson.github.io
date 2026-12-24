@@ -25,7 +25,7 @@ explains how a module differs from a configuration.
 
 ## Registering modules with caisson
 
-The whole `flake.nix` at the root of the project is below.
+In the `flake.nix` at the root of the project,
 `caisson.lib.caisson.conventions ./.` collects the files of `modules/`
 and `configs/`, and `mkLib` takes them as `modules` and `configs`:
 
@@ -87,8 +87,7 @@ A configuration imports some registered modules without listing them.
 When it passes no `moduleImports` to `mkConfiguration`, it imports the
 modules of its class named `default`, from this project and from each
 project in `projects`. It also imports modules that a configuration
-above it adds for it. The next section shows how a configuration adds
-them. caisson calls these modules the default selection of the
+above it adds for it. caisson calls these modules the default selection of the
 configuration. For a NixOS configuration of this project, the modules
 named `default` are this project's `modules/nixos/default` and
 caisson's `caisson/default`. A module named

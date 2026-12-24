@@ -201,4 +201,4 @@ more configurations in turn: the laptop above declares an installer
 and a home-manager configuration.
 [Nested configurations](nested-configurations.md) describes what a
 configuration gives the configurations declared in its modules, and how
-each uses the settings of the other.
+the configuration and those configurations use each other's settings.

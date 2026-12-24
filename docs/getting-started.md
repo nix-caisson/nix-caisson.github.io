@@ -1,13 +1,12 @@
 # Getting started
 
-By the end of this page you have a flake with a library function
+The example project is a flake with a library function
 `lib.my-project.greeting`, a package `greet` built from it, a check
 that tests the function, and a development shell. Each of these sits
-in a separate file, and caisson finds the file by its path. The same
-project without flakes, pinned with npins, is at the end of the page:
-[Without flakes](#without-flakes).
+in a separate file, and caisson finds the file by its path. [Without flakes](#without-flakes) builds the same project without
+flakes, pinned with npins.
 
-The files on this page are the
+The files below are the
 [`examples/getting-started`](https://github.com/nix-caisson/nix-caisson.github.io/tree/main/examples/getting-started)
 example in the repository of this site. CI evaluates the example
 against the main branch of caisson.
@@ -105,20 +104,21 @@ defines a package and a check:
 ```
 
 A configuration file or a module file is a function that takes the
-closure, then the usual module arguments, and returns a module:
+arguments caisson passes, then the usual module arguments, and returns
+a module:
 
 ```nix
-{ closure-lib, mkModule, ... }:   # the closure, which caisson passes in
+{ closure-lib, mkModule, ... }:   # the arguments caisson passes in
 { config, lib, pkgs, ... }:       # the usual module arguments
 {
   # an ordinary module
 }
 ```
 
-The first argument set is the closure. `closure-lib` is the library of
+caisson calls the first argument set the closure. `closure-lib` is the library of
 the project that registered the file, and `mkModule` is the function
 that registers a module of the file's class. A file that uses neither
-writes `{ ... }:` for it, as the files on this page do.
+writes `{ ... }:` for it, as the files of this example do.
 [Closed-over dependencies](concepts/closed-over-dependencies.md)
 explains the closure.
 
@@ -234,7 +234,7 @@ npins add github NixOS flake-compat -b master
   other configurations and publish them, without flake-parts. Its
   `mkTopConfiguration` returns the published outputs, such as
   `nixosConfigurations`, and the manifest under `caisson.manifest`.
-  The manifest is the record of the configurations that topside reads.
+  The manifest lists the configurations, and topside reads it.
 
 Here the caisson top is a structural configuration,
 `configs/structural/my-project/default.nix`. It declares a NixOS

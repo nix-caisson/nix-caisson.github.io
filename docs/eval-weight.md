@@ -99,4 +99,5 @@ checks.eval-weight = lib.caisson.eval-weight.mkCheck {
 3. Add `mkCheck` to `checks` with the committed baseline.
 4. When a gate fails, the report shows which metric moved and by how
    much. Fix the regression, or, for an intended change, update the
-   baseline in the same commit, so that a reviewer sees both.
+   baseline in the same commit, so that a reviewer sees the change and
+   the new baseline together.

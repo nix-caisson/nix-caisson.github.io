@@ -3,8 +3,8 @@
 A caisson project can run unit tests of its library with nix-unit,
 test itself from the point of view of another flake with nested
 flakes, and keep its test-only pins out of its `flake.lock`. The test
-suite of the caisson repository, in its `tests/`, does each of these, and this
-page describes the conventions and tools it uses.
+suite of the caisson repository, in its `tests/`, does each of these with the
+conventions and tools below.
 
 ## Unit tests
 
@@ -44,8 +44,8 @@ the function fewer inputs.
 
 ## Integration tests: using the project from another flake
 
-The strongest test of a framework is what a project that uses it
-sees. Integration tests are nested flakes in `tests/integration/`.
+Integration tests check what a flake that uses the project sees. They
+are nested flakes in `tests/integration/`.
 Each one takes the project as an input and tests that the project
 behaves as documented. They are written as ordinary flakes:
 

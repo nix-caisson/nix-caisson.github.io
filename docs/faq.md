@@ -2,20 +2,19 @@
 
 ### What goes wrong without caisson that this fixes?
 
-Caisson addresses major failure patterns seen in poly-flake
-setups:
+Caisson addresses failure patterns seen in poly-flake setups.
 
-First, input explosion: a flake-parts module that uses `inputs.foo`
+A flake-parts module that uses `inputs.foo`
 works only if every downstream flake also pulls in `foo`.  This ends
 up meaning that each level of a dependency tree has to re-mention all
 of its transitive dependencies, either directly or in the form of a
 bunch of "follow" pins, or else you get an explosion of flake
 versions.
 
-Second, collisions: Overlays that write top-level attributes tend to
-fight over the same flat namespace.
+Overlays that write top-level attributes tend to collide in the same
+flat namespace.
 
-Third, configuration composition: a NixOS configuration, a
+A NixOS configuration, a
 home-manager configuration, a nix-darwin configuration, and the
 configurations of other tools are each evaluated by a separate
 function, and each of those functions takes a module list and a
@@ -24,10 +23,10 @@ configuration calls each function by hand, and decides which modules
 and which package set each one gets. caisson has an integration for
 each of these tools. The integrations take the same arguments, read
 the same module registry and package configs, and record the
-configurations they evaluate in the same manifest, the record that
-topside prints. Because of this, a NixOS configuration can declare
+configurations they evaluate in the same manifest, which topside
+prints. Because of this, a NixOS configuration can declare
 home-manager configurations nested in it, and the caisson top, the
-outermost configuration of the project, publishes both.
+outermost configuration of the project, publishes them.
 
 ### Where does a registered file find the dependencies of its flake?
 
@@ -108,7 +107,7 @@ default in `mkLib`, as a function of `dependencies`:
 defaultEcosystemSrc = dependencies: { nixos = dependencies.nixpkgs; };
 ```
 
-A single caisson call can also take `ecosystemSrc`, a function of
+A caisson call can also take `ecosystemSrc`, a function of
 `dependencies` of the same shape, and that argument wins over the
 default. When neither names a tool, caisson uses the dependency with
 the name of the tool, such as the input `home-manager` for
@@ -118,7 +117,7 @@ covers these sources.
 
 ### What does this cost at evaluation time?
 
-Measurements show: relatively little. The eval-weight harness runs in
+Measurements show that it costs relatively little. The eval-weight harness runs in
 CI and holds caisson's overhead (a minimal caisson consumer minus a
 raw flake-parts flake) to ceilings on deterministic counters:
 thunks, values, allocations, and full nixpkgs, nixpkgs-lib, and

@@ -1,8 +1,7 @@
 # Compared with flake tools
 
-This page compares caisson with plain flake-parts, flakelight,
-snowfall-lib, and the dendritic pattern, as the documentation of each
-project describes it. All of them produce working configurations. They
+The descriptions of plain flake-parts, flakelight, snowfall-lib, and
+the dendritic pattern below follow the documentation of each project. All of them produce working configurations. They
 differ in which conventions a tool enforces and which conventions the
 author has to keep by discipline.
 
@@ -23,8 +22,8 @@ The flake-parts integration of caisson calls flake-parts with the
 library that `mkLib` builds, and plain flake-parts modules work with
 it. caisson adds conventions that its functions enforce:
 
-- Each registered file takes the closure as its first argument set,
-  and reads the pinned dependencies of its project from it, instead of
+- Each registered file takes a first argument set from caisson, and
+  reads the pinned dependencies of its project from it, instead of
   reading `inputs` from the flake that evaluates it.
 - Library overlays add functions under the name of their project and
   declare the overlays they depend on, and caisson-core combines them.
@@ -38,7 +37,7 @@ it. caisson adds conventions that its functions enforce:
 Use plain flake-parts when you want the module system with your
 conventions. Use caisson when you want these conventions enforced by
 code, particularly across repositories that use the libraries and
-modules of other repositories, or across configurations for several
+modules of other repositories, or across configurations for different
 tools.
 
 ## flakelight
@@ -64,8 +63,8 @@ in exchange for less boilerplate, targeting multi-system NixOS
 and nix-darwin setups. Its repository currently describes it as
 seeking new maintainers.
 
-The comparison is the one with flakelight, made stronger: snowfall
-infers the most from the layout, and caisson infers nothing from it.
+The contrast with flakelight holds here more strongly, since snowfall
+infers the most from the layout and caisson infers nothing from it.
 caisson's integrations also differ from a generator. Each integration
 is a thin adapter that calls the evaluator of a tool. The integration
 takes the source of the tool as an argument and pins nothing.
@@ -79,13 +78,14 @@ file implements a feature across the configurations it touches. NixOS,
 home-manager, and nix-darwin modules are stored as `deferredModule`
 values in options of the top-level configuration and merged by name.
 Files are commonly imported automatically with import-tree, and values
-that several files use are read from the shared top-level `config`
+that more than one file uses are read from the shared top-level `config`
 instead of being passed through `specialArgs`.
 
-caisson agrees with more of this than with the generators above. Both
-build on flake-parts. Both avoid passing values through `specialArgs`:
-dendritic reads them from the shared top-level `config`, and caisson
-reads them from the closure and the library. Both group modules by the
+caisson agrees with more of this than with the generators above. Dendritic
+and caisson build on flake-parts. They avoid passing values through
+`specialArgs`: dendritic reads them from the shared top-level
+`config`, and caisson reads them from the arguments it passes to each
+file and from the library. They group modules by the
 module system they belong to: dendritic by option path, and caisson by
 module class.
 
@@ -136,7 +136,7 @@ in conventions above:
 Flakes do acquisition: fetching, pinning, and checking the
 integrity of dependencies. They also do composition: deciding which
 copy of each dependency an evaluation uses, through `follows`. caisson
-separates the two. Flakes keep acquisition, and composition happens
+separates acquisition from composition. Flakes keep acquisition, and composition happens
 during evaluation. An overlay that two projects import is applied
 once, because each overlay entry has a key, a string such as
 `"example.base"`, and an import of the overlay is recognized by that

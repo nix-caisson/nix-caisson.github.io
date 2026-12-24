@@ -25,8 +25,8 @@ order:
 
 - [Closed-over Dependencies](concepts/closed-over-dependencies.md): how
   a module or a library overlay reads the pinned dependencies of the
-  project that registered it, through the closure argument that each
-  registered file takes first.
+  project that registered it, through the first argument that each
+  registered file takes.
 - [Module classes](concepts/module-classes.md): how modules are
   registered and exported, keyed by module class, such as `nixos` or
   `homeManager`.
@@ -43,7 +43,7 @@ order:
 covers the rules that decide conflicts, and building a library with
 caisson-core directly.
 [How dependencies are closed over](deep-dives/how-dependencies-are-closed-over.md)
-follows the closure from `mkLib` to a registered file. It covers what
+follows the pinned dependencies from `mkLib` to a registered file. It covers what
 each kind of registered file receives, and which values pass from one
 flake to another.
 

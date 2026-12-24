@@ -1,9 +1,9 @@
 # Repository Layout
 
-With the layout on this page, a project registers all of its files
-with a single line of `flake.nix`: `caisson.lib.caisson.defaultDirs ./.` returns the
-`modules`, `configs`, `libOverlays`, and `pkgOverlays` arguments of
-`mkLib`, and each of them reads the directory of that name. A
+With this layout, a project registers all of its files with the
+expression `caisson.lib.caisson.defaultDirs ./.` in `flake.nix`, which
+returns the `modules`, `configs`, `libOverlays`, and `pkgOverlays`
+arguments of `mkLib`. Each of them reads the directory of that name. A
 directory that does not exist registers nothing (see
 [`defaultDirs`](reference/lib.md#defaultdirs)).
 
@@ -16,7 +16,7 @@ of nix-caisson, and the examples in this documentation use it.
 ## flake.nix and default.nix
 
 A project that is a flake has a `flake.nix`, and a project without a
-flake has a `default.nix`. A project can have both. The file calls
+flake has a `default.nix`. A project can have a `flake.nix` and a `default.nix`. The file calls
 `mkLib`, and its last expression is a `mkTopConfiguration` call that
 evaluates the caisson top, the outermost configuration of the project.
 The rest of the project lives in the directories below.
@@ -57,7 +57,7 @@ lib-overlays/<overlay>/default.nix
 
 Library overlays, by overlay name. We recommend starting with an
 overlay named `default`. The file of an overlay is a function that
-takes the closure, `{ closure-lib, ... }:`, and returns
+takes the arguments caisson passes, `{ closure-lib, ... }:`, and returns
 `{ imports ? [ ], overlay }`. [Library Overlays](concepts/library-overlays.md)
 describes the fields. A library overlay holds functions. A module that
 a function needs stays in `modules/`, and the overlay reads it from the
@@ -71,7 +71,7 @@ pkg-overlays/<overlay>/default.nix
 
 Package overlays, by overlay name, read into the `pkgOverlays`
 argument of `mkLib`. The file of an overlay is a function that takes
-the closure, `{ closure-lib, ... }:`, and returns
+the arguments caisson passes, `{ closure-lib, ... }:`, and returns
 `{ imports ? [ ], overlay }`, where `overlay` is a nixpkgs overlay. A
 package config that selects no overlays applies the overlays named
 `default`. The package definitions that an overlay calls go beside it,

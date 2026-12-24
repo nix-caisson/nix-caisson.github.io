@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>caisson: the foundation framework for composable Nix</title>
-<meta name="description" content="caisson is a structural framework for composing Nix libraries, modules and configurations across ecosystems: closed-over dependencies, disciplined library overlays, class-keyed module composition, and integrations for NixOS, nix-darwin, Home Manager and more.">
+<meta name="description" content="caisson is a structural framework for composing Nix libraries, modules, and configurations across ecosystems: closed-over dependencies, library overlays, class-keyed module composition, and integrations for NixOS, nix-darwin, Home Manager, and more.">
 <meta property="og:title" content="caisson">
 <meta property="og:description" content="The foundation framework for composable Nix.">
 <meta property="og:image" content="assets/social-card.png">
@@ -172,8 +172,8 @@
           usual flake options.
         </p>
       </div>
-<pre><code><span class="c"># a module, closed over the</span>
-<span class="c"># defining flake's dependencies</span>
+<pre><code><span class="c"># a module, closed over the dependencies</span>
+<span class="c"># of the flake that defines it</span>
 { closure-lib, ... }:
 { ... }:
 {

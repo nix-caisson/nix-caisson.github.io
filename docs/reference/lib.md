@@ -280,12 +280,12 @@ unexpected argument is an error of Nix at the call site, which names
   `mkLib` alone. A configuration nested in the caisson top, such as a
   NixOS configuration, has no `upgrades`.
 - `projects` is a function of `dependencies`, the set that
-  `defaultEcosystemSrc` also receives, and returns the upstream
+  `defaultEcosystemSrc` also receives. It returns the upstream
   projects by name: `dependencies: { inherit (dependencies) my-dep; }`.
-  A project provides the attribute sets
-  `libOverlays`, `pkgOverlays`, and `modules` (keyed by class). For a
-  flake built with caisson, `mkLib` reads them from the manifest of the
-  flake, `lib.caisson-core.evalManifest` in the `lib` output, under
+  A project provides the attribute sets `libOverlays`, `pkgOverlays`,
+  and `modules` (keyed by class). For a flake built with caisson,
+  `mkLib` reads them from the manifest of the flake,
+  `lib.caisson-core.evalManifest` in the `lib` output, under
   `outputs.exports`. `mkLib` ignores the other outputs of that flake. A
   value with no manifest is read as an attribute set that holds these
   attribute sets itself.
@@ -294,14 +294,15 @@ unexpected argument is an error of Nix at the call site, which names
   that produced `dependencies`:
 
   - Under `pins.flake`, a dependency is the flake input as Nix
-    resolved it, outputs included, so the dependency is the project.
+    resolved it, outputs included. The dependency is the project.
   - Under `pins.flake-compat`, a flake input is the flake as
-    flake-compat evaluates it, the same shape, so the selection is the
-    same. An input with `flake = false` is its source tree.
+    flake-compat evaluates it. It has the shape that `pins.flake`
+    gives, so the selection is the same. An input with
+    `flake = false` is its source tree.
   - Under `pins.npins`, a dependency is the source tree that npins
-    fetched, which carries no manifest. The project is the value of
-    the `default.nix` at its root, the caisson top of a caisson
-    project.
+    fetched. The tree carries no manifest. The project is the value
+    of the `default.nix` at its root. For a caisson project, that
+    value is the caisson top.
 
   ```nix
   # pins.flake or pins.flake-compat

@@ -54,11 +54,16 @@ documents the shape it takes; in practice:
   source tree: they build disko's type library from its
   `lib/default.nix`, and `caisson.disko` gives its NixOS configurations
   the NixOS module in its `module.nix`.
-- `caisson.terranix` and `caisson.system-manager` take their project's
-  flake (they call `lib.terranixConfiguration` and
-  `lib.makeSystemConfig` on it). `caisson.system-manager` also takes
-  the `nixos` key, for the NixOS module collection it mixes into the
-  evaluation.
+- `caisson.terranix` takes the terranix flake or source tree and
+  imports terranix's core from its `core/default.nix`.
+  `caisson.nixvim` takes the nixvim flake or source tree and imports
+  nixvim's library overlay from its `lib/overlay.nix` and its modules
+  from `modules/top-level`. Neither evaluates the flake, so the nixpkgs
+  and the other inputs that flake pins are not part of the
+  configuration's closure.
+- `caisson.system-manager` takes the system-manager flake (it calls
+  `lib.makeSystemConfig` on it) and the `nixos` key, for the NixOS
+  module collection it mixes into the evaluation.
 - `caisson.flake-parts` takes a flake-parts source tree and calls its
   `flake.nix` with the composed library as `nixpkgs-lib`.
 - `caisson.nemacs`, `caisson.nix-unit`, `caisson.caisson-facter` and
@@ -188,11 +193,11 @@ below.
 | `caisson.disko` | `disko` | disko flake or source tree |
 | `caisson.caisson-microvm` | `microvm` | microvm.nix flake or source tree |
 | `caisson.microvm` | `microvm`, and `nixos` for the NixOS module collection of the guest | microvm.nix flake or source tree; nixpkgs source tree |
-| `caisson.terranix` | `terranix` | terranix flake |
+| `caisson.terranix` | `terranix` | terranix flake or source tree |
 | `caisson.system-manager` | `system-manager`, and `nixos` for its NixOS modules | system-manager flake |
 | `caisson.treefmt` | `treefmt-nix` | treefmt-nix flake or source tree |
 | `caisson.nvf` | `nvf` | nvf flake |
-| `caisson.nixvim` | `nixvim` | nixvim flake |
+| `caisson.nixvim` | `nixvim` | nixvim flake or source tree |
 | `caisson.nemacs` | none | no source: the core module of nemacs is the module the nemacs flake registers for the class |
 | `caisson.caisson-facter`, `caisson.facter` | none | no source: the evaluator is the module system on the composed library |
 | `caisson.topology` | `nix-topology` | nix-topology flake or source tree |

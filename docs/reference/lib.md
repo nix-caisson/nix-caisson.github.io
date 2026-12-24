@@ -4332,36 +4332,46 @@ this configuration resolved.
 - `mkConfigurationWithEcosystemArgs`: the variant with `ecosystemArgs`,
   merged over the `evalModules` call.
 
-### `caisson.microvm` (module class `nixos`)
+### `caisson.microvm` (module class `nixos`, owned by `caisson.nixos`)
 
 - **Source:** `lib-overlays/microvm/default.nix`
 
-The upstream-compatible microvm.nix integration. A microvm
-configuration is a microvm.nix guest written as microvm.nix's users
-write one: a NixOS configuration that imports microvm.nix's guest
-module and sets its `microvm.*` options itself. It is declared inside
-the NixOS host that runs it, as
-`caisson.microvm.configurations.<name>`, and caisson's `microvm-host`
-NixOS module of the host defines `microvm.vms.<name>` from it. The
-native integration, `caisson-microvm`, takes caisson's form: a
-caisson-microvm configuration whose guests are caisson NixOS
-configurations declared inside it, which get microvm.nix's guest module
-through the default of the class.
+A microvm.nix guest written as microvm.nix's users write one: a NixOS
+configuration whose modules set the `microvm.*` options of
+microvm.nix's guest module. A second integration over the `nixos`
+class, as `caisson.nixos-minimal` is: it holds constructors only, its
+modules are registered with `caisson.nixos.mkModule`, and the module
+list comes from `caisson.nixos.compose`, with microvm.nix's guest
+module after it. In the tree of manifests a guest is a NixOS
+configuration: the manifest's `type` is `nixos`, it is declared under
+`caisson.nixos.configurations` inside the configuration that runs it,
+and it is published as `nixosConfigurations.<name>`.
 
-A microvm configuration is evaluated as the nixos integration evaluates
-a NixOS configuration, over the composition the nixos integration
-publishes (`lib.caisson.nixos.compose`), with microvm.nix's guest module
-after the modules of that composition, so its modules are modules of
-the `nixos` class. It is published as `nixosConfigurations.<name>`, as
-a NixOS configuration is. The integration owns no class; the class, its
-registration form and its framework module belong to `caisson.nixos`.
+```nix
+{ lib, ... }:
+{
+  caisson.nixos.configurations.builder = lib.caisson.microvm.mkConfiguration { };
+}
+```
 
-- `mkConfiguration : { configModule?, ecosystemSrc?, defaultPkgs?,
-  moduleImports?, extraModuleImports?, specialArgs? } -> configuration`.
-  `ecosystemSrc` resolves under the `microvm` key, through the
-  `caisson-microvm` integration's resolution. `configModule` defaults
-  to the configuration registered under its name in `configs/microvm`.
-- `mkConfigurationWithEcosystemArgs`: the variant with `ecosystemArgs`.
+Here a NixOS configuration declares the guest `builder`, whose module
+is the configuration registered as `configs/microvm/builder`. The
+guest's outputs are `toplevel` and `runner`, the program microvm.nix
+builds to start the guest, and its default check `runner` builds that
+program. When the NixOS configuration selects caisson's NixOS module
+`microvm-host`, it runs the guest: that module tells the guest from
+other NixOS configurations by its `runner` and defines microvm.nix's
+`microvm.vms.builder` from it. The
+microvm.nix source is resolved under the name `microvm`, or given as
+`microvmSrc`, since `ecosystemSrc` names the nixpkgs source of the
+guest as it does for any NixOS configuration.
+
+- `mkConfiguration : { configModule?, ecosystemSrc?, microvmSrc?,
+  defaultPkgs?, moduleImports?, extraModuleImports?, specialArgs? } ->
+  configuration`. `configModule` defaults to the configuration
+  registered under its name in `configs/microvm`.
+- `mkConfigurationWithEcosystemArgs`: the variant with `ecosystemArgs`,
+  merged over the call of NixOS' `eval-config.nix`.
 
 ### `caisson.nixos-test` (module class `nixosTest`)
 
@@ -4457,7 +4467,8 @@ library its tests receive, so the integration has no
 - **Source:** `lib-overlays/terranix/default.nix`
 
 A terranix configuration is a Terraform configuration written as
-terranix modules, evaluated with terranix's `terranixConfiguration` for
+terranix modules, evaluated with terranix's core, the
+`core/default.nix` of the terranix flake or source tree, for
 each system its parent evaluates its children for, on the package set
 selected for it (`defaultPkgs`, else the set named `default`). A flake
 registers it as `configs/terranix/infra/default.nix` and declares it
@@ -4466,8 +4477,11 @@ with
 which finds the configuration by its name.
 
 Its value and its output `json` are the `config.tf.json` file that
-Terraform reads, with the evaluated configuration under
-`passthru.config`. A caisson top publishes it as `terranixConfigurations.infra`,
+Terraform reads, written as the terranix flake's
+`terranixConfiguration` writes it, with the evaluated configuration
+under `passthru.config`. caisson does not evaluate the terranix flake,
+so the nixpkgs and the other inputs that flake pins are not part of
+the configuration's closure. A caisson top publishes it as `terranixConfigurations.infra`,
 the name terranix's flake-parts module gives its configurations, and a
 terranix configuration that is a caisson top is that file.
 
@@ -4490,7 +4504,7 @@ its `_meta`, so caisson reads the `caisson` options back through
   at a caisson top and returns its `config.tf.json`, or the files by system
   where it is evaluated for several systems.
 - `mkConfigurationWithEcosystemArgs`: the variant with `ecosystemArgs`,
-  merged over the call of `terranixConfiguration` (`pkgs`, `modules`,
+  merged over the call of terranix's core (`pkgs`, `modules`,
   `extraArgs`, `strip_nulls`).
 
 ### `caisson.treefmt` (module class `treefmt`)
@@ -4594,19 +4608,24 @@ each system its parent evaluates its children for, on the package set
 selected for it (`defaultPkgs`, else the set named `default`).
 
 nixvim evaluates its modules with `evalNixvim`, `evalModules` over
-`modules/top-level` on a library extended with the overlay the nixvim
-flake publishes as `lib.overlay`. caisson makes the same evaluation on
-the composed library extended with that overlay, with `nixpkgs.pkgs`
-set to the selected package set and the flake as `flake`. So
-`ecosystemSrc` is the nixvim flake, resolved from the composition under
-the name `nixvim` when absent.
+`modules/top-level` on a library extended with nixvim's library
+overlay. caisson makes the same evaluation on the composed library
+extended with that overlay, imported from `lib/overlay.nix`, with
+`nixpkgs.pkgs` set to the selected package set, as `evalNixvim` makes
+it outside a flake. `ecosystemSrc` is the nixvim flake or source
+tree, resolved from the composition under the name `nixvim` when
+absent. caisson does not evaluate the nixvim flake and leaves nixvim's
+`flake` option unset, so the nixpkgs and the other inputs that flake
+pins are not part of the configuration's closure. nixvim takes its man
+pages from the packages of its flake, so the Neovim of a nixvim
+configuration has none.
 
 The output is `package`, the Neovim (`config.build.package`). A caisson top
 publishes the evaluated configuration as
 `nixvimConfigurations.<system>.<name>`, the name the nixvim flake
 publishes configurations under. caisson's tests check that the
-package is the derivation `evalNixvim` builds from the same module on
-the same package set.
+package is the derivation `evalNixvim` builds outside a flake from the
+same module on the same package set.
 
 A nixvim configuration is kept in a separate Nix profile, as an nvf
 configuration is, and the configuration it is declared inside

@@ -3538,7 +3538,7 @@ mkConfiguration :
 
   When the source under the `nixos` key is a flake, as a flake input
   is, the configuration gets what `nixosSystem` of the nixpkgs flake
-  adds from that flake, each as a default that a module may replace:
+  adds from that flake. Each is a default that a module may replace:
 
   - `nixpkgs.flake.source`, the store path of the flake, which puts
     `nixpkgs` in the flake registry and `nixpkgs=flake:nixpkgs` in

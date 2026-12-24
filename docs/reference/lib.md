@@ -282,8 +282,7 @@ unexpected argument is an error of Nix at the call site, which names
 - `projects` is a function of `dependencies`, the set that
   `defaultEcosystemSrc` also receives, and returns the upstream
   projects by name: `dependencies: { inherit (dependencies) my-dep; }`.
-  A value that is not a function is refused with a message that shows
-  this form. A project provides the attribute sets
+  A project provides the attribute sets
   `libOverlays`, `pkgOverlays`, and `modules` (keyed by class). For a
   flake built with caisson, `mkLib` reads them from the manifest of the
   flake, `lib.caisson-core.evalManifest` in the `lib` output, under

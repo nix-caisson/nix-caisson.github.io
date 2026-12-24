@@ -139,6 +139,18 @@ attrs[hardware-disks-colmena]="
 "
 verbs[hardware-disks-colmena]="tree"
 verbs[nixos-home-manager]="tree|ancestors nixosConfigurations.laptop.alice|selections nixosConfigurations.laptop.alice"
+attrs[nested]="
+  homeConfigurations.alice@laptop.config.programs.git.settings.user.name==\"Alice Liddell\"
+  homeConfigurations.alice@laptop.config.home.homeDirectory==\"/home/alice\"
+  homeConfigurations.alice@laptop.activationPackage.drvPath
+  nixosConfigurations.laptop.config.environment.etc.alice-git-name.text==\"Alice Liddell\"
+  nixosConfigurations.laptop.config.networking.hostName==\"laptop\"
+  nixosConfigurations.laptop.config.system.build.toplevel.drvPath
+  nixosConfigurations.server-1.config.system.build.toplevel.drvPath
+  checks.x86_64-linux.treefmt.drvPath
+  caisson.manifest.children.flake-parts.checks.shadowedDependencies.nixpkgs.pin.files.revisions==\"tests/dependencies/flake.lock\"
+"
+verbs[nested]="tree|dependencies|ancestors nixosConfigurations.laptop.alice"
 
 # The examples without flakes: the expressions are attribute paths of
 # the value of their default.nix.

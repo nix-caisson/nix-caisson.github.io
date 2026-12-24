@@ -211,7 +211,7 @@ A system-manager configuration refuses a home-manager configuration that sets th
 - **Source:** `modules/homeManager/activation-drift/`, `modules/generic/drift-warning/`
 - **Declared in:** a home-manager configuration that imports `caisson/activation-drift`, which the home-manager `default` module imports; a hjem, nvf, nixvim, or nemacs configuration that imports the `default` module of its class
 
-Whether the standalone activation of this configuration checks for drift. That is the activation a caisson top publishes, which `home-manager switch` runs for a home-manager configuration. It prints a warning when the configuration was built for a version of a configuration above it that differs from the version that is applied. The activation that the configuration above runs as part of its own activation checks nothing either way.
+Whether the standalone activation of this configuration checks for drift. That is the activation a caisson top publishes, which `home-manager switch` runs for a home-manager configuration. It prints a warning when the configuration was built for a version of a configuration above it that differs from the version that is applied. The activation that a configuration above runs when that configuration is activated checks nothing either way.
 
 A configuration above records what it applied in a marker file, `/etc/caisson/marker.json` for a NixOS configuration. The standalone activation compares the marker with that configuration as it is in the source this configuration was built from. It checks each configuration with an activation above it, up to the first NixOS, nix-darwin, or system-manager configuration.
 

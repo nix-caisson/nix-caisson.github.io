@@ -80,13 +80,13 @@ rest of `flake.nix` reads from that library.
 
 An ecosystem is an upstream project that caisson evaluates code from,
 such as nixpkgs or flake-parts. caisson takes the source of each
-ecosystem from the dependency with the name of the ecosystem: flake-parts
-from the input `flake-parts`, and the package sets from the input
-`nixpkgs`. The library of nixpkgs, with the module system,
-`lib.types`, and the rest, is the ecosystem `nixpkgs-lib`. The line
+ecosystem from the dependency of the same name: flake-parts from the
+input `flake-parts`, and the package sets from the input `nixpkgs`.
+The library of nixpkgs, with the module system, `lib.types`, and the
+rest, is the ecosystem `nixpkgs-lib`. The line
 `nixpkgs-lib.follows = "nixpkgs";` in the inputs declares an input
-named `nixpkgs-lib` that is the `nixpkgs` input under a second name,
-so the library comes from the same nixpkgs checkout as the package
+named `nixpkgs-lib` that is the `nixpkgs` input under a second name.
+The library then comes from the same nixpkgs checkout as the package
 sets. See [Ecosystem sources](concepts/ecosystem-sources.md).
 
 A package config describes how nixpkgs is instantiated for each

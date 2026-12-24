@@ -110,7 +110,7 @@ An input declared with `follows` is another input under a second
 name: Nix resolves it to the input it names, and the lock records no
 separate revision for it. `pins.flake` reads it as the dependency
 `nixpkgs-lib`, with the source tree of `nixpkgs` and
-`pin.follows = [ "nixpkgs" ]`, so the `nixpkgs-lib` key resolves to
+`pin.follows = [ "nixpkgs" ]`. The `nixpkgs-lib` key then resolves to
 the nixpkgs checkout through the exact-name fallback below. The
 `nixpkgs` key resolves to the input `nixpkgs` the same way. A flake
 with NixOS configurations names the checkout under the `nixos` key

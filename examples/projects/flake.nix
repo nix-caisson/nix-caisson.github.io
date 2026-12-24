@@ -23,7 +23,7 @@
 
         # The registries of caisson and acme join the registries of this
         # project, their entries under `caisson/<name>` and `acme/<name>`.
-        projects = { inherit caisson acme; };
+        projects = dependencies: { inherit (dependencies) caisson acme; };
 
         defaultEcosystemSrc = dependencies: { nixos = dependencies.nixpkgs; };
         # `pkgSets` declares a package config for each configuration

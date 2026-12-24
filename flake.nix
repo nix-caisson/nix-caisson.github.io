@@ -27,8 +27,8 @@
           "aarch64-linux"
           "aarch64-darwin"
         ];
-        projects = {
-          inherit caisson;
+        projects = dependencies: {
+          inherit (dependencies) caisson;
         };
 
         inherit (caisson.lib.caisson.conventions ./.)

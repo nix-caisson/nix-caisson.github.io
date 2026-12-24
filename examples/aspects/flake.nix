@@ -15,7 +15,7 @@
         inherit (caisson.lib.caisson.pins.flake inputs) dependencies root;
         name = "homelab";
         systems = [ "x86_64-linux" ];
-        projects = { inherit caisson; };
+        projects = dependencies: { inherit (dependencies) caisson; };
 
         # The lib overlay of caisson that writes aspects. The entry
         # `default` of caisson does not import it.

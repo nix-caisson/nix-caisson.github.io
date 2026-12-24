@@ -19,7 +19,7 @@
           ;
         name = "homelab";
         systems = [ "x86_64-linux" ];
-        projects = { inherit caisson; };
+        projects = dependencies: { inherit (dependencies) caisson; };
         defaultEcosystemSrc = dependencies: { nixos = dependencies.nixpkgs; };
         inherit (caisson.lib.caisson.conventions ./.) configs;
 

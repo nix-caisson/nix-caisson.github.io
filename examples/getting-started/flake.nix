@@ -33,7 +33,7 @@
         defaultEcosystemSrc = dependencies: { nixpkgs-lib = dependencies.nixpkgs; };
 
         # The registrations, read from the directories.
-        inherit (caisson.lib.caisson.defaultDirs ./.)
+        inherit (caisson.lib.caisson.conventions ./.)
           modules
           configs
           libOverlays

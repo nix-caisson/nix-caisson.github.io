@@ -24,11 +24,9 @@
           nixpkgs-lib = dependencies.nixpkgs;
           nixos = dependencies.nixpkgs;
         };
-        inherit (caisson.lib.caisson.defaultDirs ./.) configs pkgOverlays;
-
-        # A package config for each configuration registered in
-        # configs/nixpkgs, here `default`.
-        pkgSets = lib: lib.caisson.nixpkgs.mkConfigurations { };
+        # `pkgSets` declares a package config for each configuration
+        # registered in configs/nixpkgs, here `default`.
+        inherit (caisson.lib.caisson.conventions ./.) configs pkgOverlays pkgSets;
       };
     in
     lib.caisson.flake-parts.mkTopConfiguration { };

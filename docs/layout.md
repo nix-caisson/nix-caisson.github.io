@@ -1,11 +1,12 @@
 # Repository Layout
 
 With this layout, a project registers all of its files with the
-expression `caisson.lib.caisson.defaultDirs ./.` in `flake.nix`, which
+expression `caisson.lib.caisson.conventions ./.` in `flake.nix`, which
 returns the `modules`, `configs`, `libOverlays`, and `pkgOverlays`
-arguments of `mkLib`. Each of them reads the directory of that name. A
-directory that does not exist registers nothing (see
-[`defaultDirs`](reference/lib.md#defaultdirs)).
+arguments of `mkLib`. Each of them reads the directory of that name.
+It also returns `pkgSets`, which declares a package config for each
+configuration in `configs/nixpkgs`. A directory that does not exist
+registers nothing (see [`conventions`](reference/lib.md#conventions)).
 
 caisson accepts any layout, because each registration is a path. A
 project with another layout writes its registrations by hand. We

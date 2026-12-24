@@ -21,7 +21,7 @@
           nixos = dependencies.nixpkgs;
         };
 
-        inherit (caisson.lib.caisson.defaultDirs ./.) configs;
+        inherit (caisson.lib.caisson.conventions ./.) configs;
       };
     in
     lib.caisson.flake-parts.mkTopConfiguration { };

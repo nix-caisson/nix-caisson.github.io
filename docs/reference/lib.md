@@ -2347,21 +2347,25 @@ is one of these:
 each profile it activates to the `PATH` of its shells, by the path of
 the profile. A home-manager configuration adds it with
 `home.sessionPath`, and a hjem configuration with
-`environment.sessionVariables.PATH`. A NixOS, nix-darwin, or
-system-manager configuration lists the profile in
-`environment.profiles`. A switch of the profile changes the programs
-of every shell that starts afterwards.
+`environment.sessionVariables.PATH`. A NixOS or nix-darwin
+configuration lists the profile in `environment.profiles`, which puts
+its `bin` directory on `PATH`. A system-manager configuration also
+lists the profile in `environment.profiles`, which system-manager reads
+for `NIX_PROFILES` alone. caisson puts the `bin` directory on `PATH` in
+`environment.extraInit`, for shells, and in
+`/etc/environment.d/20-caisson-profiles.conf`, for the systemd of each
+user. A switch of the profile changes the programs of every shell that
+starts afterwards.
 
-**Profiles that share a path.** The path of a profile and the name of
-its unit are made of its kind and the name of the configuration. Two
-configurations of the same kind and name, nested at different places
-under the configuration that activates them, would share that path
-and that unit. The configuration that activates them refuses them
-with an assertion. The message names the path and the place of each
-configuration below the configuration that activates them. A NixOS,
-nix-darwin, or system-manager configuration checks its own profiles
-and the profiles of each hjem configuration it activates, user by
-user.
+**Profiles that share a path.** The path of a profile is made of its
+kind and the name of the configuration. Two configurations of the same
+kind and name, nested at different places under the configuration that
+activates them, would share that path. The configuration that
+activates them refuses them with an assertion. The message names the
+path and the place of each configuration below the configuration that
+activates them. A NixOS, nix-darwin, or system-manager configuration
+checks its own profiles and the profiles of each hjem configuration it
+activates, user by user.
 
 ### `modules.systemManager."caisson/default"`
 

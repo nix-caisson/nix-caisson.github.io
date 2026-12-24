@@ -27,5 +27,7 @@
 
 # Guides
 
+- [NixOS, home-manager and colmena](guides/nixos-home-manager-colmena.md)
+- [Modules and default selections](guides/modules.md)
 - [Testing](./testing.md)
 - [Evaluation weight](eval-weight.md)

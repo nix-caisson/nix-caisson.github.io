@@ -1,29 +1,15 @@
 # Checks, upgrades, and topside
 
 [topside](https://github.com/nix-caisson/topside) is the command-line
-tool for a caisson project. With topside you can list the
-configurations of a flake, see where each module of a configuration
-came from, see the pinned dependencies, build the checks, and move the
-pins forward. topside reads all of this from the manifest that the
-caisson top publishes. The manifest is the data caisson keeps about
-each configuration, and the caisson top is the outermost configuration
-of a project, as
+tool for a caisson project.
+[Getting started](../getting-started.md#seeing-the-configurations-of-the-project-with-topside)
+shows how to run it and how it finds a project. What it prints comes
+from the manifest that the caisson top publishes. The manifest is the
+data caisson records about each configuration, and the caisson top is
+the outermost configuration of a project, as
 [Getting started](../getting-started.md#the-caisson-top-configsflake-partsmy-project)
 describes. The commands below run topside on the examples of the
 other guides. CI checks those examples with topside too.
-
-topside reads a flake with `--flake <ref>` and a Nix file with
-`--file <path>`. Without either flag, it reads the flake in the
-nearest directory upward that has a `flake.nix`, and otherwise the
-`default.nix` of the current directory. topside passes
-`--override-input` on to Nix. `topside --help` lists the verbs, and
-the [README of topside](https://github.com/nix-caisson/topside#readme)
-describes each verb.
-
-```sh
-nix run github:nix-caisson/topside -- tree
-nix run github:nix-caisson/topside -- --file ./default.nix tree
-```
 
 ## Naming a configuration
 

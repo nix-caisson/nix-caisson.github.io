@@ -12,6 +12,33 @@ To set up a first project, start with
 [Getting started](getting-started.md). The [FAQ](faq.md) answers
 questions that come up when reading the concept pages.
 
+[topside](https://github.com/nix-caisson/topside) is the command-line
+tool for a caisson project. It shows the configurations of a project,
+where each module of a configuration came from, and the pinned
+dependencies. It also builds the checks of a project and moves its
+pins forward. `topside tree` lists the configurations of the project
+of [NixOS, home-manager, and colmena](guides/nixos-home-manager-colmena.md),
+each with the flake output it is published under:
+
+```console
+$ topside tree
+...  (flake-parts)   homelab
+
+package configs
+  default   x86_64-linux
+
+configurations
+  caisson-colmena    colmenaHive                  colmenaHive
+    nixos            laptop        x86_64-linux   nixosConfigurations.laptop
+      home-manager   alice         x86_64-linux   homeConfigurations."alice@laptop"
+    nixos            server-1      x86_64-linux   nixosConfigurations.server-1
+```
+
+alice's home-manager configuration is listed under the laptop's NixOS
+configuration because the laptop's NixOS configuration declares it.
+[Getting started](getting-started.md#seeing-the-configurations-of-the-project-with-topside)
+shows how to run topside.
+
 **Reference** lists what caisson exports: the
 [library functions](reference/lib.md) and the
 [module options](reference/options.md). The library reference also

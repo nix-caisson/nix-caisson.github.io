@@ -138,6 +138,41 @@ The second argument set is the one flake-parts passes to any module.
 Its `lib` is the library that `mkLib` built, so `lib.my-project.greeting`
 is the function from the library overlay below.
 
+## Seeing the configurations of the project with topside
+
+[topside](https://github.com/nix-caisson/topside) is the command-line
+tool for a caisson project. It lists the configurations of a project,
+shows where each module of a configuration came from, and lists the
+pinned dependencies. It also builds the checks and moves the pins
+forward. What it prints comes from the manifest that the caisson top
+publishes, the data caisson records about each configuration.
+
+Run `topside tree` in the directory of the project:
+
+```console
+$ nix run github:nix-caisson/topside -- tree
+...  (flake-parts)   my-project
+
+package configs
+  default   x86_64-linux
+```
+
+The first line is the caisson top, `my-project`. A package config is a
+nixpkgs package set that a project declares on `mkLib`, and a project
+that declares none gets one named `default`. As the project declares
+NixOS or home-manager configurations, `tree` lists them under
+`configurations`, with the flake output each is published under.
+
+topside finds the project in the nearest directory upward that has a
+`flake.nix`, and otherwise uses the `default.nix` of the current
+directory. `--flake <ref>` names a flake, and `--file <path>` names a
+Nix file. topside passes `--override-input` on to Nix. The commands on
+the rest of this site write `topside` for
+`nix run github:nix-caisson/topside --`. `topside --help` lists the
+verbs, and the
+[README of topside](https://github.com/nix-caisson/topside#readme)
+describes each verb.
+
 ## A library overlay
 
 `lib-overlays/default/default.nix`:
@@ -185,6 +220,24 @@ modules to import, `lib: [ lib.caisson.modules.flake.default ]`, as
 [Module classes](concepts/module-classes.md) covers registering and
 selecting modules.
 
+`topside selections` shows which modules the caisson top imports, and
+where each came from:
+
+```console
+$ topside selections
+...  (flake-parts)
+  moduleImports   default   modules.flake."caisson/default" modules.flake.default
+  default selection here
+    modules.flake."caisson/default"   the registry entry named default
+    modules.flake.default             the registry entry named default
+  ...
+```
+
+`modules.flake.default` is the file above, and
+`modules.flake."caisson/default"` is the module that caisson registers.
+Each is the module named `default` of the class `flake` in its project.
+Without a path, topside shows the caisson top.
+
 ## Building and inspecting the project
 
 ```sh
@@ -196,17 +249,6 @@ nix develop
 `nix build` builds `packages.x86_64-linux.default`, the `greet`
 script. `nix flake check` builds the check `greeting`. `nix develop`
 enters the shell with `nixfmt`.
-
-[topside](https://github.com/nix-caisson/topside) prints the
-configurations and package configs of a project:
-
-```console
-$ nix run github:nix-caisson/topside -- tree
-git+file:///home/me/my-project  (flake-parts)   my-project
-
-package configs
-  default   x86_64-linux
-```
 
 ## Without flakes
 

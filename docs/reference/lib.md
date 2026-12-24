@@ -3453,8 +3453,9 @@ Declares a package config for every configuration registered in
 `configs/nixpkgs`, by its name, each as `mkConfiguration`
 builds it without `configModule`. The arguments apply to all of them.
 `pkgSets = lib: lib.caisson.nixpkgs.mkConfigurations { };` is the
-usual declaration; a flake that wants only some configs, or a config that
-differs, declares them with `mkConfiguration`. `mkIntegration`
+usual declaration, and it is the `pkgSets` that
+[`conventions`](#conventions) gives; a flake that wants only some
+configs, or a config that differs, declares them with `mkConfiguration`. `mkIntegration`
 generates this function for every integration whose
 `mkConfiguration` finds its module by name.
 

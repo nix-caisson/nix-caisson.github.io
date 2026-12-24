@@ -56,6 +56,13 @@ cross flake boundaries.
 - [Package sets and other projects](guides/package-sets-and-projects.md):
   package configs and overlays, consuming another caisson project, and
   what a project exports.
+- [Hardware and disks](guides/hardware-and-disks.md): a nixos-facter
+  report, a disko layout and the NixOS configuration installed onto it.
+- [Checks, upgrades and topside](guides/checks-and-topside.md):
+  inspecting a project, building its checks and moving its pins.
+- [Choosing an integration](guides/integrations.md): the integrations,
+  what each publishes and checks, and the native and upstream-compatible
+  pairs.
 - [Testing](./testing.md): unit and integration testing, including
   `callConsumerFlake`, and the checks caisson publishes.
 - [Evaluation weight](eval-weight.md): measuring and gating evaluation

@@ -254,6 +254,12 @@ the `default.nix` then build from the same pinned trees.
   and selects them.
 - [Package sets and other projects](guides/package-sets-and-projects.md)
   declares package configs and consumes another caisson project.
+- [Hardware and disks](guides/hardware-and-disks.md) declares a computer,
+  its disk layout and its NixOS configuration.
+- [Checks, upgrades and topside](guides/checks-and-topside.md) inspects
+  a project, builds its checks and moves its pins.
+- [Choosing an integration](guides/integrations.md) lists the
+  integrations.
 - [Repository layout](layout.md) lists the conventions of the
   directories.
 - [Module classes](concepts/module-classes.md) and

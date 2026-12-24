@@ -31,7 +31,7 @@ lists the integrations.
 | `home-manager` | `homeManager` | `home-manager` | `homeConfigurations.<name>`, or `"<user>@<nixos>"` when nested in a NixOS configuration | `activation` |
 | `home-manager-minimal` | `homeManager` | `home-manager` | `homeConfigurations.<name>` | |
 | `hjem` | `hjem` | `hjem` | activated by its parent configuration | `manifest` |
-| `darwin` | `darwin` | `nix-darwin`, `nixpkgs` | `darwinConfigurations.<name>` | `toplevel` |
+| `nix-darwin` | `darwin` | `nix-darwin`, `nixpkgs` | `darwinConfigurations.<name>` | `toplevel` |
 | `system-manager` | `systemManager` | `system-manager`, `nixos` | `systemConfigs.<name>` | `toplevel` |
 | `caisson-colmena` | `caisson-colmena` | `colmena` | `colmenaHive` | |
 | `colmena` | `colmena` | `colmena` | `colmenaHive` | |
@@ -44,11 +44,11 @@ lists the integrations.
 | `caisson-nixops4-resource` | `caisson-nixops4-resource` | `nixops4` | deployed by its composite | |
 | `nixops4` | `nixops4Component` | `nixops4` | `nixops4` | |
 | `terranix` | `terranix` | `terranix` | `terranixConfigurations.<name>` | `json` |
-| `treefmt` | `treefmt` | `treefmt-nix` | `formatter.<system>` | `treefmt` |
+| `treefmt-nix` | `treefmt` | `treefmt-nix` | `formatter.<system>` | `treefmt` |
 | `nvf` | `nvf` | `nvf` | `nvfConfigurations.<system>.<name>` | `activation` |
 | `nixvim` | `nixvim` | `nixvim` | `nixvimConfigurations.<system>.<name>` | `activation` |
 | `nemacs` | `nemacs` | | `nemacsConfigurations.<system>.<name>` | `activation` |
-| `topology` | `topology` | `nix-topology` | `topology.<system>` | `output` |
+| `nix-topology` | `topology` | `nix-topology` | `topology.<system>` | `output` |
 | `kubenix` | `kubenix` | `kubenix` | `kubenixConfigurations.<system>.<name>` | `result` |
 | `nixidy` | `nixidy` | `nixidy` | `nixidyEnvs.<system>.<name>` | `environment` |
 

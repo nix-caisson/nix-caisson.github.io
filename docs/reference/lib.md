@@ -1966,7 +1966,7 @@ path of its marker, each computed from a manifest.
 
 | Integration | Identity | Marker |
 | --- | --- | --- |
-| `nixos`, `darwin`, `system-manager` | the system, `toplevel` | `/etc/caisson/marker.json` |
+| `nixos`, `nix-darwin`, `system-manager` | the system, `toplevel` | `/etc/caisson/marker.json` |
 | `home-manager` | the activation package | `$HOME/.local/state/caisson/markers/home-manager-<name>.json` |
 | `hjem` | the manifest file | `.local/state/caisson/markers/hjem-<name>.json` in the directory of the user |
 | `nvf`, `nixvim` | the Neovim | beside its profile; no configuration is nested in an nvf or nixvim configuration to read it |
@@ -2056,7 +2056,7 @@ evaluation.
   `modules/darwin/hjem-activation/`
 
 `caisson/default` is the `default` darwin module caisson registers. A
-darwin configuration imports every registered module named `default`
+nix-darwin configuration imports every registered module named `default`
 unless it passes `moduleImports`. It holds the modules a nix-darwin
 configuration needs for its nested home-manager and hjem
 configurations.
@@ -2467,9 +2467,9 @@ configurations of it.
 `nearestOf` takes a list of integration names and a manifest. It
 returns the nearest configuration above the manifest whose integration
 is one of them, or null when there is none. The home-manager and hjem
-integrations find the NixOS or nix-darwin configuration above a
-configuration with
-`nearestOf [ "nixos" "darwin" ]`.
+integrations find the NixOS, nix-darwin, or system-manager
+configuration above a configuration with
+`nearestOf [ "nixos" "nix-darwin" "system-manager" ]`.
 
 `integrationsIn` takes the options of an evaluation result. It lists
 the integrations whose configurations the configuration can declare:
@@ -2554,7 +2554,7 @@ manifest of the configuration and returns what is published.
 
 `only` takes the manifest and says whether the configuration is
 published in that output at all. A configuration that it leaves out is
-still exported to the parent. The treefmt integration uses `only` to publish only
+still exported to the parent. The treefmt-nix integration uses `only` to publish only
 the configuration named `formatter`.
 
 `single` says that the output holds a single value, not values by
@@ -3085,9 +3085,10 @@ Each integration that caisson ships is declared with these
 constructors. `mkIntegration` declares the owners of a class: nixos,
 nixos-test, nix-unit, flake-parts, structural, home-manager, colmena,
 caisson-colmena, disko, caisson-disko, terranix, system-manager,
-darwin, hjem, caisson-facter, facter, caisson-microvm, microvm,
-caisson-nixops4-composite, caisson-nixops4-resource, nixops4, treefmt,
-nvf, nixvim, nemacs, topology, kubenix, nixidy, and nixpkgs.
+nix-darwin, hjem, caisson-facter, caisson-microvm, microvm,
+caisson-nixops4-composite, caisson-nixops4-resource, nixops4,
+treefmt-nix, nvf, nixvim, nemacs, nix-topology, kubenix, nixidy, and
+nixpkgs.
 `mkAltIntegration` declares `caisson.nixos-minimal` and
 `caisson.home-manager-minimal`. Each overlay file holds the
 composition, the evaluator step, the patterns, and the extras of its
@@ -3165,7 +3166,7 @@ share an ecosystem:
 - `colmena` for the caisson-colmena and colmena integrations;
 - `disko` for the caisson-disko and disko integrations;
 - `microvm` for the caisson-microvm and microvm integrations;
-- `nix-darwin` for the darwin integration;
+- `nix-darwin` for the nix-darwin integration;
 - `home-manager`, `hjem`, `terranix`, `system-manager`, and
   `flake-parts` for the integration of the same name.
 
@@ -3221,11 +3222,11 @@ Common conventions:
   always a single module, and further modules are composed with
   `imports`. The selected modules of the class are applied beside it.
 - `defaultPkgs` is taken by the nixos, nixos-minimal, nixos-test,
-  nix-unit, darwin, hjem, home-manager, home-manager-minimal, terranix,
+  nix-unit, nix-darwin, hjem, home-manager, home-manager-minimal, terranix,
   flake-parts, structural, caisson-colmena, colmena, caisson-disko,
-  disko, caisson-microvm, microvm, nemacs, caisson-facter, facter,
+  disko, caisson-microvm, microvm, nemacs, caisson-facter,
   caisson-nixops4-composite, caisson-nixops4-resource, nixops4, nvf,
-  nixvim, treefmt, topology, kubenix, nixidy, and system-manager entry
+  nixvim, treefmt-nix, nix-topology, kubenix, nixidy, and system-manager entry
   points. It selects the package set that the configuration runs on,
   from the package configs that the composition declares (see
   `caisson.integrations.pkgSetOf`). The modules read each package
@@ -3553,9 +3554,9 @@ nested configurations.
   `ecosystemArgs` (`prefix`, `modules`). Its `specialArgs` join
   `lib`.
 
-### `caisson.darwin` (module class `darwin`)
+### `caisson.nix-darwin` (module class `darwin`)
 
-- **Source:** `lib-overlays/darwin/default.nix`
+- **Source:** `lib-overlays/nix-darwin/default.nix`
 
 A nix-darwin configuration describes the system of a macOS computer.
 caisson evaluates it with the `eval-config.nix` of nix-darwin over the
@@ -3566,7 +3567,7 @@ adds to the modules what `darwinSystem` adds:
 - no check of `NIX_PATH`;
 - the revision of the nix-darwin source, in the version of the system.
 
-Like a NixOS configuration, a darwin configuration is evaluated per
+Like a NixOS configuration, a nix-darwin configuration is evaluated per
 system, for each system that its parent evaluates its children for.
 It runs on the package set selected for it, which is `defaultPkgs` or
 else the package set named `default`. caisson passes that package set
@@ -3576,9 +3577,9 @@ platform is a conflict of definitions. nix-darwin records no nixpkgs
 revision for a package set that it did not build itself. So the
 system carries none, as with `darwinSystem` given `pkgs`.
 
-A flake registers the nix-darwin configuration as `configs/darwin/macbook-1/default.nix`
+A flake registers the nix-darwin configuration as `configs/nix-darwin/macbook-1/default.nix`
 and declares it with
-`caisson.darwin.configurations.macbook-1 = lib.caisson.darwin.mkConfiguration { };`,
+`caisson.nix-darwin.configurations.macbook-1 = lib.caisson.nix-darwin.mkConfiguration { };`,
 which finds the configuration by its name. It is published as
 `darwinConfigurations.macbook-1`, the evaluated configuration with
 `system` beside `config`, which is what `darwin-rebuild` reads.
@@ -3620,7 +3621,7 @@ runner. Activation on a running machine is not tested.
 - `mkConfiguration : { configModule?, ecosystemSrc?, defaultPkgs?, moduleImports?, extraModuleImports? } -> configuration`
   takes the arguments of `caisson.nixos.mkConfiguration`.
   `configModule` defaults to the configuration registered under its
-  name in `configs/darwin`. `ecosystemSrc` is the nix-darwin flake or
+  name in `configs/nix-darwin`. `ecosystemSrc` is the nix-darwin flake or
   source tree. When it is absent, it is resolved from the composition
   under the name `nix-darwin`.
 - `mkTopConfiguration` takes the same arguments. It finalizes the
@@ -5097,11 +5098,11 @@ holds no configurations.
   `ecosystemArgs`, merged over the call of the core of terranix
   (`pkgs`, `modules`, `extraArgs`, `strip_nulls`).
 
-### `caisson.treefmt` (module class `treefmt`)
+### `caisson.treefmt-nix` (module class `treefmt`)
 
-- **Source:** `lib-overlays/treefmt/default.nix`
+- **Source:** `lib-overlays/treefmt-nix/default.nix`
 
-A treefmt configuration is the formatters of a source tree, written as
+A treefmt-nix configuration is the formatters of a source tree, written as
 treefmt-nix modules (`projectRootFile`, `programs.<name>.enable`,
 `settings`). It is evaluated per system, once for each system that its
 parent evaluates its children for. It runs on the package set selected
@@ -5124,9 +5125,9 @@ treefmt-nix returns.
 | `check` | a function from a source tree to a derivation that fails when the tree is not formatted |
 | `rootCheck` | for the configuration named `formatter`, in a composition whose `mkLib` is given a `root`, its `check` over that root; null otherwise |
 
-A flake registers the configuration as `configs/treefmt/formatter/default.nix`
+A flake registers the configuration as `configs/treefmt-nix/formatter/default.nix`
 and declares it with
-`caisson.treefmt.configurations.formatter = lib.caisson.treefmt.mkConfiguration { };`.
+`caisson.treefmt-nix.configurations.formatter = lib.caisson.treefmt-nix.mkConfiguration { };`.
 A caisson top publishes only the configuration named for the output it
 fills, `formatter`. It publishes it as `formatter.<system>`, which is
 its wrapper, and `nix fmt` runs it.
@@ -5144,7 +5145,7 @@ over the root.
 - `mkModule : freeformModule -> module` is `mkModule` bound to the
   `treefmt` class.
 - `mkConfiguration : { configModule?, ecosystemSrc?, defaultPkgs?, moduleImports?, extraModuleImports? } -> configuration`
-  builds a treefmt configuration. `ecosystemSrc` is the treefmt-nix
+  builds a treefmt-nix configuration. `ecosystemSrc` is the treefmt-nix
   flake or source tree. When it is absent, it is resolved from the
   composition under the name `treefmt-nix`.
 - `mkTopConfiguration` takes the same arguments. It finalizes the
@@ -5288,11 +5289,11 @@ is activated, with the module `profile-activation` of its class.
 - `mkConfigurationWithEcosystemArgs` is the variant with
   `ecosystemArgs`, merged over the `evalModules` call.
 
-### `caisson.topology` (module class `topology`)
+### `caisson.nix-topology` (module class `topology`)
 
-- **Source:** `lib-overlays/topology/default.nix`
+- **Source:** `lib-overlays/nix-topology/default.nix`
 
-A topology configuration is the diagram of a network. It holds the
+A nix-topology configuration is the diagram of a network. It holds the
 NixOS configurations nested in it, whose `topology` options
 nix-topology reads, and modules of the class that add nodes and
 networks. It is evaluated per system, once for each system that its
@@ -5301,21 +5302,22 @@ for it, extended with the packages of nix-topology.
 
 caisson evaluates the `topology` modules of nix-topology with
 `evalModules` on the composed library. It sets `nixosConfigurations`
-to the NixOS configurations that belong to the topology configuration,
-evaluated for its system, under the names they are published under. A
+to the NixOS configurations that belong to the nix-topology
+configuration. They are evaluated for the system of the nix-topology
+configuration, under the names they are published under. A
 NixOS configuration belongs to it when no other NixOS configuration
-sits between them. A NixOS configuration nested in the topology
+sits between them. A NixOS configuration nested in the nix-topology
 configuration, directly or through a structural group, is drawn. A
 NixOS configuration nested in such a NixOS configuration is not drawn. They are read from
-the configurations the topology configuration exports, so its
+the configurations the nix-topology configuration exports, so its
 `caisson.nixos.exported` selector decides which are drawn.
 
 The default module of the class adds the NixOS module `topology` of
-caisson to the nearest NixOS configurations nested in a topology
+caisson to the nearest NixOS configurations nested in a nix-topology
 configuration, through `caisson.forNearestChildren`. That module
-imports the NixOS module of nix-topology, which declares the
-`topology` options, from the nix-topology source that the topology
-configuration resolved. A NixOS configuration that passes
+imports the NixOS module of nix-topology from the nix-topology source
+that the nix-topology configuration resolved. The NixOS module of
+nix-topology declares the `topology` options. A NixOS configuration that passes
 `moduleImports` lists it as `caisson/topology` in a flake that lists
 caisson in `projects`. `ecosystemSrc` is the nix-topology flake or
 source tree, resolved under the name `nix-topology`.
@@ -5326,9 +5328,9 @@ for that output, `topology`, as `topology.<system>`. The value is the
 evaluation result, where the flake module of nix-topology publishes
 it, so `nix build '.#topology.x86_64-linux.config.output'` builds the
 diagram.
-The NixOS configurations nested in a topology configuration are
+The NixOS configurations nested in a nix-topology configuration are
 published as `nixosConfigurations` like any NixOS configuration. The
-tests of caisson build a topology configuration with NixOS
+tests of caisson build a nix-topology configuration with NixOS
 configurations nested in it directly and through a structural group.
 They check that its nodes and diagram are what nix-topology gives for
 the same NixOS configurations evaluated with its NixOS module. They
@@ -5376,8 +5378,8 @@ the configuration as `nixidyEnvs.<system>.<name>`, which the nixidy CLI
 reads. The tests of caisson check that the environment is the
 environment that `mkEnv` renders from the same module.
 
-The topology, kubenix, and nixidy integrations each take the arguments
-of `caisson.treefmt`:
+The nix-topology, kubenix, and nixidy integrations each take the arguments
+of `caisson.treefmt-nix`:
 
 - `mkModule : freeformModule -> module` is `mkModule` bound to the
   class of the integration.

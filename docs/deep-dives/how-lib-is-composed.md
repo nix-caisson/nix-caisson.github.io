@@ -105,14 +105,22 @@ or a module evaluation fills them in. Module registrations apply after
 the selected overlays, so a local name beats an entry of the same name
 from an overlay or a listed project.
 
-Before the overlays apply, each selected overlay is flattened. A built
-overlay is an `{ imports, overlay }` value, and the flattening walks
-depth-first, with the imports before the overlay. So the overlays that
-an overlay depends on have applied when its `overlay` function runs,
-whatever the order of registration. In `mkLib`, imports decide the
-order and do not remove duplicates. An overlay that two registrations
-import is applied each time it appears. For overlays that follow the
-merge convention, the repeated application changes nothing.
+Before the overlays apply, the selected overlays are put in order. A
+built overlay is an `{ imports, overlay }` value. An entry of
+`imports` is the name of a registered overlay or a built overlay. The
+walk is depth-first, with the imports before the overlay. So the
+overlays that an overlay depends on have applied when its `overlay`
+function runs, whatever the order of registration.
+
+Each registered overlay has a key, its name in the registry, and a
+key is applied once. It takes the position where the key first
+occurs, and the value of its last occurrence, so a registration under
+the same key replaces the entry. An overlay that two registrations
+import is therefore applied once. An overlay built in place in
+`imports` gets a key made from its importer and its position, so it is
+applied once for each overlay that imports it. An overlay with no key
+that is selected directly is applied each time it is listed. Two
+entries built from different files under the same key are refused.
 
 ## Applying the overlays
 

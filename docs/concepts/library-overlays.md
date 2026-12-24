@@ -40,7 +40,7 @@ See [Closed-over Dependencies](./closed-over-dependencies.md) for the full mecha
 
 A library overlay sometimes calls functions that another library overlay defines. Without declared dependencies, the overlays have to be listed in the right order by hand, and the order breaks when overlays are reorganized or added.
 
-A registered overlay returns an attribute set `{ imports ? [ ], overlay }`, and `imports` lists the overlays it depends on. Each entry of `imports` is a built overlay. The closure has `mkLibOverlay` so that a dependency can be built in place:
+A registered overlay returns an attribute set `{ imports ? [ ], overlay }`, and `imports` lists the overlays it depends on. An entry of `imports` is the name of a registered overlay, such as `"base"` or `"caisson/nixpkgs-lib"`, or a built overlay. A name is looked up in the registry of the flake that registers the importer. The closure has `mkLibOverlay` so that a dependency can also be built in place:
 
 ```nix
 { mkLibOverlay, ... }:
@@ -66,7 +66,7 @@ For package overlays, the `pkgOverlays` registry of `mkLib` declares the imports
 
 ## Tradeoffs
 
-These conventions cost evaluation time. caisson-core flattens the import chains depth-first and keeps duplicates: the imports of an overlay are applied before the overlay each time it appears. caisson-core then folds the flattened list into the library. The evaluation cost rises with the number of overlays and the depth of the dependency graph.
+These conventions cost evaluation time. caisson-core walks the import chains depth-first, and applies the imports of an overlay before the overlay. A registered overlay has a key, its registry name, and is applied once, where its key first occurs, however many overlays import it. An overlay built in place in `imports` gets a key made from its importer and its position, so it is applied once for each overlay that imports it. caisson-core then folds the ordered overlays into the library. The evaluation cost rises with the number of overlays and the depth of the dependency graph.
 
 The base library is added to the composition as an opaque attribute set. An overlay that overrides an attribute of the base library changes what readers of the composed library see. The functions inside the base library keep calling the original attribute.
 

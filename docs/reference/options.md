@@ -12,7 +12,7 @@ The `core` module of caisson declares these options. caisson imports `core` into
 
 - **Type:** `lib.caisson-core.types.manifest` (read-only)
 - **Default:** the composed library's `caisson-core.evalManifest`, or its `caisson-core.libManifest` in an evaluation that has none
-- **Source:** `modules/generic/core/caisson/manifest.nix`
+- **Source:** `modules/generic/caisson/manifest.nix`
 
 The manifest of this evaluation result. The manifest is an attribute set that describes the configuration and the library it was evaluated with:
 
@@ -120,7 +120,7 @@ publishes `nixosConfigurations.office-nas-1`, and its entry in the export record
 
 - **Type:** `listOf str`
 - **Default:** `[ ]`
-- **Source:** `modules/nixos/home-manager-activation/`
+- **Source:** `modules/generic/home-manager-activation/`
 - **Declared in:** a NixOS configuration that imports `caisson/home-manager-activation`, which `caisson/default` for the `nixos` class does
 
 The users that have an account on the system of this NixOS configuration although `users.users` does not declare it.
@@ -148,7 +148,7 @@ The home-manager configuration of a listed user is not refused. It is activated 
 
 A user that is listed here and also declared in `users.users` is refused, because the two statements contradict each other.
 
-See [`modules.nixos."caisson/home-manager-activation"`](./lib.md#modulesnixoscaissonhome-manager-activation) for the units.
+See [`modules.generic."caisson/home-manager-activation"`](./lib.md#modulesgenericcaissonhome-manager-activation) for the units.
 
 ### `caisson.useUserPackages`
 
@@ -224,9 +224,9 @@ See [drift detection](./lib.md#drift-detection-caissonactivation-marker-modulesh
 - **Type:** `attrsOf str`
 - **Default:** `{ }`
 - **Source:** `modules/*/profile-activation/`
-- **Declared in:** a NixOS, nix-darwin or system-manager configuration, a home-manager configuration or a hjem configuration that imports `caisson/profile-activation`, which the `default` module of each of these classes imports
+- **Declared in:** a NixOS, nix-darwin, or system-manager configuration, a home-manager configuration, or a hjem configuration that imports `caisson/profile-activation`, which the `default` module of each of these classes imports
 
-By the variable that chooses among them, the profile a shell runs when it sets no other, as `<kind>/<name>`. `nvf/editor` is the nvf configuration declared as `editor`.
+The default profile for each environment variable that chooses among profiles. The attribute name is the variable, such as `CAISSON_NVIM_PROFILE`. The value is the profile that a shell runs when it does not set the variable, written as `<kind>/<name>`. `nvf/editor` is the nvf configuration declared as `editor`.
 
 A configuration installs a program for each program of the profiles that it declares as children, such as `nvim`, which runs the profile the variable names, and the default profile when the variable is unset. With one profile for a variable, that profile is the default. With several, this option names it, and the evaluation fails until it does.
 
@@ -245,7 +245,7 @@ See [profiles](./lib.md#profiles-caissonprofile-activation).
 
 - **Type:** `attrsOf (functionTo (listOf module))`, by class
 - **Default:** `{ }`
-- **Source:** `modules/generic/core/caisson/forChildren.nix`
+- **Source:** `modules/generic/caisson/forChildren.nix`
 
 Additions to the default selection of a class for the configurations nested in this configuration, at any depth. Each addition is a function that takes the lib of the nested configuration and returns registered modules. A module listed here is registered in the composition, on `mkLib` or by a project. caisson refuses a module with no registry key, such as a module written inline. It does so when a nested configuration that keeps its default is evaluated, and the message names the class, this configuration, the option, and the files that define it. The same holds for `caisson.forNearestChildren.extraDefaultModuleImports` and `caisson.forDirectChildren.extraDefaultModuleImports`.
 
@@ -266,7 +266,7 @@ caisson evaluates a configuration that declares child configurations twice: once
 
 - **Type:** `nullOr (functionTo pkgs)`
 - **Default:** `null`
-- **Source:** `modules/generic/core/caisson/forChildren.nix`
+- **Source:** `modules/generic/caisson/forChildren.nix`
 
 The package set that the configurations nested in this configuration get by default. The value is a function. It receives the package sets available to the nested configuration, as an attribute set by package config name, and returns the set to run on.
 
@@ -283,7 +283,7 @@ Here the configurations nested in this configuration run on the set of the packa
 
 - **Type:** `nullOr (listOf str)`
 - **Default:** `null`
-- **Source:** `modules/generic/core/caisson/forChildren.nix`
+- **Source:** `modules/generic/caisson/forChildren.nix`
 
 The systems that the configurations nested in this configuration are evaluated for. It applies to configurations that are evaluated per system, such as a NixOS configuration or a home-manager configuration. Each of them has an evaluation result for each system listed.
 
@@ -302,7 +302,7 @@ When the option is null, a configuration that is itself evaluated per system has
 
 - **Type:** `attrsOf bool`, by class
 - **Default:** `{ }`
-- **Source:** `modules/generic/core/caisson/forChildren.nix`
+- **Source:** `modules/generic/caisson/forChildren.nix`
 
 By class, whether the configurations of that class nested in this configuration, as children or deeper, read the result of the full evaluation of this configuration, with its children, in place of the result of the childless evaluation of their parent. They can then read any configuration nested in this configuration, and a loop between them is a Nix infinite recursion, which the childless evaluation otherwise rules out. The manifest of a configuration it reaches records this configuration as `crossChildLevel`.
 
@@ -312,7 +312,7 @@ A setting through `caisson.forDirectChildren` beats a setting through `caisson.f
 
 - **Type:** `attrsOf (functionTo (listOf module))`, by class
 - **Default:** `{ }`
-- **Source:** `modules/generic/core/caisson/forNearestChildren.nix`
+- **Source:** `modules/generic/caisson/forNearestChildren.nix`
 
 Additions to the default selection of a class for the nearest configurations of that class nested in this configuration. Each addition is a function of the lib of such a configuration, and it returns registered modules. A configuration of the class is a nearest configuration when no other configuration of the class sits between it and this configuration. Configurations of other classes and systems between the two do not count, so a NixOS configuration in a structural group, or a disk layout that this configuration declares, gets the additions.
 
@@ -331,7 +331,7 @@ We recommend this option for what the nearest configurations of a class live on,
 
 - **Type:** `attrsOf bool`, by class
 - **Default:** `{ }`
-- **Source:** `modules/generic/core/caisson/forNearestChildren.nix`
+- **Source:** `modules/generic/caisson/forNearestChildren.nix`
 
 By class, whether the nearest configurations of that class nested in this configuration read the result of the full evaluation of this configuration, with its children, in place of the result of the childless evaluation of their parent. It passes through configurations of other classes, as the additions above do. A configuration it applies to can read any configuration nested in this configuration, and a loop between them is a Nix infinite recursion.
 
@@ -342,13 +342,13 @@ By class, whether the nearest configurations of that class nested in this config
 }
 ```
 
-The upstream-compatible colmena integration sets this for `nixos`, which is how each node gets every node as colmena's `nodes` argument. A setting through `caisson.forDirectChildren` beats a setting through this option, which beats a setting through `caisson.forChildren`, and within one container the nearest parent that sets it wins. This setting connects at the nearest configurations of its class whether or not it wins there.
+The upstream-compatible colmena integration sets this for `nixos`, which is how each node gets every node as colmena's `nodes` argument. A setting through `caisson.forDirectChildren` beats a setting through this option, which beats a setting through `caisson.forChildren`, and within one container the nearest parent that sets it wins. This setting goes no deeper than the nearest configurations of its class, and the configurations nested in those do not receive it. That holds even where a setting through `caisson.forDirectChildren` beats it in those nearest configurations.
 
 ### `caisson.forDirectChildren.extraDefaultModuleImports`
 
 - **Type:** `attrsOf (functionTo (listOf module))`, by class
 - **Default:** `{ }`
-- **Source:** `modules/generic/core/caisson/forDirectChildren.nix`
+- **Source:** `modules/generic/caisson/forDirectChildren.nix`
 
 Additions to the default selection of a class for the child configurations of that class that this configuration declares directly. A configuration evaluated per system and declared here is a direct child, since a system is not a separate level. Nothing here passes through a configuration of another class, and the children of a direct child do not get it.
 
@@ -358,13 +358,13 @@ A direct child that passes no `moduleImports` gets every entry named `default`, 
 
 - **Type:** `attrsOf bool`, by class
 - **Default:** `{ }`
-- **Source:** `modules/generic/core/caisson/forDirectChildren.nix`
+- **Source:** `modules/generic/caisson/forDirectChildren.nix`
 
 By class, whether the child configurations of that class that this configuration declares directly read the result of the full evaluation of this configuration, with its children, in place of the result of its childless evaluation. They can then read any configuration nested in this configuration, and a loop between them is a Nix infinite recursion. This setting beats one through `caisson.forNearestChildren` or `caisson.forChildren`.
 
 ### `caisson.modules`
 
-- **Source:** `modules/generic/core/caisson/modules.nix`
+- **Source:** `modules/generic/caisson/modules.nix`
 
 Export settings for each module class of the composition. caisson declares these options for each class:
 
@@ -385,7 +385,7 @@ them. For the `"flake"` class, the published modules are also copied to
 
 - **Type:** `bool`
 - **Default:** `true`
-- **Source:** `modules/generic/core/caisson/modules.nix`
+- **Source:** `modules/generic/caisson/modules.nix`
 
 Whether to export modules for a given class.
 
@@ -393,7 +393,7 @@ Whether to export modules for a given class.
 
 - **Type:** a function from the registered modules to the modules to export
 - **Default:** the modules of the class that the composition registers itself
-- **Source:** `modules/generic/core/caisson/modules.nix`
+- **Source:** `modules/generic/caisson/modules.nix`
 
 Function that selects which registered modules of a class to export. Receives the modules registered for the class and returns the modules to export, which are exported as the function returns them. A module that came from an entry of `projects`, registered as `<project>/<name>`, is exported only when the function names it.
 
@@ -422,7 +422,7 @@ caisson sets the option to `_: { }`. Each module that caisson exports works only
 
 - **Type:** `bool`
 - **Default:** `true`
-- **Source:** `modules/generic/core/caisson/libOverlays.nix`
+- **Source:** `modules/generic/caisson/libOverlays.nix`
 
 Whether to enable lib overlay export. When enabled, the lib overlays selected by `caisson.libOverlays.exported` are exported. They are in the manifest. `mkLib` reads them from there for each entry of `projects`, and registers each as `<project>/<name>`. A lib overlay is an entry in the shape caisson registers, so there is no `libOverlays` output.
 
@@ -430,7 +430,7 @@ Whether to enable lib overlay export. When enabled, the lib overlays selected by
 
 - **Type:** `function -> libOverlays`, an attribute set of lib overlays merged as one attribute set, each entry checked when it is read
 - **Default:** the lib overlays that the composition registers itself
-- **Source:** `modules/generic/core/caisson/libOverlays.nix`
+- **Source:** `modules/generic/caisson/libOverlays.nix`
 
 Function that selects which registered library overlays to export. Receives the set of overlays registered via `mkLib` and returns the overlays to export. A lib overlay that came from an entry of `projects`, registered as `<project>/<name>`, is exported only when the function names it.
 
@@ -438,7 +438,7 @@ Function that selects which registered library overlays to export. Receives the 
 
 - **Type:** `bool`
 - **Default:** `true`
-- **Source:** `modules/generic/core/caisson/pkgOverlays.nix`
+- **Source:** `modules/generic/caisson/pkgOverlays.nix`
 
 Whether to enable package overlay registry export. When enabled, the package overlays selected by `caisson.pkgOverlays.exported` are exported. They are in the manifest. `mkLib` reads them from there for each entry of `projects`, and registers each as `<project>/<name>`. A package overlay is an entry in the shape caisson registers, so there is no `pkgOverlays` output; the flake-parts integration publishes the exported package overlays as plain overlays in the flake's `overlays` output.
 
@@ -446,7 +446,7 @@ Whether to enable package overlay registry export. When enabled, the package ove
 
 - **Type:** `function -> attrsOf raw`
 - **Default:** the package overlays that the composition registers itself
-- **Source:** `modules/generic/core/caisson/pkgOverlays.nix`
+- **Source:** `modules/generic/caisson/pkgOverlays.nix`
 
 Function that selects which registered package overlays to export. Receives the package overlay registry (the `pkgOverlays` of `mkLib`, with the entries of consumed projects under `<project>/<name>`) and returns the subset to publish. A package overlay that came from an entry of `projects`, registered as `<project>/<name>`, is exported only when the function names it.
 
@@ -464,7 +464,7 @@ The caisson top gathers each check under `checks.<system>` of its outputs. When 
 
 - **Type:** `function -> attrsOf (attrsOf raw)`, by system and then name
 - **Default:** `checks: checks`
-- **Source:** `modules/generic/core/caisson/exportedChecks.nix`
+- **Source:** `modules/generic/caisson/exportedChecks.nix`
 
 Function that selects which of the gathered checks this configuration publishes in its `checks` output. It receives the gathered checks, by system and then name, and returns the checks to publish in the same shape. A check left out of the output is still a check: the check record lists it, and the manifest holds it under `outputs.checks`.
 
@@ -472,7 +472,7 @@ Function that selects which of the gathered checks this configuration publishes 
 
 - **Type:** `attrsOf caisson.checkCategory`, by name
 - **Default:** `{ }`
-- **Source:** `modules/generic/core/caisson/checkCategories.nix`
+- **Source:** `modules/generic/caisson/checkCategories.nix`
 
 The categories of checks this configuration declares, by name. A category declared by the caisson top, or by any configuration nested in the caisson top, is declared for every check the caisson top gathers. A name that several configurations declare has the same `description` and `volatile` in each. caisson declares `build`, `eval`, `unit`, `vm`, `qemu`, and `format`. A check of a volatile category has a fixed-output derivation, such as the derivation `lib.caisson.mkVolatileCheck` returns.
 
@@ -480,6 +480,6 @@ The categories of checks this configuration declares, by name. A category declar
 
 - **Type:** `attrsOf caisson.checkStage`, by name
 - **Default:** `{ }`
-- **Source:** `modules/generic/core/caisson/checkStages.nix`
+- **Source:** `modules/generic/caisson/checkStages.nix`
 
 The stages of the checks of this configuration, by name. A stage selects checks from the check record of the caisson top, and it says nothing about how to build them: a stage holds when every check it selects has been built. Stages are declared in the caisson top, the outermost configuration of the project. A caisson top that gathers checks refuses a stage declared in a configuration nested in the caisson top. The manifest of the caisson top records each stage in `checkStages`.

@@ -81,10 +81,11 @@ caisson and for each other project that a composition lists:
   default. The `default` of caisson for the `flake` class holds the
   module of the nixpkgs integration.
 
-The core module of caisson is the `generic` entry `core`.
-`modules/structural/core` is a symlink to it. `modules/flake/core`
-imports it and adds the flake mechanics. Each class that imports it by
-force registers it as `core` in that class.
+The core module of caisson is the `generic` entry `caisson`. Each
+class has a `core` entry that imports it, such as `modules/nixos/core`.
+So every evaluation of the class has the core module, whatever the
+configuration selects. `modules/flake/core` also adds the flake
+mechanics.
 
 The `mkModule` of a class passes the closure
 (`{ closure-lib, mkModule, ... }`) as the first argument of the

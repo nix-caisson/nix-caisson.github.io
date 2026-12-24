@@ -80,10 +80,17 @@ rest of `flake.nix` reads from that library.
   The library does not exist yet when `flake.nix` calls `defaultDirs`,
   so `flake.nix` reads `defaultDirs` from the `lib` output of the
   `caisson` input, as it reads `mkLib`.
-- `pkgSets` declares the package configs. A package config is a
-  nixpkgs configuration: the overlays and nixpkgs settings that a
-  package set for each system is built with. A configuration uses the
-  package set of the config named `default` unless it selects another.
+
+A package config describes how nixpkgs is instantiated for each
+system: the nixpkgs source, the overlays, and the nixpkgs settings.
+The call above declares no package configs, so `mkLib` declares a
+package config named `default`. It builds a package set from the
+`nixpkgs` source for each of the `systems` and applies the package
+overlays named `default`. A configuration uses the package set of
+`default` unless it selects another. A project declares its package
+configs with the `pkgSets` argument of `mkLib`, as
+[Package sets and projects](guides/package-sets-and-projects.md)
+shows.
 
 The last line of `flake.nix`,
 `lib.caisson.flake-parts.mkTopConfiguration { }`, evaluates
@@ -211,7 +218,6 @@ The pins:
 npins init --bare
 npins add github NixOS nixpkgs -b nixos-unstable
 npins add github nix-caisson caisson -b main
-npins add github NixOS flake-compat -b master
 ```
 
 `default.nix`:
@@ -221,9 +227,9 @@ npins add github NixOS flake-compat -b master
 ```
 
 - `import ./npins` loads the file npins writes, which fetches the pins.
-- caisson publishes its library as the `lib` output of its flake.
-  [flake-compat](https://github.com/NixOS/flake-compat) evaluates that
-  flake from the `flake.lock` of caisson, without flake support in Nix.
+- `import sources.caisson` evaluates the `default.nix` of caisson. It
+  returns the library of caisson as `lib`, the same library that the
+  flake of caisson publishes as its `lib` output.
 - `pins.npins ./npins` reads `npins/sources.json` into
   `dependencies`, with the revision of each pin.
 - npins records no revision for the repository that holds the pins,
@@ -233,8 +239,9 @@ npins add github NixOS flake-compat -b master
 - `structural` is the integration for configurations that declare
   other configurations and publish them, without flake-parts. Its
   `mkTopConfiguration` returns the published outputs, such as
-  `nixosConfigurations`, and the manifest under `caisson.manifest`.
-  The manifest lists the configurations, and topside reads it.
+  `nixosConfigurations`. It also returns the manifest under
+  `caisson.manifest` and the library of the project as `lib`. The
+  manifest lists the configurations, and topside reads it.
 
 Here the caisson top is a structural configuration,
 `configs/structural/my-project/default.nix`. It declares a NixOS

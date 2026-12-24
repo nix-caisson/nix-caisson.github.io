@@ -39,10 +39,6 @@
           libOverlays
           pkgOverlays
           ;
-
-        # The package config named `default`, whose sets apply the
-        # package overlays named `default`.
-        pkgSets = lib: { default = lib.caisson.nixpkgs.mkConfiguration { }; };
       };
     in
     lib.caisson.flake-parts.mkTopConfiguration { };

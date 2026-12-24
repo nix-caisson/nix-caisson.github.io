@@ -3536,6 +3536,24 @@ mkConfiguration :
   the config module is the configuration registered under the name of
   the configuration, `lib.caisson.configs.nixos.<name>`.
 
+  When the source under the `nixos` key is a flake, as a flake input
+  is, the configuration gets what `nixosSystem` of the nixpkgs flake
+  adds from that flake, each as a default that a module may replace:
+
+  - `nixpkgs.flake.source`, the store path of the flake, which puts
+    `nixpkgs` in the flake registry and `nixpkgs=flake:nixpkgs` in
+    `nix.nixPath`;
+  - the date and short revision of the flake in
+    `system.nixos.versionSuffix`, so in the version of the system;
+  - the revision of the flake as `system.nixos.revision`.
+
+  A source that is not a flake, such as a tree that npins fetched or a
+  path, gets none of these, as with `eval-config.nix` called directly.
+  The configurations that other integrations evaluate with NixOS'
+  module list get the same: a microvm guest and a node of a colmena,
+  nixops4, or caisson-colmena configuration. A nixos-minimal
+  configuration has no NixOS module list and gets none of them.
+
   A NixOS configuration is evaluated per system, so the integration
   passes `perSystem`. A declared configuration has an evaluation result
   for each system that its parent evaluates its children for. In the
@@ -3642,7 +3660,14 @@ adds to the modules what `darwinSystem` adds:
 
 - `nixpkgs.source`, from the nixpkgs that the composition declares;
 - no check of `NIX_PATH`;
-- the revision of the nix-darwin source, in the version of the system.
+- `nixpkgs.flake.source`, the store path of that nixpkgs, where it is a
+  flake;
+- the revision of the nix-darwin source, in the version of the system,
+  where that source is a flake.
+
+A source that is not a flake, such as a tree that npins fetched,
+leaves `nixpkgs.flake.source`, the version suffix, and the revision to
+the defaults of nix-darwin.
 
 Like a NixOS configuration, a nix-darwin configuration is evaluated per
 system, for each system that its parent evaluates its children for.

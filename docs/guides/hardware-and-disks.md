@@ -75,9 +75,12 @@ the hardware configuration:
   the caisson-disko module `caisson-facter-hardware`. The module sets
   `facter.report` of the disk layout to the report.
 
-`lib.caisson-core.evalManifest.name` is the attribute name of the
-hardware configuration in `caisson.caisson-facter.configurations`:
-`box-1` for `caisson.caisson-facter.configurations.box-1`. The disk
+In a module, `lib.caisson-core.evalManifest` describes the
+configuration that is being evaluated, such as its name and the
+configurations it is nested in. In the file of the hardware
+configuration, `lib.caisson-core.evalManifest.name` is the attribute
+name of the hardware configuration: `box-1` for
+`caisson.caisson-facter.configurations.box-1`. The disk
 layout is declared under that attribute name too, so
 `mkConfiguration { }` uses the disk layout registered as
 `configs/caisson-disko/box-1`.

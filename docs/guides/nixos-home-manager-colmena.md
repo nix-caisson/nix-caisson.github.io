@@ -111,7 +111,8 @@ without setting them:
 - `home.homeDirectory` and `home.uid` come from `users.users.alice` on
   the laptop. A user with no `users.users` entry sets
   `home.homeDirectory` in their home-manager configuration.
-- `pkgs` is the package set the laptop uses, and so is the Nix package.
+- `pkgs` is the laptop's package set, and `nix.package` is the
+  laptop's `nix.package`.
 
 Switching the laptop activates alice's configuration: caisson adds a
 systemd service, `home-manager-alice`, that runs her activation script

@@ -45,7 +45,7 @@ manifest, as `tree` and `ancestors` print it, works as well.
 | `selections <path>` | the modules a configuration imports and where each selection comes from |
 | `pkgsets` | the package configs, their systems, and their overlays |
 | `dependencies` | the pinned dependencies, with their revisions and updaters |
-| `ecosystems <path>` | the parts of the stack, the source of each with its revision, and how the source was chosen |
+| `ecosystems <path>` | the source of each ecosystem a configuration uses, such as nixpkgs, NixOS, and home-manager, with its revision and how the source was chosen |
 | `exports <path>` | each published name, the configuration it came from, and the code that named it |
 | `history <path>` | the events that built a configuration |
 | `namespace <path>` | the names of `lib.caisson` and `lib.caisson-core` in the library of a configuration |
@@ -76,8 +76,11 @@ nixos box-1 (x86_64-linux) in caisson-disko box-1
 An integration declares checks for its configurations. The NixOS
 integration declares `toplevel`, which builds the system closure, and
 caisson-disko declares `format`, which builds the format script of the
-disk layout. The caisson top declares `registries`, which evaluates
-the registries. The [integrations table](integrations.md) lists the
+disk layout. The caisson top declares `registries`. The check
+evaluates each module in the
+[registries](../getting-started.md#the-files) of the project. A module
+that sets an option under `caisson` passes when it imports the module
+that declares the option. The [integrations table](integrations.md) lists the
 check of each integration. The checks are published under
 `checks.<system>`, so `nix flake check` builds them. The check record
 in the manifest says what each check checks:

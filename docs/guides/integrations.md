@@ -68,8 +68,8 @@ configuration together with the modules written for it.
 | Tool | Native | Upstream-compatible |
 | --- | --- | --- |
 | colmena | `caisson-colmena`: the nodes are NixOS configurations nested in the colmena configuration, with the `deployment` options from the module `colmena-deployment` | `colmena`: a hive in the form that colmena's `makeHive` takes, with `meta`, `defaults`, and the nodes |
-| disko | `caisson-disko`: a disk layout with the NixOS configurations installed onto it nested in the disk layout | `disko`: a standalone layout, or a NixOS configuration that selects the module `disko` and sets `disko.devices` |
-| nixos-facter | `caisson-facter`: a report checked against the report versions caisson knows, extensible with options of a project, with the NixOS configurations and disk layouts on the hardware nested in the caisson-facter configuration | none: a NixOS configuration reads a `facter.json` by setting nixpkgs' `hardware.facter.reportPath` |
+| disko | `caisson-disko`: a disk layout. The disk layout declares the NixOS configurations installed on its disks in `caisson.nixos.configurations`. | `disko`: a standalone layout, or a NixOS configuration that selects the module `disko` and sets `disko.devices` |
+| nixos-facter | `caisson-facter`: the hardware of a computer, read from its nixos-facter report. caisson checks the report against the report versions it knows. A project can add options for more of the report. The hardware configuration declares the NixOS configurations and disk layouts on that computer. | none: a NixOS configuration reads a `facter.json` by setting nixpkgs' `hardware.facter.reportPath` |
 | microvm.nix | `caisson-microvm`: guests nested in the NixOS configuration that runs them, which gets the module `microvm-host` | `microvm`: a guest in the form that microvm.nix reads |
 | NixOps4 | `caisson-nixops4-composite` and `caisson-nixops4-resource`: composites and resources with caisson configurations nested in them | `nixops4`: the root modules in the form that `mkRoot` takes |
 

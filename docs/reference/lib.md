@@ -224,7 +224,9 @@ unexpected argument is an error of Nix at the call site, which names
   the entries named `default`, those of the projects listed in
   `projects` and then the local one, and a selection given here
   replaces it. The entries named `core` apply whatever the selection
-  returns.
+  returns. caisson's `core` imports the framework names under
+  `lib.caisson` and the integrations, so they are in every library;
+  caisson's `default` imports the tooling.
 - `extraLibOverlayImports` has the same form and adds to the
   selection, whichever it is. A flake that names a further entry with
   it keeps the default. A registered overlay can also be exported, so

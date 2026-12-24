@@ -1,18 +1,24 @@
-# Checks, upgrades and topside
+# Checks, upgrades, and topside
 
-[topside](https://github.com/nix-caisson/topside) reads the manifest a
-caisson top publishes and prints what it records: the configurations,
-where each module came from, the pinned dependencies and the checks.
-It also builds the checks and moves the pins. This guide runs it on
-the examples of the other guides, which CI reads with topside too.
+[topside](https://github.com/nix-caisson/topside) is the command-line
+tool for a caisson project. With topside you can list the
+configurations of a flake, see where each module of a configuration
+came from, see the pinned dependencies, build the checks, and move the
+pins forward. topside reads all of this from the manifest that the
+caisson top publishes. The manifest is the record caisson keeps of
+each configuration, and the caisson top is the outermost configuration
+of a project, as
+[Getting started](../getting-started.md#the-caisson-top-configsflake-partsmy-project)
+describes. This guide runs topside on the examples of the other
+guides. CI checks those examples with topside too.
 
 topside reads a flake with `--flake <ref>` and a Nix file with
-`--file <path>`. With neither, it reads the flake of the nearest
-directory upward that holds a `flake.nix`, else the `default.nix` of
-the current directory. `--override-input` is passed to Nix. `topside
---help` lists the verbs, and the
-[README of topside](https://github.com/nix-caisson/topside#readme)
-describes each.
+`--file <path>`. Without either flag, it reads the flake in the
+nearest directory upward that has a `flake.nix`, and otherwise the
+`default.nix` of the current directory. topside passes
+`--override-input` on to Nix. `topside --help` lists the verbs, and
+the [README of topside](https://github.com/nix-caisson/topside#readme)
+describes each verb.
 
 ```sh
 nix run github:nix-caisson/topside -- tree
@@ -21,28 +27,29 @@ nix run github:nix-caisson/topside -- --file ./default.nix tree
 
 ## Naming a configuration
 
-A verb reads the manifest named by an attribute path. A name the caisson
-top publishes is a path: `nixosConfigurations.box-1`. The names after a
-published name are the configurations declared inside it, so
+A verb takes an attribute path that points to a configuration. A
+flake output that the caisson top publishes is such a path:
+`nixosConfigurations.box-1`. Attribute names after a published name
+step into the child configurations, so
 `nixosConfigurations.laptop.alice` is the home-manager configuration
-`alice` declared inside the NixOS configuration `laptop`. The full path
-of a manifest, as `tree` and `ancestors` print it, is a path too.
+`alice` nested in the NixOS configuration `laptop`. The full path of a
+manifest, as `tree` and `ancestors` print it, works as well.
 
 ## Inspecting
 
 | Verb | Prints |
 | --- | --- |
-| `tree` | the configurations, the configurations declared inside each, and the names they are published under |
+| `tree` | the configurations, the configurations nested in each, and the names they are published under |
 | `record <path>` | the fields of a manifest, each with the verb that prints it in full |
 | `ancestors <path>` | the configurations above a configuration, and the nearest of each integration |
 | `selections <path>` | the modules a configuration imports and where each selection comes from |
-| `pkgsets` | the package configs, their systems and overlays |
+| `pkgsets` | the package configs, their systems, and their overlays |
 | `dependencies` | the pinned dependencies, with their revisions and updaters |
 | `ecosystems <path>` | the parts of the stack, the source of each with its revision, and how the source was chosen |
 | `exports <path>` | each published name, the configuration it came from, and the code that named it |
 | `history <path>` | the events that built a configuration |
 | `namespace <path>` | the names of `lib.caisson` and `lib.caisson-core` in the library of a configuration |
-| `options <path> <substring>`, `option <path> <option>` | the options whose path holds the substring, and the declarations, definitions and value of one option |
+| `options <path> <substring>`, `option <path> <option>` | the options whose path contains the substring, and the declarations, definitions, and value of an option |
 | `value <path> <value path>` | a value under the evaluation result of a configuration, as JSON |
 | `package <package set path> <package>` | the overrides and the `callPackage` that made a package of a set |
 | `profiles <path>` | the Nix profiles of a configuration |
@@ -66,14 +73,14 @@ nixos box-1 (x86_64-linux) in caisson-disko box-1
 
 ## Checks
 
-An integration declares checks for its configurations: the NixOS
+An integration declares checks for its configurations. The NixOS
 integration declares `toplevel`, which builds the system closure, and
-caisson-disko declares `format`, which builds the format script. The
-caisson top declares `registries`, an evaluation of the registries. The
-[integrations table](integrations.md) lists the check of each
-integration. The checks are published under `checks.<system>`, so
-`nix flake check` builds them, and the check record says what each
-checks:
+caisson-disko declares `format`, which builds the format script of the
+disk layout. The caisson top declares `registries`, which evaluates
+the registries. The [integrations table](integrations.md) lists the
+check of each integration. The checks are published under
+`checks.<system>`, so `nix flake check` builds them. The check record
+in the manifest says what each check checks:
 
 ```console
 $ topside checks
@@ -90,9 +97,10 @@ declared
   toplevel     caisson-facter box-1 / caisson-disko box-1 / nixos box-1   lib-overlays/nixos/default.nix:158, configs/caisson-disko/box-1/default.nix:34
 ```
 
-`topside check` builds the checks it selects by name, `--category` or
-`--stage`, and all of them with no selector. It evaluates the
-derivations of the selected checks alone:
+`topside check` builds the checks you select by name, with
+`--category`, or with `--stage`. With no selector, it builds all of
+them. It evaluates the derivations of the selected checks and no
+others:
 
 ```console
 $ topside check registries
@@ -109,19 +117,20 @@ topside check --no-run
 ```
 
 `--no-run` builds nothing and reports whether each selected check is
-in the local store or a cache. A configuration turns a check off with
-`caisson.checks.<name>.enable = false` and declares further checks
+in the local store or in a cache. A configuration turns a check off
+with `caisson.checks.<name>.enable = false` and declares more checks
 under `caisson.checks`. The [Options](../reference/options.md)
-reference describes `caisson.checks`, the categories and the stages.
+reference describes `caisson.checks`, the categories, and the stages.
 
 ## Upgrades
 
-`topside upgrade` moves the pinned dependencies with the tool of their
+`topside upgrade` moves the pinned dependencies with the tool of the
 pin system: `nix flake update` for a flake, `npins` for npins. An
-updater decides where a dependency goes. The default is `native`,
-which moves the dependency along what its pin tracks. `upgrades` on
-`mkLib` names another updater for a dependency, as the flake of
-[Hardware and disks](hardware-and-disks.md) does for disko:
+updater decides which revision a dependency moves to. The default
+updater is `native`, which moves the dependency along the branch or
+ref its pin tracks. `upgrades` on `mkLib` sets another updater for a
+dependency. The flake of [Hardware and disks](hardware-and-disks.md)
+does that for disko:
 
 ```nix
 {{#include ../../examples/hardware-disks/flake.nix:24:28}}
@@ -139,10 +148,11 @@ root   homelab   ...   no revision
   nixpkgs       native    null   rev 20b1ddd1aa5ace70c9468305030aa4f9ef79671b   narHash sha256-…
 ```
 
-topside ships the updaters `tag`, which picks the greatest tag that
-matches the argument `pattern`, and `release`, which picks the newest
-release of a GitHub, GitLab or SourceHut repository that is not a
-preview.
+topside comes with these updaters besides `native`:
+
+- `tag` picks the greatest tag that matches the argument `pattern`.
+- `release` picks the newest release of a GitHub, GitLab, or
+  SourceHut repository that is not marked as a preview.
 
 ```sh
 topside upgrade --dry-run
@@ -150,6 +160,7 @@ topside upgrade disko
 topside upgrade nixpkgs --updater native
 ```
 
-`--dry-run` prints where each dependency stands, where it goes and the
-command that moves it, and writes nothing. Without it, topside writes the pin files and
+`--dry-run` prints the current revision of each dependency, the
+revision it would move to, and the command that would move it. It
+writes nothing. Without `--dry-run`, topside writes the pin files and
 prints each change and the command that made it.

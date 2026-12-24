@@ -3085,7 +3085,7 @@ Each integration that caisson ships is declared with these
 constructors. `mkIntegration` declares the owners of a class: nixos,
 nixos-test, nix-unit, flake-parts, structural, home-manager, colmena,
 caisson-colmena, disko, caisson-disko, terranix, system-manager,
-nix-darwin, hjem, caisson-facter, facter, caisson-microvm, microvm,
+nix-darwin, hjem, caisson-facter, caisson-microvm, microvm,
 caisson-nixops4-composite, caisson-nixops4-resource, nixops4,
 treefmt-nix, nvf, nixvim, nemacs, nix-topology, kubenix, nixidy, and
 nixpkgs.
@@ -3224,7 +3224,7 @@ Common conventions:
 - `defaultPkgs` is taken by the nixos, nixos-minimal, nixos-test,
   nix-unit, nix-darwin, hjem, home-manager, home-manager-minimal, terranix,
   flake-parts, structural, caisson-colmena, colmena, caisson-disko,
-  disko, caisson-microvm, microvm, nemacs, caisson-facter, facter,
+  disko, caisson-microvm, microvm, nemacs, caisson-facter,
   caisson-nixops4-composite, caisson-nixops4-resource, nixops4, nvf,
   nixvim, treefmt-nix, nix-topology, kubenix, nixidy, and system-manager entry
   points. It selects the package set that the configuration runs on,

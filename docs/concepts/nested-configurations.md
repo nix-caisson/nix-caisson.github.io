@@ -58,8 +58,8 @@ configurations
 
 ## Any configuration can contain configurations of any integration of caisson
 
-Nesting is not restricted between the integrations of caisson: a
-configuration of any of them can declare configurations of all of them.
+A configuration of any integration of caisson can declare
+configurations of every integration of caisson.
 The option `caisson.<integration>.configurations` exists in an
 evaluation when a module of that evaluation imports the
 `configurationsModule` of the integration, a module that

@@ -1,6 +1,6 @@
 { ... }:
-# `osConfig` holds the options of the NixOS configuration that the
-# home-manager configuration is declared inside.
+# `osConfig` holds the options of the NixOS configuration that declares
+# the home-manager configuration.
 { config, osConfig, ... }:
 {
   programs.git.settings.user.name =

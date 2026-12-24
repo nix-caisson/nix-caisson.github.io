@@ -41,7 +41,7 @@ Terms used below:
   builds a package set from it. See
   [`caisson.nixpkgs`](#caissonnixpkgs-module-class-nixpkgsconfig).
 - A **childless** evaluation of a configuration leaves out the
-  configurations nested in it. Those children read the childless
+  configurations nested in it. Those children get the childless
   evaluation of their parent, so a parent can be evaluated before its
   children. A manifest says which kind of evaluation it belongs to in
   its field `childless`.
@@ -674,7 +674,7 @@ so its history says where it came from.
 A file inside a source in the Nix store is written relative to that
 source.
 
-A NixOS configuration nested in a colmena configuration reads the
+A NixOS configuration nested in a colmena configuration gets the
 result of the childless evaluation of the colmena configuration. That
 result leaves out the NixOS configurations of the colmena
 configuration, so a configuration and its parent cannot be written to
@@ -1740,7 +1740,7 @@ applies its home-manager configurations. caisson does not use home-manager's Nix
 module for this.
 
 **Which home-manager configurations.** The module activates the
-home-manager configurations that the NixOS configuration passes up.
+home-manager configurations that the NixOS configuration exports.
 Those are the home-manager configurations nested in the NixOS
 configuration, directly or through a structural configuration, that
 its `caisson.home-manager.exported` selector selects. The module
@@ -1862,7 +1862,7 @@ The module also adds the `packages` of each user to
 user in the closure of the system.
 
 **Which configurations.** The module activates the hjem configurations
-that the NixOS configuration passes up and that are enabled. It leaves
+that the NixOS configuration exports and that are enabled. It leaves
 out a hjem configuration nested in a second NixOS configuration, which
 is nested in this NixOS configuration. It also leaves out a hjem
 configuration evaluated for another system.
@@ -1892,8 +1892,8 @@ with a message naming the user, and
 refuses the hjem configuration.
 
 A hjem configuration that passes `moduleImports` gets this module only
-if its list names it. The module reads the NixOS configuration through the manifest
-of the configuration, so only a hjem configuration with a NixOS
+if its list names it. The module gets the settings of the NixOS configuration through the manifest
+of the hjem configuration, so only a hjem configuration with a NixOS
 configuration above it can import it.
 
 ### Drift detection: `caisson/activation-marker`, `modules.homeManager."caisson/activation-drift"`
@@ -2287,8 +2287,8 @@ system-manager has no `system.extraDependencies`, so the hjem module
 keeps no extra dependencies in the system there.
 
 The home-manager and hjem modules `caisson/system-manager-parent` are
-the `nixos-parent` modules. They read the nearest NixOS or
-system-manager configuration above the child configuration. They set `home.homeDirectory` and `directory` from the account
+the `nixos-parent` modules. They get the settings of the nearest NixOS
+or system-manager configuration above the child configuration. They set `home.homeDirectory` and `directory` from the account
 that configuration declares in `users.users`. A home-manager
 configuration or a hjem configuration nested in a system-manager
 configuration is refused when the system-manager configuration
@@ -2519,7 +2519,7 @@ manifest of the configuration and returns what is published.
 
 `only` takes the manifest and says whether the configuration is
 published in that output at all. A configuration that it leaves out is
-still passed up. The treefmt integration uses `only` to publish only
+still exported to the parent. The treefmt integration uses `only` to publish only
 the configuration named `formatter`.
 
 `single` says that the output holds a single value, not values by
@@ -2541,7 +2541,7 @@ that is not evaluated per system, is refused in such an output.
 
 `name` is for an integration whose configurations are published under
 a name other than their attribute name. It takes the attribute name
-that the configuration is passed up under, and its manifest. It
+that the configuration is exported under, and its manifest. It
 returns `value`, the name to publish the configuration under. It can
 also return `description`, a sentence that says how the name was
 formed. The
@@ -2564,7 +2564,7 @@ evaluated at flake time, so the entry passes nothing else up.
 The configuration can declare child configurations of any
 integration. The configurations that its modules declare under
 `caisson.<integration>.configurations` are its children. Its `exports`
-output is `caisson.exports`, which holds what the children pass up.
+output is `caisson.exports`, which holds what the children export.
 What its modules define under `caisson.forChildren` is what it gives
 its nested configurations (see `lib.caisson-core.mkConfiguration`).
 
@@ -2863,7 +2863,7 @@ topValue    : attrsOf manifest -> value | attrsOf value
 
 How the configurations in a flake are named and published.
 
-`entriesOf` gives the entries that a configuration passes up. It gives
+`entriesOf` gives the entries that a configuration exports. It gives
 an entry for each configuration nested in that configuration, at any
 depth, whose manifest records `exportsTo`. Its second argument is what
 the `exported` selector of each integration selected, by integration
@@ -3435,7 +3435,7 @@ mkConfiguration :
     NixOS returns.
   - Its `outputs` are `toplevel`, `vm`, `vmWithBootLoader`, and
     `images`, each a reference into `config.system.build`.
-  - Its `outputs` also have `exports`, what the configuration passes up
+  - Its `outputs` also have `exports`, what the configuration exports
     to its parent.
 
   A module of the NixOS configuration declares child configurations
@@ -3769,7 +3769,8 @@ directory.
 configuration activates its nested hjem configurations with the same
 `caisson/hjem-activation` module and units as a NixOS configuration.
 It gives each of them the hjem module `caisson/nixos-parent`, which
-reads the nearest NixOS or system-manager configuration above it. See
+gets the settings of the nearest NixOS or system-manager configuration
+above the hjem configuration. See
 [`modules.systemManager."caisson/default"`](#modulessystemmanagercaissondefault).
 
 The tests of caisson compare the manifest of a hjem configuration
@@ -4060,7 +4061,7 @@ caisson.caisson-colmena.configurations = {
 ```
 
 The nodes are the NixOS configurations that the colmena configuration
-passes up, each under the name it is published under. The default
+exports, each under the name it is published under. The default
 module of the class adds the NixOS module `colmena-deployment` of
 caisson to the default selection of the NixOS configurations nested in
 the colmena configuration. That module declares the `deployment`
@@ -4109,7 +4110,7 @@ refused there. Its nodes are also published as
   flake from the dependencies passed to `mkLib`
   (`dependencies: dependencies.colmena`). When it is absent, it is
   resolved from the composition. The NixOS configurations nested in the
-  colmena configuration read the colmena source of the caisson top for
+  colmena configuration use the colmena source of the caisson top for
   their `deployment` options. `colmena eval` hands its expression
   (`introspect`) a package set. The `defaultPkgs` selection that
   applies to the colmena configuration picks it for the system of the
@@ -4392,7 +4393,7 @@ nixops4-nixos does. That NixOS configuration is nested in the
 resource, directly or through a structural group or a disk layout
 that the resource declares. A NixOS configuration nested in that NixOS
 configuration does not belong to the resource. The adapter reads it
-from the configurations the resource passes up, so the
+from the configurations the resource exports, so the
 `caisson.<integration>.exported` selectors of the resource decide
 which it sees. It makes the resource an `exec` resource of the `local`
 provider of NixOps4, unless the resource sets `type` itself. The
@@ -4623,9 +4624,9 @@ settings under any other key. A NixOS configuration that passes
 `moduleImports` lists the module itself, as
 `caisson/caisson-disko-layout` in a flake that lists caisson in
 `projects`. A module of a NixOS configuration that needs more of its
-layout reads it as `lib.caisson-core.evalManifest.nearest.caisson-disko`.
+layout uses it through `lib.caisson-core.evalManifest.nearest.caisson-disko`.
 
-A layout passes up its NixOS configurations under the names they are
+A layout exports its NixOS configurations under the names they are
 declared with. So the NixOS configuration declared as `nas-1` in the
 layout `nas-1` is published as `nixosConfigurations.nas-1`, and is
 the node `nas-1` of a colmena configuration that declares the layout.
@@ -4793,8 +4794,8 @@ caisson by default. That module defines each value of
 `hardware.facter` module of nixpkgs turns the report into the settings
 of the hardware. A module of such a NixOS configuration
 replaces a value of the report by defining it. A module that needs
-more of the hardware reads it through
-`lib.caisson-core.evalManifest.nearest.caisson-facter`.
+more of the hardware uses the report of the hardware configuration
+through `lib.caisson-core.evalManifest.nearest.caisson-facter`.
 
 The nearest disk layouts nested in the caisson-facter configuration
 get the caisson-disko module of caisson, `caisson-facter-hardware` by default. That module
@@ -4938,10 +4939,10 @@ records the modules that each node is given, as `declaration` events
 of the test that carry the name of the node. A test leaves the flake
 only as a check. Its default check `test`, in the category `vm`, is the
 run of the test driver, and no output attribute set publishes the
-test. A test nested in a NixOS configuration reads the result of the
+test. A test nested in a NixOS configuration gets the result of the
 childless evaluation of that NixOS configuration as `nearest.nixos` of
 its manifest, `lib.caisson-core.evalManifest.nearest.nixos.value.config`.
-A home-manager configuration nested there reads it the same way.
+A home-manager configuration nested there gets it the same way.
 
 A test is always nested in another configuration, so the integration
 has no `mkTopConfiguration`.
@@ -5270,7 +5271,7 @@ NixOS configuration belongs to it when no other NixOS configuration
 sits between them. A NixOS configuration nested in the topology
 configuration, directly or through a structural group, is drawn. A
 NixOS configuration nested in such a NixOS configuration is not drawn. They are read from
-the configurations the topology configuration passes up, so its
+the configurations the topology configuration exports, so its
 `caisson.nixos.exported` selector decides which are drawn.
 
 The default module of the class adds the NixOS module `topology` of

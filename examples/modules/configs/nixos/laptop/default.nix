@@ -19,7 +19,7 @@
     };
   };
 
-  # An installer for the laptop, declared inside the laptop's NixOS
+  # An installer for the laptop, nested in the laptop's NixOS
   # configuration.
   caisson.nixos.configurations = {
     laptop-installer = lib.caisson.nixos.mkConfiguration { };

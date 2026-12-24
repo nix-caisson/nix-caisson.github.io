@@ -1,15 +1,16 @@
 { ... }:
 { lib, ... }:
 {
-  # Every NixOS configuration declared inside workstations, at any
-  # depth, imports the desktop module without listing it.
+  # Every NixOS configuration nested in workstations, at any depth,
+  # imports the desktop module without listing it.
   caisson.forChildren.extraDefaultModuleImports.nixos = lib: [
     lib.caisson.modules.nixos.desktop
   ];
 
-  # The nearest NixOS configurations declared inside workstations
-  # import the backup module without listing it. A NixOS configuration
-  # declared inside another, such as laptop-installer in laptop, does not.
+  # The nearest NixOS configurations nested in workstations import the
+  # backup module without listing it. A NixOS configuration that another
+  # NixOS configuration declares, such as laptop-installer in laptop,
+  # does not.
   caisson.forNearestChildren.extraDefaultModuleImports.nixos = lib: [
     lib.caisson.modules.nixos.backup
   ];

@@ -15,7 +15,7 @@ of the repository of this site, which CI evaluates against the main
 branch of caisson. [Configurations and modules](configurations-and-modules.md)
 describes a single configuration.
 
-## Declaring one configuration inside another
+## Nesting one configuration in another
 
 The caisson top, `configs/flake-parts/homelab/default.nix`, declares
 the NixOS configurations `laptop` and `server-1` and a flake-parts
@@ -103,8 +103,8 @@ from `flake.lock` here. Every configuration of the project is evaluated
 with them, and each child records the dependencies of its parent in its
 manifest.
 
-A flake-parts configuration can add pins for itself and the
-configurations declared inside it, with the argument `dependencies`.
+A flake-parts configuration can add pins for itself and its child
+configurations, with the argument `dependencies`.
 The `checks` configuration of the caisson top above does that with the
 pins of `tests/dependencies`, a directory holding a `flake.nix` and a
 `flake.lock` that `lib.caisson.pins.flake-compat` loads:
@@ -177,7 +177,7 @@ caisson.forChildren.extraDefaultModuleImports.homeManager = lib: [
 ];
 ```
 
-Every home-manager configuration declared inside the laptop's NixOS
+Every home-manager configuration nested in the laptop's NixOS
 configuration imports `git-identity`, unless it passes `moduleImports`
 and selects its modules itself. The option takes a function of the
 library of the child that returns modules of the registry, and a module
@@ -185,8 +185,8 @@ that is not registered is refused.
 
 caisson adds modules to the defaults of children in the same way. The
 default NixOS module of caisson adds the home-manager module
-`nixos-parent` to the home-manager configurations declared inside a
-NixOS configuration. `nixos-parent` sets the home directory of alice
+`nixos-parent` to the home-manager configurations that a NixOS
+configuration declares. `nixos-parent` sets the home directory of alice
 from `users.users.alice`. The default module of caisson-colmena adds
 `colmena-deployment` to the NixOS configurations it deploys.
 
@@ -288,7 +288,7 @@ the scopes of the setting.
 
 ## What a parent publishes from the configurations nested in it
 
-A parent exports the configurations declared inside it to its parent,
+A configuration exports its child configurations to its parent,
 which exports them in turn, and the caisson top publishes each under
 the output of its integration:
 `nixosConfigurations.laptop`, and alice's home-manager configuration as
@@ -303,7 +303,7 @@ children of an integration it exports. The caisson top of
 exports none of its flake-parts children, so a project that uses
 what `homelab` exports evaluates neither the `checks` configuration nor
 its pins. The caisson top still gathers the checks of every
-configuration declared inside it into its `checks` output, whatever
+configuration nested in it, at any depth, into its `checks` output, whatever
 `exported` selects, so `nix flake check` builds `treefmt`. The
 [options reference](../reference/options.md) describes `exported`, and
 `caisson.<integration>.exportNote`, a sentence that says what a

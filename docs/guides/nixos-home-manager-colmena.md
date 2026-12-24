@@ -111,7 +111,7 @@ without setting them:
 - `home.homeDirectory` and `home.uid` come from `users.users.alice` on
   the laptop. A user with no `users.users` entry, such as one that
   systemd-homed manages, sets `home.homeDirectory` in their
-  home-manager configuration, and the laptop lists the user in
+  home-manager configuration. The laptop lists that user in
   [`caisson.home-manager.activation.usersDeclaredElsewhere`](../reference/options.md#caissonhome-manageractivationusersdeclaredelsewhere).
   Without that, the laptop's NixOS configuration refuses the
   home-manager configuration, since a user without an account is

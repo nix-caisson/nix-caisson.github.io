@@ -1702,7 +1702,7 @@ name of the NixOS configuration, at `mkDefault` priority. So the NixOS
 configuration declared as `caisson.nixos.configurations.nas-1` sets the
 host name `nas-1`,
 and a host name that its modules set replaces it. A NixOS host name
-has no dots, so a name with dots is split at its first dot: the NixOS
+has no dots, so a name with dots is split at its first dot. The NixOS
 configuration `caisson.nixos.configurations."db.example.org"` gets the
 host name `db` and `networking.domain` `example.org`, also at
 `mkDefault` priority. A NixOS

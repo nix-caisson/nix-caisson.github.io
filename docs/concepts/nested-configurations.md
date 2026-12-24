@@ -301,10 +301,10 @@ apart.
 
 `caisson.<integration>.exported` on the parent selects which of its
 children of an integration it exports. By default it exports every
-one, so the caisson top of `examples/nested` publishes its `checks`
+child, so the caisson top of `examples/nested` publishes its `checks`
 configuration. The caisson top gathers the checks of every
 configuration nested in it, at any depth, into its `checks` output, whatever
-`exported` selects, so `nix flake check` builds `treefmt`. The
+`exported` selects. `nix flake check` therefore builds `treefmt`. The
 [options reference](../reference/options.md) describes `exported`, and
 `caisson.<integration>.exportNote`, a sentence that says what a
 selector does to the configurations it exports.

@@ -2,21 +2,22 @@
 
 ## Overview
 
-caisson models modules as class-keyed sets. A class is a string key used to group related modules and control where they are exported in flake outputs.
+A module class is the kind of configuration a module is written for, such as `nixos`, `homeManager`, or `flake` for flake-parts. caisson files each module under its class, and the class decides where the module is published:
 
-- Registered modules live under `modules.<class>.<name>`
-- Exported modules are published under `flake.modules.<class>.<name>`
+- A registered module is the entry `modules.<class>.<name>` of the registry.
+- An exported module is published as `flake.modules.<class>.<name>`.
 
-This builds on flake-parts' `flake.modules` output, which publishes modules under any class name, and adds closed-over-dependencies module normalization.
+flake-parts already has the `flake.modules` output, which publishes modules under any class name. caisson adds the closure to each registered module, as [Closed-over Dependencies](./closed-over-dependencies.md) describes.
 
 ## Registering a module
 
 A flake laid out as `modules/<class>/<name>/default.nix` registers its
 modules by naming the directory. `lib.caisson.mkModules` reads the
-directory into the class-keyed registration. It reads
-`configs/<integration>/<name>` the same way, keyed by integration:
+directory into the registration, keyed by class. It reads
+`configs/<integration>/<name>` the same way, keyed by integration.
 nixos and nixos-minimal share the class `nixos`, and a configuration
-written for one is not a configuration for the other.
+written for nixos is not a configuration for nixos-minimal, or the
+other way round.
 
 ```nix
 modules = lib: lib.caisson.mkModules ./modules;
@@ -27,20 +28,20 @@ configs = lib: lib.caisson.mkModules ./configs;
 conventional directories under a root (see
 [`defaultDirs`](../reference/lib.md#defaultdirs)).
 
-The first directory level is the class, whatever its name, and each
-entry is registered with `lib.caisson.mkModule`, given the name of
-that directory as the class. The integration that evaluates a class
-names it in its declaration (the `class` argument of `mkIntegration`),
-and caisson keeps no list of classes beside that. The class-free
-`generic` group holds modules any class may import; the name comes
-from flake-parts, whose export leaves those modules unstamped. An
-entry is a directory holding a `default.nix`, a symlink to such a
-directory included; anything else in a directory being read is an
-error, so a stray file cannot silently vanish from a registry.
+The first directory level is the class, whatever its name. Each entry
+is registered with `lib.caisson.mkModule`, with the name of that
+directory as the class. The integration that evaluates a class names
+the class in its declaration, in the `class` argument of
+`mkIntegration`. caisson keeps no other list of classes. The
+directory `generic` holds modules that any class may import. The name
+comes from flake-parts, which publishes those modules without a class.
+An entry is a directory that holds a `default.nix`, or a symlink to
+such a directory. Anything else in a directory being read is an error,
+so a stray file cannot silently vanish from a registry.
 
-A flake with another layout writes the registration by hand, with the
-`mkModule` of the integration that owns the class applied to the
-module's path:
+A flake with another layout writes the registration by hand. It applies
+the `mkModule` of the integration that evaluates the class to the path
+of the module:
 
 ```nix
 modules = lib: {
@@ -51,79 +52,86 @@ modules = lib: {
 };
 ```
 
-Each integration's `mkModule` is `lib.caisson.mkModule` bound to
-that integration's class:
+The `mkModule` of each integration is `lib.caisson.mkModule` with the
+class of that integration filled in:
 
 ```nix
 mkModule = class: freeformModule: ...
 ```
 
-The class-string form is written out for a class no integration
-covers.
+For a class that no integration evaluates, such as `hardware` above,
+the class is passed as a string.
 
 ## Core and default
 
-The entry names `core` and `default` carry meaning in every class,
-for every project a composition lists (caisson among them, no
-differently):
+The entry names `core` and `default` have a meaning in each class, for
+caisson and for each other project that a composition lists:
 
-- `core`: the framework module of the class. An integration forces
-  every entry named `core` (`core`, `<project>/core`) into every
-  evaluation of its class, before anything the configuration selects.
-  Registering a `core` is the big hammer, for a module the class cannot
-  function without; the core module of caisson declares the
-  `caisson.*` options every evaluation result carries (the manifest, the
-  registry selectors, `caisson.exports`).
-- `default`: the default default. When a configuration passes no
-  `moduleImports`, every entry named `default` (`default`,
-  `<project>/default`) applies; a configuration that selects by name
-  replaces that default with the list it names. The `default` of caisson
-  for the `flake` class carries the nixpkgs integration's module
-  layer.
+- `core` is the framework module of the class. An integration imports
+  each entry named `core` (`core`, `<project>/core`) into each
+  evaluation of its class, before the modules that the configuration
+  selects. Register a `core` only for a module that the class cannot
+  work without. The core module of caisson declares the `caisson.*`
+  options of each evaluation result, such as the manifest, the
+  registry selectors, and `caisson.exports`.
+- `default` is what a configuration gets when it selects nothing. When
+  a configuration passes no `moduleImports`, each entry named
+  `default` (`default`, `<project>/default`) applies. A configuration
+  that selects modules by name gets the list it names in place of the
+  default. The `default` of caisson for the `flake` class holds the
+  module of the nixpkgs integration.
 
-The core module of caisson lives as the `generic` entry `core`;
-`modules/structural/core` is a symlink to it and `modules/flake/core`
-imports it and adds the flake mechanics, so each class that forces it
-registers it as `core` in that class.
+The core module of caisson is the `generic` entry `core`.
+`modules/structural/core` is a symlink to it. `modules/flake/core`
+imports it and adds the flake mechanics. Each class that imports it by
+force registers it as `core` in that class.
 
-The class-specific normalizer applies the closure attrset
-(`{ closure-lib, mkModule, ... }`) as the module's first
-arg list. The `mkModule` closure member is bound to the same class, so
-nested use of `mkModule` stays in that class.
+The `mkModule` of a class passes the closure
+(`{ closure-lib, mkModule, ... }`) as the first argument of the
+module file. The `mkModule` in the closure belongs to the same class,
+so a module that registers further modules registers them in that
+class.
 
 ## Registration APIs
 
-The class-keyed registry is in the manifest of the library, and
-`lib.caisson.modules` reads it from there. Each module there is the
-registered module inside a module that imports it and carries the key
-`modules.<class>.<name>@<project>`, the registry key and the project
-that registered it. The module system imports the modules that share a
-key once, so a registry entry a configuration selects twice is
-imported once. The key is also how the history of a configuration names the
-registry entry each of its modules is (`declaration` events). Modules
-enter the registry in these ways:
+The registry, keyed by class, is in the manifest of the library, and
+`lib.caisson.modules` reads it from there. Each module in the registry
+is wrapped in a module that imports it and has the key
+`modules.<class>.<name>@<project>`: the registry key and the project
+that registered it. The module system imports modules with the same
+key once, so a registry entry that a configuration selects twice is
+imported once. The history of a configuration also names the registry
+entry of each of its modules by this key, in its `declaration` events.
+Modules are added to the registry in these ways:
 
 - **Local registration.** The `modules` argument of `mkLib` is a
-  function that receives the composed `lib` and returns the class-keyed
-  registration. `lib.caisson.mkModules` derives that registration from
-  the conventional layout, and helpers such as
+  function that receives the composed `lib` and returns the
+  registration, keyed by class. `lib.caisson.mkModules` derives that
+  registration from the conventional layout, and helpers such as
   `lib.caisson.flake-parts.mkModule` build entries by hand. This is
-  for the flake's modules.
-- **Project consumption**, `mkLib`'s `projects` hook: registering a
-  whole upstream contribution (`projects.my-dep = inputs.my-dep`)
-  places its exported modules in the registry under
-  `<project>/<name>` per class, beside its overlays in the overlay
-  dictionary. Selection stays per item at each use site, and a
-  local registration beats a same-named project entry.
+  how a flake registers the modules it defines.
+- **Projects.** An entry of the `projects` argument of `mkLib`, such
+  as `projects.my-dep = inputs.my-dep`, adds the modules that the
+  project exports to the registry. They are registered as
+  `<project>/<name>` in each class, and the overlays of the project
+  are added to the overlay registry the same way. A configuration
+  selects each entry by name. A local registration beats a project
+  entry of the same name.
 
-The registry is a shared, class-keyed space per composition. Names
-within a class are a flat space: the entries of a project carry its
-name as a prefix (`my-flake/my-service`), and short names are for the
-registrations made in the `mkLib` call itself. Precedence is
-deterministic: those local registrations apply last, so a local entry
-wins over a project entry of the same name.
+Each composition has a registry, keyed by class. The names in a class
+are flat: the entries of a project start with its name
+(`my-flake/my-service`), and short names are for the registrations in
+the `mkLib` call itself. The local registrations apply last, so a
+local entry wins over a project entry of the same name.
 
-Use class `flake` for flake-parts modules and other class keys for other module ecosystems. The shipped integrations (`caisson.nixos`, `caisson.nixos-test`, `caisson.nix-unit`, `caisson.darwin`, `caisson.home-manager`, `caisson.hjem`, `caisson.terranix`, `caisson.caisson-colmena`, `caisson.colmena`, `caisson.caisson-nixops4-composite`, `caisson.caisson-nixops4-resource`, `caisson.nixops4`, `caisson.caisson-disko`, `caisson.disko`, `caisson.caisson-facter`, `caisson.caisson-microvm`, `caisson.microvm`, `caisson.system-manager`, `caisson.treefmt`, `caisson.nvf`, `caisson.nixvim`, `caisson.nemacs`, `caisson.topology`, `caisson.kubenix`, `caisson.nixidy`, and `caisson.nixpkgs`) each name their class in their declaration (the class of caisson-colmena is `caisson-colmena`, the classes of the native NixOps4 integrations carry their names, the class of the `nixops4` integration is NixOps4's class `nixops4Component`, and the class of caisson-disko is `caisson-disko`; the classes of `nixos-test`, `nix-unit`, `nemacs` and `caisson-microvm` are `nixosTest`, `nixUnit`, `nemacs` and `caisson-microvm`; the nodes of a colmena configuration, what a NixOps4 resource deploys, what a disko configuration lays out disks for and the guests of a microvm configuration are NixOS configurations); see the [library reference](../reference/lib.md).
+Use class `flake` for flake-parts modules and other class keys for other module systems. Each integration of caisson names its class in its declaration. The integrations are `caisson.nixos`, `caisson.nixos-test`, `caisson.nix-unit`, `caisson.darwin`, `caisson.home-manager`, `caisson.hjem`, `caisson.terranix`, `caisson.caisson-colmena`, `caisson.colmena`, `caisson.caisson-nixops4-composite`, `caisson.caisson-nixops4-resource`, `caisson.nixops4`, `caisson.caisson-disko`, `caisson.disko`, `caisson.caisson-facter`, `caisson.caisson-microvm`, `caisson.microvm`, `caisson.system-manager`, `caisson.treefmt`, `caisson.nvf`, `caisson.nixvim`, `caisson.nemacs`, `caisson.topology`, `caisson.kubenix`, `caisson.nixidy`, and `caisson.nixpkgs`. Some of their classes:
+
+- The class of caisson-colmena is `caisson-colmena`, and the class of caisson-disko is `caisson-disko`.
+- The classes of the native NixOps4 integrations have the names of the integrations. The class of the `nixops4` integration is the NixOps4 class `nixops4Component`.
+- The classes of `nixos-test`, `nix-unit`, `nemacs`, and `caisson-microvm` are `nixosTest`, `nixUnit`, `nemacs`, and `caisson-microvm`.
+- The nodes of a colmena configuration, what a NixOps4 resource deploys, what a disko configuration lays out disks for, and the guests of a microvm configuration are NixOS configurations.
+
+The [library reference](../reference/lib.md) describes each integration.
 
 ## Consuming Exported Modules
 
@@ -137,7 +145,7 @@ imports = [ inputs.my-upstream.modules.nixos.myModule ];
 imports = [ inputs.my-upstream.modules.homeManager.myModule ];
 ```
 
-The exported modules have their inputs already closed over, so importing them is possible without threading the upstream's dependencies.
+The closure of the upstream flake is already applied to the exported modules, so the downstream flake imports them without passing the dependencies of the upstream flake.
 
 ## Export Controls
 
@@ -162,11 +170,11 @@ caisson.flakeOutputs.modules =
 ```
 
 For flake-parts compatibility, `flake.flakeModules` is a copy of
-`flake.modules.flake`, and the `flake` class always exports a `default`
-entry (an empty module unless the selection provides it) so
+`flake.modules.flake`. The `flake` class always exports a `default`
+entry, which is an empty module unless the selection provides it, so
 `flakeModules.default` exists for consumers that import it by
 convention.
 
 ## Relationship to flake-parts
 
-The `flake.modules` output is provided by flake-parts' `modules` extra module. When caisson wires exported modules into `flake.modules.<class>.<name>`, flake-parts stamps each module with `_class` and `_file` metadata. This means exported modules carry their class identity and source location, which module systems can use for diagnostics and class-checking (e.g., preventing a `nixos` module from being accidentally imported into a `homeManager` evaluation).
+The `flake.modules` output is provided by flake-parts' `modules` extra module. When caisson publishes exported modules as `flake.modules.<class>.<name>`, flake-parts stamps each module with `_class` and `_file` metadata. This means exported modules carry their class identity and source location, which module systems can use for diagnostics and class-checking (e.g., preventing a `nixos` module from being accidentally imported into a `homeManager` evaluation).

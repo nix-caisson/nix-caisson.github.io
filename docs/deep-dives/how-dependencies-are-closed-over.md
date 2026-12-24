@@ -1,27 +1,27 @@
 # How dependencies are closed over
 
-Every file registered through caisson takes a closure attrset as its
-first argument list. This page traces the mechanism behind that
-convention: where the closure comes from, when it is applied, what it
-contains for each kind of registration, and what it means when a
-registered file is evaluated inside another flake's composition.
+A file registered through caisson is a function whose first argument
+set is the closure: `{ closure-lib, mkModule, ... }:` for a module.
+This page traces where the closure comes from, when caisson applies
+it, what it contains for each kind of registration, and what a
+registered file sees when another flake evaluates it.
 
 ## The convention
 
-A registered file is a function of two argument lists: the closure
-attrset first, then whatever the file ordinarily takes.
+A registered file is a function that takes the closure first, then the
+arguments that the file ordinarily takes:
 
 ```nix
-{ closure-lib, ... }:            # the closure arg list
-{ config, lib, pkgs, ... }:      # the ordinary module arg list
+{ closure-lib, ... }:            # the closure
+{ config, lib, pkgs, ... }:      # the ordinary module arguments
 {
   services.foo.package = closure-lib.caisson.dependencies.foo-flake.packages.${pkgs.stdenv.hostPlatform.system}.default;
 }
 ```
 
-A file that needs nothing from the closure still takes the arg list
-(`{ ... }:`), so every registered file has the same shape and a
-reader always knows what the first line is.
+A file that needs nothing from the closure still takes the argument
+set, as `{ ... }:`. So each registered file has the same shape, and a
+reader knows what the first line is.
 
 ## Where the closure comes from
 
@@ -35,120 +35,126 @@ lib = caisson.lib.caisson.mkLib {
 };
 ```
 
-`mkLib` builds registration helpers closed over the `dependencies` it
-was given, the flake's pinned trees as the flake pin reader returns
-them, and hands them to the registration arguments inside the lib each
-receives. `libOverlays` receives the core lib, which contains the
-closed `lib.caisson.mkLibOverlay`, and `modules` receives the
-bootstrap lib,
-whose helpers (`lib.caisson.flake-parts.mkModule`,
-`lib.caisson.nixos.mkModule`, and the `lib.caisson.mkModule` they
-are bound from) are closed the same way. There is no ambient lookup
-anywhere in this chain: the only dependencies a registration can see
-are those the registering flake passed to `mkLib`. They do not include
-`self`. The manifest records them as
-`lib.caisson-core.libManifest.dependencies`, and a registration reads
-them as `closure-lib.caisson.dependencies`, which is read from that field. A
-registration reads the identity of its flake from
-`closure-lib.caisson.libManifest.root` and a sibling module from
-`closure-lib.caisson.modules`.
+`dependencies` holds the pinned sources of the flake, as the flake pin
+reader returns them. `mkLib` builds the registration helpers with
+these `dependencies` bound in. It passes each registration argument a
+lib that contains the helpers:
+
+- `libOverlays` receives the core lib, which contains
+  `lib.caisson.mkLibOverlay`.
+- `modules` receives the bootstrap lib. Its helpers, such as
+  `lib.caisson.flake-parts.mkModule`, `lib.caisson.nixos.mkModule`,
+  and `lib.caisson.mkModule` that they are built from, have the
+  `dependencies` bound in the same way.
+
+A registration sees the dependencies that the registering flake passed
+to `mkLib`, and no others. They do not include `self`. The manifest
+records them as `lib.caisson-core.libManifest.dependencies`. A
+registration reads them as `closure-lib.caisson.dependencies`, which
+is read from that field. A registration reads the root of its flake
+from `closure-lib.caisson.libManifest.root`, and another module of the
+same flake from `closure-lib.caisson.modules`.
 
 ## When the closure is applied
 
-At registration time, not at evaluation time. `mkLibOverlay` and
-`mkModule` call the registered function with the closure attrset
-immediately and keep the result, so what sits in the registry, and
-what the flake exports, is an ordinary overlay or module with the
-closure already applied. `closure-lib` is the lazy value in it:
-it is the composed library of the registering composition, and a file
-reads it inside a module body or an overlay function.
+caisson applies the closure when the file is registered, before any
+configuration is evaluated. `mkLibOverlay` and `mkModule` call the
+registered function with the closure and keep the result. So the
+registry, and what the flake exports, holds an ordinary overlay or
+module with the closure already applied. `closure-lib` in the closure
+is lazy. It is the composed library of the registering project, and a
+file reads it in a module body or an overlay function.
 
-This timing is what makes export work. A consumer who imports
-`my-flake.modules.nixos.my-service` receives a plain NixOS module;
-the closure was applied when my-flake registered the file, so the
-module references my-flake's dependencies without the consumer
-declaring, `follows`-pinning, or even knowing about them.
+Exports work because of this order. A consumer who imports
+`my-flake.modules.nixos.my-service` receives a plain NixOS module.
+The closure was applied when my-flake registered the file, so the
+module uses the dependencies of my-flake. The consumer does not
+declare them, pin them with `follows`, or know about them.
 
 ## What the closure contains
 
-The contents differ by registration kind, because the kinds are
-evaluated at different times.
+The closure differs by kind of registration, because caisson evaluates
+the kinds at different times.
 
-A library overlay's closure contains registration helpers and the
-library of the defining composition:
+The closure of a library overlay contains registration helpers and
+the library of the project that defines the overlay:
 
-- `closure-lib`: the composed library of the defining flake, bound
-  lazily. Inside the `overlay` function, `final` and `prev` are the
-  composition being built, which may belong to a consumer;
-  `closure-lib` is the composition of the definer, so an integration
-  reaches the registry of the composition that registered it (its
-  `core` module, for example) wherever it is composed. It is read inside
-  the overlay function or a function the overlay defines. It is not
-  available while the overlay is being registered. The `imports` list is read during
-  registration, so it names registry entries as strings such as
+- `closure-lib` is the composed library of the defining flake, bound
+  lazily. In the `overlay` function, `final` and `prev` are the library
+  being composed, which may belong to a consumer. `closure-lib` is the
+  library of the defining flake. Through `closure-lib`, an integration
+  reads the registry of the project that registered it, such as its
+  `core` module, in whichever flake it is composed. An overlay reads
+  `closure-lib` in the overlay function, or in a function that the
+  overlay defines. `closure-lib` does not exist yet while the overlay
+  is being registered. caisson reads the `imports` list during
+  registration, so `imports` names registry entries as strings such as
   `"some-flake/default"`. The dependencies of the defining flake are
   `closure-lib.caisson.dependencies`.
-- `mkLibOverlay`: the same helper, for building nested overlays.
-- `mkModule`: the module normalizer bound to the defining
-  composition, so modules the overlay makes close over the
-  dependencies and library of the definer.
+- `mkLibOverlay` is the same helper, for building nested overlays.
+- `mkModule` is the `mkModule` of the defining project. The modules
+  that the overlay makes get the dependencies and library of the
+  defining project.
 
-A module's closure contains the definer's finished world:
+The closure of a module contains the finished library of the defining
+project:
 
-- `closure-lib`: the composed library of the defining flake. This is
-  not the `lib` module argument; see the next section. Its registry,
-  `closure-lib.caisson.modules.<class>`, is how a module imports
-  a sibling by name, and `closure-lib.caisson.dependencies` holds the
-  pinned trees of the definer.
-- `mkModule`: a normalizer bound to the same class, so nested module
-  composition stays in that class.
+- `closure-lib` is the composed library of the defining flake. It is a
+  different value from the `lib` module argument, as the next section
+  explains. A module imports another module of the same flake by name
+  from `closure-lib.caisson.modules.<class>`. The pinned sources of the
+  defining flake are `closure-lib.caisson.dependencies`.
+- `mkModule` is the `mkModule` of the same class, so a module that
+  registers further modules registers them in that class.
 
-A package overlay's closure contains `closure-lib` and `mkPkgOverlay`.
+The closure of a package overlay contains `closure-lib` and
+`mkPkgOverlay`.
 
-Plain values bypass the mechanism: an already-built overlay (another
-flake's export) and a plain module are registered directly, because
-their closures were applied by whoever built them.
+An overlay that is already built, such as the export of another
+flake, and a plain module are registered directly. Whoever built them
+already applied their closures.
 
-## Two worlds in one file
+## The registering flake and the evaluating flake
 
-Inside a registered module, two sets of similar-looking values are in
-scope, and they answer different questions:
+A registered module has access to values from two flakes, and they
+look alike:
 
-| Value | Whose world |
+| Value | Which flake |
 |---|---|
 | `closure-lib.caisson.dependencies` | The flake that registered the file |
 | `closure-lib` | The flake that registered the file |
 | `inputs` module arg | The flake being evaluated |
 | `lib` module arg | The flake being evaluated |
 
-While a flake consumes its registrations the distinction is
-invisible, because both worlds are the same flake. It starts to
-matter the moment a module is exported: a consumer evaluates the
-module inside the consuming composition, so the ordinary `lib` argument
-is the consumer's composed library, while `closure-lib` remains the
-definer's. A module that formats a string with a helper from the
-namespace of the flake that registered it wants `closure-lib`; a module that inspects the
-configuration it is being evaluated into wants the ordinary
-arguments.
+When a flake evaluates the files it registered, the registering flake
+and the evaluating flake are the same, and the values agree. They
+differ once a module is exported. A consumer evaluates the module in
+the composition of the consumer, so the `lib` argument is the composed
+library of the consumer, and `closure-lib` is still the library of the
+defining flake. A module that formats a string with a helper from
+`lib.<name>` of the registering flake reads it from `closure-lib`. A
+module that inspects the configuration it is evaluated into reads the
+ordinary arguments.
 
-The same split governs version skew. An exported module built against
-`closure-lib.caisson.dependencies.nixpkgs` uses the definer's nixpkgs
-pin even when the consumer runs a different pin. Each flake's files run against the
-pins that flake tested with, the pins are visible in each flake's
-lock, and nothing forces every repository to upgrade in lockstep. Where a consumer
-does want to override a definer's pin, flake-level `follows` on the
-definer's input still works, because the dependencies hold the
-definer's inputs as its flake resolved them and `follows` rewrites
-what that resolution contains.
+The same split decides which nixpkgs a module builds against. An
+exported module that uses `closure-lib.caisson.dependencies.nixpkgs`
+gets the nixpkgs pin of the defining flake, even when the consumer
+pins a different nixpkgs. The files of each flake run against the pins
+that the flake was tested with. Each pin is in the lock file of its
+flake, and the repositories upgrade independently. A consumer that
+wants to override a pin of the defining flake can still use `follows`
+on the input of the defining flake. The dependencies hold the inputs
+of the defining flake as its lock resolved them, and `follows` changes
+that resolution.
 
 ## importApply
 
-Closure application composes with module `imports` through
-`lib.caisson.importApply`, which applies static arguments to a
-module without losing its file identity: a path is imported and
-wrapped with its `_file`, wrapper modules produced by registration
-are walked rather than replaced, and the arguments are applied to
-the innermost function.
+`lib.caisson.importApply` applies static arguments to a module in
+`imports` and keeps the file of the module in error messages:
+
+- a path is imported and wrapped with its `_file`;
+- the wrapper modules that registration produces are walked, and kept;
+- the arguments are applied to the innermost function.
 
 ```nix
 imports = [
@@ -156,16 +162,17 @@ imports = [
 ];
 ```
 
-Here `listener.nix` begins `{ port }:` and receives the arguments as
-its first arg list. Wrapping the module in a plain lambda instead
-would work, but the module system would see an anonymous function:
+Here `listener.nix` begins with `{ port }:` and receives the arguments
+as its first argument set. A plain lambda around the module would also
+work, but the module system would see an anonymous function, and
 error messages would not point at the file.
 
 ## Seeing it in the example
 
-`examples/literate-flake/` wires all of this in a working flake: its
-`flake.nix` passes the dependencies to `mkLib` and explains in a comment
-how a file reads them as `closure-lib.caisson.dependencies`, and its
-modules take the two argument lists. Step 5 of [Getting started](../getting-started.md) shows the
-consuming side, a second flake that imports the exports without
-declaring the definer's dependencies.
+`examples/literate-flake/` is a working flake that uses each part of
+this page. Its `flake.nix` passes the dependencies to `mkLib`, and a
+comment there explains how a file reads them as
+`closure-lib.caisson.dependencies`. Its modules take the closure and
+the module arguments. Step 5 of [Getting started](../getting-started.md)
+shows the consuming side: a second flake that imports the exports
+without declaring the dependencies of the defining flake.

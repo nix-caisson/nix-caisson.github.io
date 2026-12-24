@@ -42,10 +42,11 @@ the function fewer inputs.
 
 ## Integration tests: consumption from the outside
 
-The strongest test of a flake framework is what a consumer experiences,
-so integration tests are **nested flakes** under `tests/integration/`
-that take the project as an input and assert that composition behaves
-as documented. They are written as completely normal flakes:
+The strongest test of a composition framework is what a consumer
+experiences, so integration tests are **nested flakes** under
+`tests/integration/` that take the project as an input and assert that
+composition behaves as documented. They are written as completely
+normal flakes:
 
 ```nix
 {

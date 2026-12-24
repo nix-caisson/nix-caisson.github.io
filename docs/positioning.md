@@ -1,11 +1,13 @@
-# Choosing a flake framework
+# Compared with flake tools
 
-Where caisson sits relative to plain flake-parts, flakelight,
-snowfall-lib, and the dendritic pattern, characterized from the
-documentation of those projects. The honest summary first: all of them
-produce working flakes, and the differences are about which
-conventions you want enforced by machinery rather than by
-discipline.
+Plain flake-parts, flakelight, snowfall-lib and the dendritic pattern,
+characterized from the documentation of those projects. All of them
+produce working configurations. They differ in which conventions are
+enforced by machinery and which are left to discipline.
+
+These are flake tools; caisson's flake-parts integration is the
+flake-level entry to it, beside its integrations for NixOS, nix-darwin,
+Home Manager and the rest.
 
 ## Plain flake-parts
 
@@ -15,8 +17,9 @@ deliberately avoids broader opinions, positioning itself as "a single
 module that other repositories can build upon" with an ecosystem of
 independent compatible modules.
 
-caisson is built on flake-parts and keeps all of it. What it adds is
-a set of enforced conventions on top: closed-over dependencies (every registered
+caisson's flake-parts integration evaluates flake-parts with the
+composed library, and plain flake-parts modules work in it. What
+caisson adds is a set of enforced conventions: closed-over dependencies (every registered
 file takes an explicit closure argument list instead of reaching for
 inputs ambiently), namespaced library overlays with declared
 dependencies composed by caisson-core, class-keyed
@@ -24,8 +27,9 @@ module registration and export, integrations that take their
 ecosystems as explicit `ecosystemSrc` arguments, and measured
 evaluation-cost gates. Use plain flake-parts when you want the module
 system and your conventions; use caisson when you want these
-conventions machine-enforced, particularly across several flakes that
-consume each other's libraries and modules.
+conventions machine-enforced, particularly across several repositories
+that consume each other's libraries and modules, or across the
+configurations of several ecosystems.
 
 ## flakelight
 
@@ -37,10 +41,10 @@ stance that what can be done automatically, should be.
 caisson leans the other way: registration is explicit, namespaces are
 explicit, dependencies between overlays are declared, and nothing is
 inferred from file layout. If you value minimal ceremony in a single
-project, flakelight gets a working flake with fewer lines. If you
-value being able to trace any attribute of a composed library to a
-declared registration, especially across several flakes that depend
-on each other, that explicitness is caisson's point.
+project, flakelight gets a working configuration with fewer lines. If
+you value being able to trace any attribute of a composed library to
+a declared registration, especially across several repositories that
+depend on each other, that explicitness is caisson's point.
 
 ## snowfall-lib
 
@@ -99,6 +103,13 @@ distinctive here rather than variations on a shared theme:
   ecosystems; the consumer hands each in, so a caisson
   revision works with any nixpkgs, home-manager, or colmena revision
   with a compatible evaluation contract.
+- **Configurations of different ecosystems compose**: the integrations
+  for NixOS, nix-darwin, Home Manager, hjem, colmena, disko, terranix,
+  system-manager, microvm.nix, NixOps4 and the rest take the same
+  arguments, select from the same module registry, run on the same
+  package configs and record the same manifest, so a configuration of
+  one ecosystem can declare configurations of another inside it and a
+  caisson top publishes them all.
 - **Evaluation-weight gates** ([guide](eval-weight.md)): framework
   overhead is measured and held to committed ceilings in CI rather
   than described.
@@ -120,7 +131,7 @@ Everything caisson adds is published through the output the
 flake schema leaves freeform, `lib`: composed libraries, the module
 registry, and the manifest (the composition's self-description) all
 live there, and the remaining flake outputs (`modules.<class>`,
-`libOverlays`, per-system products) are derived from it and keep
+`overlays`, per-system products) are derived from it and keep
 the standard schema's addresses. A flake built this way needs only a
 small, regular subset of the flake schema; nothing about it requires
 upstream changes to evaluate.

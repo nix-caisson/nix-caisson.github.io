@@ -2,7 +2,7 @@
 
 [topside](https://github.com/nix-caisson/topside) is the command-line
 tool for a caisson project.
-[Getting started](../getting-started.md#seeing-the-configurations-of-the-project-with-topside)
+[Getting started](../getting-started.md#running-topside-on-the-project)
 shows how to run it and how it finds a project. What it prints comes
 from the manifest that the caisson top publishes. The manifest is the
 data caisson records about each configuration, and the caisson top is

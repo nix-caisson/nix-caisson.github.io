@@ -138,14 +138,15 @@ The second argument set is the one flake-parts passes to any module.
 Its `lib` is the library that `mkLib` built, so `lib.my-project.greeting`
 is the function from the library overlay below.
 
-## Seeing the configurations of the project with topside
+## Running topside on the project
 
 [topside](https://github.com/nix-caisson/topside) is the command-line
 tool for a caisson project. It lists the configurations of a project,
 shows where each module of a configuration came from, and lists the
 pinned dependencies. It also builds the checks and moves the pins
 forward. What it prints comes from the manifest that the caisson top
-publishes, the data caisson records about each configuration.
+publishes. The manifest is the data caisson records about each
+configuration.
 
 Run `topside tree` in the directory of the project:
 
@@ -157,7 +158,9 @@ package configs
   default   x86_64-linux
 ```
 
-The first line is the caisson top, `my-project`. A package config is a
+The first line shows the reference of the flake, cut to `...` here,
+then the integration of the caisson top in parentheses, `flake-parts`,
+then the name of the caisson top, `my-project`. A package config is a
 nixpkgs package set that a project declares on `mkLib`, and a project
 that declares none gets one named `default`. As the project declares
 NixOS or home-manager configurations, `tree` lists them under
@@ -233,9 +236,12 @@ $ topside selections
   ...
 ```
 
-`modules.flake.default` is the file above, and
-`modules.flake."caisson/default"` is the module that caisson registers.
-Each is the module named `default` of the class `flake` in its project.
+Both lines say "the registry entry named default", and their names
+tell them apart. `modules.flake.default` has no prefix, so it is
+registered by this project: it is the file above.
+`modules.flake."caisson/default"` has the prefix `caisson/`, the name
+under which the project lists caisson in `projects`, so caisson
+registers it.
 Without a path, topside shows the caisson top.
 
 ## Building and inspecting the project

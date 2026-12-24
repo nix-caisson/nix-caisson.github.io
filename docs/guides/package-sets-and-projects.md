@@ -220,7 +220,8 @@ children.system.x86_64-linux.children.nixos.laptop  (nixos)
 
 `caisson/default` is the default NixOS module of caisson, and the
 homelab registers no NixOS module named `default`. `extraModuleImports`
-at line number 5 of the caisson top appends `acme/motd` to it.
+at line number 5 of the caisson top appends `acme/motd` to the
+modules the laptop imports by default, here `caisson/default` alone.
 
 The laptop's NixOS configuration, `configs/nixos/laptop/default.nix`,
 installs `pkgs.homelab.tools` from the overlay `tools`:

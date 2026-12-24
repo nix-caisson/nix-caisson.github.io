@@ -34,9 +34,12 @@ configurations
     nixos            server-1      x86_64-linux   nixosConfigurations.server-1
 ```
 
+A package config is a nixpkgs package set that the project defines,
+here the one named `default`. `colmenaHive` is the colmena
+configuration that deploys the NixOS configurations listed under it.
 alice's home-manager configuration is listed under the laptop's NixOS
 configuration because the laptop's NixOS configuration declares it.
-[Getting started](getting-started.md#seeing-the-configurations-of-the-project-with-topside)
+[Getting started](getting-started.md#running-topside-on-the-project)
 shows how to run topside.
 
 **Reference** lists what caisson exports: the

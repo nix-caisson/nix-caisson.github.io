@@ -2,6 +2,8 @@
   inputs = {
     caisson.url = "github:nix-caisson/caisson";
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    # The library comes from the nixpkgs input.
+    nixpkgs-lib.follows = "nixpkgs";
     flake-parts.url = "github:hercules-ci/flake-parts";
     # The source of git-hooks.nix. The integration imports its modules
     # and evaluates them, so it needs none of the inputs of its flake.
@@ -19,10 +21,9 @@
           ;
         name = "homelab";
         systems = [ "x86_64-linux" ];
-        projects = { inherit caisson; };
+        projects = dependencies: { inherit (dependencies) caisson; };
 
         defaultEcosystemSrc = dependencies: {
-          nixpkgs-lib = dependencies.nixpkgs;
           git-hooks = dependencies.git-hooks;
         };
 

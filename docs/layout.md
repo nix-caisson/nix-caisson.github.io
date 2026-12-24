@@ -96,8 +96,8 @@ module is imported into each evaluation of its class, and the
 `default.nix` is the entry point of the module, and at first it holds
 the whole definition. An attribute of the definition can move to a
 file named for its attribute path: in caisson,
-`modules/generic/core/caisson/lib.nix` defines the `caisson.lib`
-options of the module `core`. When such a file is split again, it
+`modules/nixos/default/caisson/forChildren.nix` defines
+`caisson.forChildren` for the NixOS module `default`. When such a file is split again, it
 becomes a directory with a `default.nix`, split by the same rule.
 
 ## tests/

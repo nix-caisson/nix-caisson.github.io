@@ -17,7 +17,8 @@
     extraModuleImports = modules: [ modules.dev-tools ];
   };
 
-  # An installer for the laptop, declared inside it.
+  # An installer for the laptop, nested in the laptop's NixOS
+  # configuration.
   caisson.nixos.configurations.laptop-installer = lib.caisson.nixos.mkConfiguration { };
 
   system.stateVersion = "25.11";

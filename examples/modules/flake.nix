@@ -22,7 +22,7 @@
           nixos = dependencies.nixpkgs;
         };
 
-        inherit (caisson.lib.caisson.conventions ./.) modules configs pkgSets;
+        inherit (caisson.lib.caisson.conventions ./.) modules configs;
       };
     in
     lib.caisson.flake-parts.mkTopConfiguration { };

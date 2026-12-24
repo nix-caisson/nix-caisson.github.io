@@ -6,7 +6,8 @@ without listing them:
 
 - the NixOS configurations `laptop` and `laptop-installer` import the
   project's `default` module, and also `desktop`, because they are
-  nested in the group `workstations`;
+  declared inside `workstations`, a structural configuration: one that
+  builds nothing and groups other configurations;
 - `laptop` also imports `backup`;
 - `server-1` picks its modules itself and leaves out the project's
   `default` module;
@@ -22,13 +23,14 @@ caisson works without flakes too:
 [Configurations and modules](../concepts/configurations-and-modules.md)
 explains how a module differs from a configuration.
 
-## Registering modules
+## Registering modules with caisson
 
-`flake.nix` passes the `modules/` directory to `mkLib` together with
-`configs/`:
+The whole `flake.nix` at the root of the project is below.
+`caisson.lib.caisson.conventions ./.` collects the files of `modules/`
+and `configs/`, and `mkLib` takes them as `modules` and `configs`:
 
 ```nix
-{{#include ../../examples/modules/flake.nix:25:26}}
+{{#include ../../examples/modules/flake.nix}}
 ```
 
 Each module is a file at `modules/<class>/<name>/default.nix`. The
@@ -51,7 +53,10 @@ module:
 
 ```nix
 { closure-lib, mkModule, ... }:
-{ config, lib, pkgs, ... }: { ... }
+{ config, lib, pkgs, ... }:
+{
+  # NixOS options go here.
+}
 ```
 
 [Closed-over dependencies](../concepts/closed-over-dependencies.md)
@@ -76,18 +81,23 @@ there the module is `modules.desktop`. Modules of a project listed in
 `projects` get the project's name as a prefix: caisson's default NixOS
 module is `modules.nixos."caisson/default"`.
 
-## The default selection
+## Modules a configuration imports without listing them
 
-A configuration that passes no `moduleImports` to `mkConfiguration`
-imports the modules of its class named `default`. For a NixOS
-configuration of this project, those are this project's
-`modules/nixos/default` and caisson's `caisson/default`. A module named
+A configuration imports some registered modules without listing them.
+When it passes no `moduleImports` to `mkConfiguration`, it imports the
+modules of its class named `default`, from this project and from each
+project in `projects`. It also imports the modules that the
+configurations it is declared inside add for it, as the next section
+shows. caisson calls these modules the default selection of the
+configuration. For a NixOS configuration of this project, the modules
+named `default` are this project's `modules/nixos/default` and
+caisson's `caisson/default`. A module named
 `core` is imported by every configuration of its class, even by a
 configuration that passes `moduleImports`.
 [Module classes](../concepts/module-classes.md) explains `core` and
 `default`.
 
-## Adding defaults for the configurations nested in a group
+## Adding a module to every configuration declared inside a structural configuration
 
 The project's
 [caisson top](../getting-started.md#the-caisson-top-configsflake-partsmy-project)
@@ -99,25 +109,26 @@ the NixOS configuration `server-1`:
 {{#include ../../examples/modules/configs/flake-parts/homelab/default.nix}}
 ```
 
-`configs/structural/workstations/default.nix` declares the laptop and
-adds modules to the defaults of the NixOS configurations nested in
-`workstations`:
+`configs/structural/workstations/default.nix` declares the laptop,
+and makes the NixOS configurations declared inside `workstations`
+import `desktop` and `backup` without listing them:
 
 ```nix
 {{#include ../../examples/modules/configs/structural/workstations/default.nix}}
 ```
 
-A configuration adds defaults for the configurations nested in it with
-these options:
+Any configuration, structural or not, adds modules to what the
+configurations declared inside it import by default with these
+options:
 
 - `caisson.forChildren.extraDefaultModuleImports.<class>` adds modules
-  to the defaults of each configuration of that class nested in the
+  to each configuration of that class declared inside the
   configuration that sets the option, at any depth. Here `desktop` goes to `laptop` and to `laptop-installer`.
 - `caisson.forNearestChildren.extraDefaultModuleImports.<class>` adds
   modules to the nearest configurations of that class. A configuration
-  of the class nested in one of those configurations does not get them.
-  Here `backup` goes to `laptop`. `laptop-installer` is nested in
-  `laptop` and does not get `backup`.
+  of the class declared inside one of those configurations does not get
+  them. Here `backup` goes to `laptop`. `laptop-installer` is declared
+  inside `laptop` and does not get `backup`.
 - `caisson.forDirectChildren.extraDefaultModuleImports.<class>` adds
   modules to the configurations that the configuration declares
   directly.
@@ -126,8 +137,8 @@ The value is a function that takes the library of the configuration
 receiving the modules. The function names a module of this project as
 `lib.caisson.modules.<class>.<name>`.
 [Nested configurations](../concepts/nested-configurations.md#adding-modules-to-the-configurations-nested-in-a-parent)
-covers what else a configuration gives the configurations nested in
-it.
+covers what else a configuration gives the configurations declared
+inside it.
 
 The laptop's NixOS configuration declares an installer for the laptop
 and alice's home-manager configuration:
@@ -159,7 +170,7 @@ children.structural.workstations.children.system.x86_64-linux.children.nixos.lap
   ...
 ```
 
-## Replacing the default selection
+## Choosing exactly which modules a configuration imports
 
 `server-1` passes `moduleImports`, a function that receives the
 registered NixOS modules and returns the modules to import:
@@ -168,14 +179,14 @@ registered NixOS modules and returns the modules to import:
 moduleImports = modules: [ modules."caisson/default" ];
 ```
 
-The list replaces the default selection, so `server-1` imports
-`caisson/default` and leaves out this project's `default` module. A
-configuration that replaces its selection keeps `caisson/default` in
-the list when it needs what that module does. In a NixOS
-configuration, `caisson/default` activates the home-manager
-configurations nested in the NixOS configuration.
+The list replaces the modules `server-1` would import by default, so
+`server-1` imports `caisson/default` and leaves out this project's
+`default` module. A configuration that passes `moduleImports` keeps
+`caisson/default` in the list when it needs what that module does. In
+a NixOS configuration, `caisson/default` activates the home-manager
+configurations declared inside the NixOS configuration.
 
-## Appending to the default selection
+## Importing more modules on top of the defaults
 
 Alice's home-manager configuration passes `extraModuleImports`
 instead:
@@ -184,7 +195,8 @@ instead:
 extraModuleImports = modules: [ modules.dev-tools ];
 ```
 
-The list is appended to the default selection, which stays:
+The list comes after the modules alice's configuration imports by
+default, which stay:
 
 ```console
 $ topside selections nixosConfigurations.laptop.alice
@@ -195,5 +207,5 @@ children.structural.workstations.children.system.x86_64-linux.children.nixos.lap
 
 Alice's configuration imports caisson's `caisson/default`, this
 project's `default`, `nixos-parent`, and `dev-tools`. The laptop's
-NixOS configuration adds `nixos-parent` to the defaults of the
-home-manager configurations nested in the laptop's configuration.
+NixOS configuration adds `nixos-parent` to the modules that the
+home-manager configurations declared inside it import by default.

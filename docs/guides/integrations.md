@@ -80,3 +80,7 @@ The guides use the native integrations:
 declares a caisson-colmena configuration, and
 [Hardware and disks](hardware-and-disks.md) declares a caisson-facter
 configuration and a caisson-disko configuration.
+
+For a tool that no integration of caisson evaluates,
+[Writing an integration](writing-an-integration.md) adds one from a
+library overlay of the project.

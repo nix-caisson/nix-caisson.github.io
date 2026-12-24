@@ -14,5 +14,7 @@
   inputs.colmena.url = "github:zhaofengli/colmena";
   inputs.disko.url = "github:nix-community/disko";
   inputs.topside.url = "github:nix-caisson/topside";
+  inputs.git-hooks.url = "github:cachix/git-hooks.nix";
+  inputs.git-hooks.flake = false;
   outputs = { ... }: { };
 }

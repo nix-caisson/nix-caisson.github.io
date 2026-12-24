@@ -61,20 +61,22 @@ configurations
 A configuration of any integration of caisson can declare
 configurations of every integration of caisson.
 The option `caisson.<integration>.configurations` exists in an
-evaluation when a module of that evaluation imports the
-`configurationsModule` of the integration, a module that
-`lib.caisson.<integration>` holds. The `core` module of caisson imports
-it for every integration of caisson, and every configuration of a
-caisson integration imports that `core` module. So a NixOS
+evaluation when a module of that evaluation declares it. The module of
+caisson's options, `lib.caisson.modules.generic.caisson`, imports a
+module that declares the option for every integration in
+`lib.caisson`, the project's library. Every configuration of a caisson
+integration imports the module of caisson's options. The `core` module
+of its class imports it, and a class that has no `core` module in
+caisson gets it from `frameworkModules`. So a NixOS
 configuration can declare home-manager configurations, and a
 home-manager configuration can declare configurations of
 [nvf](https://github.com/NotAShelf/nvf), a Neovim distribution built
 from modules. A structural configuration evaluates no tool's modules:
 it groups the configurations declared in it, and it can declare
-configurations of any integration of caisson. An integration from
-another project is not in that `core` module, so its configurations can
-be declared only in an evaluation where a module imports its
-`configurationsModule`.
+configurations of any integration of caisson. An integration that a
+project adds from a library overlay is in `lib.caisson` too, so its
+configurations can be declared in the same places, as
+[Writing an integration](../guides/writing-an-integration.md) shows.
 
 ## What a nested configuration gets from its parent
 

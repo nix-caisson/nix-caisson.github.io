@@ -122,6 +122,22 @@ attrs[projects]="
   nixosConfigurations.laptop.config.system.build.toplevel.drvPath
 "
 verbs[projects]="tree|pkgsets|selections nixosConfigurations.laptop|dependencies"
+attrs[hardware-disks]="
+  nixosConfigurations.box-1.config.fileSystems./.device==\"/dev/disk/by-partlabel/disk-main-root\"
+  nixosConfigurations.box-1.config.fileSystems./boot.fsType==\"vfat\"
+  nixosConfigurations.box-1.config.hardware.facter.report.virtualisation==\"kvm\"
+  nixosConfigurations.box-1.config.networking.hostName==\"box-1\"
+  nixosConfigurations.box-1.config.system.build.toplevel.drvPath
+  diskoConfigurations.box-1.disko.devices.disk.main.device==\"/dev/disk/by-id/nvme-EXAMPLE_SSD_0123456789\"
+  checks.x86_64-linux.format.drvPath
+"
+verbs[hardware-disks]="tree|checks|ancestors nixosConfigurations.box-1|dependencies|check registries|record nixosConfigurations.box-1"
+attrs[hardware-disks-colmena]="
+  colmenaHive.deploymentConfig.box-1.targetHost==\"box-1\"
+  colmenaHive.toplevel.box-1.drvPath
+  nixosConfigurations.box-1.config.fileSystems./.device==\"/dev/disk/by-partlabel/disk-main-root\"
+"
+verbs[hardware-disks-colmena]="tree"
 verbs[nixos-home-manager]="tree|ancestors nixosConfigurations.laptop.alice|selections nixosConfigurations.laptop.alice"
 
 # The examples without flakes: the expressions are attribute paths of

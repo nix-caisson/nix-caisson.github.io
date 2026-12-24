@@ -114,6 +114,22 @@ plain data flow.
 See [`callConsumerFlake`](reference/lib.md#callconsumerflake) for the
 full signature.
 
+## The checks of a caisson top
+
+A caisson top gathers the checks of its configurations and publishes
+them as its `checks` output, keyed by system and then by name. Each
+check carries a category (`build`, `eval`, `unit`, `vm`, `qemu`,
+`format`, or a category a configuration declares in
+`caisson.checkCategories`) and a sentence saying what it checks. A
+NixOS configuration declares its `toplevel` check by default; a
+`nixos-test` configuration declares its `test` check of category `vm`,
+and a `nix-unit` configuration its `unit` check of category `unit`.
+`caisson.checks` declares or annotates checks inside a configuration,
+`caisson.exportedChecks` selects which gathered checks the caisson top
+publishes, and `caisson.checkStages` selects the checks a stage
+builds. See the [options reference](reference/options.md) for the
+options.
+
 ## Gating evaluation cost
 
 Beyond correctness, `checks` can gate what evaluation *costs*; see

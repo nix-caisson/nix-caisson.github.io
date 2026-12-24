@@ -2,6 +2,13 @@
 
 This is the documentation for the framework's design and API.
 
+caisson composes Nix libraries, modules and configurations across
+ecosystems. Flakes are one way to enter it, and flake-parts is one of
+its integrations; the framework also wraps NixOS, nix-darwin, Home
+Manager, hjem, colmena, disko, terranix, system-manager, microvm.nix,
+NixOps4 and others, and its library and module machinery is the same
+under each.
+
 New here? [Getting started](getting-started.md) walks through a first
 flake step by step; [Choosing a flake framework](positioning.md)
 places caisson relative to plain flake-parts, flakelight, and
@@ -41,9 +48,14 @@ including what each kind of registration receives and which values
 cross flake boundaries.
 
 **Guides**: [Testing](./testing.md) covers unit and integration testing
-(including `callConsumerFlake`), and
+(including `callConsumerFlake`) and the checks caisson publishes, and
 [Evaluation weight](eval-weight.md) covers measuring and gating
 evaluation cost.
+
+The [library reference](reference/lib.md) documents every shipped
+integration, the `lib.caisson` API and the module options, and the
+[options reference](reference/options.md) documents the `caisson.*`
+options of every evaluation.
 
 For a complete working flake with commentary, see
 `examples/literate-flake/` in the repository. The repository README

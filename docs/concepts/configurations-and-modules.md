@@ -1,7 +1,7 @@
 # Configurations and modules
 
 A caisson project keeps its NixOS, home-manager, and flake-parts
-modules in two directories. A file in `configs/` is a configuration,
+modules in `configs/` and `modules/`. A file in `configs/` is a configuration,
 and a file in `modules/` is a module. The files look alike, and the
 difference is in how caisson uses each one.
 
@@ -11,7 +11,7 @@ of the repository of this site, the project of
 [Modules and default selections](../guides/modules.md). The site's CI
 evaluates that example against the main branch of caisson.
 
-## Two files side by side
+## A configuration and a module side by side
 
 `configs/nixos/laptop/default.nix` is the configuration of the laptop:
 
@@ -25,16 +25,16 @@ evaluates that example against the main branch of caisson.
 {{#include ../../examples/modules/modules/nixos/desktop/default.nix}}
 ```
 
-Both files are NixOS modules. Each takes two argument sets. The first
+The configuration and the module are NixOS modules. Each takes an
+argument set from caisson, then the argument set the NixOS module
+system passes to any module. The argument set from caisson
 is what caisson calls the closure: the attribute set caisson passes to
 each file a project registers, holding the library and the pins of
 that project. The word is caisson's term for this argument set, not a
 closure of the Nix store.
 [Closed-over dependencies](closed-over-dependencies.md) describes it.
-The second is the argument set the NixOS module system passes to any
-module.
 
-`mkLib` reads both directories into registries. A registry is an
+`mkLib` reads `configs/` and `modules/` into registries. A registry is an
 attribute set of the files a project registered, read from the
 directory of the same name: `lib.caisson.modules` holds the modules,
 and `lib.caisson.configs` holds the configurations.
@@ -56,12 +56,12 @@ project `acme`
 
 ## A configuration
 
-An integration is the part of caisson that evaluates one kind of
+An integration is the part of caisson that evaluates a kind of
 configuration: `lib.caisson.nixos` evaluates NixOS configurations, and
 `lib.caisson.home-manager` evaluates home-manager configurations.
 [Choosing an integration](../guides/integrations.md) lists them.
 
-A configuration is one evaluation of a module system by an integration,
+A configuration is an evaluation of a module system by an integration,
 and its result is a NixOS system, a home-manager activation package, or
 whatever the integration builds. A configuration exists when a module
 declares it. The outermost configuration of a project is its caisson
@@ -89,10 +89,10 @@ the name of its file.
 
 Configurations stay in the project that registers them. A project
 exports its modules, library overlays, and package overlays, and a
-project that lists it in `projects` gets those. It gets none of its
-configurations.
+project that lists it in `projects` gets those. The project that lists
+it gets none of its configurations.
 
-## What one evaluation holds
+## What an evaluation holds
 
 The integration hands the module system a list of modules, in this
 order:
@@ -125,7 +125,8 @@ the laptop and adds the modules `desktop` and `backup`:
 tool that prints what a caisson project composed. `topside selections`
 prints the selection of a configuration. The laptop passes no
 `moduleImports`, so it gets the modules named `default`, from caisson
-and from this project, and the two modules that `workstations` adds:
+and from this project, and the modules `desktop` and `backup`, which
+`workstations` adds:
 
 ```console
 $ topside selections nixosConfigurations.laptop
@@ -157,8 +158,8 @@ of selecting.
 ## Why configurations are grouped by integration
 
 Modules are grouped by class, and configurations by integration,
-because two integrations can share a class. `nixos` and `nixos-minimal`
-both evaluate NixOS modules, so a module of the class `nixos` works in
+because integrations can share a class. `nixos` and `nixos-minimal`
+evaluate NixOS modules, so a module of the class `nixos` works in
 a configuration of either. A configuration file written for
 `nixos-minimal` declares options that the full NixOS module collection
 already declares, so it is not a configuration for `nixos`. It is kept
@@ -167,12 +168,12 @@ in `configs/nixos-minimal/`, and only `nixos-minimal` finds it there.
 ## Which one to write
 
 A setting goes in the file of the configuration when it describes that
-one computer, user, or deployment: the file systems of the laptop, or
+computer, user, or deployment alone: the file systems of the laptop, or
 the account of alice on it. A setting moves into a module when a second
 configuration needs it, or when another project should get it.
 
-`services.openssh.enable` in `examples/modules` is one such setting.
-Both NixOS configurations of the project would run SSH, so it lives in
+`services.openssh.enable` in `examples/modules` is such a setting.
+The laptop and `server-1` would each run SSH, so it lives in
 `modules/nixos/default/default.nix` and not in the file of each
 configuration:
 

@@ -13,13 +13,13 @@ The files below are
 [`examples/nested`](https://github.com/nix-caisson/nix-caisson.github.io/tree/main/examples/nested)
 of the repository of this site, which CI evaluates against the main
 branch of caisson. [Configurations and modules](configurations-and-modules.md)
-describes a single configuration, which this page builds on.
+describes a single configuration.
 
 ## Declaring a configuration in another
 
 The caisson top, `configs/flake-parts/homelab/default.nix`, declares
-two NixOS configurations and a flake-parts configuration named
-`checks`:
+the NixOS configurations `laptop` and `server-1` and a flake-parts
+configuration named `checks`:
 
 ```nix
 {{#include ../../examples/nested/configs/flake-parts/homelab/default.nix}}
@@ -67,8 +67,8 @@ configuration can declare home-manager configurations, and a
 home-manager configuration can declare configurations of
 [nvf](https://github.com/NotAShelf/nvf), a Neovim distribution built
 from modules. A structural configuration evaluates no tool's modules:
-it groups the configurations declared in it, and it can declare any of
-them.
+it groups the configurations declared in it, and it can declare
+configurations of any integration.
 
 ## What a child is evaluated with
 
@@ -76,8 +76,8 @@ them.
 
 A child is evaluated on the composed library of the project, the same
 library as the caisson top. In that library, `lib.caisson.evalManifest`
-is the manifest of the evaluation in progress. A manifest is the record
-of one evaluation: the integration that made it as `type`, its `name`,
+is the manifest of the evaluation in progress. A manifest is an attribute
+set that describes an evaluation: the integration that made it as `type`, its `name`,
 its `parent`, and its `ancestors` from the caisson top down. A module
 learns where its configuration sits from it. The default NixOS module
 of caisson sets `networking.hostName` to the `name` of the manifest,
@@ -87,8 +87,8 @@ Each file a project registers takes a first argument set from caisson,
 before the arguments of the module system. In it, `closure-lib` is the
 library of the project that registered the file. It stays that library
 wherever the configuration that imports the file is declared, so a
-module of another project keeps reading the library and pins of its
-own project ([Closed-over dependencies](closed-over-dependencies.md)).
+module of another project keeps reading the library and pins of the
+project that registered it ([Closed-over dependencies](closed-over-dependencies.md)).
 
 ### The pins
 
@@ -121,7 +121,7 @@ already pins keeps the pin of the parent. `tests/dependencies` pins
 runs on the nixpkgs of `flake.lock`. The manifest of the `checks`
 configuration records the pin it did not use under
 `shadowedDependencies.nixpkgs`. An added pin cannot replace a pin of
-the caisson top, so a project evaluates with one nixpkgs however deep a
+the caisson top, so a project evaluates with a single nixpkgs however deep a
 configuration is declared.
 
 A project that uses `homelab` as an input locks the pins of the
@@ -184,7 +184,8 @@ NixOS configuration. `nixos-parent` sets the home directory of alice
 from `users.users.alice`. The default module of caisson-colmena adds
 `colmena-deployment` to the NixOS configurations it deploys.
 
-Three options add modules this way, and they differ in which
+`forChildren`, `forNearestChildren`, and `forDirectChildren` add
+modules this way, and they differ in which
 configurations they reach. Take a NixOS configuration `laptop` that
 declares a structural configuration `users`, which declares the
 home-manager configuration `alice`, and let `laptop` set each option
@@ -256,8 +257,8 @@ empty string of the childless evaluation.
 
 ## Configurations that read each other
 
-The children of a parent read its childless result, so one child cannot
-read another. `caisson.forChildren.unsafeCrossChildReferences`, set by
+The children of a parent read its childless result, so a child cannot
+read another child. `caisson.forChildren.unsafeCrossChildReferences`, set by
 class on the parent, gives its children of that class the full result
 of the parent in place of the childless one. They can then read each
 other, and a loop between them is an infinite recursion that Nix

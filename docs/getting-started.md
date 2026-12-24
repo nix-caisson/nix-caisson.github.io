@@ -306,7 +306,7 @@ the `default.nix` then build from the same pinned trees.
 - [Repository layout](layout.md) lists the conventions for the
   directories.
 - [Configurations and modules](concepts/configurations-and-modules.md)
-  says what one configuration evaluates, and
+  says what a configuration evaluates, and
   [Nested configurations](concepts/nested-configurations.md) says what
   a configuration gives the configurations nested in it.
 - [Module classes](concepts/module-classes.md) and

@@ -157,7 +157,7 @@ from the bootstrap lib on, and the core lib keeps the original.
 
 `dependencies` and `root` come from a pin reader (see `pins` below).
 In a flake, write
-`inherit (caisson-core.lib.caisson-core.pins.flake inputs) dependencies root;`.
+`inherit (caisson.lib.caisson.pins.flake inputs) dependencies root;`.
 The manifest records `dependencies` as
 `lib.caisson-core.libManifest.dependencies`. The registered overlays
 and modules read them as `closure-lib.caisson.dependencies`, so a

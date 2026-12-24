@@ -4,12 +4,11 @@ An aspect is a name with a module per class, in the manner of
 [den](https://github.com/denful/den). A NixOS configuration that
 selects the aspect gets its NixOS part, and its child home-manager
 configurations get its home-manager part. caisson
-writes aspects with the lib overlay `denish`. This guide enables it,
-writes an aspect and selects it.
+writes aspects with the lib overlay `denish`.
 
-The project is
+The example project is
 [`examples/aspects`](https://github.com/nix-caisson/nix-caisson.github.io/tree/main/examples/aspects)
-of the repository of this site, which CI evaluates against the main
+in the repository of this site. CI evaluates it against the main
 branch of caisson. It is a flake. caisson does not require flakes, and
 [Without flakes](../getting-started.md#without-flakes) sets up the same
 `mkLib` call with npins.
@@ -18,8 +17,8 @@ branch of caisson. It is a flake. caisson does not require flakes, and
 
 A composition that lists caisson in `projects` composes caisson's lib
 overlay named `default`, and that entry does not import `denish`. The
-`mkLib` call names it in `extraLibOverlayImports`, which appends to the
-default selection:
+`mkLib` call names it in `extraLibOverlayImports`, which adds it to the
+entries named `default`:
 
 ```nix
 {{#include ../../examples/aspects/flake.nix:18:22}}
@@ -51,10 +50,14 @@ class:
 {{#include ../../examples/aspects/modules/homeManager/gaming/default.nix}}
 ```
 
-A part of the class `nixos`, `darwin` or `systemManager` is a module.
+A part of the class `nixos`, `darwin`, or `systemManager` is a module.
 A part of the class `homeManager` or `hjem` is a module registered in
-that class, read through `closure-lib`, since a default selection holds
-registered modules.
+that class. The aspect names it through `closure-lib`, the library of
+the project that registered the aspect
+([Closed-over dependencies](../concepts/closed-over-dependencies.md)).
+The part has to be registered because the
+[default selection](modules.md#modules-a-configuration-imports-without-listing-them)
+of a home-manager or hjem configuration holds registered modules.
 
 ## Selecting the aspect
 
@@ -87,8 +90,8 @@ children.system.x86_64-linux.children.nixos.laptop.children.system.x86_64-linux.
   ...
 ```
 
-`bob` passes `moduleImports`, which replaces the default selection, so
-`bob` does not get the home-manager part. It names caisson's modules
+`bob` passes `moduleImports`, which replaces the default selection.
+`bob` therefore does not get the home-manager part. It names caisson's modules
 for a home-manager configuration declared inside a NixOS
 configuration.
 
@@ -103,7 +106,7 @@ configurations declared inside a system-manager configuration.
 ## Aspects of another project
 
 A project that registers aspects is listed in `projects` like any
-other, and its consumer composes `denish` as above. The consumer
-selects an aspect of the project `acme` as `modules."acme/gaming"`. The
-aspect reads its parts through `closure-lib`, so they are the parts
-`acme` registers.
+other project. Its consumer composes `denish` as in
+[Enabling `denish`](#enabling-denish). The consumer selects an aspect
+of the project `acme` as `modules."acme/gaming"`. The aspect names its
+parts through `closure-lib`, so they are the parts `acme` registers.

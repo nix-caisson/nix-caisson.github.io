@@ -136,8 +136,9 @@ libOverlays = lib: {
 };
 ```
 
-An entry named `default` composes without a selection, and `extended`
-composes where a selection names it:
+An entry named `default` composes when the `mkLib` call gives no
+`libOverlayImports`. The entry `extended` composes when the `mkLib`
+call names it in `libOverlayImports` or `extraLibOverlayImports`:
 
 ```nix
 extraLibOverlayImports = lib: [
@@ -145,8 +146,9 @@ extraLibOverlayImports = lib: [
 ];
 ```
 
-A project that wants `extended` in the libraries of its consumers
-without a selection has its `default` entry import it.
+To put `extended` in the library of a consumer whose `mkLib` call
+gives no `libOverlayImports`, a project has its `default` entry import
+`extended`.
 
 ### Common Mistakes to Avoid
 

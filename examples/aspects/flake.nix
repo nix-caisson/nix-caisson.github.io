@@ -15,8 +15,8 @@
         systems = [ "x86_64-linux" ];
         projects = { inherit caisson; };
 
-        # The lib overlay of caisson that writes aspects, which
-        # caisson's default selection leaves out.
+        # The lib overlay of caisson that writes aspects. The entry
+        # `default` of caisson does not import it.
         extraLibOverlayImports = lib: [
           lib.caisson-core.libManifest.libOverlays."caisson/denish"
         ];

@@ -19,7 +19,7 @@
     alice = lib.caisson.home-manager.mkConfiguration { };
   };
 
-  # Every home-manager configuration declared inside this NixOS
+  # Every home-manager configuration nested in the laptop's NixOS
   # configuration imports git-identity unless it selects its modules
   # itself.
   caisson.forChildren.extraDefaultModuleImports.homeManager = lib: [

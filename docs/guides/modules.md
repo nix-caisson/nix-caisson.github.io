@@ -6,7 +6,7 @@ without listing them:
 
 - the NixOS configurations `laptop` and `laptop-installer` import the
   project's `default` module, and also `desktop`, because they are
-  declared inside `workstations`, a structural configuration: one that
+  nested in `workstations`, a structural configuration: one that
   builds nothing and groups other configurations;
 - `laptop` also imports `backup`;
 - `server-1` picks its modules itself and leaves out the project's
@@ -96,7 +96,7 @@ configuration that passes `moduleImports`.
 [Module classes](../concepts/module-classes.md) explains `core` and
 `default`.
 
-## Adding modules to the configurations declared inside another
+## Adding modules to the configurations nested in a parent
 
 The project's
 [caisson top](../getting-started.md#the-caisson-top-configsflake-partsmy-project)
@@ -109,7 +109,7 @@ the NixOS configuration `server-1`:
 ```
 
 `configs/structural/workstations/default.nix` declares the laptop,
-and makes the NixOS configurations declared inside `workstations`
+and makes the NixOS configurations nested in `workstations`
 import `desktop` and `backup` without listing them:
 
 ```nix
@@ -117,17 +117,16 @@ import `desktop` and `backup` without listing them:
 ```
 
 Any configuration, structural or not, can add modules to what the
-configurations declared inside it import by default with these
-options:
+configurations nested in it import by default with these options:
 
 - `caisson.forChildren.extraDefaultModuleImports.<class>` adds modules
-  to each configuration of that class declared inside the
-  configuration that sets the option, at any depth. Here `desktop` goes to `laptop` and to `laptop-installer`.
+  to each configuration of that class nested in the configuration that
+  sets the option, at any depth. Here `desktop` goes to `laptop` and to `laptop-installer`.
 - `caisson.forNearestChildren.extraDefaultModuleImports.<class>` adds
   modules to the nearest configurations of that class. A configuration
-  of the class declared inside one of those configurations does not get
-  them. Here `backup` goes to `laptop`. `laptop-installer` is declared
-  inside `laptop` and does not get `backup`.
+  of the class nested in one of those configurations does not get
+  them. Here `backup` goes to `laptop`. `laptop` declares
+  `laptop-installer`, which does not get `backup`.
 - `caisson.forDirectChildren.extraDefaultModuleImports.<class>` adds
   modules to the configurations that the configuration declares
   directly.
@@ -136,8 +135,7 @@ The value is a function that takes the library of the configuration
 receiving the modules. The function names a module of this project as
 `lib.caisson.modules.<class>.<name>`.
 [Nested configurations](../concepts/nested-configurations.md#adding-modules-to-the-configurations-nested-in-a-parent)
-covers what else a configuration gives the configurations declared
-inside it.
+covers what else a configuration gives the configurations nested in it.
 
 The laptop's NixOS configuration declares an installer for the laptop
 and alice's home-manager configuration:
@@ -184,7 +182,7 @@ The list replaces the modules `server-1` would import by default, so
 `default` module. A configuration that passes `moduleImports` keeps
 `caisson/default` in the list when it needs what that module does. In
 a NixOS configuration, `caisson/default` activates the home-manager
-configurations declared inside the NixOS configuration.
+configurations that the NixOS configuration declares.
 
 ## Importing more modules on top of the defaults
 
@@ -208,4 +206,4 @@ children.structural.workstations.children.system.x86_64-linux.children.nixos.lap
 Alice's configuration imports caisson's `caisson/default`, this
 project's `default`, `nixos-parent`, and `dev-tools`. The laptop's
 NixOS configuration adds `nixos-parent` to the modules that the
-home-manager configurations declared inside it import by default.
+home-manager configurations nested in it import by default.

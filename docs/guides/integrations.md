@@ -29,7 +29,6 @@ builds.
 | `caisson-disko` | `caisson-disko` | `disko` | `diskoConfigurations.<name>` | `format` |
 | `disko` | `disko` | `disko` | `diskoConfigurations.<name>` | `format` |
 | `caisson-facter` | `caisson-facter` | | the manifest | |
-| `facter` | `facter` | | the manifest | |
 | `caisson-microvm` | `caisson-microvm` | `microvm` | the guests of the NixOS configuration that runs them | |
 | `microvm` | `nixos` | `microvm`, `nixos` | the guests of the NixOS configuration that runs them | `runner` |
 | `caisson-nixops4-composite` | `caisson-nixops4-composite` | `nixops4` | `nixops4` | |
@@ -61,7 +60,7 @@ written for it.
 | --- | --- | --- |
 | colmena | `caisson-colmena`: the nodes are NixOS configurations declared inside the colmena configuration, with the `deployment` options from the module `colmena-deployment` | `colmena`: a hive as `makeHive` of colmena takes it, with `meta`, `defaults` and the nodes |
 | disko | `caisson-disko`: a disk layout with the NixOS configurations installed onto it declared inside it | `disko`: a standalone layout, or a NixOS configuration that selects the module `disko` and sets `disko.devices` |
-| nixos-facter | `caisson-facter`: a report checked against the report versions caisson knows, extensible with options of a project | `facter`: a `facter.json`, set as `hardware.facter.reportPath` |
+| nixos-facter | `caisson-facter`: a report checked against the report versions caisson knows, extensible with options of a project, with the NixOS configurations and disk layouts on the hardware declared inside it | none: a NixOS configuration reads a `facter.json` by setting nixpkgs' `hardware.facter.reportPath` |
 | microvm.nix | `caisson-microvm`: guests declared inside the NixOS configuration that runs them, which gets the module `microvm-host` | `microvm`: a guest as microvm.nix reads it |
 | NixOps4 | `caisson-nixops4-composite` and `caisson-nixops4-resource`: composites and resources that hold caisson configurations | `nixops4`: the root modules as `mkRoot` takes them |
 

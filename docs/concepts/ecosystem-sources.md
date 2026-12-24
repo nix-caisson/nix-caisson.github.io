@@ -61,8 +61,8 @@ documents the shape it takes; in practice:
   evaluation.
 - `caisson.flake-parts` takes a flake-parts source tree and calls its
   `flake.nix` with the composed library as `nixpkgs-lib`.
-- `caisson.nemacs`, `caisson.nix-unit`, `caisson.caisson-facter`,
-  `caisson.facter` and `caisson.structural` resolve no ecosystem
+- `caisson.nemacs`, `caisson.nix-unit`, `caisson.caisson-facter` and
+  `caisson.structural` resolve no ecosystem
   source: each evaluates on the composed library alone.
 
 ## The three parts of a nixpkgs checkout

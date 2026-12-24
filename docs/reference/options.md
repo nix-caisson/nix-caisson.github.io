@@ -208,14 +208,14 @@ A system-manager configuration refuses a home-manager configuration that sets th
 
 - **Type:** `bool`
 - **Default:** `true`
-- **Source:** `modules/homeManager/activation-drift/`, `modules/nvf/default/`
-- **Declared in:** a home-manager configuration that imports `caisson/activation-drift`, which the home-manager `default` module imports; an nvf or nixvim configuration that imports the `default` module of its class
+- **Source:** `modules/homeManager/activation-drift/`, `modules/generic/drift-warning/`
+- **Declared in:** a home-manager configuration that imports `caisson/activation-drift`, which the home-manager `default` module imports; a hjem, nvf, nixvim, or nemacs configuration that imports the `default` module of its class
 
-Whether the activation of this home-manager configuration, or `activate` of this nvf or nixvim configuration, prints a warning when it was built for a version of its parent configuration that differs from the version that is applied. The parent is the NixOS configuration that declares the home-manager configuration, or the home-manager configuration that declares the nvf configuration.
+Whether the standalone activation of this configuration checks for drift. That is the activation a caisson top publishes, which `home-manager switch` runs for a home-manager configuration. It prints a warning when the configuration was built for a version of a configuration above it that differs from the version that is applied. The activation that a configuration above runs when that configuration is activated checks nothing either way.
 
-The parent configuration records what it applied in a marker file, `/etc/caisson/marker.json` for a NixOS configuration. The activation of the home-manager configuration compares the marker with the parent configuration as it is in the source the home-manager configuration was built from.
+A configuration above records what it applied in a marker file, `/etc/caisson/marker.json` for a NixOS configuration. The standalone activation compares the marker with that configuration as it is in the source this configuration was built from. It checks each configuration with an activation above it, up to the first NixOS, nix-darwin, or system-manager configuration.
 
-The comparison leaves out the child configurations of the parent configuration, such as the home-manager configurations of a NixOS configuration. A change to a home-manager configuration does not cause a warning, with one case apart. A home-manager configuration that sets [`caisson.useUserPackages`](#caissonuseuserpackages) has its packages installed by the NixOS configuration, and the marker of the NixOS configuration also records the digest of the `home.path` it installed. The activation of that home-manager configuration warns when its `home.path` differs from that digest. The warning does not stop the activation.
+The comparison leaves out the child configurations of the configuration above, such as the home-manager configurations of a NixOS configuration. A change to a home-manager configuration does not cause a warning, with one case apart. A home-manager configuration that sets [`caisson.useUserPackages`](#caissonuseuserpackages) has its packages installed by the NixOS configuration, and the marker of the NixOS configuration also records the digest of the `home.path` it installed. The standalone activation of that home-manager configuration warns when its `home.path` differs from that digest. The warning does not stop the activation.
 
 ```nix
 { ... }:
@@ -224,7 +224,7 @@ The comparison leaves out the child configurations of the parent configuration, 
 }
 ```
 
-Here the home-manager configuration is activated with no comparison.
+Here the standalone activation runs with no check.
 
 See [drift detection](./lib.md#drift-detection-caissonactivation-marker-moduleshomemanagercaissonactivation-drift) for what the marker holds and what is compared.
 

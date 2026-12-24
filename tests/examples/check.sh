@@ -1,0 +1,169 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
+#
+# Evaluates the examples under examples/, which the guides include.
+#
+#   tests/examples/check.sh [<example>...]
+#
+# With no argument, the examples in the tables below are evaluated.
+#
+# A flake example is evaluated with its inputs overridden by the pins
+# of the same names in tests/examples/flake.lock, and caisson by
+# CAISSON_REF, which defaults to the main branch of caisson. So the
+# examples are checked against caisson as it is now, and against the
+# upstreams the pin flake records. An example declares some of those
+# inputs, and the script overrides the inputs its flake.nix names. The
+# examples carry no flake.lock, so a reader who copies an example locks
+# it on first use.
+#
+# The example without flakes pins its dependencies with npins. It is
+# copied to a temporary directory, its caisson pin is moved to the head
+# of the branch CAISSON_REF names (main when CAISSON_REF names none),
+# and it is evaluated with `nix eval --file`.
+#
+# After the expressions of an example, topside reads it with the verbs
+# listed for it, which shows that its manifest is readable. With
+# EXAMPLES_TOPSIDE=skip the script runs no topside verb and says so in
+# its last line.
+set -euo pipefail
+
+root=$(cd "$(dirname "$0")/../.." && pwd)
+lock=$root/tests/examples/flake.lock
+caisson_ref=${CAISSON_REF:-github:nix-caisson/caisson}
+
+pin() {
+  jq -r --arg n "$1" '
+    .nodes[.nodes.root.inputs[$n]].locked
+    | if .type == "github" then "github:\(.owner)/\(.repo)/\(.rev)"
+      else error("tests/examples/flake.lock: \($n) is not a github pin") end
+  ' "$lock"
+}
+
+# The --override-input flags for the inputs a flake example declares.
+overrides_for() {
+  local dir=$1 name
+  overrides=(--override-input caisson "$caisson_ref")
+  for name in nixpkgs nixpkgs-lib flake-parts home-manager colmena disko; do
+    if grep -qE "(^|[^a-z-])$name\.url" "$dir/flake.nix"; then
+      overrides+=(--override-input "$name" "$(pin "$name")")
+    fi
+  done
+}
+topside=(nix run --no-write-lock-file "$(pin topside)" --)
+run_topside=${EXAMPLES_TOPSIDE:-run}
+
+# The expressions each example is evaluated with, as attribute paths of
+# the flake, and the topside verbs run on it. An expression written
+# `<path>==<json>` must evaluate to that JSON value, which holds a
+# statement of the guide that includes the example.
+declare -A attrs verbs
+attrs[getting-started]="
+  packages.x86_64-linux.default.drvPath
+  checks.x86_64-linux.greeting.drvPath
+  devShells.x86_64-linux.default.drvPath
+"
+verbs[getting-started]="tree|selections|pkgsets"
+
+# The examples without flakes: the expressions are attribute paths of
+# the value of their default.nix.
+declare -A file_attrs
+file_attrs[without-flakes]="
+  nixosConfigurations.laptop.config.system.build.toplevel.drvPath
+"
+verbs[without-flakes]="tree|ecosystems children.system.x86_64-linux.children.nixos.laptop"
+
+# Runs the command after the expression; for `<path>==<json>`, compares
+# its output with the JSON value.
+expect() {
+  local attr=$1 out
+  shift
+  out=$("$@") || return 1
+  if [[ $attr == *==* ]]; then
+    if [ "$(jq -c . <<<"$out")" != "$(jq -c . <<<"${attr#*==}")" ]; then
+      echo "expected ${attr#*==}, got $out" >&2
+      return 1
+    fi
+  fi
+}
+
+nix_flags=(--no-write-lock-file --extra-experimental-features 'nix-command flakes')
+failed=()
+
+check_flake() {
+  local example=$1 dir=$root/examples/$1
+  local attr
+  overrides_for "$dir"
+  for attr in ${attrs[$example]}; do
+    echo "== $example: $attr"
+    if ! expect "$attr" nix eval "${nix_flags[@]}" "${overrides[@]}" --json "path:$dir#${attr%%==*}"; then
+      failed+=("$example: $attr")
+    fi
+  done
+  local verb
+  verb_list=()
+  [ "$run_topside" = skip ] || IFS='|' read -ra verb_list <<<"${verbs[$example]:-}"
+  for verb in "${verb_list[@]}"; do
+    echo "== $example: topside $verb"
+    # shellcheck disable=SC2086
+    if ! "${topside[@]}" --flake "path:$dir" "${overrides[@]}" $verb >/dev/null; then
+      failed+=("$example: topside $verb")
+    fi
+  done
+}
+
+check_file() {
+  local example=$1 tmp
+  tmp=$(mktemp -d)
+  cp -r "$root/examples/$example/." "$tmp"
+  # The caisson pin follows the branch CAISSON_REF names, main by default.
+  local branch=main
+  if [[ $caisson_ref =~ ^github:nix-caisson/caisson/(.+)$ ]]; then
+    branch=${BASH_REMATCH[1]}
+  fi
+  echo "== $example: caisson pin on branch $branch"
+  nix run "$(pin nixpkgs)#npins" -- -d "$tmp/npins" add github nix-caisson caisson -b "$branch" >/dev/null
+  local attr
+  for attr in ${file_attrs[$example]}; do
+    echo "== $example: $attr"
+    if ! expect "$attr" nix eval --json --file "$tmp/default.nix" "${attr%%==*}"; then
+      failed+=("$example: $attr")
+    fi
+  done
+  local verb
+  verb_list=()
+  [ "$run_topside" = skip ] || IFS='|' read -ra verb_list <<<"${verbs[$example]:-}"
+  for verb in "${verb_list[@]}"; do
+    echo "== $example: topside $verb"
+    # shellcheck disable=SC2086
+    if ! "${topside[@]}" --file "$tmp/default.nix" $verb >/dev/null; then
+      failed+=("$example: topside $verb")
+    fi
+  done
+  rm -rf "$tmp"
+}
+
+examples=("$@")
+if [ ${#examples[@]} -eq 0 ]; then
+  mapfile -t examples < <(printf '%s\n' "${!attrs[@]}" "${!file_attrs[@]}" | sort)
+fi
+
+for example in "${examples[@]}"; do
+  if [ -n "${attrs[$example]+set}" ]; then
+    check_flake "$example"
+  elif [ -n "${file_attrs[$example]+set}" ]; then
+    check_file "$example"
+  else
+    echo "tests/examples/check.sh: no example named $example" >&2
+    exit 2
+  fi
+done
+
+if [ ${#failed[@]} -ne 0 ]; then
+  printf 'failed: %s\n' "${failed[@]}" >&2
+  exit 1
+fi
+if [ "$run_topside" = skip ]; then
+  echo "the examples evaluated; topside read none of them (EXAMPLES_TOPSIDE=skip)"
+else
+  echo "the examples evaluated, and topside read them"
+fi

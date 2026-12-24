@@ -2,7 +2,8 @@
 #
 # The website as GitHub Pages serves it: the landing page and the other
 # files of site/, the book that mdBook builds from docs/ into
-# site/docs/, and the brand sources of assets/brand/ under
+# site/docs/ with the files of examples/ that its guides include, and
+# the brand sources of assets/brand/ under
 # site/assets/brand/, so other repositories can reference them by URL.
 # The output is the directory that .github/workflows/pages.yml uploads.
 {
@@ -21,6 +22,8 @@ stdenvNoCC.mkDerivation {
     fileset = lib.fileset.unions [
       (root + "/book.toml")
       (root + "/docs")
+      # The guides include the files of the examples.
+      (root + "/examples")
       (root + "/theme")
       (root + "/site")
       (root + "/assets/brand")

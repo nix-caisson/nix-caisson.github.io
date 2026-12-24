@@ -1,290 +1,254 @@
 # Getting started
 
-A step-by-step first flake: create it, add a library overlay, register
-a module, use an integration, then consume the flake from a second
-flake. The finished shape of each step also exists as a working flake
-under `examples/literate-flake/` in the repository, with commentary.
+This guide sets up a project that uses caisson: the call to `mkLib`
+that composes its library, the directories its registrations are read
+from, and the caisson top that evaluates its configuration. The
+project here is a flake. caisson does not require flakes, and
+[Without flakes](#without-flakes) at the end of this page sets up a
+project pinned with npins.
 
-## 1. A minimal caisson flake
+The files on this page are the files of the example in
+[`examples/getting-started`](https://github.com/nix-caisson/nix-caisson.github.io/tree/main/examples/getting-started)
+of the repository of this site. The site's CI evaluates that example
+against the main branch of caisson.
 
-Create a directory with this `flake.nix`:
+## The layout
+
+```
+flake.nix
+configs/flake-parts/my-project/default.nix
+lib-overlays/default/default.nix
+modules/flake/default/default.nix
+pkg-overlays/default/default.nix
+```
+
+Functions of caisson read the directories into registries:
+
+- `modules/<class>/<name>/default.nix` holds modules, by module
+  class. `flake` is the class of flake-parts modules.
+- `configs/<integration>/<name>/default.nix` holds configurations, by
+  the integration that evaluates them.
+- `lib-overlays/<name>/default.nix` holds library overlays.
+- `pkg-overlays/<name>/default.nix` holds package overlays.
+
+The entries named `default` have a meaning in the registries: they are
+what a configuration, a package set or a library selects when it
+selects nothing itself. [Repository layout](layout.md) describes the
+layout in full.
+
+## flake.nix
 
 ```nix
-{
-  description = "my first caisson flake";
-
-  inputs = {
-    caisson.url = "github:nix-caisson/caisson";
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    flake-parts.url = "github:hercules-ci/flake-parts";
-    flake-parts.inputs.nixpkgs-lib.follows = "nixpkgs";
-  };
-
-  outputs =
-    inputs@{ caisson, ... }:
-    let
-      lib = caisson.lib.caisson.mkLib {
-        inherit (caisson.lib.caisson.pins.flake inputs) dependencies root;
-        name = "my-flake";
-        systems = [ "x86_64-linux" ];
-        projects = {
-          inherit caisson;
-        };
-        configs = lib: lib.caisson.mkModules ./configs;
-      };
-    in
-    lib.caisson.flake-parts.mkTopConfiguration { };
-}
+{{#include ../examples/getting-started/flake.nix}}
 ```
 
-`lib.caisson.mkLib` composes a library from the lib of nixpkgs, the
-functions and registries of caisson under `lib.caisson` (where each
-integration also has a namespace), and the overlays you register.
-`name` is the
-project's name: the flake configuration takes it as its name, and
-your overlays contribute to the composed library under it
-(`lib.my-flake`). `systems`, the platforms the flake builds for, is
-declared here too; flake-parts reads it from the composition.
-Consuming
-caisson as a project registers everything it exports, its
-integrations included, which contributes `lib.caisson` (a namespace per integration
-target); `lib.caisson.flake-parts.mkTopConfiguration` then evaluates
-flake-parts with that library and your config module, the
-configuration registered under the project's name
-(`configs/flake-parts/my-flake`).
-flake-parts
-comes from the `flake-parts` input of the flake, like every ecosystem
-caisson wraps: the integration calls that source with the composed
-library, so the evaluation runs on the same nixpkgs lib the rest of
-the composition does.
+`caisson.lib.caisson.mkLib` composes the library of the project, and
+everything else is read from that library.
 
-The config module is the top-level configuration of the flake, and it
-is registered. `lib.caisson.mkModules ./configs` reads
-`configs/<integration>/<name>/default.nix` into the `configs` registration,
-and the configuration is then `lib.caisson.configs.flake-parts.my-flake`.
-Create
-`configs/flake-parts/my-flake/default.nix`:
+- `dependencies` and `root` come from a pin reader. `pins.flake` reads
+  the inputs of the flake: the inputs become dependencies under their
+  names, and `self` becomes the root. A file the project registers
+  reads a dependency as `closure-lib.caisson.dependencies.<name>`.
+- `name` is the name of the project. The library overlays of the
+  project contribute under `lib.<name>`, and the configuration of the
+  caisson top is the configuration registered under this name.
+- `systems` are the systems that configurations evaluated per system
+  are evaluated for, such as the `perSystem` outputs of flake-parts
+  and NixOS configurations.
+- `projects` lists other caisson projects whose registries join the
+  registries of this project. Listing caisson adds its integrations to the library, under
+  `lib.caisson.<integration>`, and its modules to the module registry,
+  under `caisson/<name>`.
+- `defaultEcosystemSrc` selects the source of an ecosystem from the
+  dependencies, by the key the integration reads. Here the library of
+  nixpkgs, the key `nixpkgs-lib`, comes from the `nixpkgs` input.
+  Flake-parts and the package sets read the keys `flake-parts` and
+  `nixpkgs`, and these resolve to the inputs of the same name. See
+  [Ecosystem sources](concepts/ecosystem-sources.md).
+- `modules`, `configs`, `libOverlays` and `pkgOverlays` read the
+  directories. They are functions of the library being built, because
+  the readers are part of that library.
+- `pkgSets` declares the package configs. A configuration runs on the
+  package set of the config named `default` unless it selects another.
+
+`lib.caisson.flake-parts.mkTopConfiguration { }` evaluates the
+flake-parts configuration registered under the name of the project
+and returns the outputs of the flake.
+
+## The configuration of the caisson top
+
+`configs/flake-parts/my-project/default.nix`:
 
 ```nix
-{ ... }:
-{ pkgs, ... }:
-{
-  perSystem =
-    { pkgs, ... }:
-    {
-      packages.default = pkgs.hello;
-    };
-}
+{{#include ../examples/getting-started/configs/flake-parts/my-project/default.nix}}
 ```
 
-Note the two argument lists: every registered file takes the closure
-attrset (`{ closure-lib, ... }`) first, then its ordinary module
-arguments. That convention is the subject of
-[Closed-over Dependencies](concepts/closed-over-dependencies.md).
+A registered file takes two argument sets. The first is the closure:
+`closure-lib`, the library of the project that registered the file,
+and `mkModule`, the registration function of its class. The second is
+the argument set of the module system that evaluates it. A file that
+uses nothing of the closure writes `{ ... }:` for it.
+[Closed-over dependencies](concepts/closed-over-dependencies.md)
+explains the closure.
 
-Check it:
+The `lib` module argument is the composed library, so `lib.my-project`
+holds what the library overlays of the project contribute.
 
-```sh
-nix flake check
-nix build
-```
+## A library overlay
 
-## 2. Add a library overlay
-
-An overlay contributes a namespace to the composed library. Create
 `lib-overlays/default/default.nix`:
 
 ```nix
-{ ... }:
-{
-  imports = [ ];
-  overlay = final: prev: {
-    my-flake = (prev.my-flake or { }) // {
-      greet = name: "hello, ${name}";
-    };
-  };
-}
+{{#include ../examples/getting-started/lib-overlays/default/default.nix}}
 ```
 
-Register it in `flake.nix` and export it, and turn on the lib export
-in the config module. `lib.caisson.mkLibOverlays ./lib-overlays` reads
-`lib-overlays/<name>/default.nix` into the `libOverlays` registration:
+A library overlay adds functions under the name of the project and
+keeps what earlier overlays put there, through `prev`. The
+registered library overlays apply to the library of the project
+unless `libOverlayImports` on `mkLib` selects others.
+[Library overlays](concepts/library-overlays.md) explains how overlays
+compose.
+
+## A package overlay
+
+`pkg-overlays/default/default.nix`:
 
 ```nix
-      lib = caisson.lib.caisson.mkLib {
-        inherit (caisson.lib.caisson.pins.flake inputs) dependencies root;
-        name = "my-flake";
-        systems = [ "x86_64-linux" ];
-        projects = {
-          inherit caisson;
-        };
-        configs = lib: lib.caisson.mkModules ./configs;
-        libOverlays = lib: lib.caisson.mkLibOverlays ./lib-overlays;
-      };
+{{#include ../examples/getting-started/pkg-overlays/default/default.nix}}
 ```
 
-```nix
-  caisson = {
-    libOverlays.exported = libOverlays: { inherit (libOverlays) default; };
-  };
-```
+A package overlay is a nixpkgs overlay in the shape of a registry
+entry. The package overlays named `default` apply to the sets of a
+package config that selects no other overlays, so
+`pkgs.my-project.greet` is in the `pkgs` that `perSystem` receives. The overlay reads the library of the
+project through `closure-lib`.
 
-Now `lib.my-flake.greet` is available everywhere the composed library
-flows: in the config module, in registered modules, and to consumers
-in the `lib` output of the flake, which is the composed library. Use
-it in `perSystem`:
-
-```nix
-      packages.default = pkgs.writeText "greeting" (lib.my-flake.greet "Nix");
-```
-
-## 3. Register a module
-
-Modules are class-keyed: `flake` modules feed flake-parts, and
-integration classes (`nixos`, `homeManager`, ...) feed their module
-systems. `lib.caisson.mkModules ./modules` reads
-`modules/<class>/<name>/default.nix` into the registration, the
-first directory level being the class. Register a flake-class module
-by creating its directory:
-
-```nix
-      lib = caisson.lib.caisson.mkLib {
-        inherit (caisson.lib.caisson.pins.flake inputs) dependencies root;
-        name = "my-flake";
-        systems = [ "x86_64-linux" ];
-        projects = {
-          inherit caisson;
-        };
-        modules = lib: lib.caisson.mkModules ./modules;
-        configs = lib: lib.caisson.mkModules ./configs;
-        libOverlays = lib: lib.caisson.mkLibOverlays ./lib-overlays;
-      };
-```
+## A module
 
 `modules/flake/default/default.nix`:
 
 ```nix
-{ ... }:
-{ ... }:
-{
-  perSystem =
-    { pkgs, ... }:
-    {
-      devShells.default = pkgs.mkShell { packages = [ pkgs.nixfmt ]; };
-    };
-}
+{{#include ../examples/getting-started/modules/flake/default/default.nix}}
 ```
 
-`mkConfiguration` applies the selected flake-class modules alongside the
-config module: `moduleImports` returns the list to apply, like
-`libOverlayImports`, and when it is omitted every registered entry
-named `default` applies, here this flake's `default` and
-`caisson/default` (the default module of caisson, which holds the
-module layer of the nixpkgs integration). The entries named `core` apply
-to every evaluation of the class regardless.
-[Module classes](concepts/module-classes.md) covers registration,
-selection, and export.
+A configuration that passes no `moduleImports` imports the modules of
+its class named `default`: here the module above and
+`caisson/default`, the default flake-parts module of caisson.
+[Module classes](concepts/module-classes.md) covers registration and
+selection.
 
-## 4. Use an integration
+## Building and reading the project
 
-Integrations bring the same conventions to other module ecosystems
-and take their ecosystem as an explicit `ecosystemSrc`, a function of
-the `dependencies` of the flake. A NixOS
-configuration takes its systems and its package set from the
-composition: it is evaluated per system, once for each system `mkLib`
-declares, on the
-package config named `default`, which the `mkLib` call declares with
-`pkgSets = lib: { default = lib.caisson.nixpkgs.mkConfiguration { }; };`.
-With the single system declared above, `mkTopConfiguration` returns
-the evaluated configuration. At the top level of the config module:
+```sh
+nix build
+nix flake check
+nix develop
+```
+
+`nix build` builds `packages.x86_64-linux.default`, the `greet`
+script. `nix flake check` builds the check `greeting`.
+
+[topside](https://github.com/nix-caisson/topside) prints what the
+project composed. It reads the manifest the caisson top publishes:
+
+```console
+$ nix run github:nix-caisson/topside -- tree
+git+file:///home/me/my-project  (flake-parts)   my-project
+
+package configs
+  default   x86_64-linux
+$ nix run github:nix-caisson/topside -- selections
+git+file:///home/me/my-project  (flake-parts)
+  moduleImports   default   modules.flake."caisson/default" modules.flake.default
+  default selection here
+    modules.flake."caisson/default"   the registry entry named default
+    modules.flake.default             the registry entry named default
+```
+
+## Without flakes
+
+A project pinned with another tool calls the same `mkLib`. The pins
+come from another reader, and the caisson top is a `default.nix` that
+Nix evaluates with `--file`. This example pins its dependencies with
+[npins](https://github.com/andir/npins) and is
+[`examples/without-flakes`](https://github.com/nix-caisson/nix-caisson.github.io/tree/main/examples/without-flakes)
+of the repository of this site, which CI evaluates with the other
+examples.
+
+The pins:
+
+```sh
+npins init --bare
+npins add github NixOS nixpkgs -b nixos-unstable
+npins add github nix-caisson caisson -b main
+npins add github NixOS flake-compat -b master
+```
+
+`default.nix`:
 
 ```nix
-  flake.nixosConfigurations.example = lib.caisson.nixos.mkTopConfiguration {
-    ecosystemSrc = dependencies: dependencies.nixpkgs;
-    configModule =
-      { ... }:
-      {
-        boot.loader.grub.enable = false;
-        fileSystems."/" = {
-          device = "none";
-          fsType = "tmpfs";
-        };
-        system.stateVersion = "25.05";
-      };
-  };
+{{#include ../examples/without-flakes/default.nix}}
 ```
 
-Instead of passing `ecosystemSrc` at every call, the `mkLib` call can
-declare a default for the `nixos` key, the key a NixOS configuration
-reads
-(`defaultEcosystemSrc = dependencies: { nixos = dependencies.nixpkgs; };`), and
-the argument can be dropped; an explicit argument still wins, and the
-source named exactly `nixos` in the `dependencies` passed to `mkLib` is the
-last fallback. See
-[Ecosystem sources](concepts/ecosystem-sources.md).
+- `import ./npins` is the file npins writes, which fetches the pins.
+- caisson publishes its library as the `lib` output of its flake.
+  [flake-compat](https://github.com/NixOS/flake-compat) evaluates that
+  flake from caisson's `flake.lock` with no flake support in Nix.
+- `pins.npins ./npins` reads `npins/sources.json` into
+  `dependencies`, with the revisions of the pins.
+- npins records no revision for the repository that holds the pins,
+  so `pins.gitRoot ./.` reads `root` from the git working tree. That
+  read needs an impure evaluation, which `--file` evaluations are by
+  default.
+- `structural` is the integration whose configurations hold other
+  configurations and publish them. Its `mkTopConfiguration` returns
+  the published outputs, such as `nixosConfigurations`, with the
+  manifest under `caisson.manifest`.
 
-With caisson consumed as a project, its integration overlays are
-already registered and applied, so `caisson.nixos` is present. To
-compose only some of them, keep the project registration and select
-per item over the combined dictionary:
+The structural configuration of the caisson top,
+`configs/structural/my-project/default.nix`, declares a NixOS
+configuration:
 
 ```nix
-        libOverlayImports =
-          lib: with lib.caisson; [
-            libOverlays."caisson/flake-parts"
-            libOverlays."caisson/nixos"
-            libOverlays.default
-          ];
+{{#include ../examples/without-flakes/configs/structural/my-project/default.nix}}
 ```
 
-The [library reference](reference/lib.md) documents
-the integration namespaces.
-
-## 5. Consume the flake from another flake
-
-A consumer registers your exported overlay the same way:
+`configs/nixos/laptop/default.nix` is an ordinary NixOS configuration
+under the two argument sets:
 
 ```nix
-{
-  inputs = {
-    caisson.url = "github:nix-caisson/caisson";
-    my-flake.url = "github:you/my-flake";
-  };
-
-  outputs =
-    inputs@{ caisson, my-flake, ... }:
-    let
-      lib = caisson.lib.caisson.mkLib {
-        inherit (caisson.lib.caisson.pins.flake inputs) dependencies root;
-        name = "consumer";
-        systems = [ "x86_64-linux" ];
-        projects = {
-          inherit caisson my-flake;
-        };
-        configs = lib: lib.caisson.mkModules ./configs;
-      };
-    in
-    lib.caisson.flake-parts.mkTopConfiguration { };
-}
+{{#include ../examples/without-flakes/configs/nixos/laptop/default.nix}}
 ```
 
-The consumer's composed library now has `lib.my-flake.greet`: the
-project registration brings in the overlays you exported, each
-overlay's `imports` chain guarantees anything it depends on composes
-with it, and your exported modules land in the consumer's registry
-under `my-flake/<name>`, selectable at each use site. A consumer who
-wants only part of your project selects with
-`libOverlayImports`, as shown above; the
-`my-flake.modules.<class>.<name>` flake outputs are for consumers who
-import modules without composing anything.
+The tools read the caisson top with their file flags:
+
+```sh
+nixos-rebuild build --file . --attr nixosConfigurations.laptop
+nix-build -A nixosConfigurations.laptop.config.system.build.toplevel
+nix run github:nix-caisson/topside -- --file ./default.nix tree
+npins update
+```
+
+```console
+$ topside --file ./default.nix tree
+--file ./default.nix  (structural)   my-project
+
+package configs
+  default   x86_64-linux
+
+configurations
+  nixos   laptop   x86_64-linux   nixosConfigurations.laptop
+```
+
+A project with a `flake.nix` and a `flake.lock` can keep a
+`default.nix` beside them that reads the lock with
+`pins.flake-compat ./.` in place of `pins.npins ./npins`. The flake and
+the `default.nix` then build from the same pinned trees.
 
 ## Where next
 
-- [Closed-over Dependencies](concepts/closed-over-dependencies.md), the convention every
-  registered file follows.
-- [How `lib` is composed](deep-dives/how-lib-is-composed.md): the
-  whole composition pass, and caisson-core, the layer `lib.caisson` is
-  built on.
-- [Testing](./testing.md), including `callConsumerFlake` for testing
-  consumer flakes without a push/lock cycle.
-- [FAQ](faq.md) for the questions this page tends to raise.
+- [Repository layout](layout.md) lists the conventions of the
+  directories.
+- [Module classes](concepts/module-classes.md) and
+  [Library overlays](concepts/library-overlays.md) explain the
+  registries.

@@ -39,7 +39,9 @@ entries, keyed by the name of the directory that holds each entry.
 An entry named `default` is what caisson uses when nothing else is
 selected. A NixOS configuration imports the NixOS modules named
 `default`, for example, unless it asks for others.
-[Repository layout](layout.md) has the full set of conventions.
+[Repository layout](layout.md) has the full set of conventions, and
+[Configurations and modules](concepts/configurations-and-modules.md)
+explains how a configuration and a module differ.
 
 ## flake.nix
 
@@ -303,6 +305,10 @@ the `default.nix` then build from the same pinned trees.
   integrations.
 - [Repository layout](layout.md) lists the conventions for the
   directories.
+- [Configurations and modules](concepts/configurations-and-modules.md)
+  says what a configuration evaluates, and
+  [Nested configurations](concepts/nested-configurations.md) says what
+  a configuration gives the configurations nested in it.
 - [Module classes](concepts/module-classes.md) and
   [Library overlays](concepts/library-overlays.md) explain the
   registries.

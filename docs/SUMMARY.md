@@ -15,6 +15,8 @@
 
 # Concepts
 
+- [Configurations and modules](concepts/configurations-and-modules.md)
+- [Nested configurations](concepts/nested-configurations.md)
 - [Closed-over Dependencies](concepts/closed-over-dependencies.md)
 - [Module classes](concepts/module-classes.md)
 - [Library overlays](concepts/library-overlays.md)

@@ -17,6 +17,8 @@ directory into the class-keyed registration. It reads
 `configs/<integration>/<name>` the same way, keyed by integration:
 nixos and nixos-minimal share the class `nixos`, and a configuration
 written for one is not a configuration for the other.
+[Configurations and modules](configurations-and-modules.md) describes
+how a configuration and a module differ.
 
 ```nix
 modules = lib: lib.caisson.mkModules ./modules;

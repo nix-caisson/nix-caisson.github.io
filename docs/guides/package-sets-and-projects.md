@@ -1,6 +1,6 @@
 # Package sets and other projects
 
-By the end of this guide, a homelab flake uses a library function, a
+In this example, a homelab flake uses a library function, a
 package, and a NixOS module from another caisson project called
 `acme`. The homelab's package set applies acme's package overlay and
 an overlay of the homelab, and the laptop's NixOS configuration gets a
@@ -13,7 +13,7 @@ $ nix eval .#nixosConfigurations.laptop.config.users.motd
 
 The example is
 [`examples/projects`](https://github.com/nix-caisson/nix-caisson.github.io/tree/main/examples/projects),
-and CI evaluates it against caisson's main branch. It has two flakes:
+and CI evaluates it against caisson's main branch. Its directory
 `provider/` is the project `acme`, and the root directory of the
 example is the project `homelab`, which uses `acme`. The examples are
 flakes, but caisson works without flakes too:
@@ -48,7 +48,7 @@ the package `pkgs.acme.status`:
 ```
 
 The NixOS module, `provider/modules/nixos/motd/default.nix`, uses
-both:
+the library function and the package:
 
 ```nix
 {{#include ../../examples/projects/provider/modules/nixos/motd/default.nix}}
@@ -58,7 +58,7 @@ both:
 
 A project exports the library overlays, package overlays, and modules
 it registers. The exports are recorded in the manifest of the
-project's caisson top. The manifest is the record caisson keeps of a
+project's caisson top. The manifest is the data caisson keeps about a
 configuration, and the caisson top is the outermost configuration of
 the project, here `provider/configs/flake-parts/acme/default.nix`.
 `mkLib` of a project that uses acme reads the exports from that

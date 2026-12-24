@@ -1,9 +1,9 @@
 { ... }:
 { pkgs, ... }:
 {
-  # home.username is alice, the name the home-manager configuration is
-  # declared under, and home.homeDirectory comes from users.users.alice
-  # of the NixOS configuration.
+  # home.username is alice, from the attribute name in
+  # caisson.home-manager.configurations.alice, and home.homeDirectory
+  # comes from users.users.alice of the NixOS configuration.
   home.packages = [ pkgs.ripgrep ];
 
   programs.git = {

@@ -1,6 +1,6 @@
 # Hardware and disks
 
-By the end of this guide, a flake describes the computer `box-1` with
+In this example, a flake describes the computer `box-1` with
 these configurations:
 
 1. the hardware of `box-1`, a caisson-facter configuration that reads
@@ -12,9 +12,9 @@ these configurations:
 
 The NixOS configuration gets its hardware settings from the
 nixos-facter report and its file systems from the disk layout, so its
-file sets neither. A disk layout can have several NixOS configurations
-nested in it, and a hardware configuration can have several disk
-layouts.
+file sets neither. A disk layout can have more than one NixOS configuration
+nested in it, and a hardware configuration can have more than one disk
+layout.
 
 The example is
 [`examples/hardware-disks`](https://github.com/nix-caisson/nix-caisson.github.io/tree/main/examples/hardware-disks),
@@ -59,7 +59,7 @@ nixpkgs. caisson-facter refuses a report whose `version` it does not
 know.
 
 Each value in the report becomes the default of the option with the
-same attribute path under `facter.report`. A module that defines one
+same attribute path under `facter.report`. A module that defines a
 value, such as `facter.report.uefi.supported = true;`, replaces that
 value and keeps the rest of the report. A definition of a list
 replaces the whole list.
@@ -142,8 +142,9 @@ toplevel     build                       the system closure of the NixOS configu
 ```
 
 A module of the NixOS configuration that needs more of the hardware
-report or the disk layout reads the configurations above it through
-the manifest, the record caisson keeps of each configuration:
+report or the disk layout reads the configurations above the NixOS
+configuration through the manifest, the data caisson keeps about each
+configuration:
 `lib.caisson-core.evalManifest.nearest.caisson-facter` and
 `lib.caisson-core.evalManifest.nearest.caisson-disko`.
 `topside ancestors` lists the configurations above the NixOS

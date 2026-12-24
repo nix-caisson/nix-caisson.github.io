@@ -58,7 +58,8 @@ under `caisson.<integration>`.
 
 Some tools have two integrations. The integration with the `caisson-`
 prefix is native: the configurations it acts on are caisson
-configurations nested in its configuration, the same way a
+configurations nested in a configuration of the native integration,
+the same way a
 home-manager configuration is nested in a NixOS configuration. We
 recommend the native integration for new configurations. The
 integration without the prefix takes the configuration in the form

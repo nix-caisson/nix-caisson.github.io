@@ -1,6 +1,6 @@
 # NixOS, home-manager, and colmena
 
-This guide builds a small homelab flake step by step:
+A small homelab flake is built step by step:
 
 1. a NixOS configuration for a laptop;
 2. a home-manager configuration for the user `alice`, nested in the
@@ -10,8 +10,8 @@ This guide builds a small homelab flake step by step:
 
 Each step is a complete example in
 [`examples/`](https://github.com/nix-caisson/nix-caisson.github.io/tree/main/examples)
-(`nixos`, `nixos-home-manager`, and `colmena`), and CI evaluates all
-three against caisson's main branch. The examples are flakes, but
+(`nixos`, `nixos-home-manager`, and `colmena`), and CI evaluates each
+of them against caisson's main branch. The examples are flakes, but
 caisson works without flakes too:
 [Without flakes](../getting-started.md#without-flakes) shows the same
 setup pinned with npins, and every file below except `flake.nix` stays
@@ -37,10 +37,10 @@ returns an ordinary module:
 
 The first argument set is explained in
 [Closed-over dependencies](../concepts/closed-over-dependencies.md);
-the files in this guide don't use it, so they write `{ ... }:`.
+the files of these examples don't use it, so they write `{ ... }:`.
 
-One configuration is the outermost one: the flake-parts configuration
-named after the project, here `configs/flake-parts/homelab/default.nix`.
+The outermost configuration is the flake-parts configuration named
+after the project, here `configs/flake-parts/homelab/default.nix`.
 caisson calls it the caisson top. Every other configuration is
 declared in it, or in a configuration declared in it, and the call
 `lib.caisson.flake-parts.mkTopConfiguration { }` at the end of
@@ -55,11 +55,11 @@ declared in it, or in a configuration declared in it, and the call
 ```
 
 This is the `mkLib` call from [Getting started](../getting-started.md)
-with one addition. `defaultEcosystemSrc` now also says where the NixOS
-modules come from (`nixos = dependencies.nixpkgs`), because a NixOS
+with an entry added to `defaultEcosystemSrc`, which says where the
+NixOS modules come from (`nixos = dependencies.nixpkgs`), because a NixOS
 configuration needs them.
 
-The caisson top declares one NixOS configuration, `laptop`:
+The caisson top declares a NixOS configuration, `laptop`:
 
 ```nix
 {{#include ../../examples/nixos/configs/flake-parts/homelab/default.nix}}
@@ -103,7 +103,7 @@ Her configuration is in `configs/home-manager/alice/default.nix`:
 ```
 
 Because it's nested in the laptop's NixOS configuration, alice's
-home-manager configuration gets several values from the laptop
+home-manager configuration gets values from the laptop
 without setting them:
 
 - `home.username` is `alice`, from the attribute name in
@@ -118,7 +118,7 @@ Switching the laptop activates alice's configuration: caisson adds a
 systemd service, `home-manager-alice`, that runs her activation script
 as `alice` whenever the laptop's NixOS configuration is switched to.
 The flake also publishes her configuration as
-`homeConfigurations."alice@laptop"`, so she can switch it on its own:
+`homeConfigurations."alice@laptop"`, so she can switch it separately:
 
 ```sh
 nixos-rebuild switch --flake .#laptop
@@ -163,7 +163,7 @@ declares the NixOS configurations colmena deploys, its nodes:
 
 Every NixOS configuration nested in the hive gets colmena's
 `deployment.*` options. The laptop is the configuration from step 2,
-with alice's home-manager configuration still nested in it, plus one
+with alice's home-manager configuration still nested in it, plus a
 deployment option:
 
 ```nix
@@ -171,7 +171,8 @@ deployment option:
 ```
 
 `server-1` is deployed over SSH. `deployment.targetHost` defaults to
-the node's name, `server-1`; this one sets it to a full hostname:
+the node's name, `server-1`; the configuration of `server-1` sets it
+to a full hostname:
 
 ```nix
 {{#include ../../examples/colmena/configs/nixos/server-1/default.nix}}
@@ -223,8 +224,9 @@ server-1/toplevel   build                       the system closure of the NixOS 
 
 ## If you already have a colmena hive
 
-This guide uses caisson-colmena, which declares each node as a NixOS
+caisson-colmena, used above, declares each node as a NixOS
 configuration. To bring over a hive written for colmena's `makeHive`
 (with `meta` and `defaults`), use the `colmena` integration instead.
 [Choosing an integration](integrations.md) lists the other tools that
-come in both forms.
+have a caisson-native integration and an integration compatible with
+the upstream interface.

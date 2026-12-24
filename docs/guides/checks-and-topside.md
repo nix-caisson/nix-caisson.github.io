@@ -5,12 +5,12 @@ tool for a caisson project. With topside you can list the
 configurations of a flake, see where each module of a configuration
 came from, see the pinned dependencies, build the checks, and move the
 pins forward. topside reads all of this from the manifest that the
-caisson top publishes. The manifest is the record caisson keeps of
+caisson top publishes. The manifest is the data caisson keeps about
 each configuration, and the caisson top is the outermost configuration
 of a project, as
 [Getting started](../getting-started.md#the-caisson-top-configsflake-partsmy-project)
-describes. This guide runs topside on the examples of the other
-guides. CI checks those examples with topside too.
+describes. The commands below run topside on the examples of the
+other guides. CI checks those examples with topside too.
 
 topside reads a flake with `--flake <ref>` and a Nix file with
 `--file <path>`. Without either flag, it reads the flake in the
@@ -82,8 +82,8 @@ evaluates each module in the
 that sets an option under `caisson` passes when it imports the module
 that declares the option. The [integrations table](integrations.md) lists the
 check of each integration. The checks are published under
-`checks.<system>`, so `nix flake check` builds them. The check record
-in the manifest says what each check checks:
+`checks.<system>`, so `nix flake check` builds them. The manifest
+says what each check checks:
 
 ```console
 $ topside checks

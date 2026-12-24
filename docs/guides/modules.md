@@ -1,6 +1,6 @@
 # Modules and default selections
 
-By the end of this guide, a homelab flake keeps NixOS and home-manager
+In this example, a homelab flake keeps NixOS and home-manager
 modules in `modules/`, and each configuration imports the right modules
 without listing them:
 
@@ -44,7 +44,8 @@ modules/homeManager/dev-tools/default.nix
 ```
 
 Like a configuration file, a module file is a function that takes the
-closure (`closure-lib`, `mkModule`) and returns the module:
+arguments caisson passes (`closure-lib`, `mkModule`) and returns the
+module:
 
 ```nix
 { closure-lib, mkModule, ... }:
@@ -52,8 +53,8 @@ closure (`closure-lib`, `mkModule`) and returns the module:
 ```
 
 [Closed-over dependencies](../concepts/closed-over-dependencies.md)
-explains the closure. The modules in this guide don't use it, so they
-write `{ ... }:`. `modules/nixos/default/default.nix`:
+explains these arguments. The modules of this example don't use them,
+so they write `{ ... }:`. `modules/nixos/default/default.nix`:
 
 ```nix
 {{#include ../../examples/modules/modules/nixos/default/default.nix}}
@@ -108,8 +109,8 @@ A configuration adds defaults for the configurations nested in it with
 these options:
 
 - `caisson.forChildren.extraDefaultModuleImports.<class>` adds modules
-  to the defaults of each configuration of that class nested in it, at
-  any depth. Here `desktop` goes to `laptop` and to `laptop-installer`.
+  to the defaults of each configuration of that class nested in the
+  configuration that sets the option, at any depth. Here `desktop` goes to `laptop` and to `laptop-installer`.
 - `caisson.forNearestChildren.extraDefaultModuleImports.<class>` adds
   modules to the nearest configurations of that class. A configuration
   of the class nested in one of those configurations does not get them.

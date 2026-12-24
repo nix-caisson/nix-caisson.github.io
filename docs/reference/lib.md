@@ -3234,9 +3234,9 @@ Common conventions:
   module argument through `_module.args` in a module.
 - `moduleImports` is a function of the lib of the evaluation that
   returns the list of modules to apply, such as
-  `lib: [ lib.caisson.modules.<class>.<name> ]`. The default is the
-  default selection: each entry named `default` (`default`,
-  `<project>/default`). `extraModuleImports` has the same shape and
+  `lib: [ lib.caisson.modules.<class>.<name> ]`. The default selects
+  each entry named `default` (`default`, `<project>/default`).
+  `extraModuleImports` has the same shape and
   adds to the selection, whichever it is. The framework module, each
   entry named `core`, applies before the selection, whatever it is.
   The list has the shape of `libOverlayImports`. For list-typed
@@ -4111,12 +4111,12 @@ refused there. Its nodes are also published as
   resolved from the composition. The NixOS configurations nested in the
   colmena configuration read the colmena source of the caisson top for
   their `deployment` options. `colmena eval` hands its expression
-  (`introspect`) the package set that the `defaultPkgs` selection
-  applying to the colmena configuration picks for the system of the
+  (`introspect`) a package set. The `defaultPkgs` selection that
+  applies to the colmena configuration picks it for the system of the
   colmena configuration. A colmena configuration declared outside
   every configuration that confers a system takes the system of the
-  evaluating machine, `builtins.currentSystem`, which a pure
-  evaluation lacks. There, reading `pkgs` fails with a message that
+  evaluating machine, `builtins.currentSystem`. A pure evaluation
+  lacks `builtins.currentSystem`. There, reading `pkgs` fails with a message that
   names `colmena eval --impure`.
 - `mkConfigurationWithEcosystemArgs` is the variant with
   `ecosystemArgs`, merged over the `evalModules` call (`class`,
@@ -4198,8 +4198,8 @@ up, as caisson-colmena does, and is published as `colmenaHive`.
   attribute set, or a function that returns one, as colmena accepts.
   `defaultPkgs` selects the package set of a node for which the hive
   names none. The expression that `colmena eval` evaluates receives
-  `meta.nixpkgs` as `pkgs` when the hive names it, and otherwise the
-  package set that caisson-colmena hands it.
+  `meta.nixpkgs` as `pkgs` when the hive names it. Otherwise it
+  receives the package set that caisson-colmena hands it.
 - `mkConfigurationWithEcosystemArgs` is the variant with
   `ecosystemArgs`, merged over the `evalModules` call of the colmena
   configuration.
@@ -4511,10 +4511,11 @@ module of nixops4-nixos.
   `caisson.nixops4.configurations.nixops4`. `configModule` is the
   module of the root component, a root module as `mkRoot` takes them.
   It defaults to the configuration registered under its name in
-  `configs/nixops4`. `cacheableOutputs` is the list of outputs that a tool may cache, by
-  member path, which is the names from the root joined with `.`. The
-  list `{ "web.address" = [ "stdout" ]; }` lets a tool cache the output
-  `stdout` of the member `address` of the composite `web`.
+  `configs/nixops4`. `cacheableOutputs` is the list of outputs that a
+  tool may cache, by member path, which is the names from the root
+  joined with `.`. The list `{ "web.address" = [ "stdout" ]; }` lets a
+  tool cache the output `stdout` of the member `address` of the
+  composite `web`.
   `moduleImports` selects from the `nixops4Component` class of the
   registry for the root. The root gives its discovery program as a
   native root does.
@@ -5039,10 +5040,11 @@ that is a caisson top is that file.
 terranix evaluates its modules itself, on the library of the package
 set, and caisson cannot pass it the composed library as the library of
 the evaluation. The modules get the composed library as the `lib`
-argument. terranix merges and checks the options with the library of the package
-set. terranix returns only the configuration that Terraform reads and
-its `_meta`. So caisson reads the `caisson` options back through
-`_meta.caisson`, and a terranix configuration holds no configurations.
+argument. terranix merges and checks the options with the library of
+the package set. terranix returns only the configuration that
+Terraform reads and its `_meta`. So caisson reads the `caisson`
+options back through `_meta.caisson`, and a terranix configuration
+holds no configurations.
 
 - `mkModule : freeformModule -> module` is `mkModule` bound to the
   `terranix` class.

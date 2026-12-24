@@ -172,8 +172,8 @@ children.structural.workstations.children.system.x86_64-linux.children.nixos.lap
 ## Choosing exactly which modules a configuration imports
 
 `server-1` passes `moduleImports`, a function that receives the lib
-and returns the modules to import, read from the registered NixOS
-modules in `lib.caisson.modules.nixos`:
+and returns the modules to import. It reads them from the registered
+NixOS modules in `lib.caisson.modules.nixos`:
 
 ```nix
 moduleImports = lib: [ lib.caisson.modules.nixos."caisson/default" ];

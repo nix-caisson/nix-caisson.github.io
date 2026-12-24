@@ -5,8 +5,7 @@ configuration, such as NixOS or home-manager. A configuration of the
 integration `nixos` is registered in `configs/nixos/<name>/` and
 declared with `lib.caisson.nixos.mkConfiguration`. The other
 integrations follow the same pattern with their names. The table below
-lists the integrations so that you can pick the integration for a
-tool.
+lists the integrations.
 
 - **Module class** is the class of the modules the configurations
   import, as in `modules/<class>/<name>/`.

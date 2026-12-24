@@ -1,13 +1,13 @@
 { ... }:
 { lib, ... }:
 {
-  # The NixOS configurations declared inside this group, at any depth,
-  # get the desktop module by default.
+  # The NixOS configurations nested in the workstations group, at any
+  # depth, get the desktop module by default.
   caisson.forChildren.extraDefaultModuleImports.nixos = lib: [ lib.caisson.modules.nixos.desktop ];
 
-  # The nearest NixOS configurations declared inside this group get the
-  # backup module by default. A NixOS configuration declared inside
-  # such a configuration does not.
+  # The nearest NixOS configurations in the workstations group get the
+  # backup module by default. A NixOS configuration nested in another
+  # NixOS configuration, such as laptop-installer in laptop, does not.
   caisson.forNearestChildren.extraDefaultModuleImports.nixos = lib: [
     lib.caisson.modules.nixos.backup
   ];

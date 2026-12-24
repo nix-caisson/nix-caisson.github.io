@@ -300,11 +300,12 @@ collide gain the names of the configurations above them that tell them
 apart.
 
 `caisson.<integration>.exported` on the parent selects which of its
-children of an integration it exports. The caisson top of
-`examples/nested` sets `caisson.flake-parts.exported = _: { };`, which
-exports none of its flake-parts children, so a project that uses
-what `homelab` exports evaluates neither the `checks` configuration nor
-its pins. The caisson top still gathers the checks of every
+children of an integration it exports. By default it exports every
+one, so the caisson top of `examples/nested` publishes its `checks`
+configuration too. Setting `caisson.flake-parts.exported = _: { };`
+there would export none of its flake-parts children, so a project that
+uses what `homelab` exports would evaluate neither the `checks`
+configuration nor its pins. The caisson top still gathers the checks of every
 configuration nested in it, at any depth, into its `checks` output, whatever
 `exported` selects, so `nix flake check` builds `treefmt`. The
 [options reference](../reference/options.md) describes `exported`, and

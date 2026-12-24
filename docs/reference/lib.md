@@ -2467,9 +2467,9 @@ configurations of it.
 `nearestOf` takes a list of integration names and a manifest. It
 returns the nearest configuration above the manifest whose integration
 is one of them, or null when there is none. The home-manager and hjem
-integrations find the NixOS or nix-darwin configuration above a
-configuration with
-`nearestOf [ "nixos" "nix-darwin" ]`.
+integrations find the NixOS, nix-darwin, or system-manager
+configuration above a configuration with
+`nearestOf [ "nixos" "nix-darwin" "system-manager" ]`.
 
 `integrationsIn` takes the options of an evaluation result. It lists
 the integrations whose configurations the configuration can declare:
@@ -3085,9 +3085,10 @@ Each integration that caisson ships is declared with these
 constructors. `mkIntegration` declares the owners of a class: nixos,
 nixos-test, nix-unit, flake-parts, structural, home-manager, colmena,
 caisson-colmena, disko, caisson-disko, terranix, system-manager,
-darwin, hjem, caisson-facter, facter, caisson-microvm, microvm,
-caisson-nixops4-composite, caisson-nixops4-resource, nixops4, treefmt,
-nvf, nixvim, nemacs, topology, kubenix, nixidy, and nixpkgs.
+nix-darwin, hjem, caisson-facter, facter, caisson-microvm, microvm,
+caisson-nixops4-composite, caisson-nixops4-resource, nixops4,
+treefmt-nix, nvf, nixvim, nemacs, nix-topology, kubenix, nixidy, and
+nixpkgs.
 `mkAltIntegration` declares `caisson.nixos-minimal` and
 `caisson.home-manager-minimal`. Each overlay file holds the
 composition, the evaluator step, the patterns, and the extras of its
@@ -3221,11 +3222,11 @@ Common conventions:
   always a single module, and further modules are composed with
   `imports`. The selected modules of the class are applied beside it.
 - `defaultPkgs` is taken by the nixos, nixos-minimal, nixos-test,
-  nix-unit, darwin, hjem, home-manager, home-manager-minimal, terranix,
+  nix-unit, nix-darwin, hjem, home-manager, home-manager-minimal, terranix,
   flake-parts, structural, caisson-colmena, colmena, caisson-disko,
   disko, caisson-microvm, microvm, nemacs, caisson-facter, facter,
   caisson-nixops4-composite, caisson-nixops4-resource, nixops4, nvf,
-  nixvim, treefmt, topology, kubenix, nixidy, and system-manager entry
+  nixvim, treefmt-nix, nix-topology, kubenix, nixidy, and system-manager entry
   points. It selects the package set that the configuration runs on,
   from the package configs that the composition declares (see
   `caisson.integrations.pkgSetOf`). The modules read each package
@@ -5301,8 +5302,9 @@ for it, extended with the packages of nix-topology.
 
 caisson evaluates the `topology` modules of nix-topology with
 `evalModules` on the composed library. It sets `nixosConfigurations`
-to the NixOS configurations that belong to the nix-topology configuration,
-evaluated for its system, under the names they are published under. A
+to the NixOS configurations that belong to the nix-topology
+configuration. They are evaluated for the system of the nix-topology
+configuration, under the names they are published under. A
 NixOS configuration belongs to it when no other NixOS configuration
 sits between them. A NixOS configuration nested in the nix-topology
 configuration, directly or through a structural group, is drawn. A
@@ -5313,9 +5315,9 @@ the configurations the nix-topology configuration exports, so its
 The default module of the class adds the NixOS module `topology` of
 caisson to the nearest NixOS configurations nested in a nix-topology
 configuration, through `caisson.forNearestChildren`. That module
-imports the NixOS module of nix-topology, which declares the
-`topology` options, from the nix-topology source that the nix-topology
-configuration resolved. A NixOS configuration that passes
+imports the NixOS module of nix-topology from the nix-topology source
+that the nix-topology configuration resolved. The NixOS module of
+nix-topology declares the `topology` options. A NixOS configuration that passes
 `moduleImports` lists it as `caisson/topology` in a flake that lists
 caisson in `projects`. `ecosystemSrc` is the nix-topology flake or
 source tree, resolved under the name `nix-topology`.

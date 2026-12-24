@@ -1,9 +1,9 @@
 # Configurations and modules
 
-A caisson project keeps two kinds of NixOS module, home-manager module,
-or flake-parts module in two directories. `configs/` holds
-configurations and `modules/` holds modules. The files look alike, and
-the difference is in how caisson uses each one.
+A caisson project keeps its NixOS, home-manager, and flake-parts
+modules in two directories. A file in `configs/` is a configuration,
+and a file in `modules/` is a module. The files look alike, and the
+difference is in how caisson uses each one.
 
 The files below come from
 [`examples/modules`](https://github.com/nix-caisson/nix-caisson.github.io/tree/main/examples/modules)
@@ -25,11 +25,14 @@ evaluates that example against the main branch of caisson.
 {{#include ../../examples/modules/modules/nixos/desktop/default.nix}}
 ```
 
-Both files are NixOS modules. Each takes two argument sets: the first
-is the closure, which gives the file the library of the project that
-registered it ([Closed-over dependencies](closed-over-dependencies.md)),
-and the second is the argument set the NixOS module system passes to
-any module.
+Both files are NixOS modules. Each takes two argument sets. The first
+is what caisson calls the closure: the attribute set caisson passes to
+each file a project registers, holding the library and the pins of
+that project. The word is caisson's term for this argument set, not a
+closure of the Nix store.
+[Closed-over dependencies](closed-over-dependencies.md) describes it.
+The second is the argument set the NixOS module system passes to any
+module.
 
 `mkLib` reads both directories into registries. A registry is an
 attribute set of the files a project registered, read from the
@@ -61,9 +64,11 @@ configuration: `lib.caisson.nixos` evaluates NixOS configurations, and
 A configuration is one evaluation of a module system by an integration,
 and its result is a NixOS system, a home-manager activation package, or
 whatever the integration builds. A configuration exists when a module
-declares it. The configuration of the caisson top of `examples/modules`,
-`configs/flake-parts/homelab/default.nix`, declares the NixOS
-configuration `server-1`:
+declares it. The outermost configuration of a project is its caisson
+top, the configuration that `flake.nix` evaluates
+([The caisson top](#the-caisson-top) below). The caisson top of
+`examples/modules`, `configs/flake-parts/homelab/default.nix`, declares
+the NixOS configuration `server-1`:
 
 ```nix
 {{#include ../../examples/modules/configs/flake-parts/homelab/default.nix}}
@@ -93,20 +98,34 @@ The integration hands the module system a list of modules, in this
 order:
 
 1. Every module of the class named `core`: the `core` of caisson for
-   the class, and the `core` of any project the composition lists. A
-   configuration cannot leave them out.
+   the class, and the `core` of each project in `projects` on `mkLib`.
+   A configuration cannot leave them out.
 2. The selection. Without `moduleImports`, the selection is every
    module of the class named `default`, followed by the modules that
-   the configurations above this configuration add to the defaults of
-   the configurations declared inside them. With `moduleImports`, the
-   selection is what `moduleImports` returns. `extraModuleImports`
-   appends to whichever it is.
+   the configurations above this configuration add to its defaults. A
+   configuration declared in the module of another configuration is
+   nested in it, and the outer configuration can add modules to the
+   defaults of the configurations nested in it
+   ([Nested configurations](nested-configurations.md#default-modules)).
+   With `moduleImports`, the selection is what `moduleImports` returns.
+   `extraModuleImports` appends to whichever it is.
 3. The file of the configuration.
 
-topside shows the selection of a configuration. The laptop passes no
+In `examples/modules`, the laptop is nested in a structural
+configuration named `workstations`. A structural configuration evaluates
+no tool's modules: it groups configurations, and it can add modules to
+their defaults. `configs/structural/workstations/default.nix` declares
+the laptop and adds the modules `desktop` and `backup`:
+
+```nix
+{{#include ../../examples/modules/configs/structural/workstations/default.nix}}
+```
+
+[topside](https://github.com/nix-caisson/topside) is the command-line
+tool that prints what a caisson project composed. `topside selections`
+prints the selection of a configuration. The laptop passes no
 `moduleImports`, so it gets the modules named `default`, from caisson
-and from this project, and the two modules that the structural
-configuration `workstations` adds:
+and from this project, and the two modules that `workstations` adds:
 
 ```console
 $ topside selections nixosConfigurations.laptop

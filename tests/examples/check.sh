@@ -40,12 +40,26 @@ pin() {
 }
 
 # The --override-input flags for the inputs a flake example declares.
+# An input of an example that is another flake of the example, as
+# <input>=<directory>. Its inputs are overridden as well, under
+# <input>/<name>.
+declare -A nested
+nested[projects]="acme=provider"
+
 overrides_for() {
-  local dir=$1 name
-  overrides=(--override-input caisson "$caisson_ref")
+  local example=$1 dir=$root/examples/$1 name entry
+  overrides=()
+  add_overrides "" "$dir"
+  for entry in ${nested[$example]:-}; do
+    add_overrides "${entry%%=*}/" "$dir/${entry#*=}"
+  done
+}
+add_overrides() {
+  local prefix=$1 dir=$2 name
+  overrides+=(--override-input "${prefix}caisson" "$caisson_ref")
   for name in nixpkgs nixpkgs-lib flake-parts home-manager colmena disko; do
     if grep -qE "(^|[^a-z-])$name\.url" "$dir/flake.nix"; then
-      overrides+=(--override-input "$name" "$(pin "$name")")
+      overrides+=(--override-input "$prefix$name" "$(pin "$name")")
     fi
   done
 }
@@ -53,7 +67,7 @@ topside=(nix run --no-write-lock-file "$(pin topside)" --)
 run_topside=${EXAMPLES_TOPSIDE:-run}
 
 # The expressions each example is evaluated with, as attribute paths of
-# the flake, and the topside verbs run on it. An expression written
+# the flake, one to a line, and the topside verbs run on it. An expression written
 # `<path>==<json>` must evaluate to that JSON value, which holds a
 # statement of the guide that includes the example.
 declare -A attrs verbs
@@ -98,6 +112,16 @@ attrs[modules]="
   homeConfigurations.alice@laptop.activationPackage.drvPath
 "
 verbs[modules]="tree|selections nixosConfigurations.laptop|selections nixosConfigurations.laptop.laptop-installer|selections nixosConfigurations.server-1"
+attrs[projects/provider]="
+  checks.x86_64-linux.registries.drvPath
+"
+verbs[projects/provider]="tree|selections"
+attrs[projects]="
+  nixosConfigurations.laptop.config.users.motd==\"Welcome to laptop, managed by acme.\"
+  packages.x86_64-linux.tools.name==\"homelab-tools\"
+  nixosConfigurations.laptop.config.system.build.toplevel.drvPath
+"
+verbs[projects]="tree|pkgsets|selections nixosConfigurations.laptop|dependencies"
 verbs[nixos-home-manager]="tree|ancestors nixosConfigurations.laptop.alice|selections nixosConfigurations.laptop.alice"
 
 # The examples without flakes: the expressions are attribute paths of
@@ -128,8 +152,9 @@ failed=()
 check_flake() {
   local example=$1 dir=$root/examples/$1
   local attr
-  overrides_for "$dir"
-  for attr in ${attrs[$example]}; do
+  overrides_for "$example"
+  mapfile -t attr_list < <(sed 's/^ *//;/^$/d' <<<"${attrs[$example]:-}")
+  for attr in "${attr_list[@]}"; do
     echo "== $example: $attr"
     if ! expect "$attr" nix eval "${nix_flags[@]}" "${overrides[@]}" --json "path:$dir#${attr%%==*}"; then
       failed+=("$example: $attr")
@@ -159,7 +184,8 @@ check_file() {
   echo "== $example: caisson pin on branch $branch"
   nix run "$(pin nixpkgs)#npins" -- -d "$tmp/npins" add github nix-caisson caisson -b "$branch" >/dev/null
   local attr
-  for attr in ${file_attrs[$example]}; do
+  mapfile -t attr_list < <(sed 's/^ *//;/^$/d' <<<"${file_attrs[$example]:-}")
+  for attr in "${attr_list[@]}"; do
     echo "== $example: $attr"
     if ! expect "$attr" nix eval --json --file "$tmp/default.nix" "${attr%%==*}"; then
       failed+=("$example: $attr")

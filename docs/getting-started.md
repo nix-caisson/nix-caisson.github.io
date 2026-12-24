@@ -252,6 +252,8 @@ the `default.nix` then build from the same pinned trees.
   that NixOS configuration inside a colmena configuration.
 - [Modules and default selections](guides/modules.md) registers modules
   and selects them.
+- [Package sets and other projects](guides/package-sets-and-projects.md)
+  declares package configs and consumes another caisson project.
 - [Repository layout](layout.md) lists the conventions of the
   directories.
 - [Module classes](concepts/module-classes.md) and

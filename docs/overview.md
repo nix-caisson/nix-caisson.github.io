@@ -53,6 +53,9 @@ cross flake boundaries.
 - [Modules and default selections](guides/modules.md): registering
   modules, the defaults a configuration adds for the configurations
   declared inside it, and selections that replace or append.
+- [Package sets and other projects](guides/package-sets-and-projects.md):
+  package configs and overlays, consuming another caisson project, and
+  what a project exports.
 - [Testing](./testing.md): unit and integration testing, including
   `callConsumerFlake`, and the checks caisson publishes.
 - [Evaluation weight](eval-weight.md): measuring and gating evaluation

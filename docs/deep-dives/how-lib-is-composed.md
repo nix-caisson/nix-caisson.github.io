@@ -46,7 +46,8 @@ registration.
 
 Registering an overlay and applying it are separate steps.
 `libOverlayImports` selects which of the registered overlays apply to
-the `lib` of this flake, and it selects all of them by default. A
+the `lib` of this flake. By default it selects the entries named
+`default`, and the entries named `core` apply whatever it selects. A
 registered overlay can also be exported, so a flake can register
 overlays for downstream consumers without applying them to its `lib`.
 

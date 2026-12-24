@@ -136,6 +136,18 @@ libOverlays = lib: {
 };
 ```
 
+An entry named `default` composes without a selection, and `extended`
+composes where a selection names it:
+
+```nix
+extraLibOverlayImports = lib: [
+  lib.caisson-core.libManifest.libOverlays.extended
+];
+```
+
+A project that wants `extended` in the libraries of its consumers
+without a selection has its `default` entry import it.
+
 ### Common Mistakes to Avoid
 
 - **Top-level additions.** Don't add attributes directly to `lib` (e.g., `{ helper = ...; }`). Always namespace under a project-specific attribute.

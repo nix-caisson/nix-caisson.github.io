@@ -1,0 +1,35 @@
+{
+  inputs = {
+    caisson.url = "github:nix-caisson/caisson";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    flake-parts.url = "github:hercules-ci/flake-parts";
+    home-manager.url = "github:nix-community/home-manager";
+  };
+
+  outputs =
+    inputs@{ caisson, ... }:
+    let
+      lib = caisson.lib.caisson.mkLib {
+        inherit (caisson.lib.caisson.pins.flake inputs) dependencies root;
+        name = "homelab";
+        systems = [ "x86_64-linux" ];
+        projects = { inherit caisson; };
+
+        # The lib overlay of caisson that writes aspects, which
+        # caisson's default selection leaves out.
+        extraLibOverlayImports = lib: [
+          lib.caisson-core.libManifest.libOverlays."caisson/denish"
+        ];
+
+        defaultEcosystemSrc = dependencies: {
+          nixpkgs-lib = dependencies.nixpkgs;
+          nixos = dependencies.nixpkgs;
+        };
+
+        modules = lib: lib.caisson.mkModules ./modules;
+        configs = lib: lib.caisson.mkModules ./configs;
+        pkgSets = lib: { default = lib.caisson.nixpkgs.mkConfiguration { }; };
+      };
+    in
+    lib.caisson.flake-parts.mkTopConfiguration { };
+}

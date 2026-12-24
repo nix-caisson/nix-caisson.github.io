@@ -157,7 +157,7 @@ naming `mkLib` and pointing at the pattern.
   empty attribute set, `lib.caisson.mkLib` declares
   `default = lib.caisson.nixpkgs.mkConfiguration { };`, provided the
   library composes the nixpkgs integration, a source resolves under
-  the `nixpkgs` key and the call declares `systems`.
+  the `nixpkgs` key, and the call declares `systems`.
 - `libOverlayImports` selects which registered overlays apply to the
   `lib` of this flake. It receives the core lib and names entries from
   the `libOverlays` registry described below.

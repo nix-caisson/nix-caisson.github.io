@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>caisson: the foundation framework for composable Nix</title>
-<meta name="description" content="caisson is a structural framework for composing Nix libraries, modules and configurations across ecosystems: closed-over dependencies, disciplined library overlays, class-keyed module composition, and integrations for NixOS, nix-darwin, Home Manager and more.">
+<meta name="description" content="caisson is a structural framework for composing Nix libraries, modules, and configurations across ecosystems: closed-over dependencies, library overlays, class-keyed module composition, and integrations for NixOS, nix-darwin, Home Manager, and more.">
 <meta property="og:title" content="caisson">
 <meta property="og:description" content="The foundation framework for composable Nix.">
 <meta property="og:image" content="assets/social-card.png">
@@ -54,11 +54,12 @@
   <p class="lede">
     A caisson is sunk to bedrock, sealed, and becomes the foundation:
     the part of the bridge no one sees, and the part everything else
-    stands on. caisson provides that structure for composing Nix
-    libraries, modules and configurations across ecosystems:
-    closed-over dependencies, disciplined library composition, module
-    classes, and integrations that bring the same conventions to NixOS,
-    nix-darwin, Home Manager and more.
+    stands on. caisson keeps the library functions, modules, and
+    configurations of a Nix project in separate files, and evaluates
+    them the same way for NixOS, nix-darwin, Home Manager, and other
+    tools. Each file reads the dependencies of the project that defines
+    it, library functions live under the name of their project, and
+    modules are registered by the module system they belong to.
   </p>
   <p class="hero-actions">
     <a class="button" href="#get-started">Get started</a>
@@ -164,14 +165,15 @@
       <div class="feature-text">
         <h2>Closed-over dependencies</h2>
         <p>
-          Modules and overlays close over the dependencies of the flake that
-          defines them. Downstream users are not required to re-declare
-          those dependencies, and can still override an input
-          through standard flake mechanisms.
+          A module or an overlay reads the dependencies of the flake
+          that defines it, through <code>closure-lib</code>. A flake that
+          imports the module does not have to declare those
+          dependencies, and can still override an input with the
+          usual flake options.
         </p>
       </div>
-<pre><code><span class="c"># a module, closed over the</span>
-<span class="c"># defining flake's dependencies</span>
+<pre><code><span class="c"># a module, closed over the dependencies</span>
+<span class="c"># of the flake that defines it</span>
 { closure-lib, ... }:
 { ... }:
 {
@@ -187,10 +189,11 @@
       <div class="feature-text">
         <h2>Library overlays</h2>
         <p>
-          Flakes export their logic under <code>lib.&lt;namespace&gt;</code>:
-          namespacing instead of a fight over the global namespace.
-          Overlays declare their dependencies explicitly and compose in
-          dependency order, so layered abstractions stay predictable.
+          A flake exports its functions under
+          <code>lib.&lt;name of the project&gt;</code>, so functions of
+          different projects do not overwrite each other in
+          <code>lib</code>. An overlay lists the overlays it depends on,
+          and the overlays are applied in dependency order.
         </p>
       </div>
 <pre><code><span class="c"># lib-overlays/default/default.nix</span>
@@ -211,12 +214,12 @@
       <div class="feature-text">
         <h2>Module classes</h2>
         <p>
-          Modules register under a class key naming the module system
-          they belong to: <code>flake</code> for flake-parts modules,
-          <code>nixos</code> for NixOS configurations, and so on. The
-          class keeps a module from being imported into an evaluation
-          that cannot understand it; each integration declares the class
-          it evaluates.
+          A module is registered under the module system it belongs
+          to, its class: <code>flake</code> for flake-parts modules,
+          <code>nixos</code> for NixOS modules, and so on. Each
+          integration declares the class it evaluates. The class keeps a
+          NixOS module out of a home-manager configuration, which could
+          not evaluate it.
         </p>
       </div>
 <pre><code>modules = lib: {
@@ -234,8 +237,8 @@
     <h2>Get started</h2>
     <ol class="steps">
       <li><strong>Add the input.</strong> <code>inputs.caisson.url = "github:nix-caisson/caisson";</code></li>
-      <li><strong>Compose your library.</strong> <code>lib.caisson.mkLib</code> merges your overlays with caisson's into your flake's <code>lib</code>.</li>
-      <li><strong>Emit your outputs.</strong> <code>lib.caisson.flake-parts.mkTopConfiguration</code> evaluates your config module and module selections into flake outputs.</li>
+      <li><strong>Build your library.</strong> <code>lib.caisson.mkLib</code> applies your library overlays and the overlays of caisson, and returns the <code>lib</code> of your flake.</li>
+      <li><strong>Return your outputs.</strong> <code>lib.caisson.flake-parts.mkTopConfiguration</code> evaluates <code>configs/flake-parts/my-flake/default.nix</code>, the flake-parts configuration named after the project, and returns the outputs of the flake.</li>
     </ol>
 <pre><code><span class="c"># flake.nix</span>
 {
@@ -259,42 +262,41 @@
 }</code></pre>
     <p>
       The <a href="https://github.com/nix-caisson/caisson">repository</a>'s
-      <code>examples/literate-flake</code> walks the whole structure with
-      commentary; <a href="docs/">the docs</a> explain each concept
-      (closed-over dependencies, module classes, library overlays, and how
-      <code>lib</code> is composed) with the reasoning behind the design, and the
-      <a href="docs/layout.html">layout conventions</a> cover how a
-      caisson repository is arranged.
+      <code>examples/literate-flake</code> is a complete flake with
+      comments. <a href="docs/">The docs</a> explain closed-over
+      dependencies, module classes, library overlays, and how
+      <code>lib</code> is built, with the reasons for the design. The
+      <a href="docs/layout.html">layout conventions</a> describe the
+      directories of a caisson repository.
     </p>
   </section>
 
   <section class="integrations" id="integrations">
     <h2>Integrations</h2>
     <p>
-      caisson ships integrations that apply the same conventions
-      (closed-over dependencies, library overlays, class-keyed modules) to
-      the module ecosystems of Nix. Each integration wraps an ecosystem,
-      and one ecosystem may be wrapped by several integrations:
+      An integration evaluates the configurations of a tool, such as
+      NixOS or colmena, with the library, the modules, and the package
+      sets of your project. Some tools have more than one integration:
     </p>
     <table class="where">
       <tr><th>Integration</th><th>wraps</th></tr>
       <tr><td><code>flake-parts</code></td><td>flake outputs</td></tr>
       <tr><td><code>nixpkgs</code></td><td>package sets and overlays</td></tr>
       <tr><td><code>nixos</code></td><td>NixOS configurations</td></tr>
-      <tr><td><code>nixos-minimal</code></td><td>the nixos class under the minimal evaluator</td></tr>
+      <tr><td><code>nixos-minimal</code></td><td>NixOS configurations evaluated without the NixOS base modules, so a configuration declares each option it uses</td></tr>
       <tr><td><code>nixos-test</code></td><td>NixOS VM tests, published as checks</td></tr>
       <tr><td><code>nix-unit</code></td><td>unit tests of Nix code, run with nix-unit</td></tr>
       <tr><td><code>darwin</code></td><td>nix-darwin configurations, published as <code>darwinConfigurations</code></td></tr>
       <tr><td><code>home-manager</code></td><td>Home Manager configurations</td></tr>
-      <tr><td><code>home-manager-minimal</code></td><td>the homeManager class with Home Manager's necessary modules alone</td></tr>
+      <tr><td><code>home-manager-minimal</code></td><td>home-manager configurations evaluated with home-manager's minimal module list, so a configuration imports each other home-manager module it uses from <code>modulesPath</code></td></tr>
       <tr><td><code>hjem</code></td><td>the files and packages of a user, as hjem manifests</td></tr>
       <tr><td><code>terranix</code></td><td>Terraform configurations written as terranix modules</td></tr>
-      <tr><td><code>caisson-colmena</code></td><td>colmena configurations whose nodes are NixOS configurations declared inside them</td></tr>
+      <tr><td><code>caisson-colmena</code></td><td>a colmena hive whose nodes are NixOS configurations nested in the hive</td></tr>
       <tr><td><code>colmena</code></td><td>a hive written for colmena, taken as it is</td></tr>
-      <tr><td><code>caisson-disko</code></td><td>disk layouts, with the NixOS configurations installed onto each declared inside them</td></tr>
+      <tr><td><code>caisson-disko</code></td><td>a disk layout, and the NixOS configurations installed onto its disks, nested in the layout</td></tr>
       <tr><td><code>disko</code></td><td>a standalone disk layout, published as <code>diskoConfigurations</code></td></tr>
       <tr><td><code>caisson-facter</code></td><td>the hardware of a machine, as a nixos-facter report</td></tr>
-      <tr><td><code>caisson-microvm</code></td><td>microvm.nix guests declared inside the NixOS host that runs them</td></tr>
+      <tr><td><code>caisson-microvm</code></td><td>microvm.nix guests nested in the NixOS configuration of the machine that runs them</td></tr>
       <tr><td><code>microvm</code></td><td>a microvm.nix guest written as microvm.nix reads it</td></tr>
       <tr><td><code>caisson-nixops4-composite</code></td><td>a composite of a NixOps4 deployment</td></tr>
       <tr><td><code>caisson-nixops4-resource</code></td><td>a resource of a NixOps4 deployment</td></tr>
@@ -303,19 +305,18 @@
       <tr><td><code>nvf</code></td><td>a Neovim written as nvf modules</td></tr>
       <tr><td><code>nixvim</code></td><td>a Neovim written as nixvim modules</td></tr>
       <tr><td><code>nemacs</code></td><td>an Emacs written as nemacs modules</td></tr>
-      <tr><td><code>topology</code></td><td>the diagram of the NixOS configurations declared inside it</td></tr>
+      <tr><td><code>topology</code></td><td>a diagram of the NixOS configurations nested in the topology configuration</td></tr>
       <tr><td><code>kubenix</code></td><td>Kubernetes resources written as kubenix modules</td></tr>
       <tr><td><code>nixidy</code></td><td>an Argo CD environment written as nixidy modules</td></tr>
       <tr><td><code>system-manager</code></td><td>system-manager configurations on other Linux distributions</td></tr>
-      <tr><td><code>structural</code></td><td>a configuration that only exports and holds configurations inside it</td></tr>
+      <tr><td><code>structural</code></td><td>a configuration that declares other configurations and publishes them, without flake-parts</td></tr>
     </table>
     <p>
-      Each integration is a library overlay exported by caisson,
-      also consumable as keyed entries through
+      Each integration is a library overlay that caisson exports. A
+      project can also apply the overlays with
       <a href="https://github.com/nix-caisson/caisson-core">caisson-core</a>
-      directly. Integrations take their ecosystem as
-      an explicit <code>ecosystemSrc</code> argument and pin nothing
-      themselves.
+      directly. An integration takes the source of its tool as an
+      <code>ecosystemSrc</code> argument and pins no version of it.
     </p>
   </section>
 

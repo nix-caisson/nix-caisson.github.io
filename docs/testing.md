@@ -89,7 +89,10 @@ hand is the hard part, and `callConsumerFlake` does it. In the checks of the par
 ```nix
 let
   consumerPool = {
-    inherit (inputs) flake-parts nixpkgs;
+    inherit (inputs)
+      flake-parts
+      nixpkgs
+      ;
     deps = inputs.self;      # the tests/dependencies flake
     parent = self;           # the flake under test
   };

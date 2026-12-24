@@ -136,7 +136,7 @@ dependency. The flake of [Hardware and disks](hardware-and-disks.md)
 does that for disko:
 
 ```nix
-{{#include ../../examples/hardware-disks/flake.nix:24:28}}
+{{#include ../../examples/hardware-disks/flake.nix:27:31}}
 ```
 
 `topside dependencies` prints the updater of each dependency:
@@ -145,10 +145,10 @@ does that for disko:
 $ topside dependencies
 pins from flake   (refs in flake.nix, revisions in flake.lock)
 root   homelab   ...   no revision
-  caisson       native    null   rev a9672ca50b38104fbd7f2e3521de633730c8deb6   narHash sha256-…
-  disko         release   null   rev 725ea35e410ad83be4931d1bff7e090eacaf3563   narHash sha256-…   (default declared in flake.nix line 26)
-  flake-parts   native    null   rev 31729ca8cbdb4fa927b34e5f4353e6a83f39e993   narHash sha256-…
-  nixpkgs       native    null   rev 20b1ddd1aa5ace70c9468305030aa4f9ef79671b   narHash sha256-…
+  caisson       native    null   rev a9672ca…   narHash sha256-…
+  disko         release   null   rev 725ea35…   narHash sha256-…   (default declared in flake.nix line 29)
+  flake-parts   native    null   rev 31729ca…   narHash sha256-…
+  nixpkgs       native    null   rev 20b1ddd…   narHash sha256-…
 ```
 
 topside comes with these updaters besides `native`:

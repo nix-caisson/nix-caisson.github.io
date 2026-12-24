@@ -12,14 +12,18 @@
     extraGroups = [ "wheel" ];
   };
 
-  caisson.home-manager.configurations.alice = lib.caisson.home-manager.mkConfiguration {
-    # Imported on top of the modules alice imports by default.
-    extraModuleImports = modules: [ modules.dev-tools ];
+  caisson.home-manager.configurations = {
+    alice = lib.caisson.home-manager.mkConfiguration {
+      # Imported on top of the modules alice imports by default.
+      extraModuleImports = modules: [ modules.dev-tools ];
+    };
   };
 
   # An installer for the laptop, declared inside the laptop's NixOS
   # configuration.
-  caisson.nixos.configurations.laptop-installer = lib.caisson.nixos.mkConfiguration { };
+  caisson.nixos.configurations = {
+    laptop-installer = lib.caisson.nixos.mkConfiguration { };
+  };
 
   system.stateVersion = "25.11";
 }

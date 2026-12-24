@@ -1,11 +1,15 @@
 { ... }:
 { lib, ... }:
 {
-  caisson.structural.configurations.workstations = lib.caisson.structural.mkConfiguration { };
-  caisson.nixos.configurations.server-1 = lib.caisson.nixos.mkConfiguration {
-    # This list replaces the modules server-1 would import by default:
-    # server-1 imports caisson's default NixOS module and not the module
-    # named `default` of this project.
-    moduleImports = modules: [ modules."caisson/default" ];
+  caisson.structural.configurations = {
+    workstations = lib.caisson.structural.mkConfiguration { };
+  };
+  caisson.nixos.configurations = {
+    server-1 = lib.caisson.nixos.mkConfiguration {
+      # This list replaces the modules server-1 would import by default:
+      # server-1 imports caisson's default NixOS module and not the module
+      # named `default` of this project.
+      moduleImports = modules: [ modules."caisson/default" ];
+    };
   };
 }

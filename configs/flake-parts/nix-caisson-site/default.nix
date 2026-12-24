@@ -9,6 +9,13 @@ let
   # The formatters, for `nix fmt` and for the formatting check alike.
   treefmt = {
     programs.nixfmt.enable = true;
+    # The docs include the files of examples/, and their content column
+    # shows 86 characters of code, 82 in a list item.
+    programs.nixfmt.width = 80;
+    # npins writes this file, and `npins update` rewrites it.
+    settings.formatter.nixfmt.excludes = [
+      "examples/without-flakes/npins/default.nix"
+    ];
   };
 in
 {
@@ -27,7 +34,8 @@ in
   partitionedAttrs.formatter = "formatter";
 
   partitions.formatter = {
-    extraInputs = (lib.caisson.pins.flake-compat ../../../tests/dependencies).dependencies;
+    extraInputs =
+      (lib.caisson.pins.flake-compat ../../../tests/dependencies).dependencies;
     module =
       { inputs, ... }:
       {
@@ -37,13 +45,14 @@ in
   };
 
   partitions.checks = {
-    extraInputs = (lib.caisson.pins.flake-compat ../../../tests/dependencies).dependencies;
+    extraInputs =
+      (lib.caisson.pins.flake-compat ../../../tests/dependencies).dependencies;
     module =
       { inputs, self, ... }:
       {
         imports = [ inputs.treefmt-nix.flakeModule ];
         perSystem =
-          { system, ... }:
+          { system, pkgs, ... }:
           {
             # `checks.treefmt`, from the module: every Nix file
             # formatted.
@@ -52,6 +61,12 @@ in
               # mdBook fails the build on a broken SUMMARY.md, a
               # missing chapter or a template error.
               site = self.packages.${system}.site;
+              # No line of code in examples/ or docs/ is wider than
+              # the docs show without scrolling.
+              code-width = pkgs.runCommand "code-width" { } ''
+                bash ${../../../tests/code-width.sh} ${../../../.}
+                touch $out
+              '';
             };
           };
       };

@@ -47,10 +47,14 @@ of the module:
 
 ```nix
 modules = lib: {
-  flake.default = lib.caisson.flake-parts.mkModule ./modules/flake/default;
-  nixos.my-service = lib.caisson.nixos.mkModule ./modules/nixos/my-service;
-  homeManager.shell = lib.caisson.home-manager.mkModule ./modules/home-manager/shell;
-  hardware.tpmFacts = lib.caisson.mkModule "hardware" ./modules/hardware/tpmFacts;
+  flake.default =
+    lib.caisson.flake-parts.mkModule ./modules/flake/default;
+  nixos.my-service =
+    lib.caisson.nixos.mkModule ./modules/nixos/my-service;
+  homeManager.shell =
+    lib.caisson.home-manager.mkModule ./modules/home-manager/shell;
+  hardware.tpmFacts =
+    lib.caisson.mkModule "hardware" ./modules/hardware/tpmFacts;
 };
 ```
 
@@ -168,8 +172,9 @@ that only works inside an evaluation that caisson makes can be
 exported and left out of the output:
 
 ```nix
-caisson.flakeOutputs.modules =
-  modules: modules // { nixos = removeAttrs modules.nixos [ "needs-caisson" ]; };
+caisson.flakeOutputs.modules = modules: modules // {
+  nixos = removeAttrs modules.nixos [ "needs-caisson" ];
+};
 ```
 
 For flake-parts compatibility, `flake.flakeModules` is a copy of

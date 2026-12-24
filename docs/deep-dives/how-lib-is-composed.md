@@ -176,7 +176,8 @@ polyfill = {
   key = "example.backport";
   imports = [ base ];
   overlay = final: prev: {
-    concatLines = prev.concatLines or (lines: prev.concatStringsSep "\n" lines + "\n");
+    concatLines =
+      prev.concatLines or (lines: prev.concatStringsSep "\n" lines + "\n");
   };
 };
 ```

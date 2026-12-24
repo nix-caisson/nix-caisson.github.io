@@ -12,7 +12,9 @@
     extraGroups = [ "wheel" ];
   };
 
-  caisson.home-manager.configurations.alice = lib.caisson.home-manager.mkConfiguration { };
+  caisson.home-manager.configurations = {
+    alice = lib.caisson.home-manager.mkConfiguration { };
+  };
 
   # A deployment option of colmena: the laptop can be deployed on
   # itself, with `colmena apply-local`.

@@ -13,7 +13,10 @@
       lib = caisson.lib.caisson.mkLib {
         # The pinned dependencies of the project and its identity, read
         # from the inputs of the flake.
-        inherit (caisson.lib.caisson.pins.flake inputs) dependencies root;
+        inherit (caisson.lib.caisson.pins.flake inputs)
+          dependencies
+          root
+          ;
 
         # The name of the project: the namespace its lib overlays
         # contribute to (`lib.my-project`) and the name of the
@@ -30,7 +33,9 @@
 
         # The library of nixpkgs comes from the nixpkgs input. The
         # other ecosystems resolve to the input of their name.
-        defaultEcosystemSrc = dependencies: { nixpkgs-lib = dependencies.nixpkgs; };
+        defaultEcosystemSrc = dependencies: {
+          nixpkgs-lib = dependencies.nixpkgs;
+        };
 
         # The registrations, read from the directories.
         inherit (caisson.lib.caisson.conventions ./.)

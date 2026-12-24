@@ -1,5 +1,5 @@
 {
-  description = "A caisson project whose library, packages and NixOS module other projects consume";
+  description = "A library, packages, and a NixOS module for other projects";
 
   inputs = {
     caisson.url = "github:nix-caisson/caisson";
@@ -11,11 +11,16 @@
     inputs@{ caisson, ... }:
     let
       lib = caisson.lib.caisson.mkLib {
-        inherit (caisson.lib.caisson.pins.flake inputs) dependencies root;
+        inherit (caisson.lib.caisson.pins.flake inputs)
+          dependencies
+          root
+          ;
         name = "acme";
         systems = [ "x86_64-linux" ];
         projects = { inherit caisson; };
-        defaultEcosystemSrc = dependencies: { nixpkgs-lib = dependencies.nixpkgs; };
+        defaultEcosystemSrc = dependencies: {
+          nixpkgs-lib = dependencies.nixpkgs;
+        };
         inherit (caisson.lib.caisson.conventions ./.)
           modules
           configs

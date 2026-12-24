@@ -99,7 +99,8 @@ layout as `diskoConfigurations.box-1`, and the disko command formats
 and mounts it:
 
 ```sh
-sudo nix run github:nix-community/disko -- --mode destroy,format,mount --flake .#box-1
+sudo nix run github:nix-community/disko -- \
+  --mode destroy,format,mount --flake .#box-1
 ```
 
 ## The NixOS configuration

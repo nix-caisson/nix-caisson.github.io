@@ -5,8 +5,8 @@ tool for a caisson project.
 [Getting started](../getting-started.md#running-topside-on-the-project)
 shows how to run it and how it finds a project. What it prints comes
 from the manifest that the caisson top publishes. The manifest is the
-data caisson records about each configuration, and the caisson top is
-the outermost configuration of a project, as
+data caisson records about each configuration. The caisson top is the
+outermost configuration of a project, as
 [Getting started](../getting-started.md#the-caisson-top-configsflake-partsmy-project)
 describes. The commands below run topside on the examples of the
 other guides. CI checks those examples with topside too.

@@ -215,7 +215,7 @@ Whether the standalone activation of this configuration checks for drift. That i
 
 A configuration above records what it applied in a marker file, `/etc/caisson/marker.json` for a NixOS configuration. The standalone activation compares the marker with that configuration as it is in the source this configuration was built from. It checks each configuration with an activation above it, up to the first NixOS, nix-darwin, or system-manager configuration.
 
-The comparison leaves out the child configurations of the configuration above, such as the home-manager configurations of a NixOS configuration. A change to a home-manager configuration does not cause a warning, with one case apart. A home-manager configuration that sets [`caisson.useUserPackages`](#caissonuseuserpackages) has its packages installed by the NixOS configuration, and the marker of the NixOS configuration also records the digest of the `home.path` it installed. The activation of that home-manager configuration warns when its `home.path` differs from that digest. The warning does not stop the activation.
+The comparison leaves out the child configurations of the configuration above, such as the home-manager configurations of a NixOS configuration. A change to a home-manager configuration does not cause a warning, with one case apart. A home-manager configuration that sets [`caisson.useUserPackages`](#caissonuseuserpackages) has its packages installed by the NixOS configuration, and the marker of the NixOS configuration also records the digest of the `home.path` it installed. The standalone activation of that home-manager configuration warns when its `home.path` differs from that digest. The warning does not stop the activation.
 
 ```nix
 { ... }:

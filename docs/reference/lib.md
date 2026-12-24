@@ -1944,8 +1944,8 @@ configuration above it can import it.
   `default` modules of `nixos`, `darwin`, and `systemManager`),
   `modules/homeManager/activation-marker/`,
   `modules/hjem/activation-marker/`,
-  `modules/homeManager/activation-drift/`, and `markerOf`,
-  `checkedAncestorsOf`, `activatedApartOf`, `checksMarkerOf`,
+  `modules/homeManager/activation-drift/`, and `activatingAncestorOf`,
+  `markerOf`, `checkedAncestorsOf`, `activatedApartOf`, `checksMarkerOf`,
   `driftCheckOf`, and `standaloneActivationOf` in
   `lib-overlays/integrations/default.nix`
 
@@ -1972,8 +1972,10 @@ configuration. When the NixOS configuration activates its home-manager
 configuration, the two are of the same version, and there is nothing
 to check. So a nested configuration with an activation has two:
 
-- `activationPackage` is the activation that the configuration above
-  runs as part of its own activation. It holds no check.
+- `activationPackage` is the activation without a check. A
+  configuration above runs it as part of its own activation, except
+  for a hjem configuration, which the configuration above activates
+  with the units of its module `hjem-activation`.
 - `standaloneActivationPackage` runs the drift check and then
   `activate` of `activationPackage`. This is what a caisson top
   publishes, and what `home-manager switch` runs.
@@ -1984,7 +1986,7 @@ A configuration with nothing above it to check has one activation, and
 | Integration | Published standalone activation |
 | --- | --- |
 | `home-manager` | `homeConfigurations.<name>.activationPackage`, which `home-manager switch` builds and runs |
-| `hjem` | `hjemConfigurations.<name>.caisson.activationPackage`, whose `activate` checks and then runs `hjem standalone switch` |
+| `hjem` | `hjemConfigurations.<name>.caisson.activationPackage`, whose `activate` checks and then runs `activate` of `activationPackage`, which runs `hjem standalone switch` |
 | `nvf`, `nixvim`, `nemacs` | `<kind>Configurations.<system>.<name>.activationPackage`, beside `profile` |
 
 `hjem standalone switch --flake` reads `manifest` and `packages` and
@@ -2029,11 +2031,11 @@ configuration without changing the home-manager configuration.
 For a NixOS configuration with a home-manager configuration, which has
 an nvf configuration:
 
-| Activation | Checks |
-| --- | --- |
-| a switch of the NixOS configuration | nothing |
-| `home-manager switch` | the NixOS configuration |
-| the standalone activation of the nvf configuration | the home-manager configuration and the NixOS configuration |
+| Activation | Checks, under a structural or flake-parts caisson top | Checks, with the NixOS configuration as the caisson top |
+| --- | --- | --- |
+| a switch of the NixOS configuration | nothing | nothing |
+| `home-manager switch` | the NixOS configuration | not published, so there is no such activation |
+| the standalone activation of the nvf configuration | the home-manager configuration and the NixOS configuration | not published, so there is no such activation |
 
 A configuration is only activated apart from the configurations above
 it through what a caisson top publishes (`activatedApartOf`). A
@@ -2238,7 +2240,7 @@ the agents and in how it applies the files at an activation:
   `profileShimsOf`, `profilesActivatedBy`, and `profileChoicesOf` in
   `lib-overlays/integrations/default.nix`
 
-An nvf or nixvim configuration is a program a person runs. An nvf
+An nvf, nixvim, or nemacs configuration is a program a person runs. An nvf
 configuration nested in a home-manager configuration has a separate
 activation, as a home-manager configuration nested in a NixOS
 configuration does. The configuration it is nested in runs that
@@ -2246,14 +2248,14 @@ activation each time that configuration is activated.
 
 **The profile.** The configuration has the outputs `activationPackage`,
 `standaloneActivationPackage`, and `profile`. `activate` of
-`activationPackage` points a Nix profile at the Neovim with
-`nix-env --profile`. `activate` of `standaloneActivationPackage` first
-checks for
+`activationPackage` points a Nix profile at the program with
+`nix build --no-link --profile`. That also makes the profile a
+garbage-collector root. `activate` of `standaloneActivationPackage`
+first checks for
 [drift](#drift-detection-caissonactivation-marker-moduleshomemanagercaissonactivation-drift)
 against the configurations above, and a caisson top publishes it as
-`activationPackage`. That also makes
-the profile a garbage-collector root. When the profile already points
-at the Neovim, `activate` changes nothing, so activating the same
+`activationPackage`. When the profile already points
+at the program, `activate` changes nothing, so activating the same
 generation again adds no generation. The profile keeps its generations,
 so it can be rolled back with `nix-env --profile <path> --rollback`.
 
@@ -3839,6 +3841,8 @@ tools of hjem read:
 | `manifestFile` | that manifest as a JSON file, checked against the schema of hjem with `cue vet` when it is built |
 | `packages` | the `packages` of the user |
 | `cli` | the CLI of hjem, built from the hjem source that the configuration is evaluated with |
+| `activationPackage` | `activate`, which runs `hjem standalone switch --config` with `manifest` and `packages`, without a drift check |
+| `standaloneActivationPackage` | `activationPackage` after the drift check; `activationPackage` itself when there is nothing to check |
 
 A failed assertion of the user fails `manifest`, `manifestFile`, and
 `packages` with its message.
@@ -3847,10 +3851,14 @@ A caisson top publishes the configuration as `hjemConfigurations.alice`,
 with `manifest`, `packages`, and `caisson.activationPackage`.
 `activate` of `caisson.activationPackage` checks for
 [drift](#drift-detection-caissonactivation-marker-moduleshomemanagercaissonactivation-drift)
-against the configurations above, runs
-`hjem standalone switch --config` with `manifest` and `packages`, and
-activates the profiles nested in the hjem configuration.
-`hjem standalone switch --flake` run directly checks for no drift.
+against the configurations above, then runs `activate` of the output
+`activationPackage`. That runs `hjem standalone switch --config` with
+`manifest` and `packages`. When a configuration above the hjem
+configuration has an activation, it then activates the profiles nested
+in the hjem configuration. Otherwise the units of the hjem module
+`profile-activation` in the files of the hjem configuration activate
+them. `hjem standalone switch --flake` run directly checks for no
+drift.
 `hjem standalone switch --flake .`
 reads `hjemConfigurations."$USER"` from the flake in the current
 directory. So it finds the configuration of the user who runs it, when

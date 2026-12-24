@@ -131,8 +131,8 @@ registered file sees the pinned sources under their input names, and
 no `self`.
 
 The signature is the pattern of `mkLib`, with no `...`. A missing or
-unexpected argument, such as a leftover `inputs`, is an error of Nix
-at the call site, which names `mkLib` and points at the pattern.
+unexpected argument is an error of Nix at the call site, which names
+`mkLib` and points at the pattern.
 
 - `modules` receives the bootstrap lib and returns the class-keyed
   registration, built with the
@@ -803,8 +803,7 @@ Each stage of a library that `mkLib` builds has `withManifests`. It
 rebuilds that stage with the given manifests filled in: the same
 entries and the same `libManifest`, composed as a new fixed point.
 Code in the library that reads `final.caisson-core.pkgsManifest` then
-sees the manifest, and `manifestOf` returns it. Merging the attribute
-onto a built library instead would leave those readers seeing `null`.
+sees the manifest, and `manifestOf` returns it.
 
 The nixpkgs integration uses `withManifests` to build `pkgs.lib`,
 which is the bootstrap lib with `pkgsManifest` filled in. A module
@@ -2302,8 +2301,7 @@ module declares `caisson.<integration>.configurations` and
 
 `configurationsModuleFor` takes a list of integration names and returns
 a single module that declares those options for each of them. The
-`core` module of caisson imports it for the integrations of caisson,
-which costs less to evaluate than a module for each integration.
+`core` module of caisson imports it for the integrations of caisson.
 
 `childrenOf` takes the options and the `config` of an evaluated
 configuration, and returns its child configurations by integration and

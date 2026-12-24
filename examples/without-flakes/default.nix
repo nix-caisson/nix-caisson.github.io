@@ -27,10 +27,6 @@ let
     };
 
     inherit (caisson.lib.caisson.defaultDirs ./.) configs;
-
-    # The package config named `default`, which the NixOS configuration
-    # runs on.
-    pkgSets = lib: { default = lib.caisson.nixpkgs.mkConfiguration { }; };
   };
 in
 # The structural configuration registered under the name of the

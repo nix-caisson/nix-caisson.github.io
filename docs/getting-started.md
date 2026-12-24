@@ -72,8 +72,12 @@ everything else is read from that library.
   the `lib` output of caisson, as `mkLib` is. The functions it gives
   receive the library being built, because the readers are part of
   that library.
-- `pkgSets` declares the package configs. A configuration runs on the
-  package set of the config named `default` unless it selects another.
+- The call declares no package configs, so `mkLib` declares the
+  package config `default`: a package set of the `nixpkgs` source for
+  each of the `systems`, with the package overlays named `default`
+  applied. A configuration runs on the set of `default` unless it
+  selects another. A project declares its package configs with
+  `pkgSets` ([Package sets and projects](guides/package-sets-and-projects.md)).
 
 `lib.caisson.flake-parts.mkTopConfiguration { }` evaluates the
 flake-parts configuration registered under the name of the project

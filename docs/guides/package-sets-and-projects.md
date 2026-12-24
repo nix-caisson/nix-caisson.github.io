@@ -99,6 +99,10 @@ and each configuration selects its modules from the registry.
 
 ## A package config
 
+A `mkLib` call without `pkgSets` that declares `systems` and resolves
+a `nixpkgs` source has the package config `default`, as if it declared
+`pkgSets = lib: { default = lib.caisson.nixpkgs.mkConfiguration { }; };`.
+
 `pkgSets = lib: lib.caisson.nixpkgs.mkConfigurations { };` declares a
 package config for each configuration registered in `configs/nixpkgs`.
 `configs/nixpkgs/default/default.nix` is a module of the options that

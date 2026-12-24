@@ -154,8 +154,8 @@ configuration for `x86_64-linux` that declares a NixOS configuration
 for a Raspberry Pi sets `caisson.forChildren.systems = [ "aarch64-linux" ];`,
 so the configuration of the Raspberry Pi is evaluated for
 `aarch64-linux`. The package config it runs on has to build a package
-set for `aarch64-linux`, so its `caisson.nixpkgs.systems`, which
-defaults to the `systems` on `mkLib`, has to list `aarch64-linux`.
+set for `aarch64-linux`, so its `caisson.nixpkgs.systems` has to list
+`aarch64-linux`. That option defaults to the `systems` on `mkLib`.
 
 ### Which package set a nested configuration uses
 

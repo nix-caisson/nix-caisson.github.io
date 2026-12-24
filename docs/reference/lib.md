@@ -2242,7 +2242,7 @@ the agents and in how it applies the files at an activation:
   `modules/darwin/profile-activation/`,
   `modules/homeManager/profile-activation/`,
   `modules/hjem/profile-activation/`, and `profileOf`,
-  `profileShimsOf`, `profilesActivatedBy`, and `profileChoicesOf` in
+  `profilesActivatedBy`, and `profileClashAssertionOf` in
   `lib-overlays/integrations/default.nix`
 
 An nvf, nixvim, or nemacs configuration is a program a person runs. An nvf
@@ -2276,7 +2276,7 @@ so it can be rolled back with `nix-env --profile <path> --rollback`.
 | a hjem configuration with no NixOS, nix-darwin, or system-manager configuration above it, on macOS | the same | the launchd agent `org.caisson.profiles` in the files of the hjem configuration, when launchd loads it at login and at each `hjem standalone switch` |
 | nothing (a caisson top) | the same | running `activate` by hand |
 
-`<kind>` is `nvf` or `nixvim`. A hjem configuration has no activation
+`<kind>` is `nvf`, `nixvim`, or `nemacs`. A hjem configuration has no activation
 step that a configuration can add to. A NixOS, nix-darwin, or
 system-manager configuration activates the profiles of a hjem
 configuration nested in it. In a NixOS configuration,
@@ -2343,23 +2343,25 @@ is one of these:
   configuration with no NixOS, nix-darwin, or system-manager
   configuration above it.
 
-**Choosing a profile.** With `profileShimsOf`, each class installs a
-program for each program that the Neovims have in `bin`: `nvim`, and
-`vi` and `vim` where they have them. The installed program runs the
-program of the profile that `$CAISSON_NVIM_PROFILE` names, which it
-reads each time it runs. When the variable is unset, it runs the
-program of the default profile of the configuration that installed
-it. A home-manager configuration and a hjem configuration set the
-variable to their profile, with `home.sessionVariables` and
-`environment.sessionVariables`. So the programs that the NixOS
-configuration installs choose the same profile. A shell can `export`
-another value.
+**Programs.** The configuration above adds the `bin` directory of
+each profile it activates to the `PATH` of its shells, by the path of
+the profile. A home-manager configuration adds it with
+`home.sessionPath`, and a hjem configuration with
+`environment.sessionVariables.PATH`. A NixOS, nix-darwin, or
+system-manager configuration lists the profile in
+`environment.profiles`. A switch of the profile changes the programs
+of every shell that starts afterwards.
 
-When the configuration has a single profile for that variable, that
-profile is the default. When more than one profile shares it,
-[`caisson.profiles.selected`](./options.md#caissonprofilesselected)
-names the default. Evaluating the configuration without it then fails
-with a message that lists the profiles.
+**Profiles that share a path.** The path of a profile and the name of
+its unit are made of its kind and the name of the configuration. Two
+configurations of the same kind and name, nested at different places
+under the configuration that activates them, would share that path
+and that unit. The configuration that activates them refuses them
+with an assertion. The message names the path and the place of each
+configuration below the configuration that activates them. A NixOS,
+nix-darwin, or system-manager configuration checks its own profiles
+and the profiles of each hjem configuration it activates, user by
+user.
 
 ### `modules.systemManager."caisson/default"`
 
@@ -2383,7 +2385,7 @@ computer running another Linux distribution.
 | --- | --- |
 | `caisson/home-manager-activation` | writes the system unit `home-manager-<user>` that activates each home-manager configuration nested in the system-manager configuration |
 | `caisson/hjem-activation` | writes the units of hjem that apply each hjem configuration nested in the system-manager configuration, and adds the packages of each user to `users.users.<user>.packages` |
-| `caisson/profile-activation` | activates the profile of each nvf or nixvim configuration nested in the system-manager configuration, and installs the programs that choose among them; see [profiles](#profiles-caissonprofile-activation) |
+| `caisson/profile-activation` | activates the profile of each nvf, nixvim, or nemacs configuration nested in the system-manager configuration, and puts the programs of each on `PATH`; see [profiles](#profiles-caissonprofile-activation) |
 | `caisson/activation-marker` | records what the system-manager configuration applied; see [drift detection](#drift-detection-caissonactivation-marker-moduleshomemanagercaissonactivation-drift) |
 | `caisson.forChildren` | gives each home-manager configuration the home-manager module `caisson/system-manager-parent` and each hjem configuration the hjem module `caisson/system-manager-parent` |
 

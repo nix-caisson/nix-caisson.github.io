@@ -4,7 +4,7 @@ An integration evaluates a kind of configuration. A configuration is
 registered under the name of its integration,
 `configs/<integration>/<name>/`, and declared with
 `lib.caisson.<integration>.mkConfiguration`. The integration finds the
-source of its ecosystem by the key in the table below, as
+sources it evaluates by the keys in the table below, as
 [Ecosystem sources](../concepts/ecosystem-sources.md) describes. The
 column Check names the check that the integration declares for each
 configuration, which `topside checks` lists and `nix flake check`
@@ -22,8 +22,8 @@ builds.
 | `home-manager` | `homeManager` | `home-manager` | `homeConfigurations.<name>`, `"<user>@<nixos>"` inside a NixOS configuration | `activation` |
 | `home-manager-minimal` | `homeManager` | `home-manager` | `homeConfigurations.<name>` | |
 | `hjem` | `hjem` | `hjem` | activated by the configuration it is declared inside | `manifest` |
-| `darwin` | `darwin` | `nix-darwin` | `darwinConfigurations.<name>` | `toplevel` |
-| `system-manager` | `systemManager` | `system-manager` | `systemConfigs.<name>` | `toplevel` |
+| `darwin` | `darwin` | `nix-darwin`, `nixpkgs` | `darwinConfigurations.<name>` | `toplevel` |
+| `system-manager` | `systemManager` | `system-manager`, `nixos` | `systemConfigs.<name>` | `toplevel` |
 | `caisson-colmena` | `caisson-colmena` | `colmena` | `colmenaHive` | |
 | `colmena` | `colmena` | `colmena` | `colmenaHive` | |
 | `caisson-disko` | `caisson-disko` | `disko` | `diskoConfigurations.<name>` | `format` |
@@ -31,7 +31,7 @@ builds.
 | `caisson-facter` | `caisson-facter` | | the manifest | |
 | `facter` | `facter` | | the manifest | |
 | `caisson-microvm` | `caisson-microvm` | `microvm` | the guests of the NixOS configuration that runs them | |
-| `microvm` | `nixos` | `microvm` | the guests of the NixOS configuration that runs them | `runner` |
+| `microvm` | `nixos` | `microvm`, `nixos` | the guests of the NixOS configuration that runs them | `runner` |
 | `caisson-nixops4-composite` | `caisson-nixops4-composite` | `nixops4` | `nixops4` | |
 | `caisson-nixops4-resource` | `caisson-nixops4-resource` | `nixops4` | deployed by its composite | |
 | `nixops4` | `nixops4Component` | `nixops4` | `nixops4` | |

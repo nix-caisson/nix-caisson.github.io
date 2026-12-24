@@ -29,9 +29,13 @@ documents the shape it takes; in practice:
 - `caisson.caisson-microvm` and `caisson.microvm` take the microvm.nix
   flake or source tree under the `microvm` key: a microvm.nix flake or
   source tree holds the guest module at `nixos-modules/microvm` and the
-  host module at `nixos-modules/host`.
-- `caisson.darwin` takes the nix-darwin flake or source tree (it
-  evaluates `eval-config.nix` from it).
+  host module at `nixos-modules/host`. `caisson.microvm` evaluates its
+  guest with `nixos/lib/eval-config.nix` of the source under the `nixos`
+  key, as `caisson.nixos` does.
+- `caisson.darwin` takes the nix-darwin flake or source tree under the
+  `nix-darwin` key (it evaluates `eval-config.nix` from it), and the
+  nixpkgs source tree under the `nixpkgs` key, which it defines as
+  nix-darwin's `nixpkgs.source`.
 - `caisson.home-manager` takes a home-manager source tree.
 - `caisson.hjem` takes the hjem flake or source tree (it evaluates the
   user module `modules/common/user.nix` from it, with hjem's library
@@ -173,8 +177,9 @@ below.
 | `caisson.nixos-minimal` | `nixos` | nixpkgs source tree (the `nixos` class under the minimal evaluator) |
 | `caisson.nixos-test` | `nixos` | nixpkgs source tree (NixOS VM tests, evaluated with `evalTest`) |
 | `caisson.nix-unit` | none | no source: the evaluator is the module system on the composed library |
-| `caisson.darwin` | `nix-darwin` | nix-darwin flake or source tree |
+| `caisson.darwin` | `nix-darwin`, and `nixpkgs` for `nixpkgs.source` | nix-darwin flake or source tree; nixpkgs source tree |
 | `caisson.home-manager` | `home-manager` | home-manager source tree |
+| `caisson.home-manager-minimal` | `home-manager` | home-manager source tree (the `homeManager` class with home-manager's necessary modules alone) |
 | `caisson.hjem` | `hjem` | hjem flake or source tree |
 | `caisson.caisson-colmena` | `colmena` | colmena flake |
 | `caisson.colmena` | `colmena` | colmena flake |
@@ -182,13 +187,14 @@ below.
 | `caisson.caisson-disko` | `disko` | disko flake or source tree |
 | `caisson.disko` | `disko` | disko flake or source tree |
 | `caisson.caisson-microvm` | `microvm` | microvm.nix flake or source tree |
-| `caisson.microvm` | `microvm` | microvm.nix flake or source tree |
+| `caisson.microvm` | `microvm`, and `nixos` for the NixOS module collection of the guest | microvm.nix flake or source tree; nixpkgs source tree |
 | `caisson.terranix` | `terranix` | terranix flake |
 | `caisson.system-manager` | `system-manager`, and `nixos` for its NixOS modules | system-manager flake |
 | `caisson.treefmt` | `treefmt-nix` | treefmt-nix flake or source tree |
 | `caisson.nvf` | `nvf` | nvf flake |
 | `caisson.nixvim` | `nixvim` | nixvim flake |
 | `caisson.nemacs` | none | no source: the core module of nemacs is the module the nemacs flake registers for the class |
+| `caisson.caisson-facter`, `caisson.facter` | none | no source: the evaluator is the module system on the composed library |
 | `caisson.topology` | `nix-topology` | nix-topology flake or source tree |
 | `caisson.kubenix` | `kubenix` | kubenix flake or source tree |
 | `caisson.nixidy` | `nixidy` | nixidy flake |

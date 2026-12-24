@@ -32,9 +32,10 @@ declares alice's home-manager configuration:
 {{#include ../../examples/nested/configs/nixos/laptop/default.nix}}
 ```
 
-Each child gets its name from the attribute it is declared under, and
-the integration finds its file in the registry under that name:
-`configs/home-manager/alice/default.nix` for alice. The directories stay
+alice's home-manager configuration is named `alice` because the laptop
+declares it at `caisson.home-manager.configurations.alice`, and the
+integration finds its file in the registry under that name:
+`configs/home-manager/alice/default.nix`. The directories stay
 flat. The nesting is in the declarations, so
 `configs/home-manager/alice/` sits beside `configs/nixos/laptop/`, not
 under it.

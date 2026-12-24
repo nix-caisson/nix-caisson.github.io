@@ -78,8 +78,12 @@ the NixOS configuration `server-1`:
 name, `server-1`. The NixOS integration then looks for
 `configs/nixos/server-1/default.nix`, the file registered for the
 integration `nixos` under that name, and evaluates it as the module of
-the configuration. The laptop is found the same way, declared under the
-name `laptop`.
+the configuration. The laptop's NixOS configuration is named `laptop`
+because `workstations`, a configuration the caisson top above declares,
+declares it at `caisson.nixos.configurations.laptop`
+([What one evaluation holds](#what-one-evaluation-holds) shows that
+file). The NixOS integration finds
+its file, `configs/nixos/laptop/default.nix`, under that name.
 
 A file in `configs/` that no module declares a configuration for is
 evaluated by nothing. A configuration that takes another file passes it

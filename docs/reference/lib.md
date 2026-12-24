@@ -1944,8 +1944,9 @@ configuration above it can import it.
   `default` modules of `nixos`, `darwin`, and `systemManager`),
   `modules/homeManager/activation-marker/`,
   `modules/hjem/activation-marker/`,
-  `modules/homeManager/activation-drift/`, and `activatingAncestorOf`,
-  `markerOf`, `checksMarkerOf`, and `driftCheckOf` in
+  `modules/homeManager/activation-drift/`, and `markerOf`,
+  `checkedAncestorsOf`, `activatedApartOf`, `checksMarkerOf`,
+  `driftCheckOf`, and `standaloneActivationOf` in
   `lib-overlays/integrations/default.nix`
 
 A home-manager configuration nested in a NixOS configuration warns
@@ -1966,17 +1967,85 @@ settings of its NixOS configuration, so it was then built for a
 version of the NixOS configuration other than the version that is
 applied.
 
-**Which configurations.** An integration whose configurations are
-activated passes `activation` to `mkModuleConfiguration`, and the
-manifest records it. It names the identity of a configuration and the
-path of its marker, each computed from a manifest.
+**Two activations.** A drift check belongs to an activation, not to a
+configuration. When the NixOS configuration activates its home-manager
+configuration, the two are of the same version, and there is nothing
+to check. So a nested configuration with an activation has two:
+
+- `activationPackage` is the activation that the configuration above
+  runs as part of its own activation. It holds no check.
+- `standaloneActivationPackage` runs the drift check and then
+  `activate` of `activationPackage`. This is what a caisson top
+  publishes, and what `home-manager switch` runs.
+
+A configuration with nothing above it to check has one activation, and
+`standaloneActivationPackage` is `activationPackage`.
+
+| Integration | Published standalone activation |
+| --- | --- |
+| `home-manager` | `homeConfigurations.<name>.activationPackage`, which `home-manager switch` builds and runs |
+| `hjem` | `hjemConfigurations.<name>.caisson.activationPackage`, whose `activate` checks and then runs `hjem standalone switch` |
+| `nvf`, `nixvim`, `nemacs` | `<kind>Configurations.<system>.<name>.activationPackage`, beside `profile` |
+
+`hjem standalone switch --flake` reads `manifest` and `packages` and
+runs no step a configuration can add, so running it directly checks
+for no drift. Run the published `activate` instead.
+
+The two activations of a home-manager configuration record the same
+generation. The standalone activation leaves out `gen-version`, so
+`home-manager switch` does not set the profile itself, and it runs
+`activate` of the activation package without `--driver-version`. That
+`activate` sets the profile to the activation package, as it does when
+a NixOS configuration runs it.
+
+**Which configurations are checked.** An integration whose
+configurations are activated passes `activation` to
+`mkModuleConfiguration`, and the manifest records it. It names the
+identity of a configuration and the path of its marker, each computed
+from a manifest.
 
 | Integration | Identity | Marker |
 | --- | --- | --- |
 | `nixos`, `nix-darwin`, `system-manager` | the system, `toplevel` | `/etc/caisson/marker.json` |
 | `home-manager` | the activation package | `$HOME/.local/state/caisson/markers/home-manager-<name>.json` |
 | `hjem` | the manifest file | `.local/state/caisson/markers/hjem-<name>.json` in the directory of the user |
-| `nvf`, `nixvim` | the Neovim | beside its profile; no configuration is nested in an nvf or nixvim configuration to read it |
+| `nvf`, `nixvim`, `nemacs` | the program | beside its profile; no configuration is nested in such a configuration to read it |
+
+Only the configuration where an activation starts checks for drift.
+The configurations nested in it are part of the same activation and
+check nothing. The standalone activation checks every configuration
+with an activation above it, up to and including the first NixOS,
+nix-darwin, or system-manager configuration (`checkedAncestorsOf`).
+Such a configuration is applied on the computer it describes, so a
+configuration above it, such as the NixOS configuration that builds an
+image, is applied on another computer.
+
+The check covers more than the parent, because a configuration reads
+more than its parent. `caisson.forChildren` of any configuration above
+adds to the configurations nested at every depth, so a NixOS
+configuration can change an nvf configuration nested in a home-manager
+configuration without changing the home-manager configuration.
+
+For a NixOS configuration with a home-manager configuration, which has
+an nvf configuration:
+
+| Activation | Checks |
+| --- | --- |
+| a switch of the NixOS configuration | nothing |
+| `home-manager switch` | the NixOS configuration |
+| the standalone activation of the nvf configuration | the home-manager configuration and the NixOS configuration |
+
+A configuration is only activated apart from the configurations above
+it through what a caisson top publishes (`activatedApartOf`). A
+structural or flake-parts caisson top publishes the configurations
+exported to it, with their standalone activations. A caisson top that
+is published under a name itself, such as a NixOS or a hjem
+configuration, publishes none of the configurations nested in it.
+Those are activated only by an activation that starts above them, so
+they check nothing, and the configurations above them write no marker
+for them. The `exported` selectors of the configurations in between
+are not read, so a configuration that a selector leaves out counts as
+published.
 
 A marker of a user is named by `$HOME` and not by `$XDG_STATE_HOME`,
 because a system unit and a shell of the user may see
@@ -1988,16 +2057,10 @@ home-manager configuration leaves the identity of its NixOS
 configuration the same, and a change to anything else about the NixOS
 configuration changes it.
 
-Every configuration with an activation checks the nearest
-configuration above it that has one. A NixOS, nix-darwin, or
-system-manager configuration is the exception. Its system is applied
-on the computer that runs it. So such a configuration nested in another
-configuration, such as an image in a NixOS configuration, checks
-nothing above it.
-
 **The marker.** The `default` module of each of these classes imports
-its `caisson/activation-marker`. When a nested configuration checks
-the configuration, the activation writes the SHA-256 digest of the
+its `caisson/activation-marker`. When the standalone activation of a
+nested configuration checks the configuration (`checksMarkerOf`), the
+activation of the configuration writes the SHA-256 digest of the
 store path of the identity into the marker, as
 `{ "identity": "<digest>" }`. Computing the store path forces the
 result of the childless evaluation and builds nothing. The digest
@@ -2014,18 +2077,16 @@ The marker is not written in the childless evaluation. It is not
 written in a NixOS evaluation result without `environment.etc`, which
 the nixos-minimal integration can produce.
 
-**The check.** `driftCheckOf` is the shell text of the check. It
-compares the marker of the configuration above with the digest of the
-identity of that configuration, as this configuration was built for
+**The check.** `driftCheckOf` is the shell text of the check. For each
+configuration it checks, it compares the marker of that configuration
+with the digest of its identity, as this configuration was built for
 it. The digest is computed from the same result of the childless
 evaluation, through the manifest. The check prints a warning to
 standard error when they differ, or when the marker does not exist. It
-does not stop the activation. A home-manager
-configuration runs it from the home-manager module
-`caisson/activation-drift`, which the home-manager `default` module
-imports, as an activation step before `writeBoundary`. The option
-[`caisson.drift.warn`](./options.md#caissondriftwarn) of the
-home-manager configuration removes the step.
+does not stop the activation. `standaloneActivationOf` builds the
+standalone activation from the check and `activationPackage`. The
+option [`caisson.drift.warn`](./options.md#caissondriftwarn) of the
+nested configuration leaves the check out.
 
 **Profiles a switch sets.** The identity of a NixOS configuration
 leaves out its nested home-manager configurations. A NixOS
@@ -2046,15 +2107,14 @@ packages are those the NixOS configuration installed. A NixOS
 configuration without such a home-manager configuration writes the
 marker with `identity` alone.
 
-**When the configuration above activates it.** The marker then already
-belongs to the generation being activated, so the marker and the digest are equal, and
-the check prints nothing.
-
 **Cost.** Computing the identity forces the childless evaluation of
 the configuration above: a second evaluation, without its child
-configurations. A configuration with no nested configuration that
-checks it writes no marker, and does not pay for the second
-evaluation.
+configurations. A configuration whose marker no standalone activation
+checks writes no marker, and does not pay for the second evaluation.
+The activation that a configuration runs for its nested configurations
+holds no digest, so evaluating the system of a NixOS configuration
+forces the childless evaluation only when the NixOS configuration
+writes its marker.
 
 ### `modules.darwin."caisson/default"`
 
@@ -2184,11 +2244,14 @@ activation, as a home-manager configuration nested in a NixOS
 configuration does. The configuration it is nested in runs that
 activation each time that configuration is activated.
 
-**The profile.** The configuration has the outputs `activationPackage`
-and `profile`. `activate` checks for
+**The profile.** The configuration has the outputs `activationPackage`,
+`standaloneActivationPackage`, and `profile`. `activate` of
+`activationPackage` points a Nix profile at the Neovim with
+`nix-env --profile`. `activate` of `standaloneActivationPackage` first
+checks for
 [drift](#drift-detection-caissonactivation-marker-moduleshomemanagercaissonactivation-drift)
-against the nearest configuration above with an activation, and points
-a Nix profile at the Neovim with `nix-env --profile`. That also makes
+against the configurations above, and a caisson top publishes it as
+`activationPackage`. That also makes
 the profile a garbage-collector root. When the profile already points
 at the Neovim, `activate` changes nothing, so activating the same
 generation again adds no generation. The profile keeps its generations,
@@ -3705,8 +3768,9 @@ runner. Activation on a running machine is not tested.
   and which sets the options of the home-manager configuration that
   come from the NixOS configuration. The home-manager `default` module
   gives every home-manager configuration `activation-drift`, which
-  makes a home-manager configuration print a warning when it is
-  activated on a system other than the system it was built for. The
+  declares `caisson.drift.warn`. The standalone activation of the
+  home-manager configuration prints a warning when it is activated on
+  a system other than the system it was built for. The
   NixOS configuration activates the home-manager configuration with the
   NixOS module `home-manager-activation`. See
   [`modules.nixos."caisson/default"`](#modulesnixoscaissondefault-moduleshomemanagercaissonnixos-parent).
@@ -3780,7 +3844,14 @@ A failed assertion of the user fails `manifest`, `manifestFile`, and
 `packages` with its message.
 
 A caisson top publishes the configuration as `hjemConfigurations.alice`,
-with `manifest` and `packages`. `hjem standalone switch --flake .`
+with `manifest`, `packages`, and `caisson.activationPackage`.
+`activate` of `caisson.activationPackage` checks for
+[drift](#drift-detection-caissonactivation-marker-moduleshomemanagercaissonactivation-drift)
+against the configurations above, runs
+`hjem standalone switch --config` with `manifest` and `packages`, and
+activates the profiles nested in the hjem configuration.
+`hjem standalone switch --flake` run directly checks for no drift.
+`hjem standalone switch --flake .`
 reads `hjemConfigurations."$USER"` from the flake in the current
 directory. So it finds the configuration of the user who runs it, when
 the names are the same. `--flake-attr` names another attribute. A
@@ -5183,7 +5254,9 @@ the name `nvf`.
 The output is `neovim`, the wrapped Neovim that `neovimConfiguration`
 returns. A caisson top publishes the configuration as
 `nvfConfigurations.<system>.<name>`, in the shape that
-`neovimConfiguration` returns: `neovim`, `config`, and `options`. The
+`neovimConfiguration` returns, `neovim`, `config`, and `options`, with
+`activationPackage` and `profile` of the
+[profile](#profiles-caissonprofile-activation) added. The
 tests of caisson check that the Neovim is the derivation that
 `neovimConfiguration` builds from the same module on the same package
 set.
@@ -5232,7 +5305,8 @@ none.
 The output is `package`, the Neovim (`config.build.package`). A
 caisson top publishes the evaluated configuration as
 `nixvimConfigurations.<system>.<name>`, the name that the nixvim flake
-publishes configurations under. The tests of caisson check that the
+publishes configurations under, with `activationPackage` and `profile`
+of the [profile](#profiles-caissonprofile-activation) added. The tests of caisson check that the
 package is the derivation that `evalNixvim` builds outside a flake
 from the same module on the same package set.
 
@@ -5272,7 +5346,7 @@ The output is `package`, the editor, which is the
 configuration as `nemacsConfigurations.<system>.<name>`, with
 `package`, `activationPackage`, `profile`, `config`, and `options`.
 `activationPackage` holds the `activate` of the profile described
-next, and `profile` says where that profile is.
+next, after the drift check, and `profile` says where that profile is.
 
 A nemacs configuration is kept in a separate Nix profile, as a
 home-manager configuration keeps its generations

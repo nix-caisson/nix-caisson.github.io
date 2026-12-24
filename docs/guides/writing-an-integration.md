@@ -18,12 +18,7 @@ them into its `.git/hooks`.
 The project is
 [`examples/git-hooks`](https://github.com/nix-caisson/nix-caisson.github.io/tree/main/examples/git-hooks)
 in this site's repository, and CI evaluates it against caisson's main
-branch. Its caisson top declares a configuration of the
-new integration, which needs
-[caisson #206](https://github.com/nix-caisson/caisson/pull/206).
-Until that pull request merges, caisson declares
-`caisson.<integration>.configurations` only for the integrations of
-caisson.
+branch.
 [Configurations and modules](../concepts/configurations-and-modules.md)
 and [Nested configurations](../concepts/nested-configurations.md)
 explain the terms this guide uses.

@@ -23,7 +23,6 @@
         };
 
         inherit (caisson.lib.caisson.defaultDirs ./.) modules configs;
-        pkgSets = lib: { default = lib.caisson.nixpkgs.mkConfiguration { }; };
       };
     in
     lib.caisson.flake-parts.mkTopConfiguration { };

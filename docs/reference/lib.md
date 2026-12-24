@@ -153,7 +153,11 @@ naming `mkLib` and pointing at the pattern.
   (see `caisson.nixpkgs` below). `mkLib` finalizes each with the name
   it is declared under and the registered manifest as its parent, and
   records them in the manifest's `pkgSets`; the flake reads its
-  package sets from there.
+  package sets from there. Where `pkgSets` is left out or returns an
+  empty attribute set, `lib.caisson.mkLib` declares
+  `default = lib.caisson.nixpkgs.mkConfiguration { };`, provided the
+  library composes the nixpkgs integration, a source resolves under
+  the `nixpkgs` key and the call declares `systems`.
 - `libOverlayImports` selects which registered overlays apply to the
   `lib` of this flake. It receives the core lib and names entries from
   the `libOverlays` registry described below.
@@ -2004,9 +2008,10 @@ package sets of the package configs declared in `mkLib`'s `pkgSets`
 (see `caisson.nixpkgs` below), and exports from them:
 
 - The `perSystem` `pkgSets` argument is every package config's set for
-  that system, keyed by config name, and `pkgs` is the `default`
-  config's set. A flake that declares no `default` config keeps the
-  `pkgs` flake-parts provides.
+  that system, keyed by config name, and `pkgs` is the set that the
+  package set selection of the flake picks, the set of the config
+  named `default` where nothing selects. A flake with no package set
+  for a system keeps the `pkgs` flake-parts provides for that system.
 - The flake's `overlays` output carries the entries of
   `caisson.pkgOverlays.exported` as plain overlays, each with the
   entries it imports composed in, so a consumer that is not caisson

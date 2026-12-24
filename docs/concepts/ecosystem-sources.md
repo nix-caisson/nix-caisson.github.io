@@ -1,22 +1,23 @@
 # Ecosystem sources
 
-Each integration takes its ecosystem as an argument, the ecosystem
-source, and calls the evaluator inside that source; it pins nothing
-itself. A
+caisson pins no nixpkgs, home-manager, colmena, or other project that
+it integrates. Your project pins them, and you tell caisson which pin
+each integration uses. The NixOS integration, for example, evaluates
+`nixos/lib/eval-config.nix` from the nixpkgs that your flake pins. A
 caisson revision therefore works with any nixpkgs, home-manager, or
-colmena revision with a compatible evaluation contract, and two
-consumers of that same caisson revision can pin different revisions
-of each ecosystem.
+colmena revision with a compatible evaluation contract, and
+projects that use the same caisson revision can pin different
+revisions of nixpkgs.
 
 ## What a source is
 
-An ecosystem is a community library outside of caisson at the center
-of an extensible Nix abstraction framework. Most ecosystems are built
-on NixOS modules, but some use other abstractions
-(a package set, a `lib` ecosystem). The ecosystem source is that
-project's source tree or
-flake, in whatever shape its evaluator expects. Each integration
-documents the shape it takes; in practice:
+An ecosystem is a project outside caisson whose modules or functions
+a caisson integration evaluates, such as NixOS, home-manager, or
+colmena. Most ecosystems are built on the NixOS module system. Some
+use other abstractions, such as a package set or a `lib`. The
+ecosystem source is the source tree or flake of that project, in the
+shape that its evaluator expects. Each integration documents the shape
+it takes:
 
 - `caisson.nixos` takes the NixOS module collection under the `nixos`
   key (it evaluates `nixos/lib/eval-config.nix` from it);
@@ -44,7 +45,7 @@ documents the shape it takes; in practice:
   flake: they read the hive schema from its `lib.makeHive` and the
   deployment options from its `nixosModules`.
 - `caisson.caisson-nixops4-composite`,
-  `caisson.caisson-nixops4-resource` and `caisson.nixops4` take the
+  `caisson.caisson-nixops4-resource`, and `caisson.nixops4` take the
   NixOps4 flake: they evaluate
   components with NixOps4's component modules under `nix/component`,
   and the NixOS adapter reads the `local` provider from its `modules`.
@@ -66,14 +67,14 @@ documents the shape it takes; in practice:
   module collection it mixes into the evaluation.
 - `caisson.flake-parts` takes a flake-parts source tree and calls its
   `flake.nix` with the composed library as `nixpkgs-lib`.
-- `caisson.nemacs`, `caisson.nix-unit`, `caisson.caisson-facter` and
-  `caisson.structural` resolve no ecosystem
-  source: each evaluates on the composed library alone.
+- `caisson.nemacs`, `caisson.nix-unit`, `caisson.caisson-facter`, and
+  `caisson.structural` resolve no ecosystem source. They evaluate on
+  the composed library alone.
 
-## The three parts of a nixpkgs checkout
+## The library, the package set, and NixOS from a nixpkgs checkout
 
-A nixpkgs checkout holds three separate parts, and each is resolved
-from a separate key, with no fallback between keys:
+caisson reads the library, the package set, and the NixOS modules of
+nixpkgs from separate keys. A key does not fall back to another key:
 
 - `nixpkgs-lib`: the library (`lib/`: the module system
   `lib.evalModules`, `lib.types`, `lib.mkOption`, and the rest), which
@@ -81,22 +82,23 @@ from a separate key, with no fallback between keys:
 - `nixpkgs`: the package set and its configuration
   (`pkgs/top-level`).
 - `nixos`: the NixOS module collection (`nixos/modules`,
-  `nixos/lib/eval-config.nix`), read by NixOS configurations and by
-  system-manager for its NixOS modules. It is the module collection,
-  not the Linux distribution; the distribution is one use of the
+  `nixos/lib/eval-config.nix`). NixOS configurations read it, and
+  system-manager reads its NixOS modules from it. The key names the
+  module collection. The Linux distribution is a use of that
   collection.
 
-A key a flake does not declare resolves to the source pinned under
-exactly that name in `dependencies`. A flake that takes several parts from
-one checkout names that checkout under each key. Every flake that uses
-caisson uses `nixpkgs-lib`; a flake with package sets uses `nixpkgs`; a flake with
-NixOS or system-manager configurations uses `nixos`. The parts may
-come from different sources on purpose: the nixpkgs.lib mirror
-supplies the library, and one revision of the module collection runs
-on the library of another revision.
+A key that a flake does not declare resolves to the source pinned
+under exactly that name in `dependencies`. A flake that takes the
+library and NixOS from the same checkout names that checkout under
+the `nixpkgs-lib` and `nixos` keys. A flake that uses caisson uses `nixpkgs-lib`. A flake with
+package sets also uses `nixpkgs`. A flake with NixOS or system-manager
+configurations also uses `nixos`. The keys may name different sources
+on purpose: the nixpkgs.lib mirror can supply the library, and a
+revision of the NixOS modules can run on the library of another
+revision.
 
-A flake with a single nixpkgs checkout, pinned under the input name
-`nixpkgs`, names that checkout under the other two keys with
+A flake that pins nixpkgs under the input name `nixpkgs` names that
+checkout under the keys `nixpkgs-lib` and `nixos` with
 `defaultEcosystemSrc`:
 
 ```nix
@@ -127,39 +129,39 @@ A flake that lists a project reads the outputs of that project, and
 reading them builds the lib of the project. Building that lib fetches
 the library source the project pins. The nixpkgs.lib mirror is about 1.4 MB in the
 store, and a nixpkgs checkout is about 210 MB. A flake that lists
-several projects fetches the library source of each of them, once per
-distinct revision.
+projects fetches the library source of each project, once for
+each distinct revision.
 
 The nixpkgs.lib mirror follows the `master` branch of nixpkgs and is updated about
 once a week. Its revision is therefore rarely the revision of the
 nixpkgs a package set comes from. A project that only publishes
-modules and overlays runs only its registrations and its top
-configuration on its library. The flakes that list it evaluate its
-modules and overlays on their own lib, so the difference does not
-affect them. A project that also builds packages or configurations runs
+modules and overlays runs its registrations and its caisson top on
+that library, and nothing else. The flakes that list the project
+evaluate its modules and overlays on the lib of the listing flake, so
+the difference does not affect them. A project that also builds packages or configurations runs
 them on general utilities and a module system of the revision of the
 nixpkgs.lib mirror.
 
-nixpkgs' library holds two kinds of library. The general utilities
-(`strings`, `lists`, `attrsets` and the rest) and the module system
-(`modules`, `options`, `types`) are used by every evaluation, and a flake
+In the library of nixpkgs, the general utilities
+(`strings`, `lists`, `attrsets`, and the rest) and the module system
+(`modules`, `options`, `types`) are used by each evaluation, and a flake
 supplies them from its `nixpkgs-lib` key. The package-set libraries
 describe and build packages:
 
 - `systems` and `platforms`, the platform model;
-- `meta`, `licenses`, `sourceTypes`, `maintainers` and `teams`, the
+- `meta`, `licenses`, `sourceTypes`, `maintainers`, and `teams`, the
   package metadata;
 - `customisation`, which holds `callPackageWith` and `makeOverridable`;
-- `derivations`, `fetchers` and `versions`.
+- `derivations`, `fetchers`, and `versions`.
 
 Inside a package set, the nixpkgs integration takes the package-set
 libraries from the source of that package set, together with the
 names nixpkgs publishes from them at the top level of its library,
 such as `lib.getExe` and `lib.callPackageWith`. The packages of a set
-are written against those libraries at the revision of the set. The
+are written against the package-set libraries of the same revision. The
 general utilities still come from the nixpkgs.lib mirror, which follows the
-unstable branch, so a package set of a stable release meets the
-general utilities of a later revision wherever its packages call them. nixpkgs reads `maintainers` and `teams`
+unstable branch. So the packages of a package set from a stable release
+call the general utilities of a later revision. nixpkgs reads `maintainers` and `teams`
 from its `maintainers` directory beside `lib/`, so a package set
 needs them from the source of the package set in any case.
 
@@ -169,10 +171,10 @@ module collection on the module system of the nixpkgs.lib mirror.
 
 ## Which integration uses which ecosystem
 
-One ecosystem may be wrapped by several integrations, each with a
-different evaluator over the same source. The name in the second column is
-what the integration resolves its source by, in the places listed
-below.
+Integrations can share an ecosystem, each with a different evaluator
+over the same source. The ecosystem name is the
+key that the integration resolves its source by, in the places listed
+in the next section.
 
 | Integration | Ecosystem name | Source shape |
 | --- | --- | --- |
@@ -209,18 +211,19 @@ The nixpkgs library that the integrations call is loaded by the
 `nixpkgs-lib` integration of caisson, from the source resolved under
 the `nixpkgs-lib` key.
 
-## How does caisson get access to ecosystem sources?
+## Where caisson finds an ecosystem source
 
-A source comes from one of these places, in priority order:
+caisson looks for a source in these places, in priority order:
 
-1. **Explicit argument.** `ecosystemSrc` at the call site always
-   wins. It is a function of the `dependencies` of the flake, returning the
-   source for that call; a value given in place of the function is
-   refused. `ecosystemSrc = dependencies: dependencies.nixpkgs;` names an input
-   called `nixpkgs` explicitly. It replaces the source for that
-   evaluation and nothing else: a configuration cannot set sources for
-   the configurations declared inside it. A package config on a different nixpkgs
-   revision writes
+1. **Explicit argument.** The `ecosystemSrc` argument of a
+   `mkConfiguration` call wins over the other places. It is a function
+   that takes the `dependencies` of the flake and returns the source for
+   that call. A value given in place of the function is refused.
+   `ecosystemSrc = dependencies: dependencies.nixpkgs;` names the input
+   `nixpkgs` explicitly. It replaces the source for that evaluation and
+   nothing else. A NixOS configuration that sets `ecosystemSrc` does not
+   change the source of the home-manager configurations nested in it. A
+   package config on a different nixpkgs revision writes
    `ecosystemSrc = dependencies: dependencies.nixpkgs-stable;`.
 2. **Composition default.** `defaultEcosystemSrc` on `mkLib` is a
    function of `dependencies`, returning the source of each ecosystem by
@@ -232,8 +235,8 @@ A source comes from one of these places, in priority order:
    the `dependencies` passed to `mkLib` is used. For a flake that declares
    that input anyway, this is the common case.
 
-If none of these places can provide a needed ecosystem source,
-it triggers an evaluation error.
+When none of these places provides a needed ecosystem source, the
+evaluation fails with an error.
 
 A NixOS configuration that selects another module collection with
 `ecosystemSrc` is still evaluated on the library of the flake;
@@ -241,9 +244,9 @@ only the source under the `nixos` key changes.
 
 ### Where each source came from
 
-The manifest of every configuration records `ecosystems`: for each
-part of the stack the configuration used, which of the three places
-supplied the source and which pinned source it is.
+The manifest of each configuration has an attribute `ecosystems`. For
+each ecosystem that the configuration used, it records which of the
+places above supplied the source, and which pinned source it is.
 
 ```nix
 {
@@ -252,7 +255,7 @@ supplied the source and which pinned source it is.
 }
 ```
 
-`from` is `ecosystemSrc`, `defaultEcosystemSrc` or `dependencies`, in the
+`from` is `ecosystemSrc`, `defaultEcosystemSrc`, or `dependencies`, in the
 order above. `source` is the name of the source among the pinned
 dependencies, where the manifest records its revision under
 `dependencies.<name>.pin`. It is null when a selection builds the value in

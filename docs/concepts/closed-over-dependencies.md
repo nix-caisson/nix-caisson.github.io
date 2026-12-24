@@ -2,13 +2,24 @@
 
 ## Overview
 
-Nix flake modules often need access to the defining flake's pinned trees, but `flake-parts` does not provide a built-in mechanism for closing over them. This means every module and library overlay would need those trees threaded explicitly through its call site, a tedious and error-prone pattern.
+A module that a flake publishes often needs the inputs of that flake, such as a package from another flake that the module enables. In flake-parts, a module reads the `inputs` of the flake that evaluates it, and for a published module that is the consuming flake. Without help, the inputs of the publishing flake have to be passed to each module and library overlay by hand, through each place that calls it.
 
-caisson solves this with an **explicit closure convention**: everything registered through `mkModule` or `mkLibOverlay` takes a closure attrset as its first arg list. The flake's pinned trees are its **dependencies**, the `dependencies` it passed to `mkLib`, and a registered file reads them through the closure's `closure-lib`. Plain modules and already-built overlays are registered directly instead.
+caisson passes them in an argument set called the **closure**. A file registered with `mkModule` or `mkLibOverlay` is a function that takes the closure and returns the module or the overlay:
+
+```nix
+{ closure-lib, mkModule, ... }:   # the closure
+{ config, lib, pkgs, ... }:       # the usual module arguments
+{
+  # an ordinary module
+}
+```
+
+The pinned sources of a project are its **dependencies**: the `dependencies` argument that the project passes to `mkLib`. A registered file reads a dependency as `closure-lib.caisson.dependencies.<name>`. A plain module, or an overlay that is already a `final: prev:` function, is registered without `mkModule` or `mkLibOverlay`.
 
 ## The Problem
 
-In a standard flake-parts setup, accessing inputs from a module requires either:
+In a standard flake-parts setup, a module that needs inputs gets them in one of these ways:
+
 - Passing them via `specialArgs` (fragile, global)
 - Using `config._module.args` (implicit, hard to trace)
 - Threading them manually through every import
@@ -20,17 +31,17 @@ None of these compose well when modules are re-exported for downstream consumpti
 ### mkModule
 
 A flake registers a module with the `mkModule` of the integration that
-evaluates its class (`lib.caisson.nixos.mkModule`,
-`lib.caisson.flake-parts.mkModule`, and so on). Each is
-`lib.caisson.mkModule`, a function of the class, applied to that
-integration's class:
+evaluates its class, such as `lib.caisson.nixos.mkModule` or
+`lib.caisson.flake-parts.mkModule`. The `mkModule` of each integration
+is `lib.caisson.mkModule`, a function of the class, applied to the
+class of that integration:
 
 ```nix
 mkModule = class: freeformModule: ...
 lib.caisson.flake-parts.mkModule = mkModule "flake"
 ```
 
-Everything passed to the class-specific normalizer takes the closure attrset as its first arg list, followed by an ordinary module:
+A file passed to the `mkModule` of a class is a function that takes the closure and returns an ordinary module:
 
 ```nix
 # Uses closure values
@@ -38,20 +49,20 @@ Everything passed to the class-specific normalizer takes the closure attrset as 
 { config, lib, ... }:
 { ... }
 
-# Ignores the closure but still takes the arg list
+# Ignores the closure but still takes the argument set
 { ... }:
 { config, lib, ... }:
 { ... }
 ```
 
-The closure attrset contains:
+The closure contains these attributes:
 
 | Key | Value |
 |---|---|
-| `closure-lib` | The defining flake's composed `lib` (distinct from the `lib` module arg); its registry, `closure-lib.caisson.modules.<class>`, is how a module imports a sibling by name, and `closure-lib.caisson.dependencies.<name>` is how a module reads one of the defining flake's dependencies |
-| `mkModule` | A normalizer bound to the same class, for nested composition |
+| `closure-lib` | The composed `lib` of the project that registered the file. It is a different value from the `lib` module argument. A module imports another module of the same project by name from `closure-lib.caisson.modules.<class>`. A module reads a dependency of that project from `closure-lib.caisson.dependencies.<name>`. |
+| `mkModule` | The `mkModule` of the same class, for a module that registers further modules |
 
-`closure-lib.caisson.dependencies` is read from `closure-lib.caisson-core.libManifest.dependencies`. It holds the defining flake's pinned trees under their names, with no `self`. It is distinct from the flake-parts `inputs` module arg, which belongs to the consuming flake. A module reads a dependency inside its body:
+`closure-lib.caisson.dependencies` is read from `closure-lib.caisson-core.libManifest.dependencies`. It holds the pinned sources of the registering project under their names, without `self`. The flake-parts `inputs` module argument is a different value: it holds the inputs of the consuming flake. A module reads a dependency in its body:
 
 ```nix
 { closure-lib, ... }:
@@ -61,13 +72,18 @@ The closure attrset contains:
 }
 ```
 
-Path modules are wrapped with `_file` for error locations and `key = toString path`, so a file passed through `mkModule` at two sites deduplicates exactly like importing the same path twice.
+`mkModule` wraps a path module with `_file`, for error locations, and with `key = toString path`. Because of the key, a file passed through `mkModule` in two places is imported once, as when the same path is imported twice.
 
-Passing a non-function (attrset, path to a plain module, `null`) is an error: plain modules are imported or registered directly rather than wrapped in `mkModule`.
+Passing a value that is not a function, such as an attribute set, the path of a plain module, or `null`, is an error. A plain module is imported or registered directly, without `mkModule`.
 
 ### mkLibOverlay
 
-`mkLibOverlay` follows the same convention. A registered overlay takes `{ closure-lib, mkLibOverlay, mkModule, ... }` as its first arg list and returns an `{ imports ? [ ], overlay }` attrset: the `final: prev:` function under `overlay`, and the overlays it depends on under `imports`. `closure-lib` is the composed library of the composition that registered the overlay, bound lazily. Read it inside the `overlay` function: it is not yet available while the overlay is being registered, so `imports` cannot read it. An integration reaches the registry of the composition that registered it through it:
+`mkLibOverlay` follows the same convention. A registered overlay is a function that takes `{ closure-lib, mkLibOverlay, mkModule, ... }` and returns an attribute set `{ imports ? [ ], overlay }`:
+
+- `overlay` is the `final: prev:` function.
+- `imports` lists the overlays that this overlay depends on.
+
+`closure-lib` is the composed library of the project that registered the overlay, and it is bound lazily. Read `closure-lib` in the body of the `overlay` function. While the overlay is being registered, `closure-lib` does not exist yet, so `imports` cannot read it. An integration reads the registry of the project that registered it through `closure-lib`:
 
 ```nix
 { closure-lib, ... }:
@@ -79,19 +95,19 @@ Passing a non-function (attrset, path to a plain module, `null`) is an error: pl
 }
 ```
 
-The string names an entry of the registry. `some-flake/default` is the lib overlay `default` that the project `some-flake` exports, which is in the registry when `projects` lists `some-flake`.
+The string in `imports` names an entry of the registry. `some-flake/default` is the lib overlay `default` that the project `some-flake` exports. The entry is in the registry when `projects` lists `some-flake`.
 
 ## Key Functions
 
 | Function | Purpose |
 |---|---|
-| `mkModule` | Creates class-specific module normalizers that close over the defining flake's dependencies |
+| `mkModule` | Creates the `mkModule` of a class, which applies the closure of the registering project to a module file |
 | `mkLibOverlay` | Applies the closure to registered library overlays |
 | `mkModules`, `mkLibOverlays` | Derive the registrations from `modules/<class>/<name>` (also `configs/`) and `lib-overlays/<name>`, applying `mkModule` and `mkLibOverlay` |
 | `conventions` | Gives those registrations for the conventional directories under a root, and a package config for each configuration in `configs/nixpkgs` |
 | `importApply` | Applies static arguments to a module through the import chain |
-| `mkLib` | Bootstraps a composed library with closed overlays |
-| `lib.caisson.flake-parts.mkTopConfiguration` | Creates flake outputs with closed modules |
+| `mkLib` | Composes the library of a project from its registered overlays |
+| `lib.caisson.flake-parts.mkTopConfiguration` | Evaluates the caisson top of a flake into the flake outputs |
 
 ## Further Reading
 

@@ -187,8 +187,9 @@ describes each verb.
 
 The overlay adds `greeting` under `lib.my-project`. It keeps what
 earlier overlays put under `lib.my-project` by reading `prev`. The
-library of the project applies the library overlays named `default`
-unless `libOverlayImports` on `mkLib` selects others.
+library of the project applies the library overlays named `core`. It
+also applies those named `default` unless `libOverlayImports` on
+`mkLib` selects others.
 [Library overlays](concepts/library-overlays.md) explains how overlays
 combine.
 

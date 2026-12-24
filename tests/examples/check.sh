@@ -112,6 +112,14 @@ attrs[modules]="
   homeConfigurations.alice@laptop.activationPackage.drvPath
 "
 verbs[modules]="tree|selections nixosConfigurations.laptop|selections nixosConfigurations.laptop.laptop-installer|selections nixosConfigurations.server-1"
+attrs[aspects]="
+  nixosConfigurations.laptop.config.programs.gamemode.enable==true
+  homeConfigurations.alice@laptop.config.programs.mangohud.enable==true
+  homeConfigurations.bob@laptop.config.programs.mangohud.enable==false
+  nixosConfigurations.laptop.config.system.build.toplevel.drvPath
+  homeConfigurations.alice@laptop.activationPackage.drvPath
+"
+verbs[aspects]="tree|selections nixosConfigurations.laptop.alice|selections nixosConfigurations.laptop.bob"
 attrs[projects/provider]="
   checks.x86_64-linux.registries.drvPath
 "

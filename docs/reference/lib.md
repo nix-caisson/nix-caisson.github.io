@@ -77,7 +77,7 @@ mkLib :
   , libOverlays       ? (lib: { })
                       : lib -> attrsOf libOverlay
     # given the core lib
-  , libOverlayImports ? (lib: <every project and local registration>)
+  , libOverlayImports ? (lib: <the entries named default>)
                       : lib -> listOf libOverlay
     # given the core lib
   , extraLibOverlayImports ? (lib: [ ])
@@ -221,8 +221,15 @@ unexpected argument is an error of Nix at the call site, which names
   the `libOverlays` registry described below.
   `libOverlayImports = lib: [ lib.caisson.libOverlays.my-overlay ];`
   selects the entry registered as `my-overlay`. The default selects
-  the project and local registrations, and a selection given here
-  replaces it.
+  the entries named `default`, first those of the projects listed in
+  `projects` and then the local one. A selection given here replaces
+  the default. The entries named `core` apply whatever the selection
+  returns. caisson's `core` imports the framework names under
+  `lib.caisson`, the library of nixpkgs from `nixpkgs-lib`, and the
+  integrations, so these are in every library. caisson's `default`
+  imports the tooling. The tooling is the helpers under `lib.caisson`
+  that need a package set when used and that no integration calls:
+  `eval-weight`, `mkMemoizedDerivationRead`, and `mkVolatileCheck`.
 - `extraLibOverlayImports` has the same form and adds to the
   selection, whichever it is. A flake that names a further entry with
   it keeps the default. A registered overlay can also be exported, so

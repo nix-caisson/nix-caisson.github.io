@@ -105,7 +105,7 @@ The homelab's `flake.nix`:
 `projects = { inherit caisson acme; }` adds the entries of acme to the
 registries of the homelab, each named `acme/<name>`:
 
-- the library overlays of acme apply to the homelab's library, so
+- the library overlay `acme/default` applies to the homelab's library, so
   `lib.acme.motd` is available;
 - the package overlay `acme/default` joins the registry of package
   overlays;

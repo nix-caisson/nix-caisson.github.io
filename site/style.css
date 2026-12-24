@@ -15,6 +15,17 @@
   --gold: #C9A227;
   --violet: #7F5AB6;
 
+  /* Syntax colors of the code blocks: the Tomorrow Night palette
+     that the docs use for code in their dark theme. The code blocks
+     are dark in both themes of this page, so one palette serves
+     both. */
+  --hl-comment: #969896;
+  --hl-attr: #CC6666;
+  --hl-literal: #DE935F;
+  --hl-string: #B5BD68;
+  --hl-path: #8ABEB7;
+  --hl-keyword: #B294BB;
+
   /* day theme */
   --t-bg: var(--fog-light);
   --t-text: var(--iron);
@@ -26,7 +37,6 @@
   --t-ghost-border: var(--iron-soft);
   --t-pre-bg: var(--bedrock);
   --t-pre-text: #D5DCE4;
-  --t-comment: #8A97A6;
   --t-water-bg: var(--deep-water);
   --t-h2: #E4E6E9;
   --t-bedrock-bg: var(--bedrock);
@@ -53,7 +63,6 @@
     --t-ghost-border: #93A0AE;
     --t-pre-bg: #090E15;
     --t-pre-text: #C7CCD3;
-    --t-comment: #6C7886;
     --t-water-bg: #0E141D;
     --t-h2: #D8DBDE;
     --t-bedrock-bg: #090E15;
@@ -80,7 +89,6 @@
   --t-ghost-border: #93A0AE;
   --t-pre-bg: #090E15;
   --t-pre-text: #C7CCD3;
-  --t-comment: #6C7886;
   --t-water-bg: #0E141D;
   --t-h2: #D8DBDE;
   --t-bedrock-bg: #090E15;
@@ -293,7 +301,15 @@ pre {
 
 pre code { background: none; padding: 0; font-size: inherit; }
 
-pre .c { color: var(--t-comment); }
+/* The classes follow what the Nix grammar of highlight.js marks:
+   comments, attribute names, literals, strings, and keywords, and
+   also paths, which it leaves plain. */
+pre .c { color: var(--hl-comment); }
+pre .a { color: var(--hl-attr); }
+pre .l { color: var(--hl-literal); }
+pre .s { color: var(--hl-string); }
+pre .p { color: var(--hl-path); }
+pre .k { color: var(--hl-keyword); }
 
 .features {
   max-width: 62rem;

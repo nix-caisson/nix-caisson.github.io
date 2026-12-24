@@ -176,11 +176,11 @@
 <span class="c"># of the flake that defines it</span>
 { closure-lib, ... }:
 { ... }:
-let
-  some-helper = closure-lib.caisson.dependencies.some-helper;
-in
+<span class="k">let</span>
+  <span class="a">some-helper</span> = closure-lib.caisson.dependencies.some-helper;
+<span class="k">in</span>
 {
-  imports = [ some-helper.modules.flake.default ];
+  <span class="a">imports</span> = [ some-helper.modules.flake.default ];
   <span class="c"># consumers are not required to declare</span>
   <span class="c"># a dependency on some-helper</span>
 }</code></pre>
@@ -200,12 +200,12 @@ in
 <pre><code><span class="c"># lib-overlays/default/default.nix</span>
 { ... }:
 {
-  imports = [
-    "other-flake/default"
+  <span class="a">imports</span> = [
+    <span class="s">"other-flake/default"</span>
   ];
-  overlay = final: prev: {
-    my-flake = (prev.my-flake or { }) // {
-      greet = name: "hello, ${name}";
+  <span class="a">overlay</span> = final: prev: {
+    <span class="a">my-flake</span> = (prev.my-flake <span class="l">or</span> { }) // {
+      <span class="a">greet</span> = name: <span class="s">"hello, ${name}"</span>;
     };
   };
 }</code></pre>
@@ -223,10 +223,10 @@ in
           not evaluate it.
         </p>
       </div>
-<pre><code>modules = lib: {
-  flake = {
-    default = lib.caisson.flake-parts.mkModule
-      ./modules/flake/default;
+<pre><code><span class="a">modules</span> = lib: {
+  <span class="a">flake</span> = {
+    <span class="a">default</span> = lib.caisson.flake-parts.mkModule
+      <span class="p">./modules/flake/default</span>;
   };
 };
 <span class="c"># exportable to consumers,</span>
@@ -243,30 +243,30 @@ in
     </ol>
 <pre><code><span class="c"># flake.nix</span>
 {
-  inputs = {
-    caisson.url = "github:nix-caisson/caisson";
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    flake-parts.url = "github:hercules-ci/flake-parts";
-    flake-parts.inputs.nixpkgs-lib.follows = "nixpkgs";
+  <span class="a">inputs</span> = {
+    <span class="a">caisson.url</span> = <span class="s">"github:nix-caisson/caisson"</span>;
+    <span class="a">nixpkgs.url</span> = <span class="s">"github:NixOS/nixpkgs/nixos-unstable"</span>;
+    <span class="a">flake-parts.url</span> = <span class="s">"github:hercules-ci/flake-parts"</span>;
+    <span class="a">flake-parts.inputs.nixpkgs-lib.follows</span> = <span class="s">"nixpkgs"</span>;
   };
 
-  outputs = inputs@{ caisson, ... }:
-    let
-      lib = caisson.lib.caisson.mkLib {
-        inherit (caisson.lib.caisson.pins.flake inputs)
+  <span class="a">outputs</span> = inputs@{ caisson, ... }:
+    <span class="k">let</span>
+      <span class="a">lib</span> = caisson.lib.caisson.mkLib {
+        <span class="k">inherit</span> (caisson.lib.caisson.pins.flake inputs)
           dependencies
           root
           ;
-        name = "my-flake";
-        systems = [ "x86_64-linux" ];
-        projects = { inherit caisson; };
-        inherit (caisson.lib.caisson.conventions ./.)
+        <span class="a">name</span> = <span class="s">"my-flake"</span>;
+        <span class="a">systems</span> = [ <span class="s">"x86_64-linux"</span> ];
+        <span class="a">projects</span> = { <span class="k">inherit</span> caisson; };
+        <span class="k">inherit</span> (caisson.lib.caisson.conventions <span class="p">./.</span>)
           modules
           configs
           libOverlays
           ;
       };
-    in lib.caisson.flake-parts.mkTopConfiguration { };
+    <span class="k">in</span> lib.caisson.flake-parts.mkTopConfiguration { };
 }</code></pre>
     <p>
       The <a href="https://github.com/nix-caisson/caisson">repository</a>'s

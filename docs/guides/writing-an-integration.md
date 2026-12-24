@@ -90,7 +90,10 @@ parent, and what it was evaluated with. Each call under
   passes `moduleImports`. `configModuleOf` gives the file of the
   configuration, `configs/git-hooks/<name>/default.nix`.
 - `ecosystemSpecialArgs` and `ecosystemArgsBeside` merge the
-  `ecosystemArgs` of `mkConfigurationWithEcosystemArgs` into the call.
+  `ecosystemArgs` into the call. `ecosystemArgs` is an attribute set
+  of arguments to `lib.evalModules`, such as `specialArgs`, that a
+  configuration made with `mkConfigurationWithEcosystemArgs` passes to
+  the evaluator of the tool.
 
 `upstream` is the module that stands in for `nix/run.nix`: it sets the
 module argument `pkgs` and the options `tools` and `rootSrc`.
@@ -142,13 +145,21 @@ so a misspelled argument is refused with the name of the entry point.
 `mkConfigurationWithEcosystemArgs` takes `ecosystemArgs` as well.
 
 The overlay sets `lib.caisson.git-hooks` to the `namespace` that
-`mkIntegration` returns. The namespace holds the two entry points and
-what `mkIntegration` adds: `mkModule` for the class, `types`, and
-`configurationsModule`, the module that declares
-`caisson.git-hooks.configurations`. caisson declares that option for
-every attribute of `lib.caisson` that holds a `configurationsModule`,
-so every configuration of the homelab has the option
-`caisson.git-hooks.configurations`, as it has
+`mkIntegration` returns. The namespace holds the two entry points,
+the `class`, and what `mkIntegration` adds:
+
+- `mkModule`, which makes a module of the class;
+- `types`, the option types `module` and `configuration`, for an
+  option that takes a module of the class or a git-hooks configuration;
+- `mkConfigurations`, which makes a configuration for every file under
+  `configs/git-hooks/`, because `mkConfiguration` takes `configModule`
+  as optional;
+- `configurationsModule`, the module that declares
+  `caisson.git-hooks.configurations` alone.
+
+caisson declares that option for every attribute of `lib.caisson`
+that holds a `configurationsModule`, so every configuration of the
+homelab has the option `caisson.git-hooks.configurations`, as it has
 `caisson.nixos.configurations`.
 
 The overlay imports `caisson/integrations`, the library overlay of
@@ -196,9 +207,10 @@ The development shell uses the `shellHook` and the `enabledPackages`
 of the configuration for the system of the shell. The caisson top
 gets the manifest of the configuration from
 `config.caisson.git-hooks.configurations.default.<system>`, and its
-`outputs` are the `outputs` that `evaluate` returned. caisson
-evaluates a configuration that declares others twice, and in the
-childless evaluation the git-hooks configuration does not exist. So
+`outputs` are the `outputs` that `evaluate` returned. When a
+configuration declares others, caisson evaluates it twice, and in the
+first evaluation, the childless one, the git-hooks configuration does
+not exist. So
 the shell takes them only when `lib.caisson.evalManifest.childless`
 is false.
 [Using a nested configuration's settings in its parent](../concepts/nested-configurations.md#using-a-nested-configurations-settings-in-its-parent)

@@ -66,8 +66,12 @@ everything else is read from that library.
   `nixpkgs`, and these resolve to the inputs of the same name. See
   [Ecosystem sources](concepts/ecosystem-sources.md).
 - `modules`, `configs`, `libOverlays` and `pkgOverlays` read the
-  directories. They are functions of the library being built, because
-  the readers are part of that library.
+  directories. `caisson.lib.caisson.defaultDirs ./.` gives all of them,
+  each reading the directory of its name under the root, and the call
+  inherits them. `defaultDirs` takes no library, so it is called from
+  the `lib` output of caisson, as `mkLib` is. The functions it gives
+  receive the library being built, because the readers are part of
+  that library.
 - `pkgSets` declares the package configs. A configuration runs on the
   package set of the config named `default` unless it selects another.
 

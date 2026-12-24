@@ -23,7 +23,7 @@
           nixos = dependencies.nixpkgs;
         };
 
-        configs = lib: lib.caisson.mkModules ./configs;
+        inherit (caisson.lib.caisson.defaultDirs ./.) configs;
         pkgSets = lib: { default = lib.caisson.nixpkgs.mkConfiguration { }; };
       };
     in

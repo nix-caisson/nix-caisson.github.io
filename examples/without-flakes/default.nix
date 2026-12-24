@@ -26,7 +26,7 @@ let
       nixos = dependencies.nixpkgs;
     };
 
-    configs = lib: lib.caisson.mkModules ./configs;
+    inherit (caisson.lib.caisson.defaultDirs ./.) configs;
 
     # The package config named `default`, which the NixOS configuration
     # runs on.

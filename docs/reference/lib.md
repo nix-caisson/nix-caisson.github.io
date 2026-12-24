@@ -143,7 +143,8 @@ naming `mkLib` and pointing at the pattern.
   `lib: lib.caisson.mkPkgOverlays ./pkg-overlays` reads the
   layout (see `pkgOverlays` below).
   These four arguments take exactly the function shape shown; passing
-  anything else is an error.
+  anything else is an error. `defaultDirs` (below) gives them for the
+  conventional layout.
 - `pkgSets` receives the registered lib and returns the package
   configs of the flake by name, each a configuration that the
   constructor of an integration built:
@@ -250,8 +251,61 @@ in its declaration. `mkLibOverlays` applies `mkLibOverlay`, and
 `mkPkgOverlays` applies `mkPkgOverlay`. An entry is
 a directory holding a `default.nix`, a symlink to such a directory
 included; anything else in a directory being read is an error, so a
-stray file cannot silently vanish from a registry. A flake with another
-layout writes the registration by hand.
+stray file cannot silently vanish from a registry. A directory that
+does not exist registers nothing: the reader gives the empty set. In a
+flake, a directory git does not track is not in the source of the
+flake, so it registers nothing too. A flake with another layout
+writes the registration by hand.
+
+### `defaultDirs`
+
+```
+defaultDirs : path -> { modules; configs; libOverlays; pkgOverlays; }
+```
+
+The registrations above, for the directories under a root, each the
+function written by hand at a `mkLib` call site:
+
+| Name | Value |
+| --- | --- |
+| `modules` | `lib: lib.caisson-core.mkModules (root + "/modules")` |
+| `configs` | `lib: lib.caisson-core.mkModules (root + "/configs")` |
+| `libOverlays` | `lib: lib.caisson-core.mkLibOverlays (root + "/lib-overlays")` |
+| `pkgOverlays` | `lib: lib.caisson-core.mkPkgOverlays (root + "/pkg-overlays")` |
+
+The root is any directory, whatever pins it: a flake, a `default.nix`
+reading `pins.npins`, or a plain path. `defaultDirs` takes no lib, so
+it is called at the `mkLib` call site, before any library exists,
+from the library `mkLib` is called from. The `mkLib` call inherits
+the ones it uses; in a flake:
+
+```nix
+lib = caisson.lib.caisson.mkLib {
+  inherit (caisson.lib.caisson.pins.flake inputs) dependencies root;
+  name = "my-flake";
+  projects = { inherit caisson; };
+  inherit (caisson.lib.caisson.defaultDirs ./.) modules configs libOverlays;
+};
+```
+
+Each function takes its reader from the lib `mkLib` hands it, as the
+hand-written form does. Every name is present whatever the root
+holds, and one whose directory does not exist registers nothing. To
+register more, bind the result in a `let` and append to the function
+it gives:
+
+```nix
+let
+  dirs = caisson.lib.caisson.defaultDirs ./.;
+in
+caisson.lib.caisson.mkLib {
+  # …
+  inherit (dirs) modules configs;
+  libOverlays = lib: dirs.libOverlays lib // {
+    extra = lib.caisson.mkLibOverlay ./some/path;
+  };
+}
+```
 
 ### `pkgOverlays`, `mkPkgOverlay`, `pkgOverlaysFor`
 
@@ -1009,16 +1063,14 @@ caisson's registered flake modules are listed here too.
 lib = caisson.lib.caisson.mkLib {
   inherit (caisson.lib.caisson.pins.flake inputs) dependencies root;
   projects = { inherit caisson; };
-  modules = lib: lib.caisson.mkModules ./modules;
-  configs = lib: lib.caisson.mkModules ./configs;
-  libOverlays = lib: lib.caisson.mkLibOverlays ./lib-overlays;
+  inherit (caisson.lib.caisson.defaultDirs ./.) modules configs libOverlays;
 };
 ```
 
 | Group | Names under `lib.caisson` |
 | --- | --- |
 | composing | `mkLib`, `pins`, `callFlake`, `callConsumerFlake`, `realizeInputs` |
-| making and reading entries | `mkModule`, `mkModules`, `mkLibOverlay`, `mkLibOverlays`, `mkPkgOverlay`, `mkPkgOverlays`, `importApply` |
+| making and reading entries | `mkModule`, `mkModules`, `mkLibOverlay`, `mkLibOverlays`, `mkPkgOverlay`, `mkPkgOverlays`, `defaultDirs`, `importApply` |
 | registries | `modules`, `configs`, `libOverlays`, `pkgOverlays`, `pkgOverlaysFor` |
 | manifests | `libManifest`, `pkgsManifest`, `evalManifest`, `manifestOf` |
 | for an integration written outside caisson | `finalizeTop`, `elide`, `ecosystemSrc` |

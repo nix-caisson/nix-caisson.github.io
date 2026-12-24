@@ -189,7 +189,6 @@ The pins:
 npins init --bare
 npins add github NixOS nixpkgs -b nixos-unstable
 npins add github nix-caisson caisson -b main
-npins add github NixOS flake-compat -b master
 ```
 
 `default.nix`:
@@ -199,9 +198,9 @@ npins add github NixOS flake-compat -b master
 ```
 
 - `import ./npins` is the file npins writes, which fetches the pins.
-- caisson publishes its library as the `lib` output of its flake.
-  [flake-compat](https://github.com/NixOS/flake-compat) evaluates that
-  flake from caisson's `flake.lock` with no flake support in Nix.
+- `import sources.caisson` evaluates the `default.nix` of caisson,
+  which returns the composed library of caisson as `lib`, the library
+  its flake publishes as the `lib` output.
 - `pins.npins ./npins` reads `npins/sources.json` into
   `dependencies`, with the revisions of the pins.
 - npins records no revision for the repository that holds the pins,
@@ -211,7 +210,7 @@ npins add github NixOS flake-compat -b master
 - `structural` is the integration whose configurations hold other
   configurations and publish them. Its `mkTopConfiguration` returns
   the published outputs, such as `nixosConfigurations`, with the
-  manifest under `caisson.manifest`.
+  manifest under `caisson.manifest` and the composed library as `lib`.
 
 The structural configuration of the caisson top,
 `configs/structural/my-project/default.nix`, declares a NixOS

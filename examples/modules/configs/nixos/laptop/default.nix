@@ -15,7 +15,7 @@
   caisson.home-manager.configurations = {
     alice = lib.caisson.home-manager.mkConfiguration {
       # Imported on top of the modules alice imports by default.
-      extraModuleImports = modules: [ modules.dev-tools ];
+      extraModuleImports = lib: [ lib.caisson.modules.homeManager.dev-tools ];
     };
   };
 

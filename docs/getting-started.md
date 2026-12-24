@@ -179,7 +179,9 @@ The module defines the development shell. A configuration that passes
 no `moduleImports` imports the modules of its class named `default`.
 For the flake-parts configuration that means the module above and
 `caisson/default`, the default flake-parts module that caisson
-registers.
+registers. `moduleImports` is a function of the lib that returns the
+modules to import, `lib: [ lib.caisson.modules.flake.default ]`, as
+`libOverlayImports` is.
 [Module classes](concepts/module-classes.md) covers registering and
 selecting modules.
 

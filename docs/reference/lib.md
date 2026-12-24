@@ -2611,8 +2611,10 @@ arguments:
   of its class.
 
 `moduleImports` and `extraModuleImports` are functions that take the
-registry and return modules. Each constructor of each integration
-takes them.
+lib of the evaluation and return modules, such as
+`lib: [ lib.caisson.modules.<class>.<name> ]`. Each constructor of
+each integration takes them. The last argument, the registry of the
+class, gives the entries named `default` that start the default.
 
 #### `selectionAccountOf`
 
@@ -2754,7 +2756,9 @@ on the package set named `default`. A composition that declares no
 the package sets it declares.
 
 The modules of a configuration can also use any available package set
-by name, through the `pkgSets` argument.
+by name, from `lib.caisson.nixpkgs.pkgSets.<name>`, the manifest of
+the package config. Its package set for a system is
+`.children.nixpkgs.<system>.value`.
 
 `pkgSetsForSystem` gives the package sets available to an evaluation.
 They are the package configs that its manifest holds, each as its
@@ -2955,7 +2959,8 @@ attribute of `extra`.
   function whose body is `mkEvaluation { compose, evaluate }` applied
   to the admitted arguments. The pattern of `mkConfiguration` names
   the arguments that each entry point takes (`ecosystemSrc`,
-  `pkgSets`, `configModule`, `moduleImports`, and `specialArgs`), and
+  `configModule`, `moduleImports`, `extraModuleImports`, and
+  `defaultPkgs`), and
   the few arguments of its ecosystem. The required arguments are bare,
   and the others default to `null`. A comment beside each argument
   says what it is, and the `at` line of the argument error of Nix
@@ -3179,10 +3184,6 @@ Common conventions:
 - `configModule` is the top-level module of the configuration. It is
   always a single module, and further modules are composed with
   `imports`. The selected modules of the class are applied beside it.
-- `specialArgs` is extra module arguments. It has the same name on
-  each entry point, and is translated to the name that the evaluator
-  uses where that differs, such as `extraSpecialArgs` for home-manager
-  and `extraArgs` for terranix.
 - `defaultPkgs` is taken by the nixos, nixos-minimal, nixos-test,
   nix-unit, darwin, hjem, home-manager, home-manager-minimal, terranix,
   flake-parts, structural, caisson-colmena, colmena, caisson-disko,
@@ -3191,9 +3192,8 @@ Common conventions:
   nixvim, treefmt, topology, kubenix, nixidy, and system-manager entry
   points. It selects the package set that the configuration runs on,
   from the package configs that the composition declares (see
-  `caisson.integrations.pkgSetOf`). In a configuration evaluated per
-  system, the modules get the package sets by package config name as
-  the `pkgSets` special argument.
+  `caisson.integrations.pkgSetOf`). The modules read each package
+  config by name from `lib.caisson.nixpkgs.pkgSets.<name>`.
 - An integration whose evaluation result has a system declares default
   checks in its declaration. A NixOS configuration declares
   `toplevel`, a nixos-test configuration declares `test`, and a
@@ -3202,10 +3202,6 @@ Common conventions:
   them under `checks.<system>`, and `caisson.exportedChecks` selects
   which of them it publishes. See the
   [options reference](./options.md).
-- `pkgSets`, on the colmena and disko entry points, is an attribute
-  set of package sets passed on as the `pkgSets` special argument.
-  `pkgSets.pkgs` is the package set of `colmena eval`. flake-parts and
-  structural configurations pass it on to their modules.
 - The signature lists all that an entry point takes. An entry point
   takes exactly the arguments listed for it, and composes the call to
   the evaluator from them. Nothing else is passed on. An unknown or
@@ -3222,19 +3218,30 @@ Common conventions:
   takes the same arguments and `ecosystemArgs`, an attribute set merged
   over the composed call to the evaluator as it is, last. Anything the
   evaluator accepts can be set or replaced there, including what
-  caisson composed, such as `modules`, `specialArgs`, and the package
-  set. The name says what the caller takes on: from there on, the
-  caller has to know how the evaluator behaves.
-- `moduleImports` is a selection function over the registry of the
-  class, `lib.caisson.modules.<class>`, that returns the list of
-  modules to apply. The default is the default selection: each entry
-  named `default` (`default`, `<project>/default`). The framework
-  module, each entry named `core`, applies before the selection,
-  whatever it is. The list has the shape of `libOverlayImports`. For
-  list-typed options where order matters, use `mkOrder` and not the
-  position in the selection.
-- The special arguments that caisson provides are composed first, and
-  those of the caller win on a conflict.
+  caisson composed, such as `modules` and the package set. The name
+  says what the caller takes on: from there on, the caller has to know
+  how the evaluator behaves.
+- Special arguments go in `ecosystemArgs`, under the name that the
+  evaluator takes them by. That name is `specialArgs` for most
+  evaluators, `extraSpecialArgs` for home-manager and nixidy, and
+  `extraArgs` for terranix. They join the special arguments that
+  caisson supplies. Those are the composed library as `lib`, and the
+  arguments of the integration, such as `osConfig` and `osClass` for
+  home-manager, `pkgs` and `userborn` for system-manager, and
+  `resourceProviderSystem` for the NixOps4 integrations. A special
+  argument that names one that caisson supplies is refused. The
+  message says to pass a fact through a lib overlay entry, and a
+  module argument through `_module.args` in a module.
+- `moduleImports` is a function of the lib of the evaluation that
+  returns the list of modules to apply, such as
+  `lib: [ lib.caisson.modules.<class>.<name> ]`. The default selects
+  each entry named `default` (`default`, `<project>/default`).
+  `extraModuleImports` has the same shape and
+  adds to the selection, whichever it is. The framework module, each
+  entry named `core`, applies before the selection, whatever it is.
+  The list has the shape of `libOverlayImports`. For list-typed
+  options where order matters, use `mkOrder` and not the position in
+  the selection.
 
 ### `caisson.structural` (module class `structural`)
 
@@ -3258,12 +3265,13 @@ mkConfiguration :
     # structural class
   { configModule  ? (the configuration registered under the name)
                   : module
-    # selection from the structural class registry
+    # selection from lib.caisson.modules.structural
   , moduleImports ? (every entry named default)
-                  : attrsOf module -> listOf module
-  , specialArgs   ? { }
-    # the pkgSets special argument
-  , pkgSets       ? null : attrs
+                  : lib -> listOf module
+    # added to the selection
+  , extraModuleImports ? null : lib -> listOf module
+    # the package set selection
+  , defaultPkgs   ? null : attrsOf pkgs -> pkgs
   } -> configuration
 ```
 
@@ -3300,7 +3308,7 @@ The integration wraps no ecosystem, so the signature has no
   `configModule`.
 - `mkConfigurationWithEcosystemArgs` is the `WithEcosystemArgs`
   variant. `ecosystemArgs` is merged over the `evalModules` call
-  (`class`, `modules`, `specialArgs`).
+  (`class`, `modules`), and its `specialArgs` join `lib`.
 - `mkTopConfiguration` takes the same arguments. It finalizes the
   configuration with `lib.caisson-core.finalizeTop`. It returns
   `outputs.exports`, with the manifest of the configuration beside it
@@ -3321,15 +3329,15 @@ mkConfiguration :
     # flake class
   { configModule  ? (the configuration registered under the name)
                   : module
-    # the `pkgSets` special argument
-  , pkgSets       ? null
     # the flake-parts source
   , ecosystemSrc  ? null : dependencies -> source
-    # selection from the flake class registry
+    # selection from lib.caisson.modules.flake
   , moduleImports ? (every entry named default)
-                  : attrsOf module -> listOf module
-    # beside `lib`, the composed library
-  , specialArgs   ? { }
+                  : lib -> listOf module
+    # added to the selection
+  , extraModuleImports ? null : lib -> listOf module
+    # the package set selection
+  , defaultPkgs   ? null : attrsOf pkgs -> pkgs
   } -> configuration
 ```
 
@@ -3392,10 +3400,13 @@ mkConfiguration :
                   : module
     # the source under the `nixos` key
   , ecosystemSrc  ? null : dependencies -> source
-    # selection from the nixos class registry
+    # selection from lib.caisson.modules.nixos
   , moduleImports ? (every entry named default)
-                  : attrsOf module -> listOf module
-  , specialArgs   ? { }
+                  : lib -> listOf module
+    # added to the selection
+  , extraModuleImports ? null : lib -> listOf module
+    # the package set selection
+  , defaultPkgs   ? null : attrsOf pkgs -> pkgs
   } -> configuration
 ```
 
@@ -3440,7 +3451,7 @@ mkConfiguration :
   on what the nearest configuration above it selected. When no
   configuration above selects, it runs on the package set named
   `default`. The modules can also use any package set for that system
-  by package config name, through the `pkgSets` special argument. A
+  by package config name, from `lib.caisson.nixpkgs.pkgSets`. A
   module reads the name of its configuration as
   `lib.caisson-core.evalManifest.name`, and its system as
   `lib.caisson-core.evalManifest.system`.
@@ -3459,7 +3470,8 @@ mkConfiguration :
   `module-list.nix` of nixpkgs as `baseModules`.
 - `mkConfigurationWithEcosystemArgs` is the variant with
   `ecosystemArgs` (see the conventions above). The `baseModules`
-  argument of eval-config is one of the arguments it can set.
+  argument of eval-config is one of the arguments it can set. Its
+  `specialArgs` join `lib`.
 - `mkConfigurations` builds a configuration for each configuration
   registered in the class, each as `mkConfiguration` builds it without
   `configModule`.
@@ -3494,7 +3506,7 @@ configuration is declared under `caisson.nixos.configurations` and
 published under `nixosConfigurations`. It is `nearest.nixos` for its
 nested configurations.
 
-- `mkConfiguration : { configModule?, ecosystemSrc?, defaultPkgs?, moduleImports?, extraModuleImports?, specialArgs?, prefix? } -> configuration`
+- `mkConfiguration : { configModule?, ecosystemSrc?, defaultPkgs?, moduleImports?, extraModuleImports?, prefix? } -> configuration`
   takes the arguments of `caisson.nixos.mkConfiguration` and `prefix`.
   It returns the same kind of result, a configuration whose manifest
   has the evaluation result as `value`. The system and the package set
@@ -3502,7 +3514,8 @@ nested configurations.
 - `mkTopConfiguration` takes the same arguments. It finalizes the
   configuration in a caisson top, and returns the evaluation result.
 - `mkConfigurationWithEcosystemArgs` is the variant with
-  `ecosystemArgs` (`prefix`, `modules`, `specialArgs`).
+  `ecosystemArgs` (`prefix`, `modules`). Its `specialArgs` join
+  `lib`.
 
 ### `caisson.darwin` (module class `darwin`)
 
@@ -3568,7 +3581,7 @@ runner. Activation on a running machine is not tested.
 
 - `mkModule : freeformModule -> module` is `mkModule` bound to the
   darwin class.
-- `mkConfiguration : { configModule?, ecosystemSrc?, defaultPkgs?, moduleImports?, extraModuleImports?, specialArgs? } -> configuration`
+- `mkConfiguration : { configModule?, ecosystemSrc?, defaultPkgs?, moduleImports?, extraModuleImports? } -> configuration`
   takes the arguments of `caisson.nixos.mkConfiguration`.
   `configModule` defaults to the configuration registered under its
   name in `configs/darwin`. `ecosystemSrc` is the nix-darwin flake or
@@ -3580,14 +3593,14 @@ runner. Activation on a running machine is not tested.
   than one system.
 - `mkConfigurationWithEcosystemArgs` is the variant with
   `ecosystemArgs`, merged over the call of `eval-config.nix`
-  (`modules`, `specialArgs`).
+  (`modules`). Its `specialArgs` join `lib`.
 
 ### `caisson.home-manager` (module class `homeManager`)
 
 - **Source:** `lib-overlays/home-manager/default.nix`
 - `mkModule : freeformModule -> module` is `mkModule` bound to the
   `homeManager` class.
-- `mkConfiguration : { configModule?, ecosystemSrc?, defaultPkgs?, moduleImports?, extraModuleImports?, specialArgs?, osConfig?, check? } -> configuration`
+- `mkConfiguration : { configModule?, ecosystemSrc?, defaultPkgs?, moduleImports?, extraModuleImports?, osConfig?, check? } -> configuration`
 
   `mkConfiguration` builds a home-manager configuration. It is
   evaluated with the evaluator of home-manager, the modules under
@@ -3595,7 +3608,11 @@ runner. Activation on a running machine is not tested.
   under `caisson.home-manager.configurations.<name>` in a module of any
   configuration, or finalized as a caisson top.
   `mkConfigurationWithEcosystemArgs` also takes `ecosystemArgs`, which
-  is how to pass the `lib` argument of home-manager.
+  is how to pass the `lib` argument of home-manager. Its
+  `extraSpecialArgs` join the special arguments that caisson supplies.
+  Those are `osConfig`, and `osClass` inside a NixOS or nix-darwin
+  configuration, with `darwinConfig` inside a nix-darwin
+  configuration.
 
   A home-manager configuration is evaluated per system. A home-manager
   configuration nested in a NixOS configuration is evaluated for the
@@ -3623,7 +3640,7 @@ runner. Activation on a running machine is not tested.
   NixOS module of home-manager does under `useGlobalPkgs`. So
   `nixpkgs.config` and `nixpkgs.overlays` belong in the package config.
   The modules can also use any package set for that system by package
-  config name, through the `pkgSets` special argument.
+  config name, from `lib.caisson.nixpkgs.pkgSets`.
 
   A home-manager configuration nested in a NixOS configuration reads
   the result of the childless evaluation of that NixOS configuration.
@@ -3763,7 +3780,7 @@ machine is not tested.
 
 - `mkModule : freeformModule -> module` is `mkModule` bound to the hjem
   class.
-- `mkConfiguration : { configModule?, ecosystemSrc?, defaultPkgs?, moduleImports?, extraModuleImports?, specialArgs? } -> configuration`
+- `mkConfiguration : { configModule?, ecosystemSrc?, defaultPkgs?, moduleImports?, extraModuleImports? } -> configuration`
   builds a hjem configuration. `configModule` defaults to the
   configuration registered under its name in `configs/hjem`.
   `ecosystemSrc` is the hjem flake or source tree. When it is absent,
@@ -3772,8 +3789,11 @@ machine is not tested.
   configuration in a caisson top, and returns its value, or the values
   by system when it is evaluated for more than one system.
 - `mkConfigurationWithEcosystemArgs` is the variant with
-  `ecosystemArgs`, merged over the call of `evalModules` (`modules`,
-  `specialArgs`).
+  `ecosystemArgs`, merged over the call of `evalModules` (`modules`).
+  Its `specialArgs` join the special arguments that caisson supplies.
+  Those are `lib`, `pkgs`, and `hjem-lib`, the `name` of the user when
+  it has one, `osConfig` and `osOptions` inside a system
+  configuration, and `utils` inside a NixOS configuration.
 - `manifestOf : hjemLib -> config -> manifest` returns the manifest of
   an evaluated user, from the library of hjem and the `config` of the
   user.
@@ -3823,7 +3843,10 @@ registered under `modules/nixpkgsConfig/<name>`.
 lib.caisson.nixpkgs.mkConfiguration :
     # the config's module
   { configModule  ? null : module
-  , moduleImports ? null : registry -> listOf module
+    # selection from lib.caisson.modules.nixpkgsConfig
+  , moduleImports ? null : lib -> listOf module
+    # added to the selection
+  , extraModuleImports ? null : lib -> listOf module
     # the nixpkgs source tree for this config
   , ecosystemSrc  ? null : dependencies -> path
   } -> configuration
@@ -4077,7 +4100,7 @@ refused there. Its nodes are also published as
 
 - `mkModule : freeformModule -> module` is `mkModule` bound to the
   `caisson-colmena` class.
-- `mkConfiguration : { configModule?, pkgSets?, defaultPkgs?, ecosystemSrc?, moduleImports?, extraModuleImports?, specialArgs? }`
+- `mkConfiguration : { configModule?, defaultPkgs?, ecosystemSrc?, moduleImports?, extraModuleImports? }`
   builds a colmena configuration, a function of `{ name, parent }`.
   The configuration that declares it under
   `caisson.caisson-colmena.configurations.<name>` finalizes it.
@@ -4087,11 +4110,17 @@ refused there. Its nodes are also published as
   (`dependencies: dependencies.colmena`). When it is absent, it is
   resolved from the composition. The NixOS configurations nested in the
   colmena configuration read the colmena source of the caisson top for
-  their `deployment` options. `pkgSets.pkgs` is used by `colmena eval`
-  (`introspect`) and nothing else.
+  their `deployment` options. `colmena eval` hands its expression
+  (`introspect`) a package set. The `defaultPkgs` selection that
+  applies to the colmena configuration picks it for the system of the
+  colmena configuration. A colmena configuration declared outside
+  every configuration that confers a system takes the system of the
+  evaluating machine, `builtins.currentSystem`. A pure evaluation
+  lacks `builtins.currentSystem`. There, reading `pkgs` fails with a message that
+  names `colmena eval --impure`.
 - `mkConfigurationWithEcosystemArgs` is the variant with
   `ecosystemArgs`, merged over the `evalModules` call (`class`,
-  `modules`, `specialArgs`).
+  `modules`). Its `specialArgs` join `lib`.
 - `metaOptions` is the `meta` options. `hiveOf` builds the hive from an
   evaluated colmena configuration. `exportsTo` says how a colmena
   configuration is published. `ecosystemSrcOf` resolves the colmena
@@ -4123,7 +4152,7 @@ configuration, and is published as `nixosConfigurations.<node>`:
 caisson.colmena.configurations = {
   colmenaHive = lib.caisson.colmena.mkConfiguration {
     hive = {
-      meta.nixpkgs = pkgSets.default;
+      meta.allowApplyAll = false;
       defaults = { name, ... }: { networking.hostName = name; };
       nas-1 = ./hosts/nas-1.nix;
     };
@@ -4162,13 +4191,15 @@ up, as caisson-colmena does, and is published as `colmenaHive`.
 
 - `mkModule : freeformModule -> module` is `mkModule` bound to the
   `colmena` class.
-- `mkConfiguration : { hive, pkgSets?, defaultPkgs?, ecosystemSrc?, moduleImports?, extraModuleImports?, specialArgs? }`
+- `mkConfiguration : { hive, defaultPkgs?, ecosystemSrc?, moduleImports?, extraModuleImports? }`
   builds a colmena configuration, a function of `{ name, parent }`.
   The configuration that declares it under
   `caisson.colmena.configurations.<name>` finalizes it. `hive` is an
   attribute set, or a function that returns one, as colmena accepts.
   `defaultPkgs` selects the package set of a node for which the hive
-  names none. `colmena eval` uses `pkgSets.pkgs`, else `meta.nixpkgs`.
+  names none. The expression that `colmena eval` evaluates receives
+  `meta.nixpkgs` as `pkgs` when the hive names it. Otherwise it
+  receives the package set that caisson-colmena hands it.
 - `mkConfigurationWithEcosystemArgs` is the variant with
   `ecosystemArgs`, merged over the `evalModules` call of the colmena
   configuration.
@@ -4303,7 +4334,7 @@ outputs. A composite nested in the root gives no discovery program.
 
 - `mkModule : freeformModule -> module` is `mkModule` bound to the
   `caisson-nixops4-composite` class.
-- `mkConfiguration : { configModule?, defaultPkgs?, ecosystemSrc?, moduleImports?, extraModuleImports?, specialArgs? }`
+- `mkConfiguration : { configModule?, defaultPkgs?, ecosystemSrc?, moduleImports?, extraModuleImports? }`
   builds a deferred configuration. Declared under the name `nixops4`
   where no composite holds it, it is the root, finalized when NixOps4
   calls `rootFunction`. Declared under
@@ -4398,7 +4429,7 @@ checks as anywhere else. Composites and resources have none.
 
 - `mkModule : freeformModule -> module` is `mkModule` bound to the
   `caisson-nixops4-resource` class.
-- `mkConfiguration : { configModule?, defaultPkgs?, ecosystemSrc?, moduleImports?, extraModuleImports?, specialArgs? }`
+- `mkConfiguration : { configModule?, defaultPkgs?, ecosystemSrc?, moduleImports?, extraModuleImports? }`
   builds a deferred configuration. The composite that declares it
   under `caisson.caisson-nixops4-resource.configurations.<name>`
   finalizes it. `configModule` defaults to the configuration
@@ -4474,22 +4505,25 @@ module of nixops4-nixos.
 
 - `mkModule : freeformModule -> module` is `mkModule` bound to the
   `nixops4Component` class.
-- `mkConfiguration : { configModule?, specialArgs?, cacheableOutputs?, defaultPkgs?, ecosystemSrc?, moduleImports?, extraModuleImports? }`
+- `mkConfiguration : { configModule?, cacheableOutputs?, defaultPkgs?, ecosystemSrc?, moduleImports?, extraModuleImports? }`
   builds the root composite of a deployment, a deferred configuration
   of class `nixops4Component`, declared as
   `caisson.nixops4.configurations.nixops4`. `configModule` is the
   module of the root component, a root module as `mkRoot` takes them.
   It defaults to the configuration registered under its name in
-  `configs/nixops4`. Each component receives `specialArgs`.
-  `cacheableOutputs` is the list of outputs that a tool may cache, by
-  member path, which is the names from the root joined with `.`. The
-  list `{ "web.address" = [ "stdout" ]; }` lets a tool cache the output
-  `stdout` of the member `address` of the composite `web`.
+  `configs/nixops4`. `cacheableOutputs` is the list of outputs that a
+  tool may cache, by member path, which is the names from the root
+  joined with `.`. The list `{ "web.address" = [ "stdout" ]; }` lets a
+  tool cache the output `stdout` of the member `address` of the
+  composite `web`.
   `moduleImports` selects from the `nixops4Component` class of the
   registry for the root. The root gives its discovery program as a
   native root does.
 - `mkConfigurationWithEcosystemArgs` is the variant with
-  `ecosystemArgs`.
+  `ecosystemArgs`. Its `ecosystemArgs.specialArgs` are the special
+  arguments of every component, as `mkRoot` takes them for the root.
+  They join those that caisson supplies, `lib` and
+  `resourceProviderSystem`.
 
 ### `caisson.caisson-disko` (module class `caisson-disko`)
 
@@ -4624,7 +4658,7 @@ layout describes.
 
 - `mkModule : freeformModule -> module` is `mkModule` bound to the
   `caisson-disko` class.
-- `mkConfiguration : { configModule?, pkgSets?, defaultPkgs?, ecosystemSrc?, moduleImports?, extraModuleImports?, specialArgs?, rootMountPoint?, checked? }`
+- `mkConfiguration : { configModule?, defaultPkgs?, ecosystemSrc?, moduleImports?, extraModuleImports?, rootMountPoint?, checked? }`
   builds a disko configuration, a function of `{ name, parent }`. The
   configuration that declares it under
   `caisson.caisson-disko.configurations.<name>` finalizes it.
@@ -4700,8 +4734,9 @@ default check is `format`, as there.
 The NixOS module `disko` imports the NixOS module of disko, from the
 disko source that the composition declares or pins under the name
 `disko`. A NixOS configuration selects it with
-`extraModuleImports = modules: [ modules.disko ];`, or with
-`modules."caisson/disko"` in a flake that lists caisson in `projects`.
+`extraModuleImports = lib: [ lib.caisson.modules.nixos.disko ];`, or
+with `lib.caisson.modules.nixos."caisson/disko"` in a flake that lists
+caisson in `projects`.
 It sets `disko.devices`, and the other options of the module of disko
 such as `disko.imageBuilder`, in its modules. For a layout and a NixOS
 module to which caisson adds nothing, it builds the same system, with
@@ -4710,7 +4745,7 @@ the same modules.
 
 - `mkModule : freeformModule -> module` is `mkModule` bound to the
   `disko` class.
-- `mkConfiguration : { configModule?, pkgSets?, defaultPkgs?, ecosystemSrc?, moduleImports?, extraModuleImports?, specialArgs?, rootMountPoint?, checked? }`
+- `mkConfiguration : { configModule?, defaultPkgs?, ecosystemSrc?, moduleImports?, extraModuleImports?, rootMountPoint?, checked? }`
   builds a disko configuration, a function of `{ name, parent }`. The
   configuration that declares it under
   `caisson.disko.configurations.<name>` finalizes it. `configModule`
@@ -4778,7 +4813,7 @@ output attribute set, and its outputs are on its manifest.
 
 - `mkModule : freeformModule -> module` is `mkModule` bound to the
   `caisson-facter` class.
-- `mkConfiguration : { configModule?, defaultPkgs?, moduleImports?, extraModuleImports?, specialArgs? } -> configuration`
+- `mkConfiguration : { configModule?, defaultPkgs?, moduleImports?, extraModuleImports? } -> configuration`
   builds a caisson-facter configuration. `configModule` defaults to
   the configuration registered under its name in
   `configs/caisson-facter`.
@@ -4828,7 +4863,7 @@ that this configuration resolved.
 
 - `mkModule : freeformModule -> module` is `mkModule` bound to the
   `caisson-microvm` class.
-- `mkConfiguration : { configModule?, ecosystemSrc?, defaultPkgs?, moduleImports?, extraModuleImports?, specialArgs? } -> configuration`
+- `mkConfiguration : { configModule?, ecosystemSrc?, defaultPkgs?, moduleImports?, extraModuleImports? } -> configuration`
   builds a caisson-microvm configuration. `ecosystemSrc` resolves
   under the `microvm` key. `configModule` defaults to the configuration
   registered under its name in `configs/caisson-microvm`.
@@ -4872,7 +4907,7 @@ it. The microvm.nix source is resolved under the name `microvm`, or
 given as `microvmSrc`. `ecosystemSrc` names the nixpkgs source of the
 guest, as it does for any NixOS configuration.
 
-- `mkConfiguration : { configModule?, ecosystemSrc?, microvmSrc?, defaultPkgs?, moduleImports?, extraModuleImports?, specialArgs? } -> configuration`
+- `mkConfiguration : { configModule?, ecosystemSrc?, microvmSrc?, defaultPkgs?, moduleImports?, extraModuleImports? } -> configuration`
   builds a guest. `configModule` defaults to the configuration
   registered under its name in `configs/microvm`.
 - `mkConfigurationWithEcosystemArgs` is the variant with
@@ -4913,7 +4948,7 @@ has no `mkTopConfiguration`.
 
 - `mkModule : freeformModule -> module` is `mkModule` bound to the
   `nixosTest` class.
-- `mkConfiguration : { configModule?, ecosystemSrc?, defaultPkgs?, moduleImports?, extraModuleImports?, specialArgs? } -> configuration`
+- `mkConfiguration : { configModule?, ecosystemSrc?, defaultPkgs?, moduleImports?, extraModuleImports? } -> configuration`
   builds a test. `ecosystemSrc` resolves under the `nixos` key.
   `configModule` defaults to the configuration registered under the
   name of the test in `configs/nixos-test`.
@@ -4972,7 +5007,7 @@ integration has no `mkTopConfiguration`.
 
 - `mkModule : freeformModule -> module` is `mkModule` bound to the
   `nixUnit` class.
-- `mkConfiguration : { configModule?, defaultPkgs?, moduleImports?, extraModuleImports?, specialArgs? } -> configuration`
+- `mkConfiguration : { configModule?, defaultPkgs?, moduleImports?, extraModuleImports? } -> configuration`
   builds a nix-unit configuration. `configModule` defaults to the
   configuration registered under its name in `configs/nix-unit`.
 - `mkConfigurationWithEcosystemArgs` is the variant with
@@ -5005,18 +5040,19 @@ that is a caisson top is that file.
 terranix evaluates its modules itself, on the library of the package
 set, and caisson cannot pass it the composed library as the library of
 the evaluation. The modules get the composed library as the `lib`
-argument, and the package sets of the composition as `pkgSets`.
-terranix merges and checks the options with the library of the package
-set. terranix returns only the configuration that Terraform reads and
-its `_meta`. So caisson reads the `caisson` options back through
-`_meta.caisson`, and a terranix configuration holds no configurations.
+argument. terranix merges and checks the options with the library of
+the package set. terranix returns only the configuration that
+Terraform reads and its `_meta`. So caisson reads the `caisson`
+options back through `_meta.caisson`, and a terranix configuration
+holds no configurations.
 
 - `mkModule : freeformModule -> module` is `mkModule` bound to the
   `terranix` class.
-- `mkConfiguration : { configModule?, ecosystemSrc?, defaultPkgs?, moduleImports?, extraModuleImports?, specialArgs? } -> configuration`
+- `mkConfiguration : { configModule?, ecosystemSrc?, defaultPkgs?, moduleImports?, extraModuleImports? } -> configuration`
   builds a terranix configuration. `configModule` defaults to the
   configuration registered under its name in `configs/terranix`.
-  `specialArgs` becomes the `extraArgs` of terranix.
+  Special arguments go in `ecosystemArgs.extraArgs` of the
+  `WithEcosystemArgs` variant, the name that terranix takes them by.
 - `mkTopConfiguration` takes the same arguments. It finalizes the
   configuration in a caisson top, and returns its `config.tf.json`, or
   the files by system when it is evaluated for more than one system.
@@ -5070,7 +5106,7 @@ over the root.
 
 - `mkModule : freeformModule -> module` is `mkModule` bound to the
   `treefmt` class.
-- `mkConfiguration : { configModule?, ecosystemSrc?, defaultPkgs?, moduleImports?, extraModuleImports?, specialArgs? } -> configuration`
+- `mkConfiguration : { configModule?, ecosystemSrc?, defaultPkgs?, moduleImports?, extraModuleImports? } -> configuration`
   builds a treefmt configuration. `ecosystemSrc` is the treefmt-nix
   flake or source tree. When it is absent, it is resolved from the
   composition under the name `treefmt-nix`.
@@ -5114,7 +5150,7 @@ configuration, such as a home-manager configuration, activates it. See
 
 - `mkModule : freeformModule -> module` is `mkModule` bound to the
   `nvf` class.
-- `mkConfiguration : { configModule?, ecosystemSrc?, defaultPkgs?, moduleImports?, extraModuleImports?, specialArgs? } -> configuration`
+- `mkConfiguration : { configModule?, ecosystemSrc?, defaultPkgs?, moduleImports?, extraModuleImports? } -> configuration`
   builds an nvf configuration. `configModule` defaults to the
   configuration registered under its name in `configs/nvf`.
 - `mkTopConfiguration` takes the same arguments. It finalizes the
@@ -5161,7 +5197,7 @@ configuration is, and its parent configuration activates it. See
 
 - `mkModule : freeformModule -> module` is `mkModule` bound to the
   `nixvim` class.
-- `mkConfiguration : { configModule?, ecosystemSrc?, defaultPkgs?, moduleImports?, extraModuleImports?, specialArgs? } -> configuration`
+- `mkConfiguration : { configModule?, ecosystemSrc?, defaultPkgs?, moduleImports?, extraModuleImports? } -> configuration`
   builds a nixvim configuration. `configModule` defaults to the
   configuration registered under its name in `configs/nixvim`.
 - `mkTopConfiguration` takes the same arguments. It finalizes the
@@ -5205,7 +5241,7 @@ is activated, with the module `profile-activation` of its class.
 
 - `mkModule : freeformModule -> module` is `mkModule` bound to the
   `nemacs` class.
-- `mkConfiguration : { configModule?, defaultPkgs?, moduleImports?, extraModuleImports?, specialArgs? } -> configuration`
+- `mkConfiguration : { configModule?, defaultPkgs?, moduleImports?, extraModuleImports? } -> configuration`
   builds a nemacs configuration. `configModule` defaults to the
   configuration registered under its name in `configs/nemacs`.
 - `mkTopConfiguration` takes the same arguments. It finalizes the
@@ -5308,7 +5344,7 @@ of `caisson.treefmt`:
 
 - `mkModule : freeformModule -> module` is `mkModule` bound to the
   class of the integration.
-- `mkConfiguration : { configModule?, ecosystemSrc?, defaultPkgs?, moduleImports?, extraModuleImports?, specialArgs? } -> configuration`
+- `mkConfiguration : { configModule?, ecosystemSrc?, defaultPkgs?, moduleImports?, extraModuleImports? } -> configuration`
   builds a configuration. `configModule` defaults to the configuration
   registered under its name in `configs/<integration>`.
 - `mkTopConfiguration` takes the same arguments.
@@ -5362,7 +5398,7 @@ configuration that sets one of them is refused. A configuration whose
 `nixpkgs.hostPlatform` differs from the platform of the selected
 package set is refused too. Package configs and package overlays are
 declared in the `mkLib` call. The modules get the composed library as
-`lib`, and the package sets of the composition as `pkgSets`.
+`lib`.
 
 A system-manager configuration evaluates on a nixpkgs from
 nixos-unstable, where the nix module of NixOS has changed in ways that
@@ -5385,7 +5421,7 @@ sources need it.
 
 - `mkModule : freeformModule -> module` is `mkModule` bound to the
   `systemManager` class.
-- `mkConfiguration : { configModule?, ecosystemSrc?, defaultPkgs?, moduleImports?, extraModuleImports?, specialArgs? } -> configuration`
+- `mkConfiguration : { configModule?, ecosystemSrc?, defaultPkgs?, moduleImports?, extraModuleImports? } -> configuration`
   builds a system-manager configuration. `configModule` defaults to
   the configuration registered under its name in
   `configs/system-manager`.
@@ -5393,6 +5429,7 @@ sources need it.
   configuration in a caisson top, and returns its system, or the
   systems by system when it is evaluated for more than one system.
 - `mkConfigurationWithEcosystemArgs` is the variant with
-  `ecosystemArgs`, merged over the call of `makeSystemConfig`
-  (`modules`, `specialArgs`, `allowUnsupportedNixpkgs`). `overlays` is
-  refused.
+  `ecosystemArgs`, merged over the call of `makeSystemConfig`. It can
+  set `modules` and `allowUnsupportedNixpkgs`, and it is refused when
+  it sets `overlays`. Its `specialArgs` join the special arguments
+  that caisson supplies, which are `lib`, `pkgs`, and `userborn`.

@@ -57,7 +57,7 @@ overrides_for() {
 add_overrides() {
   local prefix=$1 dir=$2 name
   overrides+=(--override-input "${prefix}caisson" "$caisson_ref")
-  for name in nixpkgs nixpkgs-lib flake-parts home-manager colmena disko; do
+  for name in nixpkgs nixpkgs-lib flake-parts home-manager colmena disko git-hooks; do
     if grep -qE "(^|[^a-z-])$name\.url" "$dir/flake.nix"; then
       overrides+=(--override-input "$prefix$name" "$(pin "$name")")
     fi
@@ -159,6 +159,13 @@ attrs[nested]="
   caisson.manifest.children.flake-parts.checks.shadowedDependencies.nixpkgs.pin.files.revisions==\"tests/dependencies/flake.lock\"
 "
 verbs[nested]="tree|dependencies|ancestors nixosConfigurations.laptop.alice"
+attrs[git-hooks]="
+  caisson.manifest.children.system.x86_64-linux.children.git-hooks.default.value.config.hooks.nixfmt.enable==true
+  caisson.manifest.children.system.x86_64-linux.children.git-hooks.default.value.config.hooks.check-merge-conflicts.enable==true
+  checks.x86_64-linux.git-hooks.drvPath
+  devShells.x86_64-linux.default.drvPath
+"
+verbs[git-hooks]="tree|checks"
 
 # The examples without flakes: the expressions are attribute paths of
 # the value of their default.nix.

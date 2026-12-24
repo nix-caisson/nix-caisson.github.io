@@ -1,0 +1,142 @@
+{ ... }:
+{
+  # The functions this overlay calls under `lib.caisson.integrations`.
+  imports = [ "caisson/integrations" ];
+
+  overlay =
+    final: prev:
+    let
+      # ANCHOR: evaluate
+      # Evaluates one configuration for the system of its manifest.
+      evaluate =
+        args:
+        { lib, manifest }:
+        let
+          integrations = lib.caisson.integrations;
+          inherit (manifest) system;
+          name = manifest.name or null;
+          messages = {
+            context = "lib.caisson.git-hooks.mkConfiguration";
+            what = "the git-hooks configuration `${name}` for ${system}";
+          };
+
+          # The source of git-hooks.nix.
+          ecosystem = {
+            name = "git-hooks";
+            context = "caisson.git-hooks";
+          };
+          src = integrations.resolveEcosystemSrc ecosystem {
+            explicit = args.ecosystemSrc or null;
+          };
+
+          # The package set caisson selected for this configuration.
+          pkgSets = integrations.pkgSetsForSystem messages manifest system;
+          pkgs = integrations.pkgSetOf messages manifest pkgSets;
+
+          # The modules of the class `gitHooks`: those every
+          # configuration imports, the selection, and the file of the
+          # configuration.
+          registry = lib.caisson.modules.gitHooks or { };
+          configModule = integrations.configModuleOf {
+            inherit lib name;
+            integration = "git-hooks";
+            configModule = args.configModule or null;
+          };
+          modules =
+            integrations.frameworkModules "gitHooks" registry
+            ++ integrations.moduleImportsOf "gitHooks" {
+              inherit lib manifest;
+            } args registry
+            ++ (if configModule == null then [ ] else [ configModule ]);
+
+          # What nix/run.nix of git-hooks.nix gives its modules.
+          upstream = {
+            _module.args.pkgs = pkgs;
+            tools = lib.mkDefault (import "${src}/nix/call-tools.nix" pkgs);
+            rootSrc = lib.mkDefault manifest.root;
+          };
+
+          # The `ecosystemArgs` of `mkConfigurationWithEcosystemArgs`
+          # are merged over the call to `lib.evalModules`.
+          value = lib.evalModules (
+            {
+              class = "gitHooks";
+              specialArgs = integrations.ecosystemSpecialArgs {
+                context = "${messages.context}WithEcosystemArgs";
+              } { inherit lib; } args;
+              modules = [
+                "${src}/modules/all-modules.nix"
+                upstream
+              ]
+              ++ modules;
+            }
+            // integrations.ecosystemArgsBeside { } args
+          );
+        in
+        {
+          inherit value modules;
+          outputs = {
+            inherit (value.config) run shellHook enabledPackages;
+          };
+        };
+      # ANCHOR_END: evaluate
+
+      # ANCHOR: configuration
+      configuration =
+        args:
+        final.caisson.integrations.mkModuleConfiguration {
+          type = "git-hooks";
+          perSystem = true;
+          selection = {
+            class = "gitHooks";
+            inherit args;
+          };
+          defaultPkgs = args.defaultPkgs or null;
+          checkCategories.hooks = {
+            description = "The git hooks pass on the source tree.";
+          };
+          checks =
+            { outputs, ... }:
+            {
+              git-hooks = {
+                derivation = outputs.run;
+                category = "hooks";
+                description = "the enabled hooks pass on the source tree";
+              };
+            };
+          evaluate = evaluate args;
+        };
+      # ANCHOR_END: configuration
+
+      # ANCHOR: integration
+      integration = final.caisson.integrations.mkIntegration {
+        name = "git-hooks";
+        class = "gitHooks";
+        mkConfiguration =
+          {
+            configModule ? null,
+            ecosystemSrc ? null,
+            defaultPkgs ? null,
+            moduleImports ? null,
+            extraModuleImports ? null,
+          }@args:
+          configuration args;
+        mkConfigurationWithEcosystemArgs =
+          {
+            configModule ? null,
+            ecosystemSrc ? null,
+            defaultPkgs ? null,
+            moduleImports ? null,
+            extraModuleImports ? null,
+            ecosystemArgs ? null,
+          }@args:
+          configuration args;
+      };
+    in
+    {
+      caisson = (prev.caisson or { }) // {
+        git-hooks = integration.namespace;
+      };
+    };
+  # ANCHOR_END: integration
+}

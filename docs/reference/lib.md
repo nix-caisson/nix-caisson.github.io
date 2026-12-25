@@ -2676,7 +2676,8 @@ mkModuleConfiguration :
     selection ? null; evaluate : { lib, manifest } -> evaluated; }
   -> configuration
 evaluated = { value; outputs ? { }; config ? value.config;
-              confirm ? a -> a; modules ? listOf (module | unit);
+              options ? value.options; confirm ? a -> a;
+              modules ? listOf (module | unit);
               children ? attrsOf (attrsOf manifest); argsNeeded ? attrs;
               discoverArgs ? { system } -> nullOr derivation; }
 ecosystemUnit : { key : str; project : str; file : nullOr str; } -> unit
@@ -2697,7 +2698,13 @@ of the current evaluation, which is the childless or the full
 evaluation. It returns `value`, the evaluation result as the evaluator
 returned it. It also returns `outputs`, the references into that
 result that the integration declares. `config` says where the
-evaluated options are, when that is not `value.config`.
+evaluated options are, when that is not `value.config`. `options`
+says where the options themselves are, when that is not
+`value.options`. caisson reads the checks, the check categories, the
+check stages, the child configurations, and the additions for the
+child configurations from the options under `caisson`. A
+configuration whose `evaluate` returns no options under `caisson` is
+refused.
 
 `confirm` is a function that returns its argument or fails. It fails
 unless the configuration passes the check of its option definitions
@@ -5404,9 +5411,14 @@ set, and caisson cannot pass it the composed library as the library of
 the evaluation. The modules get the composed library as the `lib`
 argument. terranix merges and checks the options with the library of
 the package set. terranix returns only the configuration that
-Terraform reads and its `_meta`. So caisson reads the `caisson`
-options back through `_meta.caisson`, and a terranix configuration
-holds no configurations.
+Terraform reads and its `_meta`. So caisson passes the values of the
+`caisson` options through `_meta.caisson`, and the options themselves
+through `_meta.caissonOptions`, a list that holds them. caisson reads
+both back from there. A terranix configuration therefore declares
+checks in `caisson.checks`, check categories, check stages, and
+configurations nested in it, as a NixOS configuration does.
+`caisson.checks.json.enable = false;` turns off its default check
+`json`.
 
 - `mkModule : freeformModule -> module` is `mkModule` bound to the
   `terranix` class.
@@ -5696,7 +5708,13 @@ the `mkEnv` of nixidy. It gives `mkEnv` the composed library as the
 library of the evaluation. Through the `libOverlay` argument of
 `mkEnv`, it also gives the attribute sets of the composed library that
 the library of nixidy lacks, such as `caisson`. `mkEnv` returns no
-options, so a nixidy configuration holds no configurations.
+options. So caisson adds a module that passes the options under
+`caisson` through the configuration, as the internal option
+`_caissonOptions`, and reads them back from there. A nixidy
+configuration therefore declares checks in `caisson.checks`, check
+categories, check stages, and configurations nested in it, as a NixOS
+configuration does. `caisson.checks.environment.enable = false;` turns
+off its default check `environment`.
 `ecosystemSrc` is the nixidy flake, resolved under the name `nixidy`.
 
 The outputs are `environmentPackage`, the rendered manifests,

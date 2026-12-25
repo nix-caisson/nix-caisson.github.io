@@ -211,8 +211,8 @@ pkgSets =
 
 `configModule = { };` declares the package config with no config
 module. Without it, `mkConfiguration` takes the configuration
-registered as `configs/nixpkgs/stable`, and refuses the call when
-none is registered.
+registered as `configs/nixpkgs/stable`. When none is registered, the
+package config is refused when its modules are evaluated.
 The [Library](../reference/lib.md) reference describes the functions
 of caisson's nixpkgs support.
 

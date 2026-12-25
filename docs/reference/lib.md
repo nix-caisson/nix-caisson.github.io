@@ -179,7 +179,21 @@ unexpected argument is an error of Nix at the call site, which names
   of an entry that the project took from another project. `mkLib`
   therefore refuses a `name` that is empty or that holds `@` or `/`,
   with an error that gives each reason. It refuses a project that
-  `projects` returns under such a name in the same way.
+  `projects` returns under such a name in the same way. A name that
+  two projects share makes the keys ambiguous too: the module system
+  imports one module of a key and drops the others. The project in a
+  key is the name that a listed project declares, or the name that
+  `projects` returns it under where it declares none. `mkLib` refuses
+  two projects of `projects` with the same project in their keys
+  unless they are the same project. Two projects are the same project
+  when both have a source and the sources are the same, the `root` of
+  the project's manifest or the `outPath` of the project where it
+  gives no `root`. It refuses a project of `projects` with this `name`
+  in its keys, whatever its source. The error names the projects and
+  the names they are listed under. The refusal fails every output of
+  the caisson top. A project that a listed project lists is not
+  checked. It is a dependency of that project, and a project of the
+  same name at another revision is the same project.
 - `modules` receives the bootstrap lib and returns the class-keyed
   registration, built with the
   integrations' `mkModule` helpers (`lib.caisson.nixos.mkModule`,

@@ -110,6 +110,6 @@ other project. The consumer selects an aspect of the project `acme`
 as `modules."acme/gaming"`. The aspect calls
 `closure-lib.caisson.denish.mkAspect`, and `closure-lib` is the library
 of `acme`. `acme` therefore composes `denish` as in
-[Enabling `denish`](#enabling-denish). The consumer does not compose
-`denish` to select the aspect. The aspect names its parts through
+[Enabling `denish`](#enabling-denish). The consumer selects the aspect
+whether or not it composes `denish`. The aspect names its parts through
 `closure-lib`, so they are the parts `acme` registers.

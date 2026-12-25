@@ -29,8 +29,8 @@ lists the integrations.
 | `nixos-test` | `nixosTest` | `nixos` | no output | `test` |
 | `nix-unit` | `nixUnit` | | no output | `unit` |
 | `home-manager` | `homeManager` | `home-manager` | `homeConfigurations.<name>`, or `"<user>@<nixos>"` when nested in a NixOS configuration | `activation` |
-| `home-manager-minimal` | `homeManager` | `home-manager` | `homeConfigurations.<name>` | |
-| `hjem` | `hjem` | `hjem` | activated by its parent configuration | `manifest` |
+| `home-manager-minimal` | `homeManager` | `home-manager` | `homeConfigurations.<name>`, or `"<user>@<nixos>"` when nested in a NixOS configuration | `activation` |
+| `hjem` | `hjem` | `hjem` | `hjemConfigurations.<name>`, also when nested in a NixOS configuration, which activates it | `manifest` |
 | `nix-darwin` | `darwin` | `nix-darwin`, `nixpkgs` | `darwinConfigurations.<name>` | `toplevel` |
 | `system-manager` | `systemManager` | `system-manager`, `nixos` | `systemConfigs.<name>` | `toplevel` |
 | `caisson-colmena` | `caisson-colmena` | `colmena` | `colmenaHive` | |
@@ -38,8 +38,8 @@ lists the integrations.
 | `caisson-disko` | `caisson-disko` | `disko` | `diskoConfigurations.<name>` | `format` |
 | `disko` | `disko` | `disko` | `diskoConfigurations.<name>` | `format` |
 | `caisson-facter` | `caisson-facter` | | the manifest | |
-| `caisson-microvm` | `caisson-microvm` | `microvm` | the guests of the NixOS configuration that runs them | |
-| `microvm` | `nixos` | `microvm`, `nixos` | the guests of the NixOS configuration that runs them | `runner` |
+| `caisson-microvm` | `caisson-microvm` | `microvm` | no output; its guests are published as `nixosConfigurations.<guest>` | |
+| `microvm` | `nixos` | `microvm`, `nixos` | `nixosConfigurations.<name>` | `runner` |
 | `caisson-nixops4-composite` | `caisson-nixops4-composite` | `nixops4` | `nixops4` | |
 | `caisson-nixops4-resource` | `caisson-nixops4-resource` | `nixops4` | deployed by its composite | |
 | `nixops4` | `nixops4Component` | `nixops4` | `nixops4` | |

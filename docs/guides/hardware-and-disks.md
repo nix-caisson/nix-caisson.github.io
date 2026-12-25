@@ -138,7 +138,7 @@ $ topside checks
 
 name         category   needs   stages   description
 format       build                       the format script of the disk layout, which disko's command runs, builds
-registries   eval                        every registry entry that defines an option under `caisson` imports a module that declares it
+registries   eval                        every registry entry can be read, and every registry entry that defines an option under `caisson` imports a module that declares it
 toplevel     build                       the system closure of the NixOS configuration builds
 ```
 

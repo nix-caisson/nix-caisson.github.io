@@ -230,7 +230,7 @@ $ topside checks
 name                category   needs   stages   description
 activation          build                       the activation package of the home-manager configuration builds
 laptop/toplevel     build                       the system closure of the NixOS configuration builds
-registries          eval                        every registry entry that defines an option under `caisson` imports a module that declares it
+registries          eval                        every registry entry can be read, and every registry entry that defines an option under `caisson` imports a module that declares it
 server-1/toplevel   build                       the system closure of the NixOS configuration builds
 ```
 

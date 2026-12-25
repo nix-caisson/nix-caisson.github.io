@@ -248,7 +248,7 @@ $ topside checks
 
 name         category   needs   stages   description
 git-hooks    hooks                       the enabled hooks pass on the source tree
-registries   eval                        every registry entry that defines an option under `caisson` imports a module that declares it
+registries   eval                        every registry entry can be read, and every registry entry that defines an option under `caisson` imports a module that declares it
 ...
 ```
 

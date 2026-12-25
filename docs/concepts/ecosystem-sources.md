@@ -213,7 +213,7 @@ in the next section.
 | `caisson.nvf` | `nvf` | nvf flake |
 | `caisson.nixvim` | `nixvim` | nixvim flake or source tree |
 | `caisson.nemacs` | none | no source: the core module of nemacs is the module the nemacs flake registers for the class |
-| `caisson.caisson-facter`, `caisson.facter` | none | no source: the evaluator is the module system on the composed library |
+| `caisson.caisson-facter` | none | no source: the evaluator is the module system on the composed library |
 | `caisson.nix-topology` | `nix-topology` | nix-topology flake or source tree |
 | `caisson.kubenix` | `kubenix` | kubenix flake or source tree |
 | `caisson.nixidy` | `nixidy` | nixidy flake |

@@ -60,7 +60,9 @@ rest of `flake.nix` reads from that library.
   overlays of the project add their functions under
   `lib.my-project`. The outermost configuration of the project is
   `configs/flake-parts/my-project/default.nix`, the flake-parts
-  configuration with the same name.
+  configuration with the same name. A `name` with no configuration
+  registered under it is refused, and the error lists the
+  configurations that are registered.
 - `systems` lists the systems that caisson evaluates per-system
   configurations for, such as the `perSystem` outputs of flake-parts
   and NixOS configurations.

@@ -67,7 +67,9 @@ The caisson top declares a NixOS configuration, `laptop`:
 
 `mkConfiguration { }` with no arguments uses the file that matches the
 attribute name: `caisson.nixos.configurations.laptop` gets
-`configs/nixos/laptop/default.nix`, which is an ordinary NixOS module:
+`configs/nixos/laptop/default.nix`. An attribute name with no file
+under `configs/nixos` is refused, and the error lists the names that
+have one. The file is an ordinary NixOS module:
 
 ```nix
 {{#include ../../examples/nixos/configs/nixos/laptop/default.nix}}
@@ -180,8 +182,8 @@ deployment option:
 ```
 
 `server-1` is deployed over SSH. `deployment.targetHost` defaults to
-the node's name, `server-1`; the configuration of `server-1` sets it
-to a full hostname:
+the host name of the node, `server-1`. The configuration of `server-1`
+sets it to a full hostname:
 
 ```nix
 {{#include ../../examples/colmena/configs/nixos/server-1/default.nix}}

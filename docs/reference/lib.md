@@ -3354,10 +3354,11 @@ Common conventions:
   config by name from `lib.caisson.nixpkgs.pkgSets.<name>`.
 - An integration whose evaluation result has a system declares default
   checks in its declaration. A NixOS configuration declares
-  `toplevel`, a nixos-test configuration declares `test`, a
-  nix-unit configuration declares `unit`, and a flake-parts
-  configuration declares `<package>-package` for each package of its
-  `packages` output. A configuration declares or
+  `toplevel`, a nixos-test configuration declares `test`, and a
+  nix-unit configuration declares `unit`. A flake-parts configuration
+  is not evaluated for one system. It declares its default checks for
+  each system of its `systems`: `<package>-package` for each package
+  of its `packages` output for that system. A configuration declares or
   annotates its checks under `caisson.checks`. The caisson top gathers
   them under `checks.<system>`, and `caisson.exportedChecks` selects
   which of them it publishes. See the
@@ -4110,7 +4111,8 @@ A package config takes the names that the `config` of nixpkgs takes.
 keeps any other name as a free-form value. The options under `caisson`
 are not free-form: a definition under `caisson` that no option
 declares is refused with the error of the module system for an option
-that does not exist, which suggests the option meant. These options
+that does not exist. The error names the undeclared option, and it
+suggests a declared option when one has a close name. These options
 under `caisson.nixpkgs` declare the package sets:
 
 - `caisson.nixpkgs.systems` is the systems to build a package set for.

@@ -64,8 +64,10 @@ integration declares `toplevel`, which builds the system closure, and
 caisson-disko declares `format`, which builds the format script of the
 disk layout. The flake-parts integration declares a check for each
 package of the `packages` output, named after the package:
-`hello-package` builds the package `hello`. A check that a flake
-defines in `checks` or `caisson.checks` under such a name is refused.
+`hello-package` builds the package `hello`. An entry of `checks`
+under such a name is refused, and so is an entry of `caisson.checks`
+with a `derivation`. An entry of `caisson.checks` without a
+`derivation` annotates the check of the package.
 The caisson top declares `registries`. The check
 evaluates each module in the
 [registries](../getting-started.md#the-files) of the project. A module

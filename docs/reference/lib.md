@@ -3307,11 +3307,12 @@ caisson-nixops4-composite, caisson-nixops4-resource, nixops4,
 treefmt-nix, nvf, nixvim, nemacs, nix-topology, kubenix, nixidy, and
 nixpkgs.
 `mkAltIntegration` declares `caisson.nixos-minimal`,
-`caisson.microvm`, and `caisson.home-manager-minimal`. The first two
-evaluate the class that nixos owns, and the last the class that
-home-manager owns. Each overlay file holds the
-composition, the evaluator step, the patterns, and the extras of its
-integration, and nothing else.
+`caisson.microvm`, and `caisson.home-manager-minimal`.
+`caisson.nixos-minimal` and `caisson.microvm` evaluate the class that
+nixos owns, and `caisson.home-manager-minimal` the class that
+home-manager owns. Each overlay file holds the composition, the
+evaluator step, the patterns, and the extras of its integration, and
+nothing else.
 
 ### `eval-weight`
 

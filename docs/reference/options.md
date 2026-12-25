@@ -426,7 +426,7 @@ Function that selects which exported modules are also published in the `modules`
 
 The exported modules are the modules that the `caisson.modules.<class>.exported` selectors chose. They are in the manifest, and `mkLib` reads them from there for each entry of `projects`. `mkLib` reads every exported module, whatever this function returns.
 
-The `modules` output is for an import by hand, as `inputs.<input>.modules.<class>.<name>`. Leave a module out of the output when it only works inside an evaluation that caisson makes, because it reads the options under `caisson`, the library under `lib.caisson`, or a function that a library overlay adds to `lib`. A module reads the library of the project that registers it from `closure-lib`, which it has wherever it is imported.
+The `modules` output is for an import by hand, as `inputs.<input>.modules.<class>.<name>`. Leave a module out of the output when it only works inside an evaluation that caisson makes. Such a module reads the options under `caisson`, the library under `lib.caisson`, or a function that a library overlay adds to `lib`. A module reads the library of the project that registers it from `closure-lib`. A module has `closure-lib` wherever it is imported.
 
 ```nix
 caisson.flakeOutputs.modules = modules: modules // {

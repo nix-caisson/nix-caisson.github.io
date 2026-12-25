@@ -70,8 +70,8 @@ flake outputs:
 
 - `modules.<class>.<name>` has the exported modules, here
   `modules.nixos.motd`. A NixOS configuration built without caisson
-  imports it and applies `overlays.default` to its package set, which
-  gives it `pkgs.acme.status`.
+  imports it and applies `overlays.default` to its package set. That
+  overlay gives it `pkgs.acme.status`.
 - `overlays.<name>` has the exported package overlays as plain
   nixpkgs overlays, here `overlays.default`, for a flake that does not
   use caisson.

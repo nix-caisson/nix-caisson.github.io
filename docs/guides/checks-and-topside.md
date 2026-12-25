@@ -81,10 +81,9 @@ since a configuration evaluated outside caisson, such as one built
 with `nixpkgs.lib.nixosSystem`, declares no option under `caisson`.
 The evaluation of a module alone passes the special arguments that the
 evaluators of the integrations pass, such as `modulesPath` and
-`inputs`, as values that throw when they are read. A module whose
-evaluation alone throws, such as one that imports a module through
-`modulesPath`, is evaluated only in the configurations that select it.
-The
+`inputs`, as values that throw when they are read. The check skips a
+module that no configuration selects and whose evaluation alone
+throws, such as one that imports a module through `modulesPath`. The
 [integrations table](integrations.md) lists the check of each
 integration. The checks are published under `checks.<system>`, so
 `nix flake check` builds them. The manifest says what each check

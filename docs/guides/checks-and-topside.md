@@ -62,14 +62,19 @@ nixos box-1 (x86_64-linux) in caisson-disko box-1
 An integration declares checks for its configurations. The NixOS
 integration declares `toplevel`, which builds the system closure, and
 caisson-disko declares `format`, which builds the format script of the
-disk layout. The caisson top declares `registries`. The check
-evaluates each module in the
+disk layout. The flake-parts integration declares a check for each
+package of the `packages` output, named after the package:
+`hello-package` builds the package `hello`. An entry of `checks` under
+such a name is refused, and so is an entry of `caisson.checks` with a
+`derivation`. An entry of `caisson.checks` without a `derivation`
+annotates the check of the package. The caisson top declares
+`registries`. The check evaluates each module in the
 [registries](../getting-started.md#the-files) of the project. A module
 that sets an option under `caisson` passes when it imports the module
-that declares the option. The [integrations table](integrations.md) lists the
-check of each integration. The checks are published under
-`checks.<system>`, so `nix flake check` builds them. The manifest
-says what each check checks:
+that declares the option. The [integrations table](integrations.md)
+lists the check of each integration. The checks are published under
+`checks.<system>`, so `nix flake check` builds them. The manifest says
+what each check checks:
 
 ```console
 $ topside checks
@@ -108,7 +113,9 @@ topside check --no-run
 `--no-run` builds nothing and reports whether each selected check is
 in the local store or in a cache. A configuration turns a check off
 with `caisson.checks.<name>.enable = false` and declares more checks
-under `caisson.checks`. The [Options](../reference/options.md)
+under `caisson.checks`. In a flake-parts configuration, these are
+under `perSystem`, beside flake-parts' `checks`, whose entries are
+checks of the category `build`. The [Options](../reference/options.md)
 reference describes `caisson.checks`, the categories, and the stages.
 
 ## Upgrades

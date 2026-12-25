@@ -3355,11 +3355,13 @@ Common conventions:
 - An integration whose evaluation result has a system declares default
   checks in its declaration. A NixOS configuration declares
   `toplevel`, a nixos-test configuration declares `test`, and a
-  nix-unit configuration declares `unit`. A configuration declares or
-  annotates its checks under `caisson.checks`. The caisson top gathers
-  them under `checks.<system>`, and `caisson.exportedChecks` selects
-  which of them it publishes. See the
-  [options reference](./options.md).
+  nix-unit configuration declares `unit`. A flake-parts configuration
+  is not evaluated for one system. It declares the default check
+  `<package>-package` for each package of its `packages` output, for
+  each system of its `systems`. A configuration declares or annotates
+  its checks under `caisson.checks`. The caisson top gathers them
+  under `checks.<system>`, and `caisson.exportedChecks` selects which
+  of them it publishes. See the [options reference](./options.md).
 - The signature lists all that an entry point takes. An entry point
   takes exactly the arguments listed for it, and composes the call to
   the evaluator from them. Nothing else is passed on. An unknown or
@@ -3537,7 +3539,23 @@ mkConfiguration :
   `flake-parts`, or from the pinned source named `flake-parts`. It is
   instantiated over the composed library. The name of the
   configuration sets the `moduleLocation` of flake-parts, so the module
-  system deduplicates an exported module across revisions.
+  system deduplicates an exported module across revisions. The checks
+  of a flake-parts configuration are declared for each system of its
+  `systems`, under `perSystem`. Each entry of flake-parts' `checks` is
+  a check of the category `build`, such as `checks.treefmt` of
+  treefmt-nix. `caisson.checks` declares more checks and annotates the
+  others, as in any configuration. The integration adds a default
+  check for each package of the `packages` output. The check of the
+  package `hello` is `hello-package`, in the category `build`, and it
+  builds the package. `nix flake check` evaluates the packages of a
+  flake and builds none of them. This check builds them. An entry of
+  `checks` under the name of such a check is refused, and so is an
+  entry of `caisson.checks` with a `derivation`. The refusal comes when
+  the checks are read. The error names the entry and where it is
+  defined. It also names the package whose check has that name. The
+  entry takes another name. `caisson.checks.hello-package` without a
+  `derivation` annotates the check of the package `hello`, and
+  `caisson.checks.hello-package.enable = false` turns it off.
 - `mkTopConfiguration` takes the same arguments. It finalizes the
   configuration with `lib.caisson-core.finalizeTop`, under the `name`
   argument of `mkLib`. Without `configModule`, its config module is
@@ -4087,7 +4105,14 @@ that `mkLib` calls. The manifest has these attributes:
 - a package set for each system under `children.nixpkgs.<system>`,
   whose `value` is the package set.
 
-These options under `caisson.nixpkgs` declare the package sets:
+A package config takes the names that the `config` of nixpkgs takes.
+`config.nix` of nixpkgs declares options such as `allowUnfree`, and it
+keeps any other name as a free-form value. The options under `caisson`
+are not free-form. A definition under `caisson` that no option
+declares is refused. The module system reports it with its error for
+an option that does not exist. The error names the undeclared option.
+It suggests a declared option when one has a close name. These options
+under `caisson.nixpkgs` declare the package sets:
 
 - `caisson.nixpkgs.systems` is the systems to build a package set for.
   It defaults to the `systems` argument of `mkLib`. A package config

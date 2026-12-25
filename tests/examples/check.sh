@@ -119,7 +119,7 @@ attrs[aspects]="
   nixosConfigurations.laptop.config.system.build.toplevel.drvPath
   homeConfigurations.alice@laptop.activationPackage.drvPath
 "
-verbs[aspects]="tree|selections nixosConfigurations.laptop.alice|selections nixosConfigurations.laptop.bob"
+verbs[aspects]="tree|selections nixosConfigurations.laptop|selections nixosConfigurations.laptop.alice|selections nixosConfigurations.laptop.bob"
 attrs[projects/provider]="
   checks.x86_64-linux.registries.drvPath
 "

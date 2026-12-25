@@ -20,13 +20,19 @@
             what = "the git-hooks configuration `${name}` for ${system}";
           };
 
-          # The source of git-hooks.nix.
+          # The source of git-hooks.nix, and the files this overlay
+          # reads from it.
           ecosystem = {
             name = "git-hooks";
             context = "caisson.git-hooks";
+            holds = [
+              "nix/call-tools.nix"
+              "modules/all-modules.nix"
+            ];
           };
           src = integrations.resolveEcosystemSrc ecosystem {
             explicit = args.ecosystemSrc or null;
+            inherit manifest;
           };
 
           # The package set caisson selected for this configuration.
@@ -77,6 +83,12 @@
         in
         {
           inherit value modules;
+          # Where the source came from, and its refusal, which fails
+          # this configuration alone.
+          ecosystems.git-hooks = integrations.ecosystemAccountOf ecosystem {
+            explicit = args.ecosystemSrc or null;
+            inherit manifest;
+          };
           outputs = {
             inherit (value.config) run shellHook enabledPackages;
           };

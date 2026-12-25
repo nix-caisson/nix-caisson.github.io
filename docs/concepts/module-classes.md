@@ -39,9 +39,11 @@ integration evaluates a configuration, it gives the modules that class
 as the `_class` argument. The directory `generic` holds modules that
 any class may import. The name comes from flake-parts, which publishes
 those modules without a class. An entry is a directory that holds a
-`default.nix`, or a symlink to such a directory. Any other entry of a
-directory being read is listed under its name, and reading it throws
-an error that names it. A stray file at the first level, such as
+`default.nix`, or a symlink to such a directory. caisson reads a
+symlink as what it points to. Any other entry of a directory being
+read is listed under its name, and reading it throws an error that
+names it. A symlink to a file and a symlink that points to nothing are
+such entries. A stray file at the first level, such as
 `modules/README.md`, is listed as a class that holds one entry under
 the same name. The configuration registry is keyed by integration.
 Reading an entry of a group that names no integration, such as

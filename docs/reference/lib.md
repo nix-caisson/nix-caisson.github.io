@@ -168,6 +168,18 @@ The signature is the pattern of `mkLib`, with no `...`. A missing or
 unexpected argument is an error of Nix at the call site, which names
 `mkLib` and points at the pattern.
 
+- `name` is the name of the project, such as `"my-project"`. It is the
+  namespace that the overlays of the project contribute to the
+  composed library, read as `lib.my-project`, and the name of a
+  configuration that no parent declares, such as the caisson top. It
+  is also a part of the keys of the entries of the project. A module of the registry is keyed
+  `modules.<class>.<name>@<project>`, and the project is read as what
+  follows the last `@`. An entry of a consumed project is named
+  `<project>/<name>`, and a name that holds `/` is read as the name of
+  an entry that the project took from another project. `mkLib`
+  therefore refuses a `name` that is empty or that holds `@` or `/`,
+  with an error that gives each reason. It refuses a project that
+  `projects` returns under such a name in the same way.
 - `modules` receives the bootstrap lib and returns the class-keyed
   registration, built with the
   integrations' `mkModule` helpers (`lib.caisson.nixos.mkModule`,

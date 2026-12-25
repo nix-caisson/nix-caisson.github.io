@@ -257,7 +257,9 @@ NixOS configuration with no `nixos` source, therefore fails every
 output of the caisson top, `lib` and `packages` included
 ([`caisson.<integration>.exported`](../reference/options.md#caissonintegrationexported)).
 A nested configuration with no `nixpkgs` source for its package set
-fails only the outputs built from that configuration.
+fails only the outputs built from that configuration, apart from a
+terranix or nixidy configuration, whose evaluation needs the package
+set.
 
 A NixOS configuration that selects another module collection with
 `ecosystemSrc` is still evaluated on the library of the flake;

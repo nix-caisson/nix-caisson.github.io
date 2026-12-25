@@ -58,17 +58,19 @@
 
           # The `ecosystemArgs` of `mkConfigurationWithEcosystemArgs`
           # are merged over the call to `lib.evalModules`.
+          special = integrations.ecosystemSpecialArgsOf {
+            context = "${messages.context}WithEcosystemArgs";
+          } { inherit lib; } args;
           value = lib.evalModules (
             {
               class = "gitHooks";
-              specialArgs = integrations.ecosystemSpecialArgs {
-                context = "${messages.context}WithEcosystemArgs";
-              } { inherit lib; } args;
+              specialArgs = special.value;
               modules = [
                 "${src}/modules/all-modules.nix"
                 upstream
               ]
-              ++ modules;
+              ++ modules
+              ++ special.modules;
             }
             // integrations.ecosystemArgsBeside { } args
           );

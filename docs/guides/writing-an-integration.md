@@ -84,11 +84,17 @@ parent, and what it was evaluated with. Each call under
   the configuration selects, the modules named `default` unless it
   passes `moduleImports`. `configModuleOf` gives the file of the
   configuration, `configs/git-hooks/<name>/default.nix`.
-- `ecosystemSpecialArgs` and `ecosystemArgsBeside` merge the
+- `ecosystemSpecialArgsOf` and `ecosystemArgsBeside` merge the
   `ecosystemArgs` into the call. `ecosystemArgs` is an attribute set
   of arguments to `lib.evalModules`, such as `specialArgs`. A
   configuration made with `mkConfigurationWithEcosystemArgs` passes it
-  to the evaluator of the tool.
+  to the evaluator of the tool. `ecosystemSpecialArgsOf` returns
+  `{ value; modules; }`. `value` holds the special arguments, and the
+  evaluation adds `modules` to its modules. A special argument that
+  names a special argument the integration supplies, such as `lib`,
+  is refused. `value` then holds the supplied argument. `modules`
+  holds a module that fails the check of option definitions with the
+  refusal, as a misspelled option fails that check.
 
 `upstream` is the module that stands in for `nix/run.nix`: it sets the
 module argument `pkgs` and the options `tools` and `rootSrc`.

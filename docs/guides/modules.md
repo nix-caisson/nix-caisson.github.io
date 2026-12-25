@@ -199,11 +199,12 @@ default, which stay:
 ```console
 $ topside selections nixosConfigurations.laptop.alice
 children.structural.workstations.children.system.x86_64-linux.children.nixos.laptop.children.system.x86_64-linux.children.home-manager.alice  (home-manager)
-  moduleImports   appended   modules.homeManager."caisson/default" modules.homeManager.default modules.homeManager.nixos-parent modules.homeManager.dev-tools   configs/nixos/laptop/default.nix:18
+  moduleImports   appended   modules.homeManager."caisson/default" modules.homeManager.default modules.homeManager."caisson/nixos-parent" modules.homeManager.dev-tools   configs/nixos/laptop/default.nix:18
   ...
 ```
 
-Alice's configuration imports caisson's `caisson/default`, this
-project's `default`, `nixos-parent`, and `dev-tools`. The laptop's
-NixOS configuration adds `nixos-parent` to the modules that the
-home-manager configurations nested in it import by default.
+Alice's configuration imports caisson's `caisson/default` and
+`caisson/nixos-parent`, and this project's `default` and `dev-tools`.
+The laptop's NixOS configuration adds `caisson/nixos-parent` to the
+modules that the home-manager configurations nested in it import by
+default.

@@ -111,10 +111,10 @@ added it and the file of the aspect:
 ```console
 $ topside selections nixosConfigurations.laptop.alice
 children.system.x86_64-linux.children.nixos.laptop.children.system.x86_64-linux.children.home-manager.alice  (home-manager)
-  moduleImports   default   modules.homeManager."caisson/default" modules.homeManager.nixos-parent modules.homeManager.gaming
+  moduleImports   default   modules.homeManager."caisson/default" modules.homeManager."caisson/nixos-parent" modules.homeManager.gaming
   default selection here
     ...
-    modules.homeManager.gaming              from children.system.x86_64-linux.children.nixos.laptop   modules/generic/gaming
+    modules.homeManager.gaming                   from children.system.x86_64-linux.children.nixos.laptop   modules/generic/gaming
   ...
 ```
 

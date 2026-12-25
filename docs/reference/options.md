@@ -316,7 +316,7 @@ Additions to the default selection of a class for the nearest configurations of 
 { ... }:
 {
   caisson.forNearestChildren.extraDefaultModuleImports.nixos =
-    lib: [ lib.caisson.modules.nixos.colmena-deployment ];
+    lib: [ lib.caisson.modules.nixos."caisson/colmena-deployment" ];
 }
 ```
 

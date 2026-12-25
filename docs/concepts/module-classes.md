@@ -42,9 +42,9 @@ those modules without a class. An entry is a directory that holds a
 `default.nix`, or a symlink to such a directory. Any other entry of a
 directory being read is listed under its name, and reading it throws
 an error that names it. The check `registries` of a caisson top reads
-every entry and lists each entry that throws, so `nix flake check`
-fails while a directory holds one. A stray file cannot silently vanish
-from a registry.
+every entry and lists each entry that throws. `nix flake check` fails
+while a directory holds such an entry. A stray file cannot silently
+vanish from a registry.
 
 A flake with another layout writes the registration by hand. It applies
 the `mkModule` of the integration that evaluates the class to the path

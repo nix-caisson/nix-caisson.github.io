@@ -275,6 +275,9 @@ NixOS configuration:
 error: caisson.nixos: the `nixos` ecosystem source of the nixos configuration `host` for x86_64-linux does not hold `nixos/lib/default.nix`, `nixos/lib/eval-config.nix`, and `nixos/modules/module-list.nix`.
 The source is the dependency `home-manager`, which `ecosystemSrc` selects (`/nix/store/…-source`).
 The `nixos` key takes a source that holds `nixos/lib/default.nix`, `nixos/lib/eval-config.nix`, and `nixos/modules/module-list.nix`.
+Select such a source with `ecosystemSrc = dependencies: dependencies.<name>;` on the
+configuration, return it as `nixos` from the `defaultEcosystemSrc` function of the mkLib
+call, or pin it under the name `nixos` in the `dependencies` passed to mkLib.
 ```
 
 The message names the configuration, the key, the source and the
@@ -286,7 +289,9 @@ and above it evaluate, and so do the outputs that do not read it.
 caisson's NixOS modules that read a source, such as `disko` and
 `microvm-host`, refuse the NixOS configuration that imports them in
 the same way. A refused `nixpkgs-lib` source fails every output, since
-every configuration runs on that library.
+every configuration runs on that library. A refused `nixpkgs` source
+of a package config fails the package sets built from it, wherever
+they are read.
 These are the files and attributes each integration checks:
 
 | Key | Read by | The source holds or publishes |
@@ -305,7 +310,7 @@ These are the files and attributes each integration checks:
 | `colmena` | the `colmena-deployment` NixOS module | the attributes `nixosModules.deploymentOptions`, `nixosModules.assertionModule`, `nixosModules.keyChownModule`, `nixosModules.keyServiceModule` |
 | `nixops4` | `caisson.caisson-nixops4-composite`, `caisson.caisson-nixops4-resource`, `caisson.nixops4` | `nix/component/base-modules.nix`, `nix/component/resource.nix`, `nix/component/provider-values.nix`, `nix/component/provider-declarations.nix`, and the attribute `modules.nixops4Provider` |
 | `nixops4-nixos` | the `nixops4-apply` NixOS module | the attribute `modules.nixos.apply` |
-| `disko` | `caisson.caisson-disko`, `caisson.disko` | `lib/default.nix` |
+| `disko` | `caisson.caisson-disko`, `caisson.disko` | `lib/default.nix` and `lib/types/disk.nix` |
 | `disko` | the `disko` NixOS module | `module.nix` |
 | `microvm` | `caisson.caisson-microvm`, `caisson.microvm` | `nixos-modules/microvm/default.nix`, `nixos-modules/host/default.nix` |
 | `microvm` | the `microvm-host` NixOS module | `nixos-modules/host/default.nix` |
@@ -313,7 +318,7 @@ These are the files and attributes each integration checks:
 | `nixvim` | `caisson.nixvim` | `lib/overlay.nix`, `modules/top-level/default.nix` |
 | `nvf` | `caisson.nvf` | `modules/modules.nix`, `lib/default.nix`, and the attribute `inputs` |
 | `system-manager` | `caisson.system-manager` | `nix/lib.nix`, and the attribute `inputs.userborn` |
-| `treefmt-nix` | `caisson.treefmt-nix` | `default.nix` |
+| `treefmt-nix` | `caisson.treefmt-nix` | `default.nix` and `module-options.nix` |
 | `nix-topology` | `caisson.nix-topology` | `topology/default.nix`, `nixos/module.nix`, `pkgs/default.nix` |
 | `kubenix` | `caisson.kubenix` | `lib/default.nix`, `lib/upstreamables.nix`, `lib/eval-modules.nix`, `modules/default.nix` |
 | `nixidy` | `caisson.nixidy` | the attribute `lib.mkEnv` |

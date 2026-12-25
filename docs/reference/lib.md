@@ -3361,24 +3361,50 @@ result. The header of the source file describes them.
 Builds the derivation of a check whose category is volatile: a check
 whose result depends on something outside the build, such as a service
 reached over the network. A configuration declares such a check with the
-derivation it returns:
+derivation it returns, in a category it declares volatile. This
+flake-parts configuration declares the category `online` and a check
+of it under `perSystem`:
 
 ```nix
-caisson.checks.mirror-answers = {
-  category = "online";
-  derivation = lib.caisson.mkVolatileCheck {
-    inherit pkgs;
-    name = "mirror-answers";
-    program = pkgs.writeShellApplication { ... };
-  };
-};
+{{#include ../../examples/volatile-checks/configs/flake-parts/mirror-probes/default.nix}}
 ```
 
 The derivation is a fixed-output derivation. Nix lets the builder of a
 fixed-output derivation reach the network, and in exchange the
 derivation declares the hash of its output in advance. The builder runs
 the program. When the program exits with status 0, the builder writes the
-pass marker, a file holding the line `pass`, as its output.
+pass marker, a file holding the line `pass`, as its output. When the
+program fails, the build fails and leaves nothing in the store.
+
+The program runs with no arguments. It is one of:
+
+- a derivation with `meta.mainProgram`, such as the derivation
+  `pkgs.writeShellApplication` returns, whose executable `lib.getExe`
+  names;
+- a derivation without `meta.mainProgram` whose output is an executable
+  file, such as the derivation `pkgs.writeShellScript` returns;
+- a string naming an executable inside a store path, such as
+  `"${pkgs.curl}/bin/curl"`;
+- a path, which Nix copies into the store.
+
+The builder sets no `PATH`, so the program above puts curl on its `PATH`
+with `runtimeInputs`. The build sandbox has no CA bundle, so the program
+names the bundle of `pkgs.cacert`. The Nix process that runs the build
+passes on to the program the environment variables that `impureEnvVars`
+names.
+
+Nix computes the output path of a fixed-output derivation from its name
+and the declared hash alone, and every pass marker has the same hash.
+The marker is named `<name>-<identity>`. The identity is a hash of the
+derivation's other attributes: the system, the builder, its arguments,
+the full path of the program, and `impureEnvVars`. Two checks share a
+marker only when their builds run the same executable with the same
+builder, for the same system, with the same variables passed to it. Two
+executables in the same store path have different markers. While the
+build stays the same, the marker path stays the same. A marker already
+in the store, or in a cache, counts as a pass without the program
+running. `topside check --rerun-volatile` builds the marker again with
+substitution off and `--rebuild`.
 
 ## Integration namespaces
 

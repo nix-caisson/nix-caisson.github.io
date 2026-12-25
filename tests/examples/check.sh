@@ -166,6 +166,13 @@ attrs[git-hooks]="
   devShells.x86_64-linux.default.drvPath
 "
 verbs[git-hooks]="tree|checks"
+attrs[volatile-checks]="
+  checks.x86_64-linux.mirror-answers.drvPath
+  checks.x86_64-linux.mirror-answers.drvAttrs.outputHashMode==\"flat\"
+  caisson.manifest.checkRecord.x86_64-linux.mirror-answers.category==\"online\"
+  caisson.manifest.checkRecord.x86_64-linux.mirror-answers.volatile==true
+"
+verbs[volatile-checks]="tree|checks"
 
 # The examples without flakes: the expressions are attribute paths of
 # the value of their default.nix.

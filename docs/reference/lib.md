@@ -216,7 +216,13 @@ unexpected argument is an error of Nix at the call site, which names
   them by name, and so does a configuration that evaluates a child
   configuration, such as the NixOS configuration `laptop` that reads
   `lib.caisson.configs.home-manager.alice` for its child `alice`. They
-  need no path out of their directory.
+  need no path out of their directory. A group that names no
+  integration, such as `configs/flake`, is listed with its entries.
+  Reading an entry throws an error that names the group. Where the
+  group is the class of an integration, the error names the directory
+  to move it to, such as `configs/flake-parts`. A configuration found
+  by name in such a group fails with that error, and the check
+  `registries` lists each such entry.
 - `libOverlays` receives the core lib and returns the registered
   overlays. An entry is made with `lib.caisson.mkLibOverlay`, which
   applies the closure of the project to it.
@@ -389,16 +395,17 @@ An entry is a directory that holds a `default.nix`, or a symlink to
 such a directory. Any other entry of a directory being read is listed
 under its name, and reading it throws an error. Such an entry may be
 a `README.md` or a directory without a `default.nix`. The error names
-the entry and says what the directory may hold. Listing the directory
-does not throw, so building an output that reads no such entry
-succeeds. The check `registries` of a caisson top reads every entry
-of the registries and lists each entry that throws. `nix flake check`
-fails while a directory holds such an entry. A stray file cannot
-silently vanish from a registry. A directory that does not exist
-registers nothing, and the reader gives the empty set. In a flake, a
-directory that git does not track is not in the source of the flake,
-so it registers nothing too. A flake with another layout writes the
-registration by hand.
+the entry and says what the directory may hold. `mkModules` lists a
+stray entry at the first level as a class that holds one entry under
+the same name. Listing the directory does not throw. An output that
+reads no such entry therefore builds. The check `registries` of a
+caisson top reads every entry of the registries and lists each entry
+that throws. `nix flake check` fails while a directory holds such an
+entry. A stray file cannot silently vanish from a registry. A
+directory that does not exist registers nothing, and the reader gives
+the empty set. In a flake, a directory that git does not track is not
+in the source of the flake, so it registers nothing too. A flake with
+another layout writes the registration by hand.
 
 `defaultDirs root` gives `modules`, `configs`, `libOverlays`, and
 `pkgOverlays` as above, for the directories under `root`. A caisson

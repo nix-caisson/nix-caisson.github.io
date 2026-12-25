@@ -2684,9 +2684,10 @@ evaluated options are, when that is not `value.config`.
 `confirm` is a function that returns its argument when the
 configuration passes the check of its option definitions and its
 assertions hold, and fails otherwise. caisson passes the derivation of
-each check of the configuration through it: the default checks of the
-integration, the checks of `caisson.checks`, and the checks under
-`perSystem`. A misspelled option, a failed assertion, or a refused
+each check of the configuration through it. These are the default
+checks of the integration, the checks of `caisson.checks`, the checks
+under `perSystem`, the check `registries` of a caisson top, and the
+checks of a test caisson top. A misspelled option, a failed assertion, or a refused
 argument then fails each check of the configuration, and the names of
 the checks are read without the check. An integration that reads
 `config` from an evaluation with the check turned off returns

@@ -182,7 +182,8 @@ deployment option:
 ```
 
 `server-1` is deployed over SSH. `deployment.targetHost` defaults to
-the host name of the node, `server-1`. The configuration of `server-1`
+`networking.fqdnOrHostName` of the node, which is `server-1` because
+the node sets no domain. The configuration of `server-1`
 sets it to a full hostname:
 
 ```nix

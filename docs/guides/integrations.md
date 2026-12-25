@@ -21,7 +21,7 @@ lists the integrations.
 
 | Integration | Module class | Ecosystem key | Published as | Check |
 | --- | --- | --- | --- | --- |
-| `flake-parts` | `flake` | `flake-parts` | the outputs of the flake | |
+| `flake-parts` | `flake` | `flake-parts` | the outputs of the flake | `<package>-package` for each package of `packages` |
 | `structural` | `structural` | | the outputs of the configurations nested in the structural configuration | |
 | `nixpkgs` | `nixpkgsConfig` | `nixpkgs` | package sets, in `pkgSets` of `mkLib` | |
 | `nixos` | `nixos` | `nixos` | `nixosConfigurations.<name>` | `toplevel` |

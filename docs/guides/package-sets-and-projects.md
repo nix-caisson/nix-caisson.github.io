@@ -174,6 +174,11 @@ options are under `caisson.nixpkgs`:
 
 - `caisson.nixpkgs.systems` defaults to the `systems` of `mkLib`.
 
+nixpkgs keeps a name its `config` does not declare as a free-form
+value. caisson refuses a name under `caisson` that it does not declare,
+so a misspelled `caisson.nixpkgs.extraOverlay` is an error that
+suggests `caisson.nixpkgs.extraOverlays`.
+
 A configuration runs on the package set of the package config named
 `default`. To run on another package set, a configuration passes
 `defaultPkgs` to its `mkConfiguration`. A parent configuration sets

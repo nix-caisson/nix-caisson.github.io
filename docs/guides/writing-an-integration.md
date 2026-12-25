@@ -89,12 +89,12 @@ parent, and what it was evaluated with. Each call under
   of arguments to `lib.evalModules`, such as `specialArgs`. A
   configuration made with `mkConfigurationWithEcosystemArgs` passes it
   to the evaluator of the tool. `ecosystemSpecialArgsOf` returns
-  `value`, the special arguments, and `modules`, which the evaluation
-  adds to its modules. A special argument that names one the
-  integration supplies, such as `lib`, is refused: `value` holds the
-  supplied one, and `modules` holds a module that fails the check of
-  option definitions with the refusal, as a misspelled option fails
-  it.
+  `{ value; modules; }`. `value` holds the special arguments, and the
+  evaluation adds `modules` to its modules. A special argument that
+  names a special argument the integration supplies, such as `lib`,
+  is refused. `value` then holds the supplied argument. `modules`
+  holds a module that fails the check of option definitions with the
+  refusal, as a misspelled option fails that check.
 
 `upstream` is the module that stands in for `nix/run.nix`: it sets the
 module argument `pkgs` and the options `tools` and `rootSrc`.

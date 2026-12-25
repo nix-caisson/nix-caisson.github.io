@@ -67,8 +67,8 @@ the aspect
 The error names the class.
 
 A module of the class `generic` may be imported in a configuration of
-any class. In each configuration, the aspect imports the part of the
-class of that configuration.
+any class. In a NixOS configuration, the aspect imports its NixOS
+part, and in a home-manager configuration its home-manager part.
 
 ## Selecting the aspect
 
@@ -80,9 +80,9 @@ the aspect to its selection from the registry of the class `generic`:
 ```
 
 topside shows the aspect in the selection of the laptop as
-`modules.generic.gaming`. It lists the file of the aspect among the
-additions to the defaults of the configurations declared inside the
-laptop:
+`modules.generic.gaming`. The laptop adds defaults for the
+configurations declared inside it, and topside lists the file of the
+aspect among them:
 
 ```console
 $ topside selections nixosConfigurations.laptop

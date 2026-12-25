@@ -103,12 +103,29 @@ class.
 
 The registry, keyed by class, is in the manifest of the library, and
 `lib.caisson.modules` reads it from there. Each module in the registry
-is wrapped in a module that imports it and has the key
+is wrapped in a module that has the key
 `modules.<class>.<name>@<project>`: the registry key and the project
-that registered it. The module system imports modules with the same
-key once, so a registry entry that a configuration selects twice is
-imported once. The history of a configuration also names the registry
+that registered it. The history of a configuration names the registry
 entry of each of its modules by this key, in its `declaration` events.
+That module imports a module keyed
+`registered.modules.<class>.<name>@<project>`, which imports the
+registered module. Its name is the name of the entry in the registry
+of the project that registered it, so this key is the same in every
+registry that holds the entry. The module system imports modules with
+the same key once, so a registry entry that a configuration selects
+twice, from one registry or from two, is imported once.
+
+A project can export an entry of a project it lists. A project that
+lists acme as `acme` and names `acme/motd` in its selector exports that
+entry under the name `acme/motd`. A flake that lists both acme and that
+project reads the entry as `acme/motd` and as `<project>/acme/motd`.
+Both keep the inner key of acme,
+`registered.modules.<class>.motd@acme`, so a configuration that selects
+the entry both ways imports it once. The project in that key is the
+name that acme declares to `mkLib`, whatever name a flake lists acme
+under. An entry exported under a name that is not its registry name is
+an entry of the project that exports it.
+
 Modules are added to the registry in these ways:
 
 - **Local registration.** The `modules` argument of `mkLib` is a

@@ -64,10 +64,7 @@ part through `closure-lib`, the library of the project that registered
 the aspect
 ([Closed-over dependencies](../concepts/closed-over-dependencies.md)).
 `mkAspect` refuses a part that is not a registered module of its class.
-The error names the class. The home-manager part has to be registered
-because the
-[default selection](modules.md#modules-a-configuration-imports-without-listing-them)
-of a home-manager or hjem configuration holds registered modules.
+The error names the class.
 
 A module of the class `generic` may be imported in a configuration of
 any class. In each configuration, the aspect imports the part of the

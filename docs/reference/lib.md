@@ -691,7 +691,8 @@ The key of a `declaration` event says what the module is:
   integration adds, such as `caisson.nixos.pkgSet`.
 - The registry key, such as `modules.nixos.default`, marks a module
   selected from the registry, and the event records the project that
-  registered it.
+  registered it. The key holds the whole registry name, so the module
+  registered as `modules/flake/dev@shell` is `modules.flake.dev@shell`.
 - `configs.<integration>.<name>`, such as `configs.nixos.laptop`, marks
   the configuration module taken from the registry by the name of the
   configuration. The event records the project and the file that
@@ -3308,6 +3309,18 @@ Common conventions:
 - `configModule` is the top-level module of the configuration. It is
   always a single module, and further modules are composed with
   `imports`. The selected modules of the class are applied beside it.
+  When `configModule` is absent, the config module is the
+  configuration registered under the name of the configuration for
+  its integration, `lib.caisson.configs.<integration>.<name>`. A
+  configuration with nothing registered under its name is refused. The
+  error names the path the module is expected at,
+  `configs/<integration>/<name>`, and lists the configurations
+  registered for the integration. So a name that differs from the name
+  of its registered file fails. A `name` on `mkLib` that names no
+  registered caisson top fails too. A configuration that has no config
+  module passes `configModule = { }`. A structural configuration and
+  the package config `default` need no registration. Each has no
+  config module when nothing is registered under its name.
 - `defaultPkgs` is taken by the nixos, nixos-minimal, nixos-test,
   nix-unit, nix-darwin, hjem, home-manager, home-manager-minimal, terranix,
   flake-parts, structural, caisson-colmena, colmena, caisson-disko,
@@ -3480,7 +3493,8 @@ mkConfiguration :
 
   When `configModule` is absent, the config module is the
   configuration registered under the name of the configuration,
-  `lib.caisson.configs.flake-parts.<name>`.
+  `lib.caisson.configs.flake-parts.<name>`. A configuration with
+  nothing registered under its name is refused.
 
   The `inputs` of flake-parts are the pinned `dependencies` of the
   manifest. The integration builds `self` as Nix does for a flake. It
@@ -3502,7 +3516,9 @@ mkConfiguration :
   system deduplicates an exported module across revisions.
 - `mkTopConfiguration` takes the same arguments. It finalizes the
   configuration with `lib.caisson-core.finalizeTop`, under the `name`
-  argument of `mkLib`. It returns the flake outputs of the
+  argument of `mkLib`. Without `configModule`, its config module is
+  `configs/flake-parts/<name>`, and a `name` with nothing registered
+  there is refused. It returns the flake outputs of the
   configuration, which are its `outputs.flake`. A `flake.nix` returns
   that value from `outputs`. A caisson top without a flake that keeps
   flake-parts returns it from `default.nix`.
@@ -3544,7 +3560,8 @@ mkConfiguration :
   `<ecosystemSrc>/nixos/lib/eval-config.nix`, over the selected modules
   of the class and the config module. When `configModule` is absent,
   the config module is the configuration registered under the name of
-  the configuration, `lib.caisson.configs.nixos.<name>`.
+  the configuration, `lib.caisson.configs.nixos.<name>`. A
+  configuration with nothing registered under its name is refused.
 
   When the source under the `nixos` key is a flake, as a flake input
   is, the configuration gets what `nixosSystem` of the nixpkgs flake
@@ -4019,8 +4036,10 @@ lib.caisson.nixpkgs.mkConfiguration :
 Declares a package config, in the `pkgSets` argument of `mkLib`.
 `configModule` defaults to the configuration registered under the
 attribute name of the package config, such as
-`lib.caisson.configs.nixpkgs.stable` for `pkgSets.stable`. A package
-config with neither evaluates with no module of the flake.
+`lib.caisson.configs.nixpkgs.stable` for `pkgSets.stable`. The
+package config `default` with neither evaluates with no module of the
+flake. Another package config with neither is refused, and passes
+`configModule = { }` to evaluate with no module of the flake.
 `moduleImports` selects from the `nixpkgsConfig` module registry, and
 defaults to each entry named `default`.
 
@@ -4235,11 +4254,19 @@ configuration that passes `moduleImports` lists the module itself, as
 `caisson/colmena-deployment` in a flake that lists caisson in
 `projects`.
 
+The module `colmena-deployment` defaults `deployment.targetHost` to
+the `networking.fqdnOrHostName` of the node. The node `nas-1` has the
+target host `nas-1`. The node `db.example.org` has the host name `db`
+and the domain `example.org`, so its target host is `db.example.org`.
+A node published under a name that names its parent as well, such as
+`a/web`, has its host name `web` as its target host. A node that sets
+`deployment.targetHost` to `null` is deployed only locally, as in
+colmena.
+
 The integration reads `deployment` back from each node and builds the
 hive: `__schema`, `nodes`, `toplevel`, `deploymentConfig`,
 `evalSelected`, and the other attributes that the CLI of colmena
-reads. When the node leaves `deployment.targetHost` at `null`, the
-name of the node in the hive is used. The hive refuses these nodes:
+reads. The hive refuses these nodes:
 
 - a node that declares no `deployment` options;
 - a node whose name the `--on` filter of colmena cannot select:

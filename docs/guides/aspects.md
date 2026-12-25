@@ -103,7 +103,7 @@ inside a nix-darwin configuration. Registered as a system-manager
 module, with a `systemManager` part, it gives them to the
 configurations declared inside a system-manager configuration.
 
-## Aspects of another project
+## Selecting an aspect from another project
 
 A project that registers aspects is listed in `projects` like any
 other project. The consumer selects an aspect of the project `acme`

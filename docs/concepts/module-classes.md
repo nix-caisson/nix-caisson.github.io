@@ -35,6 +35,8 @@ is registered with `lib.caisson.mkModule`, with the name of that
 directory as the class. The integration that evaluates a class names
 the class in its declaration, in the `class` argument of
 `mkIntegration`. caisson keeps no other list of classes. The
+evaluation of a configuration of the integration gives its modules
+that class as the `_class` argument. The
 directory `generic` holds modules that any class may import. The name
 comes from flake-parts, which publishes those modules without a class.
 An entry is a directory that holds a `default.nix`, or a symlink to

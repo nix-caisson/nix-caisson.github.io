@@ -3361,9 +3361,9 @@ result. The header of the source file describes them.
 Builds the derivation of a check whose category is volatile: a check
 whose result depends on something outside the build, such as a service
 reached over the network. A configuration declares such a check with the
-derivation it returns, in a category it declares volatile. The
-flake-parts configuration of this flake declares the category `online`
-and a check of it under `perSystem`:
+derivation it returns, in a category it declares volatile. This
+flake-parts configuration declares the category `online` and a check
+of it under `perSystem`:
 
 ```nix
 {{#include ../../examples/volatile-checks/configs/flake-parts/mirror-probes/default.nix}}

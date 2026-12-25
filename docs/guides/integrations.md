@@ -28,8 +28,8 @@ lists the integrations.
 | `nixos-minimal` | `nixos` | `nixos` | `nixosConfigurations.<name>` | |
 | `nixos-test` | `nixosTest` | `nixos` | no output | `test` |
 | `nix-unit` | `nixUnit` | | no output | `unit` |
-| `home-manager` | `homeManager` | `home-manager` | `homeConfigurations.<name>`, or `"<user>@<nixos>"` when nested in a NixOS configuration | `activation` |
-| `home-manager-minimal` | `homeManager` | `home-manager` | `homeConfigurations.<name>`, or `"<user>@<nixos>"` when nested in a NixOS configuration | `activation` |
+| `home-manager` | `homeManager` | `home-manager` | `homeConfigurations.<name>`, or `"<user>@<configuration>"` when nested in a NixOS, nix-darwin, or system-manager configuration | `activation` |
+| `home-manager-minimal` | `homeManager` | `home-manager` | `homeConfigurations.<name>`, or `"<user>@<configuration>"` when nested in a NixOS, nix-darwin, or system-manager configuration | `activation` |
 | `hjem` | `hjem` | `hjem` | `hjemConfigurations.<name>`, also when nested in a NixOS configuration, which activates it | `manifest` |
 | `nix-darwin` | `darwin` | `nix-darwin`, `nixpkgs` | `darwinConfigurations.<name>` | `toplevel` |
 | `system-manager` | `systemManager` | `system-manager`, `nixos` | `systemConfigs.<name>` | `toplevel` |

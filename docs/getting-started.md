@@ -62,7 +62,9 @@ rest of `flake.nix` reads from that library.
   `configs/flake-parts/my-project/default.nix`, the flake-parts
   configuration with the same name. A `name` with no configuration
   registered under it is refused, and the error lists the
-  configurations that are registered.
+  configurations that are registered. Leaving `name` out is refused
+  too, with the same list, when `configs/flake-parts` holds a
+  configuration.
 - `systems` lists the systems that caisson evaluates per-system
   configurations for, such as the `perSystem` outputs of flake-parts
   and NixOS configurations.

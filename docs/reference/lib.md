@@ -171,7 +171,10 @@ unexpected argument is an error of Nix at the call site, which names
 - `name` is the name of the project, such as `"my-project"`. It is the
   namespace that the overlays of the project contribute to the
   composed library, read as `lib.my-project`. It is also the name of a
-  configuration that no parent declares, such as the caisson top. Each
+  configuration that no parent declares, such as the caisson top. A
+  composition with no `name` has a caisson top with no config module.
+  Its caisson top is refused when configurations are registered for
+  the integration of the caisson top. Each
   entry of the project holds it in its key. A module of the registry
   is keyed `modules.<class>.<name>@<project>`, and the project is read
   as what follows the last `@`. An entry of a consumed project is
@@ -3531,7 +3534,12 @@ Common conventions:
   `configs/<integration>/<name>`, and lists the configurations
   registered for the integration. So a name that differs from the name
   of its registered file fails. A `name` on `mkLib` that names no
-  registered caisson top fails too. A configuration that has no config
+  registered caisson top fails too. A caisson top whose `mkLib` call passes no `name` has no name to find
+  a registered configuration under. With configurations registered for
+  its integration, it is refused, and the error lists them and asks for
+  a `name` or a `configModule`. With none registered for its
+  integration, such as in a project that only registers modules, it
+  has no config module. A configuration that has no config
   module passes `configModule = { }`. A structural configuration and
   the package config `default` need no registration. Each has no
   config module when nothing is registered under its name.
@@ -3694,6 +3702,8 @@ mkConfiguration :
   , extraModuleImports ? null : lib -> listOf module
     # the package set selection
   , defaultPkgs   ? null : attrsOf pkgs -> pkgs
+    # pins added to those of the parent
+  , dependencies  ? null : attrsOf source
   } -> configuration
 ```
 
@@ -3723,6 +3733,17 @@ mkConfiguration :
   `self`, `self'`, and `inputs` as they would under the flake
   evaluation of Nix.
 
+  `dependencies` adds pins to those of the parent, as a pin reader
+  returns them, such as
+  `(lib.caisson.pins.flake-compat ../../../tests/dependencies).dependencies`.
+  The `inputs` of the configuration, and the dependencies that the
+  configurations nested in it resolve their ecosystem sources from,
+  hold both. A name that the parent already pins keeps the pin of the
+  parent, and the manifest records the added pin under
+  `shadowedDependencies.<name>`. The caisson top refuses
+  `dependencies`, because its pins are the ones passed to `mkLib` (see
+  [Nested configurations](../concepts/nested-configurations.md)).
+
   `moduleImports` selects from the `flake` class of
   `lib.caisson.modules`, the registry that each integration selects
   from. So a module can be selected whether it was registered locally,
@@ -3749,11 +3770,17 @@ mkConfiguration :
   entry takes another name. `caisson.checks.hello-package` without a
   `derivation` annotates the check of the package `hello`, and
   `caisson.checks.hello-package.enable = false` turns it off.
+- `mkConfigurationWithEcosystemArgs` is the variant with
+  `ecosystemArgs`, merged over the `evalFlakeModule` call last. Its
+  `specialArgs` join `lib`, which it may not name.
 - `mkTopConfiguration` takes the same arguments. It finalizes the
   configuration with `lib.caisson-core.finalizeTop`, under the `name`
   argument of `mkLib`. Without `configModule`, its config module is
   `configs/flake-parts/<name>`, and a `name` with nothing registered
-  there is refused. It returns the flake outputs of the
+  there is refused. Without a `name` on `mkLib`, it is refused when
+  `configs/flake-parts` holds a configuration, and the error lists
+  them. A project with nothing registered there, such as a library that
+  only registers modules, gets a caisson top with no config module. It returns the flake outputs of the
   configuration, which are its `outputs.flake`. A `flake.nix` returns
   that value from `outputs`. A caisson top without a flake that keeps
   flake-parts returns it from `default.nix`.
@@ -4370,8 +4397,10 @@ Its `default.nix` ends with
 `lib.caisson.nixpkgs.mkTopPkgSet lib.caisson.nixpkgs.pkgSets.default`.
 
 The result is the package set for the current system, with a
-`__functor`. The functor takes the arguments that `import nixpkgs`
-takes, and returns the package set for the system asked for.
+`__functor`. The functor takes `system`, `localSystem`, `crossSystem`,
+`config`, and `overlays`, the arguments of `import nixpkgs` that a
+package set is built from. It returns the package set for the
+platforms asked for.
 
 The commands that evaluate a file, such as `nix-build`,
 `nix-instantiate`, `nix repl -f`, and `nix eval -f`, call a functor
@@ -4392,7 +4421,20 @@ functor.
   builds no package set for is refused, with the systems it does
   build. The result is the functor alone as well when the package
   config builds no package set for the current system. A call for a
-  system that it does build gives that package set.
+  system that it does build gives that package set. The refusals name
+  `lib.caisson.nixpkgs.mkTopPkgSet`.
+- `localSystem` takes the place of `system`, as a system string or an
+  attribute set that `lib.systems.elaborate` takes. A call that passes
+  both is refused, as `import nixpkgs` refuses it. Its `system` picks
+  the package set. A `localSystem` that elaborates to another platform
+  than that `system`, such as one that sets `gcc.arch`, gives the
+  package set built from it with the arguments of the package config.
+- `crossSystem` gives the package set that cross-compiles for it, built
+  with the arguments of the package config, as the `pkgsCross` of the
+  package set are built. A `crossSystem` that elaborates to the local
+  platform gives the package set of the local platform. The
+  derivations are those that
+  `import nixpkgs { system; crossSystem; config; overlays; }` produces.
 - `overlays` are applied over the selection of the package config,
   through the `appendOverlays` of the package set.
 - `config` must be empty. The nixpkgs config is the package config,
@@ -4556,10 +4598,14 @@ refused there. Its nodes are also published as
 
 - `mkModule : freeformModule -> module` is `mkModule` bound to the
   `caisson-colmena` class.
-- `mkConfiguration : { configModule?, defaultPkgs?, ecosystemSrc?, moduleImports?, extraModuleImports? }`
+- `mkConfiguration : { configModule?, system?, defaultPkgs?, ecosystemSrc?, moduleImports?, extraModuleImports? }`
   builds a colmena configuration, a function of `{ name, parent }`.
   The configuration that declares it under
   `caisson.caisson-colmena.configurations.<name>` finalizes it.
+  `system` is the system that the colmena configuration is evaluated
+  for, such as `"x86_64-linux"`, from the systems in force where it is
+  declared. Its nested NixOS configurations are evaluated for it, and
+  `colmena eval` receives the package set for it.
   `configModule` defaults to the configuration registered under its
   name in `configs/caisson-colmena`. `ecosystemSrc` selects the colmena
   flake from the dependencies passed to `mkLib`
@@ -4569,11 +4615,12 @@ refused there. Its nodes are also published as
   their `deployment` options. `colmena eval` hands its expression
   (`introspect`) a package set. The `defaultPkgs` selection that
   applies to the colmena configuration picks it for the system of the
-  colmena configuration. A colmena configuration declared outside
-  every configuration that confers a system takes the system of the
-  evaluating machine, `builtins.currentSystem`. A pure evaluation
-  lacks `builtins.currentSystem`. There, reading `pkgs` fails with a message that
-  names `colmena eval --impure`.
+  colmena configuration. A colmena configuration constructed without
+  `system`, and declared outside every configuration that confers a
+  system, takes the system of the evaluating machine for `colmena
+  eval`, `builtins.currentSystem`. A pure evaluation lacks
+  `builtins.currentSystem`. There, reading `pkgs` fails with a message
+  that names `system` and `colmena eval --impure`.
 - `mkConfigurationWithEcosystemArgs` is the variant with
   `ecosystemArgs`, merged over the `evalModules` call (`class`,
   `modules`). Its `specialArgs` join `lib`.
@@ -4647,11 +4694,16 @@ up, as caisson-colmena does, and is published as `colmenaHive`.
 
 - `mkModule : freeformModule -> module` is `mkModule` bound to the
   `colmena` class.
-- `mkConfiguration : { hive, defaultPkgs?, ecosystemSrc?, moduleImports?, extraModuleImports? }`
+- `mkConfiguration : { hive, system?, defaultPkgs?, ecosystemSrc?, moduleImports?, extraModuleImports? }`
   builds a colmena configuration, a function of `{ name, parent }`.
   The configuration that declares it under
   `caisson.colmena.configurations.<name>` finalizes it. `hive` is an
   attribute set, or a function that returns one, as colmena accepts.
+  `system` is the system that the colmena configuration is evaluated
+  for, as in `caisson-colmena`. Its nodes are evaluated for it, and
+  the expression that `colmena eval` evaluates receives the package
+  set for it where the hive names no `meta.nixpkgs`. The messages of
+  the hive name `lib.caisson.colmena`.
   `defaultPkgs` selects the package set of a node for which the hive
   names none. The expression that `colmena eval` evaluates receives
   `meta.nixpkgs` as `pkgs` when the hive names it. Otherwise it

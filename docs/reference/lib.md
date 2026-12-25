@@ -2658,7 +2658,7 @@ mkModuleConfiguration :
     selection ? null; evaluate : { lib, manifest } -> evaluated; }
   -> configuration
 evaluated = { value; outputs ? { }; config ? value.config;
-              modules ? listOf (module | unit);
+              confirm ? a -> a; modules ? listOf (module | unit);
               children ? attrsOf (attrsOf manifest); argsNeeded ? attrs;
               discoverArgs ? { system } -> nullOr derivation; }
 ecosystemUnit : { key : str; project : str; file : nullOr str; } -> unit
@@ -2680,6 +2680,20 @@ evaluation. It returns `value`, the evaluation result as the evaluator
 returned it. It also returns `outputs`, the references into that
 result that the integration declares. `config` says where the
 evaluated options are, when that is not `value.config`.
+
+`confirm` is a function that returns its argument or fails. It fails
+unless the configuration passes the check of its option definitions
+and its assertions hold. caisson passes the derivation of each of
+the configuration's checks through it. These are the default checks
+of the integration, the checks of `caisson.checks`, the checks under
+`perSystem`, the check `registries` of a caisson top, and the checks
+of a test caisson top. A misspelled option, a failed assertion, or
+a refused argument then fails each check of the configuration. The
+names of the checks are read without the check. An integration that
+reads `config` from an evaluation with the check turned off returns
+`confirm`. One whose `value` is the result of `lib.evalModules`,
+read with the check on, can leave it out. The check of `value`
+and the entries of its option `assertions` then decide.
 
 `defaultPkgs` is the package set selection that the configuration was
 constructed with. The builder records it on the manifest (see

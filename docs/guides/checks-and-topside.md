@@ -71,9 +71,20 @@ annotates the check of the package. The caisson top declares
 `registries`. The check reads each entry of the
 [registries](../getting-started.md#the-files) of the project. It
 fails on an entry that throws when it is read, such as a stray file
-in a directory that a reader reads. It evaluates each module in the
-registries. A module that sets an option under `caisson` passes when
-it imports the module that declares the option. The
+in a directory that a reader reads. It evaluates each module of the
+registries that a configuration selects, in that configuration. It
+evaluates each module that the project registers itself and no
+configuration selects alone, in a module evaluation that holds the
+module and the modules it imports. A module that sets an option under
+`caisson` passes when it imports the module that declares the option,
+since a configuration evaluated outside caisson, such as one built
+with `nixpkgs.lib.nixosSystem`, declares no option under `caisson`.
+The evaluation of a module alone passes the special arguments that the
+evaluators of the integrations pass, such as `modulesPath` and
+`inputs`, as values that throw when they are read. A module whose
+evaluation alone throws, such as one that imports a module through
+`modulesPath`, is evaluated only in the configurations that select it.
+The
 [integrations table](integrations.md) lists the check of each
 integration. The checks are published under `checks.<system>`, so
 `nix flake check` builds them. The manifest says what each check

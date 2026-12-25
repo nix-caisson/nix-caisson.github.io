@@ -288,10 +288,15 @@ nested configurations and no exports. The configurations beside it
 and above it evaluate, and so do the outputs that do not read it.
 caisson's NixOS modules that read a source, such as `disko` and
 `microvm-host`, refuse the NixOS configuration that imports them in
-the same way. A refused `nixpkgs-lib` source fails every output, since
-every configuration runs on that library. A refused `nixpkgs` source
-of a package config fails the package sets built from it, wherever
-they are read.
+the same way. An `ecosystemSrc` that is not a function fails its
+configuration the same way, and caisson resolves no source for it. A
+home-manager configuration whose `ecosystemSrc` selects a home-manager
+other than the one the composition declares fails the same way. A
+home-manager evaluation runs on the library that holds `lib.hm` from
+the declared home-manager. A refused `nixpkgs-lib` source fails every
+output, since every configuration runs on that library. A refused
+`nixpkgs` source of a package config fails the package sets built from
+it, wherever they are read.
 These are the files and attributes each integration checks:
 
 | Key | Read by | The source holds or publishes |

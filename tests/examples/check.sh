@@ -5,7 +5,9 @@
 #
 #   tests/examples/check.sh [<example>...]
 #
-# With no argument, the examples in the tables below are evaluated.
+# With no argument, the examples in the tables below are evaluated, and
+# the arguments of the constructors of caisson are compared with the
+# signatures in docs/reference/lib.md.
 #
 # A flake example is evaluated with its inputs overridden by the pins
 # of the same names in tests/examples/flake.lock, and caisson by
@@ -269,6 +271,22 @@ for example in "${examples[@]}"; do
     exit 2
   fi
 done
+
+# With no argument, the constructors of every caisson integration are
+# compared with the signatures of docs/reference/lib.md
+# (tests/constructor-signatures.py). Their arguments are read with
+# `functionArgs`, which calls no constructor.
+if [ $# -eq 0 ]; then
+  echo "== constructor signatures"
+  constructor_args=$(mktemp)
+  if ! nix eval "${nix_flags[@]}" --impure --json --expr \
+    "import $root/tests/constructor-args.nix (builtins.getFlake \"$caisson_ref\").lib" \
+    >"$constructor_args" \
+    || ! python3 -I "$root/tests/constructor-signatures.py" "$root" "$constructor_args"; then
+    failed+=("constructor signatures")
+  fi
+  rm -f "$constructor_args"
+fi
 
 if [ ${#failed[@]} -ne 0 ]; then
   printf 'failed: %s\n' "${failed[@]}" >&2

@@ -106,7 +106,10 @@ configurations declared inside a system-manager configuration.
 ## Aspects of another project
 
 A project that registers aspects is listed in `projects` like any
-other project. Its consumer composes `denish` as in
-[Enabling `denish`](#enabling-denish). The consumer selects an aspect
-of the project `acme` as `modules."acme/gaming"`. The aspect names its
-parts through `closure-lib`, so they are the parts `acme` registers.
+other project. The consumer selects an aspect of the project `acme`
+as `modules."acme/gaming"`. The aspect calls
+`closure-lib.caisson.denish.mkAspect`, and `closure-lib` is the library
+of `acme`. `acme` therefore composes `denish` as in
+[Enabling `denish`](#enabling-denish). The consumer selects the aspect
+whether or not it composes `denish`. The aspect names its parts through
+`closure-lib`, so they are the parts `acme` registers.

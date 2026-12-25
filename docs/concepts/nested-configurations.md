@@ -298,8 +298,15 @@ the output of its integration:
 `nixosConfigurations.laptop`, and alice's home-manager configuration as
 `homeConfigurations."alice@laptop"`. A configuration is published under
 its name alone when that name is unique in the project. Names that
-collide gain the names of the configurations above them that tell them
-apart.
+collide gain the segments of their paths that tell them apart, from
+the segment nearest the caisson top. A segment is the name of a
+configuration above or the system of an evaluation. A NixOS
+configuration `web` declared in the caisson top and another declared
+in the structural configuration `group` are published as
+`x86_64-linux/web` and `group/web`. Their paths differ at the first
+segment. That segment is the system for the `web` in the caisson top
+and `group` for the `web` in `group`.
+[`elide`](../reference/lib.md#elide) states the rule.
 
 `caisson.<integration>.exported` on the parent selects which of its
 children of an integration it exports. By default it exports every

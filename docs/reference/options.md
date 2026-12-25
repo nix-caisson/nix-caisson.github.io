@@ -98,6 +98,7 @@ A misspelled option or a failed assertion in a nested configuration fails only t
 - a NixOps4 member that is both a resource and a composite, either declared under both names or a resource that declares members. A member is a nested configuration of one integration or the other;
 - a constructor called with an argument it does not take, such as `lib.caisson.nixos.mkConfiguration { system = "x86_64-linux"; }`. A constructor has no `...` in its pattern. Nix refuses the call at the call site, before the constructor returns a configuration. caisson reads the integration, the systems, and the nested configurations of a configuration from what the constructor returns. A refused call leaves nothing to find the names of the configuration from;
 - a `caisson.<integration>.exported` selector that fails, such as `caisson.nixos.exported = _: throw "no";`, or that returns anything other than an attribute set of the configurations it receives, such as `caisson.nixos.exported = cs: cs // { extra = 1; };`. The refusal names the option, the configuration that defines it, the file of the definition, and the value. For a value inside the returned attribute set, it also names the attribute. The selector chooses the configurations whose names the configuration exports. caisson needs what the selector returns to find the names;
+- a configuration of an integration whose `evaluate` returns no options under `caisson`, such as an integration written with [`mkModuleConfiguration`](lib.md#frameworkmodules-mkmoduleconfiguration-ecosystemunit-inecosystem) whose evaluator returns its configuration and not its options. caisson reads the configurations nested in a configuration from those options;
 - two projects of the `projects` of [`mkLib`](lib.md#mklib) that would key their modules by the same project, such as two projects from different sources that both declare the name `shared`, or a project of `projects` that would key its modules by the `name` of the composition. The module system would import the module of one project and drop the module of the other. The configurations read their modules from the registry that `projects` adds to, and the library holds the registry.
 
 Some arguments that caisson refuses are not needed to find the names. A configuration constructed with such an argument fails only the outputs built from that configuration. caisson evaluates it without the refused part to read its nested configurations, its exports, and its checks. Each value read from its outputs fails with the refusal, and so does the derivation of each of its checks. These refusals are confined this way:
@@ -109,6 +110,12 @@ Some arguments that caisson refuses are not needed to find the names. A configur
 - a configuration given no `configModule`, with no configuration registered under its name for its integration;
 - `ecosystemArgs.overlays` of a system-manager configuration, which would have no effect on the package set caisson selects;
 - a `meta.nixpkgs` or `meta.nodeNixpkgs.<node>` of a colmena hive that is not a package set already built, such as a path to nixpkgs. Each node it applies to fails, and the other nodes of the hive evaluate.
+
+Some refusals of checks fail only checks. caisson reads the names of the checks without them, so the `checks` output lists every check. `nix flake check` fails on the derivation of each refused check. Its entry in the check record fails too. The checks it does not concern evaluate. These refusals are confined this way:
+
+- a stage of checks, `caisson.checkStages`, declared in a configuration nested in the caisson top. Each check of that configuration fails;
+- a check category declared with different properties, by two configurations or by two definitions in one configuration. Each check of that category fails;
+- a check that names a category no configuration declares. That check fails.
 
 `caisson.structural.exported = _: { };` exports none of the structural child configurations, and a selector returning a subset exports those. The selection is made in the full evaluation, which holds the configurations. It is absent from the result of the childless evaluation, and from an evaluation result that has no manifest.
 
@@ -476,6 +483,8 @@ Function that selects which registered package overlays to export. Receives the 
 
 The checks of this evaluation result, by name, for its system. The option exists in a class whose evaluation result has a system, such as a NixOS or home-manager configuration. An entry with a `derivation` declares a check, and it names its `category`. An entry without a `derivation` changes the default check of the same name that the integration of the configuration declares. It can turn the check off with `enable = false`, give it another `description`, or put it in another `category`.
 
+The evaluators of terranix and nixidy return the configuration and not its options, so caisson passes the options through the configuration to read them (see [`caisson.terranix`](lib.md#caissonterranix-module-class-terranix) and [`caisson.nixidy`](lib.md#caissonnixidy-module-class-nixidy)). `caisson.checks.json.enable = false;` in a terranix configuration turns off its default check `json`.
+
 The caisson top gathers each check under `checks.<system>` of its outputs. When no other gathered check has the same name, for any system, the check keeps its name. Otherwise its name is prefixed with the names of the configurations that tell the checks apart, separated by `/`. The check `toplevel` of the NixOS configurations `nas-1` and `nas-2` is gathered as `nas-1/toplevel` and `nas-2/toplevel`. The name is the same under every system.
 
 ### `caisson.exportedChecks`
@@ -492,7 +501,7 @@ Function that selects which of the gathered checks this configuration publishes 
 - **Default:** `{ }`
 - **Source:** `modules/generic/caisson/checkCategories.nix`
 
-The categories of checks this configuration declares, by name. A category declared by the caisson top, or by any configuration nested in the caisson top, is declared for every check the caisson top gathers. A name that more than one configuration declares has the same `description` and `volatile` in each. caisson declares `build`, `eval`, `unit`, `vm`, `qemu`, and `format`. A check of a volatile category has a fixed-output derivation, such as the derivation `lib.caisson.mkVolatileCheck` returns.
+The categories of checks this configuration declares, by name. A category declared by the caisson top, or by any configuration nested in the caisson top, is declared for every check the caisson top gathers. A name that more than one configuration declares has the same `description` and `volatile` in each. A category declared with different properties, by two configurations or by two definitions in one configuration, fails each check of that category. The derivation of each such check in `checks` fails, so `nix flake check` reports the conflict. Its entry in the check record fails too. The names of the checks are read, and the checks of the other categories evaluate. caisson declares `build`, `eval`, `unit`, `vm`, `qemu`, and `format`. A check of a volatile category has a fixed-output derivation, such as the derivation `lib.caisson.mkVolatileCheck` returns.
 
 ### `caisson.checkStages`
 
@@ -500,4 +509,4 @@ The categories of checks this configuration declares, by name. A category declar
 - **Default:** `{ }`
 - **Source:** `modules/generic/caisson/checkStages.nix`
 
-The stages of the checks of this configuration, by name. A stage selects checks from the check record of the caisson top, and it says nothing about how to build them: a stage holds when every check it selects has been built. Stages are declared in the caisson top, the outermost configuration of the project. A caisson top that gathers checks refuses a stage declared in a configuration nested in the caisson top. The manifest of the caisson top records each stage in `checkStages`.
+The stages of the checks of this configuration, by name. A stage selects checks from the check record of the caisson top, and it says nothing about how to build them: a stage holds when every check it selects has been built. Stages are declared in the caisson top, the outermost configuration of the project. A stage declared in a configuration nested in the caisson top is refused in the checks of that configuration. The derivation of each such check fails with the refusal, and so does its entry in the check record. The names of the checks are read, and the checks of the other configurations evaluate. A nested configuration that declares a stage and has no enabled check fails nothing. The manifest of the caisson top records each stage in `checkStages`.

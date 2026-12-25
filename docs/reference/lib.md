@@ -2811,23 +2811,23 @@ nested in the NixOS configuration `laptop` records:
 }
 ```
 
-A key is the name of the module in the registry of the library of the
-configuration that holds the record. A key with no project prefix
-names a module that this library registers itself. The NixOS module
-`default` of caisson adds `nixos-parent` from the library of caisson,
-and the library of the configuration lists caisson as `caisson`, so
-the key is `modules.homeManager.caisson/nixos-parent`. `file` is the
-directory of the NixOS module that adds it, relative to the root of
-its source.
+The configuration that holds the record has a library, and a key is
+the name of the module in the registry of that library. A key with no
+project prefix names a module that this library registers itself. The
+NixOS module `default` of caisson adds `nixos-parent` from the library
+of caisson. The library of the configuration lists caisson as
+`caisson`, so the key is `modules.homeManager.caisson/nixos-parent`.
+`file` is the directory of the NixOS module that adds it, relative to
+the root of its source.
 
-A module that no entry of the registry of the library holds is
-recorded as `registered.modules.<class>.<name>@<project>`, with its
-name in the registry of the project that registered it and the name of
-that project. A key of the registry
-starts with `modules.`, so this key names no entry of the registry.
-The library holds no such entry when it does not list the project
-that registered the module, or when the project does not export the
-module.
+When no entry of the registry of the library holds a module, the
+record names it as `registered.modules.<class>.<name>@<project>`.
+`<name>` is the name of the module in the registry of the project that
+registered it, and `<project>` is the name of that project. A key of
+the registry starts with `modules.`, so this key names no entry of the
+registry. The library holds no such entry when it does not list the
+project that registered the module, or when the project does not
+export the module.
 
 #### `ecosystemAccountOf`
 

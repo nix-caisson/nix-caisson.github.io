@@ -172,9 +172,9 @@ unexpected argument is an error of Nix at the call site, which names
   namespace that the overlays of the project contribute to the
   composed library, read as `lib.my-project`. It is also the name of a
   configuration that no parent declares, such as the caisson top. A
-  composition with no `name` has a caisson top with no config module.
-  Its caisson top is refused when configurations are registered for
-  the integration of the caisson top. Each
+  composition with no `name` and no `configModule` has a caisson top
+  with no config module when no configurations are registered for the
+  integration of the caisson top, and is refused when some are. Each
   entry of the project holds it in its key. A module of the registry
   is keyed `modules.<class>.<name>@<project>`, and the project is read
   as what follows the last `@`. An entry of a consumed project is

@@ -1707,8 +1707,8 @@ described below.
 ### `modules.nixos."caisson/default"`, `modules.homeManager."caisson/nixos-parent"`
 
 - **Source:** `modules/nixos/default/`,
-  `modules/homeManager/nixos-parent/`; the modules `caisson/default`
-  imports are under `modules/generic/`
+  `modules/homeManager/nixos-parent/`; the registered modules that
+  `caisson/default` imports are under `modules/generic/`
 
 These modules set the options that a home-manager configuration nested
 in a NixOS configuration gets from the NixOS configuration, such as
@@ -2441,8 +2441,8 @@ activates, user by user.
 
 ### `modules.systemManager."caisson/default"`
 
-- **Source:** `modules/systemManager/default/`; the modules it imports
-  are under `modules/generic/`, and the modules it gives the nested
+- **Source:** `modules/systemManager/default/`; the registered modules
+  it imports are under `modules/generic/`, and the modules it gives the nested
   configurations are `modules/homeManager/nixos-parent/` and
   `modules/hjem/nixos-parent/`
 
@@ -3967,12 +3967,13 @@ runner. Activation on a running machine is not tested.
   no system, it is the empty set.
 - A caisson top publishes home-manager configurations as
   `homeConfigurations.<name>`. A home-manager configuration declared
-  inside a NixOS configuration is published under the name the
-  home-manager configuration is declared under, `@`, and the name the
-  NixOS configuration is declared under. The home-manager CLI looks up
-  `$USER@$(hostname)`, so that is the name it finds when the
-  names are the user and the hostname. A home-manager configuration
-  with no NixOS configuration above it is published under its name.
+  inside a NixOS, nix-darwin, or system-manager configuration is
+  published under the name the home-manager configuration is declared
+  under, `@`, and the name of the nearest such configuration above it.
+  The home-manager CLI looks up `$USER@$(hostname)`, so that is the
+  name it finds when the names are the user and the hostname. A
+  home-manager configuration with no such configuration above it is
+  published under its name.
 
 ### `caisson.hjem` (module class `hjem`)
 
@@ -4119,8 +4120,8 @@ home-manager integration composed beside it.
   `homeConfigurations`.
 - `mkTopConfiguration` takes the same arguments and returns the same
   result: the evaluated home-manager configuration with a single
-  evaluation result, and the evaluated configurations by system with
-  more than one.
+  evaluation result, the evaluated configurations by system with more
+  than one, and the empty set with no system.
 - `mkConfigurationWithEcosystemArgs` is the variant with
   `ecosystemArgs`.
 

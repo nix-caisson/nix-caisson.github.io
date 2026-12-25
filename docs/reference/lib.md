@@ -5412,13 +5412,13 @@ the evaluation. The modules get the composed library as the `lib`
 argument. terranix merges and checks the options with the library of
 the package set. terranix returns only the configuration that
 Terraform reads and its `_meta`. So caisson passes the values of the
-`caisson` options through `_meta.caisson`, and the options themselves
-through `_meta.caissonOptions`, a list that holds them. caisson reads
-both back from there. A terranix configuration therefore declares
-checks in `caisson.checks`, check categories, check stages, and
-configurations nested in it, as a NixOS configuration does.
-`caisson.checks.json.enable = false;` turns off its default check
-`json`.
+`caisson` options through `_meta.caisson`. It passes the options
+themselves through `_meta.caissonOptions`, a list that holds them.
+caisson reads both back from there. A terranix configuration
+therefore declares checks in `caisson.checks`, check categories,
+check stages, and configurations nested in it, as a NixOS
+configuration does. `caisson.checks.json.enable = false;` turns off
+its default check `json`.
 
 - `mkModule : freeformModule -> module` is `mkModule` bound to the
   `terranix` class.
@@ -5710,7 +5710,7 @@ library of the evaluation. Through the `libOverlay` argument of
 the library of nixidy lacks, such as `caisson`. `mkEnv` returns no
 options. So caisson adds a module that passes the options under
 `caisson` through the configuration, as the internal option
-`_caissonOptions`, and reads them back from there. A nixidy
+`_caissonOptions`. caisson reads them back from there. A nixidy
 configuration therefore declares checks in `caisson.checks`, check
 categories, check stages, and configurations nested in it, as a NixOS
 configuration does. `caisson.checks.environment.enable = false;` turns

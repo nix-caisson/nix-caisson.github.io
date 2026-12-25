@@ -124,7 +124,7 @@ The caisson top records what it published in the export record. The export recor
 
 - the path to the configuration, as the attribute names of the configurations from the caisson top down;
 - the sentences that say how the name came about;
-- the positions of the code that made the name, including the file that defines this selector when it is not left at its default.
+- the positions of the code that made the name, including the file that defines this selector when it is not left at its default. For a module imported from a directory, that file is the `default.nix` of the directory. The position of a selector has no line number, since Nix gives no position for a function; [`recordOf`](./lib.md#entriesof-publish-recordof-displayname-topvalue) says more.
 
 ### `caisson.<integration>.exportNote`
 

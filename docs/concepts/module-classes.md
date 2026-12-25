@@ -102,13 +102,41 @@ class.
 ## Registration APIs
 
 The registry, keyed by class, is in the manifest of the library, and
-`lib.caisson.modules` reads it from there. Each module in the registry
-is wrapped in a module that imports it and has the key
-`modules.<class>.<name>@<project>`: the registry key and the project
-that registered it. The module system imports modules with the same
-key once, so a registry entry that a configuration selects twice is
-imported once. The history of a configuration also names the registry
-entry of each of its modules by this key, in its `declaration` events.
+`lib.caisson.modules` reads it from there. Each entry of
+`lib.caisson.modules` wraps its module in an outer module and an inner
+module. The outer module has the outer key
+`modules.<class>.<name>@<project>`, which joins the registry key and
+the project that registered the module. The `declaration` events in
+the history of a configuration name the registry entry of each module
+by this key. The outer module imports the inner module, which imports
+the registered module. The inner module has the inner key
+`registered.modules.<class>.<name>@<project>`. The `<name>` in it is
+the name that the registering project gives the entry, so the inner
+key is the same in every registry that holds the entry. The module
+system imports modules with the same key once. A registry entry that a
+configuration selects twice, from one registry or from two, is
+therefore imported once.
+
+The project in the outer and inner keys is the name that the
+registering project declares to `mkLib`. A project can also declare no
+name. The keys of its entries then carry the name that a flake listing
+the project gives it in `projects`. An entry of such a project keeps
+the same inner key across flakes only where every flake lists the
+project under the same name. For the entries that a flake with no
+declared name registers, the project is the empty string.
+
+A project can export an entry of a project it lists. A project that
+lists acme as `acme` and names `acme/motd` in its selector exports that
+entry under the name `acme/motd`. A flake that lists both acme and that
+project finds the entry under `acme/motd` and under
+`<project>/acme/motd`. Under either name, the entry keeps the inner key
+of acme, `registered.modules.<class>.motd@acme`. A configuration that
+selects the entry under both names therefore imports it once. A
+project exports the inner module of each entry it exports. An entry
+that a selector exports under another name, as in
+`{ motd = modules."acme/motd"; }`, therefore keeps the inner key of
+acme too.
+
 Modules are added to the registry in these ways:
 
 - **Local registration.** The `modules` argument of `mkLib` is a

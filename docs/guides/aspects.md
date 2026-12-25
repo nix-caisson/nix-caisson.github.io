@@ -1,9 +1,10 @@
 # Aspects
 
 An aspect is a name with a module per class, in the manner of
-[den](https://github.com/denful/den). A NixOS configuration that
-selects the aspect gets its NixOS part, and its child home-manager
-configurations get its home-manager part. caisson
+[den](https://github.com/denful/den). Each part is a module registered
+in its class, and the aspect ties those modules together. A NixOS
+configuration that selects the aspect gets its NixOS part, and its
+child home-manager configurations get its home-manager part. caisson
 writes aspects with the lib overlay `denish`.
 
 The example project is
@@ -29,16 +30,24 @@ in it, then has `lib.caisson.denish.mkAspect`.
 
 ## Writing an aspect
 
-The aspect `gaming` is registered as a NixOS module, and its
-home-manager part as a home-manager module of the same name:
+The aspect `gaming` is registered in the class `generic`. Its NixOS
+part and its home-manager part are registered under the same name in
+their classes:
 
 ```
+modules/generic/gaming/default.nix
 modules/nixos/gaming/default.nix
 modules/homeManager/gaming/default.nix
 ```
 
-`modules/nixos/gaming/default.nix` calls `mkAspect` with the parts by
+`modules/generic/gaming/default.nix` calls `mkAspect` with the parts by
 class:
+
+```nix
+{{#include ../../examples/aspects/modules/generic/gaming/default.nix}}
+```
+
+`modules/nixos/gaming/default.nix` is a NixOS module:
 
 ```nix
 {{#include ../../examples/aspects/modules/nixos/gaming/default.nix}}
@@ -50,22 +59,43 @@ class:
 {{#include ../../examples/aspects/modules/homeManager/gaming/default.nix}}
 ```
 
-A part of the class `nixos`, `darwin`, or `systemManager` is a module.
-A part of the class `homeManager` or `hjem` is a module registered in
-that class. The aspect names it through `closure-lib`, the library of
-the project that registered the aspect
+Every part is a module registered in its class. The aspect names each
+part through `closure-lib`, the library of the project that registered
+the aspect
 ([Closed-over dependencies](../concepts/closed-over-dependencies.md)).
-The part has to be registered because the
+`mkAspect` refuses a part that is not a registered module of its class.
+The error names the class. The home-manager part has to be registered
+because the
 [default selection](modules.md#modules-a-configuration-imports-without-listing-them)
 of a home-manager or hjem configuration holds registered modules.
+
+A module of the class `generic` may be imported in a configuration of
+any class. In each configuration, the aspect imports the part of the
+class of that configuration.
 
 ## Selecting the aspect
 
 The caisson top declares the NixOS configuration `laptop` and appends
-the aspect to its selection:
+the aspect to its selection from the registry of the class `generic`:
 
 ```nix
 {{#include ../../examples/aspects/configs/flake-parts/homelab/default.nix}}
+```
+
+topside shows the aspect in the selection of the laptop as
+`modules.generic.gaming`. It lists the file of the aspect among the
+additions to the defaults of the configurations declared inside the
+laptop:
+
+```console
+$ topside selections nixosConfigurations.laptop
+children.system.x86_64-linux.children.nixos.laptop  (nixos)
+  moduleImports   appended   modules.nixos."caisson/default" modules.generic.gaming   configs/flake-parts/homelab/default.nix:6
+  ...
+  added to the defaults of the configurations declared inside it
+    hjem          modules/nixos/default/caisson
+    homeManager   modules/nixos/default/caisson
+    homeManager   modules/generic/gaming
 ```
 
 The laptop gets the NixOS part, and the aspect adds the home-manager
@@ -86,7 +116,7 @@ children.system.x86_64-linux.children.nixos.laptop.children.system.x86_64-linux.
   moduleImports   default   modules.homeManager."caisson/default" modules.homeManager.nixos-parent modules.homeManager.gaming
   default selection here
     ...
-    modules.homeManager.gaming              from children.system.x86_64-linux.children.nixos.laptop   modules/nixos/gaming
+    modules.homeManager.gaming              from children.system.x86_64-linux.children.nixos.laptop   modules/generic/gaming
   ...
 ```
 
@@ -97,17 +127,20 @@ configuration.
 
 ## nix-darwin and system-manager
 
-The same call registered as a nix-darwin module, with a `darwin` part,
+A nix-darwin configuration or a system-manager configuration selects
+the same aspect from the registry of the class `generic`. The aspect
 gives the home-manager and hjem parts to the configurations declared
-inside a nix-darwin configuration. Registered as a system-manager
-module, with a `systemManager` part, it gives them to the
-configurations declared inside a system-manager configuration.
+inside it. With a `darwin` part, registered as
+`modules/darwin/gaming`, the aspect also gives that part to the
+nix-darwin configuration. With a `systemManager` part, registered as
+`modules/systemManager/gaming`, it also gives that part to the
+system-manager configuration.
 
 ## Selecting an aspect from another project
 
 A project that registers aspects is listed in `projects` like any
 other project. The consumer selects an aspect of the project `acme`
-as `modules."acme/gaming"`. The aspect calls
+as `modules.generic."acme/gaming"`. The aspect calls
 `closure-lib.caisson.denish.mkAspect`, and `closure-lib` is the library
 of `acme`. `acme` therefore composes `denish` as in
 [Enabling `denish`](#enabling-denish). The consumer selects the aspect

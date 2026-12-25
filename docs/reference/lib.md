@@ -2756,8 +2756,7 @@ Each selection refuses a module of the registry of another class:
 `moduleImports`, `extraModuleImports`, and each addition through
 `caisson.forChildren`, `caisson.forNearestChildren`, or
 `caisson.forDirectChildren`. The message names the registry key of the
-module, its class, and the class of the selection, as the refusal of
-`types.module` does. A module of the class `generic` states no class,
+module, its class, and the class of the selection. A module of the class `generic` states no class,
 and every selection takes it. `moduleImports` and `extraModuleImports`
 take a module that is not from the registry as it is.
 

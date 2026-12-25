@@ -209,7 +209,16 @@ imports = [ inputs.my-upstream.modules.nixos.myModule ];
 imports = [ inputs.my-upstream.modules.homeManager.myModule ];
 ```
 
-The closure of the upstream flake is already applied to the exported modules, so the downstream flake imports them without passing the dependencies of the upstream flake.
+The exported modules have the closure of the upstream flake applied, so the downstream flake imports them without passing the dependencies of the upstream flake. A module receives the closure in its first argument set, and `closure-lib` there is the library of the upstream flake. In every configuration that imports the module, `closure-lib` has the functions that the library overlays of the upstream flake add.
+
+The `lib` and `pkgs` module arguments belong to the configuration that imports the module. A downstream flake that lists the upstream flake in `projects` composes the library overlays of the upstream flake into its `lib`. A package config of the downstream flake applies the package overlay `default` of the upstream flake by default. A downstream configuration built without caisson has neither. Such a configuration can apply the `overlays` output of the upstream flake to its package set. A module that reads `pkgs.<name>` from a package overlay of the upstream flake then works there. A module that reads `lib.<name>` from a library overlay, the options under `caisson`, or the library under `lib.caisson` works only in an evaluation that caisson makes.
+
+In [Package sets and other projects](../guides/package-sets-and-projects.md), the module `motd` of acme reads `closure-lib.acme.motd` and `pkgs.acme.status`. A NixOS configuration built with `nixosSystem` imports it:
+
+```nix
+imports = [ inputs.acme.modules.nixos.motd ];
+nixpkgs.overlays = [ inputs.acme.overlays.default ];
+```
 
 ## Export Controls
 

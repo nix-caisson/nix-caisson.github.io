@@ -34,14 +34,14 @@ The first directory level is the class, whatever its name. Each entry
 is registered with `lib.caisson.mkModule`, with the name of that
 directory as the class. The integration that evaluates a class names
 the class in its declaration, in the `class` argument of
-`mkIntegration`. caisson keeps no other list of classes. The
-evaluation of a configuration of the integration gives its modules
-that class as the `_class` argument. The
-directory `generic` holds modules that any class may import. The name
-comes from flake-parts, which publishes those modules without a class.
-An entry is a directory that holds a `default.nix`, or a symlink to
-such a directory. Anything else in a directory being read is an error,
-so a stray file cannot silently vanish from a registry.
+`mkIntegration`. caisson keeps no other list of classes. When the
+integration evaluates a configuration, it gives the modules that class
+as the `_class` argument. The directory `generic` holds modules that
+any class may import. The name comes from flake-parts, which publishes
+those modules without a class. An entry is a directory that holds a
+`default.nix`, or a symlink to such a directory. Anything else in a
+directory being read is an error, so a stray file cannot silently
+vanish from a registry.
 
 A flake with another layout writes the registration by hand. It applies
 the `mkModule` of the integration that evaluates the class to the path

@@ -71,12 +71,12 @@ any class. In a NixOS configuration, the aspect imports its NixOS
 part, and in a home-manager configuration its home-manager part.
 
 The aspect reads the class of the configuration from the `_class`
-argument of its modules. The evaluation of every caisson integration
-gives its modules the class of the integration as `_class`. An
-evaluation that gives its modules no class refuses the aspect, and
-the error names the configuration. An integration that a project
-writes and that calls `lib.evalModules` without `class` is such an
-evaluation.
+argument of its modules. Every caisson integration gives the modules
+it evaluates its class as `_class`. An evaluation that gives its
+modules no class refuses the aspect, and the error names the
+configuration. A project may write an integration that calls
+`lib.evalModules` without `class`. That integration gives its modules
+no class.
 
 ## Selecting the aspect
 

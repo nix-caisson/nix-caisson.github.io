@@ -172,8 +172,9 @@ unexpected argument is an error of Nix at the call site, which names
   namespace that the overlays of the project contribute to the
   composed library, read as `lib.my-project`, and the name of a
   configuration that no parent declares, such as the caisson top. It
-  is also a part of the keys of the entries of the project. A module of the registry is keyed
-  `modules.<class>.<name>@<project>`, and the project is read as what
+  is also a part of the keys of the entries of the project. A module
+  of the registry is keyed `modules.<class>.<name>@<project>`, and the
+  project is read as what
   follows the last `@`. An entry of a consumed project is named
   `<project>/<name>`, and a name that holds `/` is read as the name of
   an entry that the project took from another project. `mkLib`

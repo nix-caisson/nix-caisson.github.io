@@ -96,8 +96,9 @@ children.system.x86_64-linux.children.nixos.laptop  (nixos)
 ```
 
 The laptop gets the NixOS part, and the aspect adds the home-manager
-part to the defaults of the home-manager configurations declared inside
-it:
+part to the
+[default selection](modules.md#modules-a-configuration-imports-without-listing-them)
+of the home-manager configurations declared inside it:
 
 ```nix
 {{#include ../../examples/aspects/configs/nixos/laptop/default.nix}}

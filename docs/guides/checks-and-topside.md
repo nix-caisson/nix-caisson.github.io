@@ -68,13 +68,16 @@ package of the `packages` output, named after the package:
 such a name is refused, and so is an entry of `caisson.checks` with a
 `derivation`. An entry of `caisson.checks` without a `derivation`
 annotates the check of the package. The caisson top declares
-`registries`. The check evaluates each module in the
-[registries](../getting-started.md#the-files) of the project. A module
-that sets an option under `caisson` passes when it imports the module
-that declares the option. The [integrations table](integrations.md)
-lists the check of each integration. The checks are published under
-`checks.<system>`, so `nix flake check` builds them. The manifest says
-what each check checks:
+`registries`. The check reads each entry of the
+[registries](../getting-started.md#the-files) of the project. It
+fails on an entry that throws when it is read, such as a stray file
+in a directory that a reader reads. It evaluates each module in the
+registries. A module that sets an option under `caisson` passes when
+it imports the module that declares the option. The
+[integrations table](integrations.md) lists the check of each
+integration. The checks are published under `checks.<system>`, so
+`nix flake check` builds them. The manifest says what each check
+checks:
 
 ```console
 $ topside checks
@@ -82,7 +85,7 @@ $ topside checks
 
 name         category   needs   stages   description
 format       build                       the format script of the disk layout, which disko's command runs, builds
-registries   eval                        every registry entry that defines an option under `caisson` imports a module that declares it
+registries   eval                        every registry entry can be read, and every registry entry that defines an option under `caisson` imports a module that declares it
 toplevel     build                       the system closure of the NixOS configuration builds
 
 declared

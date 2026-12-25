@@ -368,12 +368,19 @@ in its declaration. `mkLibOverlays` applies `mkLibOverlay`, and
 `mkPkgOverlays` applies `mkPkgOverlay`.
 
 An entry is a directory that holds a `default.nix`, or a symlink to
-such a directory. Anything else in a directory being read is an
-error, so a stray file cannot silently vanish from a registry. A
-directory that does not exist registers nothing, and the reader gives
-the empty set. In a flake, a directory that git does not track is not
-in the source of the flake, so it registers nothing too. A flake with
-another layout writes the registration by hand.
+such a directory. Any other entry of a directory being read is listed
+under its name, and reading it throws an error. Such an entry may be
+a `README.md` or a directory without a `default.nix`. The error names
+the entry and says what the directory may hold. Listing the directory
+does not throw, so building an output that reads no such entry
+succeeds. The check `registries` of a caisson top reads every entry
+of the registries and lists each entry that throws. `nix flake check`
+fails while a directory holds such an entry. A stray file cannot
+silently vanish from a registry. A directory that does not exist
+registers nothing, and the reader gives the empty set. In a flake, a
+directory that git does not track is not in the source of the flake,
+so it registers nothing too. A flake with another layout writes the
+registration by hand.
 
 `defaultDirs root` gives `modules`, `configs`, `libOverlays`, and
 `pkgOverlays` as above, for the directories under `root`. A caisson
@@ -1362,9 +1369,10 @@ pinned.
 - `pin.follows` is set for a flake input declared as a `follows`. It
   is the path of input names that the input follows. Its source tree
   is that of the input at the end of the path.
-- `pin.overridden` is set by `pins.flake` alone. It is true when an
-  `--override-input` replaced the input, in which case `pin.url`
-  describes the lock and not the source tree.
+- `pin.overridden` is set by `pins.flake` and `pins.npins`. It is true
+  when an `--override-input` replaced the input, or when
+  `NPINS_OVERRIDE_<name>` replaced the pin. Then `pin.url` describes
+  the pin files and not the source tree.
 
 `pins.flake inputs` reads the inputs that the flake evaluator of Nix
 resolved for the flake being evaluated. These are the `inputs` that
@@ -1382,6 +1390,21 @@ lock file.
 `pins.npins ./npins` reads `sources.json` format 8 and fetches each
 pin as the `default.nix` that npins generates does. It refuses
 Container pins, which need nixpkgs.
+
+Like that `default.nix`, the reader replaces a pin with a local path
+when the environment variable `NPINS_OVERRIDE_<name>` is set. In
+`<name>`, each character of the pin name that is not an ASCII letter
+or digit is written as `_`. The pin `my-lib.v2` is replaced by
+`NPINS_OVERRIDE_my_lib_v2`. An absolute value is the path itself. Any
+other value is relative to the directory in `PWD`. The pin is not
+fetched. The dependency is `{ outPath; pin; }`, with `outPath` the
+local path as a path value. Reading `outPath` traces
+`Overriding path of "<name>" with "<path>" due to set "NPINS_OVERRIDE_<name>"`,
+as npins does. The `pin` of a replaced pin has `overridden = true`,
+keeps `url` and `hash` from `sources.json`, and has no `rev` or
+`narHash`. A pure evaluation reads no environment variable, so the
+override takes an impure evaluation, such as `nix-build` or
+`nix eval --impure`.
 
 A root is
 `{ outPath; dirty; rev; shortRev; dirtyRev; dirtyShortRev; lastModified; lastModifiedDate; narHash; }`.

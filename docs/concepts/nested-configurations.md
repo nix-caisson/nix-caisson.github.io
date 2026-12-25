@@ -185,7 +185,11 @@ Every home-manager configuration nested in the laptop's NixOS
 configuration imports `git-identity`, unless it passes `moduleImports`
 and selects its modules itself. The option takes a function of the
 library of the child that returns modules of the registry, and a module
-that is not registered is refused.
+that is not registered is refused. A module registered in another class
+is refused too, such as a NixOS module added for the class
+`homeManager`. The message names the registry key of the module, its
+class, and the class the option adds to. A module of the class
+`generic` states no class, and every class takes it.
 
 caisson adds modules to the defaults of children in the same way. The
 default NixOS module of caisson adds the home-manager module

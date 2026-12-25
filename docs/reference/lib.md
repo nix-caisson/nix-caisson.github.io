@@ -2752,6 +2752,15 @@ lib of the evaluation and return modules, such as
 each integration takes them. The last argument, the registry of the
 class, gives the entries named `default` that start the default.
 
+Each selection refuses a module of the registry of another class:
+`moduleImports`, `extraModuleImports`, and each addition through
+`caisson.forChildren`, `caisson.forNearestChildren`, or
+`caisson.forDirectChildren`. The message names the registry key of the
+module, its class, and the class of the selection, as the refusal of
+`types.module` does. A module of the class `generic` states no class,
+and every selection takes it. `moduleImports` and `extraModuleImports`
+take a module that is not from the registry as it is.
+
 #### `selectionAccountOf`
 
 ```
@@ -3386,8 +3395,11 @@ Common conventions:
   `lib: [ lib.caisson.modules.<class>.<name> ]`. The default selects
   each entry named `default` (`default`, `<project>/default`).
   `extraModuleImports` has the same shape and
-  adds to the selection, whichever it is. The framework module, each
-  entry named `core`, applies before the selection, whatever it is.
+  adds to the selection, whichever it is. A selection refuses a module
+  registered in another class than the class of the evaluation, and
+  takes a module of the class `generic` (see `moduleImportsOf`). The
+  framework module, each entry named `core`, applies before the
+  selection, whatever it is.
   The list has the shape of `libOverlayImports`. For list-typed
   options where order matters, use `mkOrder` and not the position in
   the selection.

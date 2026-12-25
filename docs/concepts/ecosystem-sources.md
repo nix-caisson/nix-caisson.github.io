@@ -279,12 +279,14 @@ The `nixos` key takes a source that holds `nixos/lib/default.nix`, `nixos/lib/ev
 
 The message names the configuration, the key, the source and the
 place that selected it, and each file or attribute the source lacks.
-A refused source fails the outputs that a missing source fails. A
-refused source of the evaluator of a nested configuration fails every
-output of the caisson top
-([`caisson.<integration>.exported`](../reference/options.md#caissonintegrationexported)).
-A refused `nixpkgs` source for the package set of a nested
-configuration fails only the outputs built from that configuration.
+A refused source fails the configuration that reads the key: its
+value, its outputs, and its checks fail with the refusal, and it has
+no nested configurations and no exports. The configurations beside it
+and above it evaluate, and so do the outputs that do not read it.
+caisson's NixOS modules that read a source, such as `disko` and
+`microvm-host`, refuse the NixOS configuration that imports them in
+the same way. A refused `nixpkgs-lib` source fails every output, since
+every configuration runs on that library.
 These are the files and attributes each integration checks:
 
 | Key | Read by | The source holds or publishes |

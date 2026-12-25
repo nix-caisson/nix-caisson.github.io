@@ -2597,12 +2597,15 @@ returns null for a null `explicit`, and refuses an `explicit` that is
 not a function. `context` names the caller in the message of that
 refusal.
 
-#### `resolveEcosystemSrc`
+#### `resolveEcosystemSrc`, `ecosystemSrcRefusalOf`
 
 ```
 resolveEcosystemSrc :
   { name, context, holds, publishes ? [ ] }
   -> { explicit ? null, manifest ? libManifest } -> src
+ecosystemSrcRefusalOf :
+  { name, context, holds, publishes ? [ ] }
+  -> { explicit ? null, manifest ? libManifest } -> nullOr str
 ```
 
 `resolveEcosystemSrc` finds the source of an ecosystem in the order
@@ -2631,6 +2634,19 @@ configuration of `manifest`, the source and how it was selected, and
 each file or attribute it lacks. An integration lists in `holds` and
 `publishes` every file and attribute it reads from the source, so a
 source of another ecosystem is refused before the evaluator reads it.
+
+`ecosystemSrcRefusalOf` takes the same arguments and returns the
+message of that refusal, or null for a source that holds and
+publishes everything listed. It throws where `resolveEcosystemSrc`
+finds no source. `ecosystemAccountOf` called with `holds` returns the
+refusal as `refusal` beside the account, and a configuration whose
+`evaluate` returns such an account under `ecosystems` is refused
+whole when the refusal is not null: its value, its outputs, and its
+checks fail with it, and it has no nested configurations and no
+exports. A NixOS module that reads a source imports
+`lib.caisson.integrations.refusalModule` with the refusal in place of the
+modules of the source, which refuses the NixOS configuration that
+imports it.
 
 #### `coreModules`, `defaultModuleImports`
 
@@ -2958,10 +2974,11 @@ export the module.
 #### `ecosystemAccountOf`
 
 ```
-ecosystemAccountOf : { name : str; context : str; }
+ecosystemAccountOf : { name : str; context : str;
+                       holds ? listOf path; publishes ? listOf names; }
                    -> { explicit ? null; manifest ? libManifest; } -> account
 account = { from : "ecosystemSrc" | "defaultEcosystemSrc" | "dependencies";
-            source : nullOr str; }
+            source : nullOr str; refusal ? nullOr str; }
 ```
 
 How a configuration came by the source of the ecosystem `name`. It

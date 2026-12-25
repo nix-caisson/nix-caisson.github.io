@@ -32,6 +32,7 @@
           };
           src = integrations.resolveEcosystemSrc ecosystem {
             explicit = args.ecosystemSrc or null;
+            inherit manifest;
           };
 
           # The package set caisson selected for this configuration.
@@ -82,6 +83,12 @@
         in
         {
           inherit value modules;
+          # Where the source came from, and its refusal, which fails
+          # this configuration alone.
+          ecosystems.git-hooks = integrations.ecosystemAccountOf ecosystem {
+            explicit = args.ecosystemSrc or null;
+            inherit manifest;
+          };
           outputs = {
             inherit (value.config) run shellHook enabledPackages;
           };

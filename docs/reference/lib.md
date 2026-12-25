@@ -2752,13 +2752,14 @@ lib of the evaluation and return modules, such as
 each integration takes them. The last argument, the registry of the
 class, gives the entries named `default` that start the default.
 
-Each selection refuses a module of the registry of another class:
 `moduleImports`, `extraModuleImports`, and each addition through
 `caisson.forChildren`, `caisson.forNearestChildren`, or
-`caisson.forDirectChildren`. The message names the registry key of the
-module, its class, and the class of the selection. A module of the class `generic` states no class,
-and every selection takes it. `moduleImports` and `extraModuleImports`
-take a module that is not from the registry as it is.
+`caisson.forDirectChildren` each refuse a module registered in another
+class. The message names the registry key of the module, its class, and
+the class of the selection. A module of the class `generic` states no
+class, and every selection takes it. `moduleImports` and
+`extraModuleImports` take a module that is not from the registry as it
+is.
 
 #### `selectionAccountOf`
 

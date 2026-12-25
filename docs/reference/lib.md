@@ -392,9 +392,11 @@ in its declaration. `mkLibOverlays` applies `mkLibOverlay`, and
 `mkPkgOverlays` applies `mkPkgOverlay`.
 
 An entry is a directory that holds a `default.nix`, or a symlink to
-such a directory. Any other entry of a directory being read is listed
-under its name, and reading it throws an error. Such an entry may be
-a `README.md` or a directory without a `default.nix`. The error names
+such a directory. A reader reads a symlink as what it points to. Any
+other entry of a directory being read is listed under its name, and
+reading it throws an error. Such an entry may be a `README.md`, a
+directory without a `default.nix`, a symlink to a file, or a symlink
+that points to nothing. The error names
 the entry and says what the directory may hold. `mkModules` lists a
 stray entry at the first level as a class that holds one entry under
 the same name. Listing the directory does not throw. An output that
@@ -2599,7 +2601,8 @@ refusal.
 
 ```
 resolveEcosystemSrc :
-  { name, context } -> { explicit ? null, manifest ? libManifest } -> src
+  { name, context, holds, publishes ? [ ] }
+  -> { explicit ? null, manifest ? libManifest } -> src
 ```
 
 `resolveEcosystemSrc` finds the source of an ecosystem in the order
@@ -2610,11 +2613,24 @@ that [Ecosystem sources](../concepts/ecosystem-sources.md) describes:
    name;
 3. the pinned source named exactly `<name>`.
 
-The first argument set names the ecosystem and the caller. The second
-gives the explicit argument, and the manifest to read the dependencies
-and the declarations from. When none of these provides a source, the
-function throws a message that names the caller and the places it
-looked.
+The first argument set names the ecosystem and the caller, and says
+what the integration reads from the source. `holds` lists the files
+the source holds, each a path relative to its root, such as
+`"nixos/lib/eval-config.nix"`. An entry that is a list of paths is
+satisfied by any one of them. `publishes` lists the attributes the
+source publishes, each a list of names, such as
+`[ "lib" "makeHive" ]` for the `lib.makeHive` of a colmena flake. The
+second argument set gives the explicit argument, and the manifest to
+read the dependencies and the declarations from. When none of these
+provides a source, the function throws a message that names the
+caller and the places it looked.
+
+The function refuses a source that lacks a file of `holds` or an
+attribute of `publishes`. The refusal names the caller, the key, the
+configuration of `manifest`, the source and how it was selected, and
+each file or attribute it lacks. An integration lists in `holds` and
+`publishes` every file and attribute it reads from the source, so a
+source of another ecosystem is refused before the evaluator reads it.
 
 #### `coreModules`, `defaultModuleImports`
 

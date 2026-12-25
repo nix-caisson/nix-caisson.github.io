@@ -263,6 +263,62 @@ A NixOS configuration that selects another module collection with
 `ecosystemSrc` is still evaluated on the library of the flake;
 only the source under the `nixos` key changes.
 
+### A source of the wrong kind
+
+Each integration checks the source it resolves before its evaluator
+reads it. The source must hold the files, and publish the attributes,
+that the integration reads from it. caisson refuses any other source,
+such as the home-manager source returned by the `ecosystemSrc` of a
+NixOS configuration:
+
+```console
+error: caisson.nixos: the `nixos` ecosystem source of the nixos configuration `host` for x86_64-linux does not hold `nixos/lib/default.nix`, `nixos/lib/eval-config.nix`, and `nixos/modules/module-list.nix`.
+The source is the dependency `home-manager`, which `ecosystemSrc` selects (`/nix/store/…-source`).
+The `nixos` key takes a source that holds `nixos/lib/default.nix`, `nixos/lib/eval-config.nix`, and `nixos/modules/module-list.nix`.
+```
+
+The message names the configuration, the key, the source and the
+place that selected it, and each file or attribute the source lacks.
+A refused source fails the outputs that a missing source fails. A
+refused source of the evaluator of a nested configuration fails every
+output of the caisson top
+([`caisson.<integration>.exported`](../reference/options.md#caissonintegrationexported)).
+A refused `nixpkgs` source for the package set of a nested
+configuration fails only the outputs built from that configuration.
+These are the files and attributes each integration checks:
+
+| Key | Read by | The source holds or publishes |
+| --- | --- | --- |
+| `nixpkgs-lib` | the `nixpkgs-lib` entry | `lib/default.nix` and `lib/fixed-points.nix`, or `default.nix` and `fixed-points.nix` for the `lib` directory itself |
+| `nixpkgs` | `caisson.nixpkgs` | `lib/default.nix`, `pkgs/top-level/stage.nix`, `pkgs/top-level/config.nix`, `pkgs/stdenv/booter.nix`, `pkgs/stdenv/default.nix` |
+| `nixpkgs` | `caisson.nix-darwin` | `default.nix`, `lib/default.nix`, `pkgs/top-level/default.nix` |
+| `nixos` | `caisson.nixos`, `caisson.nixos-minimal`, `caisson.microvm` | `nixos/lib/default.nix`, `nixos/lib/eval-config.nix`, `nixos/modules/module-list.nix` |
+| `nixos` | `caisson.nixos-test` | `nixos/lib/default.nix` |
+| `nixos` | `caisson.system-manager` | `nixos/lib/utils.nix`, `nixos/modules/module-list.nix` |
+| `flake-parts` | `caisson.flake-parts` | `flake.nix`, `lib.nix` |
+| `home-manager` | `caisson.home-manager`, `caisson.home-manager-minimal` | `modules/lib/default.nix`, `modules/modules.nix` |
+| `nix-darwin` | `caisson.nix-darwin` | `eval-config.nix` |
+| `hjem` | `caisson.hjem` | `modules/common/user.nix`, `lib.nix` |
+| `colmena` | `caisson.caisson-colmena`, `caisson.colmena` | the attributes `lib.makeHive` and `nixosModules` |
+| `colmena` | the `colmena-deployment` NixOS module | the attributes `nixosModules.deploymentOptions`, `nixosModules.assertionModule`, `nixosModules.keyChownModule`, `nixosModules.keyServiceModule` |
+| `nixops4` | `caisson.caisson-nixops4-composite`, `caisson.caisson-nixops4-resource`, `caisson.nixops4` | `nix/component/base-modules.nix`, `nix/component/resource.nix`, `nix/component/provider-values.nix`, `nix/component/provider-declarations.nix`, and the attribute `modules.nixops4Provider` |
+| `nixops4-nixos` | the `nixops4-apply` NixOS module | the attribute `modules.nixos.apply` |
+| `disko` | `caisson.caisson-disko`, `caisson.disko` | `lib/default.nix` |
+| `disko` | the `disko` NixOS module | `module.nix` |
+| `microvm` | `caisson.caisson-microvm`, `caisson.microvm` | `nixos-modules/microvm/default.nix`, `nixos-modules/host/default.nix` |
+| `microvm` | the `microvm-host` NixOS module | `nixos-modules/host/default.nix` |
+| `terranix` | `caisson.terranix` | `core/default.nix` |
+| `nixvim` | `caisson.nixvim` | `lib/overlay.nix`, `modules/top-level/default.nix` |
+| `nvf` | `caisson.nvf` | `modules/modules.nix`, `lib/default.nix`, and the attribute `inputs` |
+| `system-manager` | `caisson.system-manager` | `nix/lib.nix`, and the attribute `inputs.userborn` |
+| `treefmt-nix` | `caisson.treefmt-nix` | `default.nix` |
+| `nix-topology` | `caisson.nix-topology` | `topology/default.nix`, `nixos/module.nix`, `pkgs/default.nix` |
+| `kubenix` | `caisson.kubenix` | `lib/default.nix`, `lib/upstreamables.nix`, `lib/eval-modules.nix`, `modules/default.nix` |
+| `nixidy` | `caisson.nixidy` | the attribute `lib.mkEnv` |
+
+An attribute is read from a flake. A source given as a path publishes
+no attribute, so a key that requires one takes the flake.
+
 ### Where each source came from
 
 The manifest of each configuration has an attribute `ecosystems`. For

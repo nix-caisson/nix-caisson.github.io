@@ -20,10 +20,15 @@
             what = "the git-hooks configuration `${name}` for ${system}";
           };
 
-          # The source of git-hooks.nix.
+          # The source of git-hooks.nix, and the files this overlay
+          # reads from it.
           ecosystem = {
             name = "git-hooks";
             context = "caisson.git-hooks";
+            holds = [
+              "nix/call-tools.nix"
+              "modules/all-modules.nix"
+            ];
           };
           src = integrations.resolveEcosystemSrc ecosystem {
             explicit = args.ecosystemSrc or null;

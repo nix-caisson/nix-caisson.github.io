@@ -272,7 +272,7 @@ for example in "${examples[@]}"; do
   fi
 done
 
-# With no argument, the constructors of the integrations of caisson are
+# With no argument, the constructors of every caisson integration are
 # compared with the signatures of docs/reference/lib.md
 # (tests/constructor-signatures.py). Their arguments are read with
 # `functionArgs`, which calls no constructor.

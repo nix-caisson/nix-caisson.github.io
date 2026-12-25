@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: MIT
 #
-# The arguments of the constructors of every integration of the
-# composed library `lib`, as `functionArgs` gives them, by integration
-# and constructor name. An integration is a name under `lib.caisson`
+# The arguments that `functionArgs` gives for the constructors of each
+# integration in the composed library `lib`, by integration and
+# constructor name. An integration is a name under `lib.caisson`
 # whose value has a `class` and a `mkConfiguration`.
 # tests/constructor-signatures.py compares them with the signatures of
 # docs/reference/lib.md.

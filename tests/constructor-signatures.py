@@ -1,14 +1,15 @@
 # SPDX-License-Identifier: MIT
 #
 # Every constructor of a caisson integration takes the arguments that
-# docs/reference/lib.md gives it. For each integration of caisson,
-# the section `### `caisson.<name>`` of lib.md gives the signature of
-# `mkConfiguration`, inline (`mkConfiguration : { configModule?, ... }`)
-# or in a code block (`mkConfiguration :` then `{ configModule ? ... }`).
-# Its arguments, and which of them have a default, are compared with
-# `builtins.functionArgs` of the constructor. `mkConfigurationWithEcosystemArgs`
-# takes the same arguments and `ecosystemArgs`, and `mkTopConfiguration`
-# takes the same arguments.
+# docs/reference/lib.md gives it. lib.md has a section
+# `### `caisson.<name>`` for each caisson integration. The section
+# gives the signature of `mkConfiguration` inline
+# (`mkConfiguration : { configModule?, ... }`) or in a code block
+# (`mkConfiguration :` then `{ configModule ? ... }`). Its arguments,
+# and which of them have a default, are compared with
+# `builtins.functionArgs` of the constructor.
+# `mkConfigurationWithEcosystemArgs` takes the same arguments and
+# `ecosystemArgs`, and `mkTopConfiguration` takes the same arguments.
 #
 #   constructor-signatures.py REPO ARGS_JSON
 #
@@ -57,7 +58,7 @@ def parse(pattern):
     return result
 
 
-# The integrations that a sentence of lib.md gives one signature,
+# The integrations that a sentence of lib.md gives a shared signature,
 # `The nix-topology, kubenix, and nixidy integrations each take ...`,
 # with the text from that sentence to the end of its section.
 shared = {}

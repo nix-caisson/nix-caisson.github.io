@@ -172,9 +172,9 @@ unexpected argument is an error of Nix at the call site, which names
   namespace that the overlays of the project contribute to the
   composed library, read as `lib.my-project`. It is also the name of a
   configuration that no parent declares, such as the caisson top. A
-  composition with no `name` and no `configModule` has a caisson top
-  with no config module when no configurations are registered for the
-  integration of the caisson top, and is refused when some are. Each
+  composition with no `name` and no `configModule` is refused when
+  configurations are registered for the integration of its caisson
+  top. When none are, its caisson top has no config module. Each
   entry of the project holds it in its key. A module of the registry
   is keyed `modules.<class>.<name>@<project>`, and the project is read
   as what follows the last `@`. An entry of a consumed project is
@@ -3534,15 +3534,16 @@ Common conventions:
   `configs/<integration>/<name>`, and lists the configurations
   registered for the integration. So a name that differs from the name
   of its registered file fails. A `name` on `mkLib` that names no
-  registered caisson top fails too. A caisson top whose `mkLib` call passes no `name` has no name to find
-  a registered configuration under. With configurations registered for
-  its integration, it is refused, and the error lists them and asks for
-  a `name` or a `configModule`. With none registered for its
-  integration, such as in a project that only registers modules, it
-  has no config module. A configuration that has no config
-  module passes `configModule = { }`. A structural configuration and
-  the package config `default` need no registration. Each has no
-  config module when nothing is registered under its name.
+  registered caisson top fails too. A caisson top whose `mkLib` call
+  passes no `name` has no name to find a registered configuration
+  under. With configurations registered for its integration, it is
+  refused. The error lists them and asks for a `name` or a
+  `configModule`. With none registered for its integration, such as in
+  a project that only registers modules, it has no config module. A
+  configuration that has no config module passes `configModule = { }`.
+  A structural configuration and the package config `default` need no
+  registration. Each has no config module when nothing is registered
+  under its name.
 - `defaultPkgs` is taken by the nixos, nixos-minimal, nixos-test,
   nix-unit, nix-darwin, hjem, home-manager, home-manager-minimal, terranix,
   flake-parts, structural, caisson-colmena, colmena, caisson-disko,
@@ -3736,9 +3737,9 @@ mkConfiguration :
   `dependencies` adds pins to those of the parent, as a pin reader
   returns them, such as
   `(lib.caisson.pins.flake-compat ../../../tests/dependencies).dependencies`.
-  The `inputs` of the configuration, and the dependencies that the
-  configurations nested in it resolve their ecosystem sources from,
-  hold both. A name that the parent already pins keeps the pin of the
+  The `inputs` of the configuration hold both. So do the dependencies
+  that the configurations nested in it resolve their ecosystem sources
+  from. A name that the parent already pins keeps the pin of the
   parent, and the manifest records the added pin under
   `shadowedDependencies.<name>`. The caisson top refuses
   `dependencies`, because its pins are the ones passed to `mkLib` (see
@@ -3778,12 +3779,13 @@ mkConfiguration :
   argument of `mkLib`. Without `configModule`, its config module is
   `configs/flake-parts/<name>`, and a `name` with nothing registered
   there is refused. Without a `name` on `mkLib`, it is refused when
-  `configs/flake-parts` holds a configuration, and the error lists
-  them. A project with nothing registered there, such as a library that
-  only registers modules, gets a caisson top with no config module. It returns the flake outputs of the
-  configuration, which are its `outputs.flake`. A `flake.nix` returns
-  that value from `outputs`. A caisson top without a flake that keeps
-  flake-parts returns it from `default.nix`.
+  `configs/flake-parts` holds a configuration. The error lists the
+  configurations there. A project with nothing registered there, such
+  as a library that only registers modules, gets a caisson top with no
+  config module. It returns the flake outputs of the configuration,
+  which are its `outputs.flake`. A `flake.nix` returns that value from
+  `outputs`. A caisson top without a flake that keeps flake-parts
+  returns it from `default.nix`.
 - `mkConfigurations` builds a configuration for each configuration
   registered in the class, each as `mkConfiguration` builds it without
   `configModule`.
@@ -4429,11 +4431,11 @@ functor.
   the package set. A `localSystem` that elaborates to another platform
   than that `system`, such as one that sets `gcc.arch`, gives the
   package set built from it with the arguments of the package config.
-- `crossSystem` gives the package set that cross-compiles for it, built
-  with the arguments of the package config, as the `pkgsCross` of the
-  package set are built. A `crossSystem` that elaborates to the local
-  platform gives the package set of the local platform. The
-  derivations are those that
+- `crossSystem` gives the package set that cross-compiles for it. That
+  package set is built with the arguments of the package config, as
+  the `pkgsCross` of the package set are built. A `crossSystem` that
+  elaborates to the local platform gives the package set of the local
+  platform. The derivations are those that
   `import nixpkgs { system; crossSystem; config; overlays; }` produces.
 - `overlays` are applied over the selection of the package config,
   through the `appendOverlays` of the package set.
@@ -4700,10 +4702,10 @@ up, as caisson-colmena does, and is published as `colmenaHive`.
   `caisson.colmena.configurations.<name>` finalizes it. `hive` is an
   attribute set, or a function that returns one, as colmena accepts.
   `system` is the system that the colmena configuration is evaluated
-  for, as in `caisson-colmena`. Its nodes are evaluated for it, and
-  the expression that `colmena eval` evaluates receives the package
-  set for it where the hive names no `meta.nixpkgs`. The messages of
-  the hive name `lib.caisson.colmena`.
+  for, as in `caisson-colmena`. Its nodes are evaluated for it. Where
+  the hive names no `meta.nixpkgs`, the expression that `colmena eval`
+  evaluates receives the package set for it. The messages of the hive
+  name `lib.caisson.colmena`.
   `defaultPkgs` selects the package set of a node for which the hive
   names none. The expression that `colmena eval` evaluates receives
   `meta.nixpkgs` as `pkgs` when the hive names it. Otherwise it

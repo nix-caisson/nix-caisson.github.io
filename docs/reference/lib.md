@@ -3186,7 +3186,7 @@ directory, and the position names the `default.nix` of that
 directory, the file Nix reads. The module system records the file of
 each definition of an option and not the attribute set the definition
 is written in. Nix gives the position of an attribute only from the
-attribute set that holds it, through `builtins.unsafeGetAttrPos`, and
+attribute set that holds it, through `builtins.unsafeGetAttrPos`. It
 has no builtin that gives the position of a function. A selector is a
 function, so the position of an `exported` has a `line` of null. The
 flake-parts and structural caisson tops publish their manifest as
@@ -4332,8 +4332,8 @@ functor.
   an expression passes `system`. A system that the package config
   builds no package set for is refused, with the systems it does
   build. The result is the functor alone as well when the package
-  config builds no package set for the current system, and a call
-  for a system it does build gives that package set.
+  config builds no package set for the current system. A call for a
+  system that it does build gives that package set.
 - `overlays` are applied over the selection of the package config,
   through the `appendOverlays` of the package set.
 - `config` must be empty. The nixpkgs config is the package config,

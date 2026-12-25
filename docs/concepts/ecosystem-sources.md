@@ -248,7 +248,14 @@ caisson looks for a source in these places, in priority order:
    that input anyway, this is the common case.
 
 When none of these places provides a needed ecosystem source, the
-evaluation fails with an error.
+evaluation fails with an error. The configurations nested in a
+configuration are read from its evaluation. A nested configuration
+with no source for the ecosystem its evaluator comes from, such as a
+NixOS configuration with no `nixos` source, therefore fails every
+output of the caisson top, `lib` and `packages` included
+([`caisson.<integration>.exported`](../reference/options.md#caissonintegrationexported)).
+A nested configuration with no `nixpkgs` source for its package set
+fails only the outputs built from that configuration.
 
 A NixOS configuration that selects another module collection with
 `ecosystemSrc` is still evaluated on the library of the flake;

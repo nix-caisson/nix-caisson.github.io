@@ -86,7 +86,11 @@ The selected configurations are exported to the parent, each with its path. The 
 
 publishes `nixosConfigurations.laptop` from a flake-parts or structural caisson top. A name that is alone stays bare. Names that collide gain the segments that tell them apart, from the segment nearest the caisson top: `host-1` declared in the structural configurations `a` and `b` is published as `a/host-1` and `b/host-1`, and a configuration evaluated for more than one system as `x86_64-linux/laptop` and `aarch64-linux/laptop`. Configurations that still share a name are refused, with their paths. An integration may give its configurations a different name first: a home-manager configuration declared as `caisson.home-manager.configurations.alice` in the NixOS configuration `laptop` is published as `homeConfigurations."alice@laptop"`.
 
-A misspelled option or a failed assertion in a nested configuration fails only the outputs built from that configuration. A configuration whose modules fail to load, through a missing import or a missing file, fails every output of the caisson top, `lib` and `packages` included. The output names of a caisson top include the outputs of the configurations nested in it, and Nix needs every output name before it reads any output.
+A misspelled option or a failed assertion in a nested configuration fails only the outputs built from that configuration. An error in the structure of the configuration tree fails every output of the caisson top, `lib` and `packages` included. The output names of a caisson top include the names of the configurations nested in it and the systems they are evaluated for. Nix needs every output name before it returns any output. To find these names, caisson works out which configurations exist, their systems, and their names. An error raised in that work therefore fails every output. These errors are in the structure of the configuration tree:
+
+- a configuration whose modules fail to load, through a missing import or a missing file;
+- a `caisson.forChildren.systems` that lists a system not in force where its configuration is declared. Such a list is refused on a configuration evaluated once, such as a structural or flake-parts configuration;
+- a configuration with no source for the ecosystem its evaluator comes from, such as a NixOS configuration with no `nixos` ecosystem source. The configurations nested in a configuration are read from its evaluation, and the evaluation needs that source. A configuration with no `nixpkgs` source for its package set fails only the outputs built from that configuration, because the package set is not needed to read the nested configurations.
 
 `caisson.structural.exported = _: { };` exports none of the structural child configurations, and a selector returning a subset exports those. The selection is made in the full evaluation, which holds the configurations. It is absent from the result of the childless evaluation, and from an evaluation result that has no manifest.
 
@@ -147,6 +151,7 @@ An account that systemd-homed manages is not in `users.users`. systemd-homed kee
     alice = lib.caisson.home-manager.mkConfiguration {
       configModule = {
         home.homeDirectory = "/home/alice";
+        home.stateVersion = "25.11";
       };
     };
   };
@@ -183,6 +188,7 @@ When it is true, the NixOS configuration builds `/etc/profiles/per-user/<user>` 
     alice = lib.caisson.home-manager.mkConfiguration {
       configModule = {
         home.homeDirectory = "/home/alice";
+        home.stateVersion = "25.11";
         caisson.useUserPackages = true;
       };
     };
@@ -284,7 +290,7 @@ The systems that the configurations nested in this configuration are evaluated f
 }
 ```
 
-Set on a NixOS configuration for `x86_64-linux`, this evaluates the child configurations of that NixOS configuration for `aarch64-linux`. A NixOS configuration that builds an image for an `aarch64-linux` device is an example. Set on a structural or flake-parts configuration, it limits the systems that the configurations nested in that configuration are evaluated for. The systems have to be among those allowed where this configuration is declared, and a system that is not among them is refused.
+Set on a NixOS configuration for `x86_64-linux`, this evaluates the child configurations of that NixOS configuration for `aarch64-linux`. A NixOS configuration that builds an image for an `aarch64-linux` device is an example. Set on a structural or flake-parts configuration, it limits the systems that the configurations nested in that configuration are evaluated for. A configuration evaluated per system, such as a NixOS or home-manager configuration, may list any systems. A configuration evaluated once, such as a structural or flake-parts configuration, may list only systems among those in force where it is declared. A system that is not among them is refused. The refusal fails every output of the caisson top, because it is an error in the structure of the configuration tree (see [`caisson.<integration>.exported`](#caissonintegrationexported)).
 
 When the option is null, a configuration that is itself evaluated per system has its children evaluated for its system only, so a home-manager configuration nested in a NixOS configuration for `x86_64-linux` is evaluated for `x86_64-linux`. Any other configuration passes on the list it was given.
 

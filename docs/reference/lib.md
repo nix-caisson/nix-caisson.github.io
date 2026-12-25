@@ -3316,12 +3316,11 @@ Common conventions:
   error names the path the module is expected at,
   `configs/<integration>/<name>`, and lists the configurations
   registered for the integration. So a name that differs from the name
-  of its registered file fails, and so does a `name` on `mkLib` that
-  names no registered caisson top. A configuration that has no config
-  module passes `configModule = { }`. Two configurations need no
-  registration: a structural configuration and the package config
-  `default`. Each has no config module when nothing is registered
-  under its name.
+  of its registered file fails. A `name` on `mkLib` that names no
+  registered caisson top fails too. A configuration that has no config
+  module passes `configModule = { }`. A structural configuration and
+  the package config `default` need no registration. Each has no
+  config module when nothing is registered under its name.
 - `defaultPkgs` is taken by the nixos, nixos-minimal, nixos-test,
   nix-unit, nix-darwin, hjem, home-manager, home-manager-minimal, terranix,
   flake-parts, structural, caisson-colmena, colmena, caisson-disko,

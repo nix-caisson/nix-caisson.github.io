@@ -182,9 +182,9 @@ deployment option:
 ```
 
 `server-1` is deployed over SSH. `deployment.targetHost` defaults to
-`networking.fqdnOrHostName` of the node, which is `server-1` because
-the node sets no domain. The configuration of `server-1`
-sets it to a full hostname:
+`networking.fqdnOrHostName` of the node. The node sets no domain, so
+that default is `server-1`. The configuration of `server-1` sets
+`deployment.targetHost` to a full hostname:
 
 ```nix
 {{#include ../../examples/colmena/configs/nixos/server-1/default.nix}}

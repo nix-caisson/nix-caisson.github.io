@@ -76,6 +76,25 @@ in
                       ${../../../.} ${inputs.caisson}
                     touch $out
                   '';
+              # The constructors of every integration of the caisson
+              # of the checks take the arguments that
+              # docs/reference/lib.md gives them. `functionArgs`
+              # reads the arguments at evaluation and calls no
+              # constructor.
+              constructor-signatures =
+                pkgs.runCommand "constructor-signatures"
+                  {
+                    nativeBuildInputs = [ pkgs.python3 ];
+                    constructorArgs = builtins.toJSON (
+                      import ../../../tests/constructor-args.nix inputs.caisson.lib
+                    );
+                    passAsFile = [ "constructorArgs" ];
+                  }
+                  ''
+                    python3 -I ${../../../tests/constructor-signatures.py} \
+                      ${../../../.} "$constructorArgsPath"
+                    touch $out
+                  '';
             };
           };
       };

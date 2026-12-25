@@ -49,7 +49,11 @@ it. Open the landing page from `site/index.html` directly; it links
 to the book by relative path.
 
 `nix flake check` builds the website and checks the formatting of the
-Nix files. `nix fmt` formats them.
+Nix files and the width of the code lines. Against the caisson that
+`tests/dependencies/flake.lock` pins, it checks that every caisson
+module the docs name exists, and that the constructors of every
+integration take the arguments `docs/reference/lib.md` gives them.
+`nix fmt` formats the Nix files.
 
 ## Publishing
 

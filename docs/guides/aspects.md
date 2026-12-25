@@ -21,7 +21,7 @@ overlay named `default`, and that entry does not import `denish`. The
 entries named `default`:
 
 ```nix
-{{#include ../../examples/aspects/flake.nix:18:22}}
+{{#include ../../examples/aspects/flake.nix:18:24}}
 ```
 
 The library of the composition, and of every configuration nested

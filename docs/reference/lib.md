@@ -396,10 +396,10 @@ such a directory. A reader reads a symlink as what it points to. Any
 other entry of a directory being read is listed under its name, and
 reading it throws an error. Such an entry may be a `README.md`, a
 directory without a `default.nix`, a symlink to a file, or a symlink
-that points to nothing. The error names
-the entry and says what the directory may hold. `mkModules` lists a
-stray entry at the first level as a class that holds one entry under
-the same name. Listing the directory does not throw. An output that
+that points to nothing. The error names the entry and says what the
+directory may hold. `mkModules` lists a stray entry at the first
+level as a class that holds one entry under the same name. Listing
+the directory does not throw. An output that
 reads no such entry therefore builds. The check `registries` of a
 caisson top reads every entry of the registries and lists each entry
 that throws. `nix flake check` fails while a directory holds such an
@@ -2630,7 +2630,7 @@ caller and the places it looked.
 
 The function refuses a source that lacks a file of `holds` or an
 attribute of `publishes`. The refusal names the caller, the key, the
-configuration of `manifest`, the source and how it was selected, and
+configuration of `manifest`, the source, how it was selected, and
 each file or attribute it lacks. An integration lists in `holds` and
 `publishes` every file and attribute it reads from the source, so a
 source of another ecosystem is refused before the evaluator reads it.
@@ -2639,14 +2639,14 @@ source of another ecosystem is refused before the evaluator reads it.
 message of that refusal, or null for a source that holds and
 publishes everything listed. It throws where `resolveEcosystemSrc`
 finds no source. `ecosystemAccountOf` called with `holds` returns the
-refusal as `refusal` beside the account, and a configuration whose
+refusal as `refusal` beside the account. A configuration whose
 `evaluate` returns such an account under `ecosystems` is refused
-whole when the refusal is not null: its value, its outputs, and its
-checks fail with it, and it has no nested configurations and no
-exports. A NixOS module that reads a source imports
-`lib.caisson.integrations.refusalModule` with the refusal in place of the
-modules of the source, which refuses the NixOS configuration that
-imports it.
+whole when the refusal is not null. Its value, its outputs, and its
+checks fail with the refusal, and it has no nested configurations and
+no exports. A NixOS module that reads a source imports
+`lib.caisson.integrations.refusalModule` with the refusal in place of
+the modules of the source. That module refuses the NixOS
+configuration that imports it.
 
 #### `coreModules`, `defaultModuleImports`
 

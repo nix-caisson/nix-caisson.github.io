@@ -79,8 +79,9 @@ parent, and what it was evaluated with. Each call under
   lacks one is refused with a message that names the configuration,
   the key, the source, and the file, before the overlay imports it.
   `ecosystemAccountOf`, returned under `ecosystems`, records where the
-  source came from and carries the refusal, so a refused source fails
-  this configuration and leaves the configurations beside it working.
+  source came from and carries the refusal. Through that account, a
+  refused source fails this configuration and leaves the
+  configurations beside it working.
 - `pkgSetsForSystem` and `pkgSetOf` give the package set that caisson
   selected for the configuration. The hooks run with the packages of
   that package set.

@@ -280,11 +280,11 @@ configuration, return it as `nixos` from the `defaultEcosystemSrc` function of t
 call, or pin it under the name `nixos` in the `dependencies` passed to mkLib.
 ```
 
-The message names the configuration, the key, the source and the
-place that selected it, and each file or attribute the source lacks.
-A refused source fails the configuration that reads the key: its
-value, its outputs, and its checks fail with the refusal, and it has
-no nested configurations and no exports. The configurations beside it
+The message names the configuration, the key, the source, the place
+that selected it, and each file or attribute the source lacks. A
+refused source fails the configuration that reads the key. Its value,
+its outputs, and its checks fail with the refusal, and it has no
+nested configurations and no exports. The configurations beside it
 and above it evaluate, and so do the outputs that do not read it.
 caisson's NixOS modules that read a source, such as `disko` and
 `microvm-host`, refuse the NixOS configuration that imports them in

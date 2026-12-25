@@ -130,6 +130,28 @@ the same inner key across flakes only where every flake lists the
 project under the same name. For the entries that a flake with no
 declared name registers, the project is the empty string.
 
+The project in a key names one project, and `mkLib` refuses a library
+in which it would name two projects. Two projects that a flake lists
+in `projects` must not key their entries by the same project unless
+they are the same project. That holds for two projects that declare
+the same name, and for a project that declares no name, listed under
+the name that another listed project declares. Two listed projects are
+the same project when both have a source and the sources are the same.
+The source is the `root` that the project gives to `mkLib`, or the
+`outPath` of the project where it gives none. A project that declares
+a name and is listed under two names keeps one inner key for each
+entry. A configuration that selects such an entry under both names
+imports it once. A project that declares no name keys its entries by
+the name it is listed under, so `mkLib` refuses it listed under two
+names from the same source. The error asks for a `name` in the `mkLib`
+of the project, or a single listing. A listed project must not key its
+entries by the name of the flake that lists it either, as a flake
+named `caisson` that lists caisson would. The error names the projects
+and the names they are listed under. A project that a listed project
+lists is not checked. It is a dependency of that project. A project of
+the same name at another revision is the same project, whose entries
+share their inner keys.
+
 A project can export an entry of a project it lists. A project that
 lists acme as `acme` and names `acme/motd` in its selector exports that
 entry under the name `acme/motd`. A flake that lists both acme and that

@@ -3177,10 +3177,19 @@ these fields:
   gives its `exportsTo`. The order is the same, from the configuration
   up to the caisson top.
 
-A position is `{ file; line; }`, with the line number in `line`. The
-module system records the file of each definition of an option, but
-not its line number, so the position of an `exported` has a `line` of
-null. The flake-parts and structural caisson tops publish their manifest as
+A position is `{ file; line; }`, with the line number in `line`. A
+file inside a source in the Nix store is written relative to that
+source, such as `configs/flake-parts/proj/default.nix`. The position
+of an `exported` names the file that holds its definition. The module
+system records a module imported from a directory under the
+directory, and the position names the `default.nix` of that
+directory, the file Nix reads. The module system records the file of
+each definition of an option and not the attribute set the definition
+is written in. Nix gives the position of an attribute only from the
+attribute set that holds it, through `builtins.unsafeGetAttrPos`. It
+has no builtin that gives the position of a function. A selector is a
+function, so the position of an `exported` has a `line` of null. The
+flake-parts and structural caisson tops publish their manifest as
 `caisson.manifest`, with the record as `exportRecord`.
 
 `displayName` writes the segments that `elide` keeps as a name, in path order,
@@ -4303,15 +4312,28 @@ Its `default.nix` ends with
 
 The result is the package set for the current system, with a
 `__functor`. The functor takes the arguments that `import nixpkgs`
-takes, and returns the package set for the system asked for. Nix
-calls a lambda automatically, but not a functor. So `nix-build -A hello`
-indexes the package set, and `import ./. { system = "aarch64-linux"; }`
-calls it.
+takes, and returns the package set for the system asked for.
+
+The commands that evaluate a file, such as `nix-build`,
+`nix-instantiate`, `nix repl -f`, and `nix eval -f`, call a functor
+the way they call a lambda. They pass it the arguments given with
+`--arg` and `--argstr`. Nix has done this since 1.11, and Lix does
+the same. So `nix-build -A hello` builds `hello` from the package set
+that the functor returns for the current system. `nix-build -A hello
+--argstr system aarch64-linux` builds it from the package set for
+`aarch64-linux`. An expression that imports the file and does not call
+it, such as `(import ./.).hello`, reads the package set for the
+current system. `import ./. { system = "aarch64-linux"; }` calls the
+functor.
 
 - `system` defaults to `builtins.currentSystem`. Pure evaluation has
   no current system. The result is then the functor alone, and a call
-  has to pass `system`. A system that the package config builds no
-  package set for is refused, with the systems it does build.
+  without `system` is refused. A command passes `--argstr system`, and
+  an expression passes `system`. A system that the package config
+  builds no package set for is refused, with the systems it does
+  build. The result is the functor alone as well when the package
+  config builds no package set for the current system. A call for a
+  system that it does build gives that package set.
 - `overlays` are applied over the selection of the package config,
   through the `appendOverlays` of the package set.
 - `config` must be empty. The nixpkgs config is the package config,

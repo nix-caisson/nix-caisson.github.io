@@ -2986,9 +2986,10 @@ receives them by package config name, each for the system of the
 evaluation.
 
 ```nix
-lib.caisson.nixos.mkConfiguration {
+# The NixOS configuration registered as `configs/nixos/laptop`.
+caisson.nixos.configurations.laptop = lib.caisson.nixos.mkConfiguration {
   defaultPkgs = pkgSets: pkgSets.stable;
-}
+};
 ```
 
 The function receives the available sets as an attribute set and
@@ -3301,12 +3302,14 @@ Each integration that caisson ships is declared with these
 constructors. `mkIntegration` declares the owners of a class: nixos,
 nixos-test, nix-unit, flake-parts, structural, home-manager, colmena,
 caisson-colmena, disko, caisson-disko, terranix, system-manager,
-nix-darwin, hjem, caisson-facter, caisson-microvm, microvm,
+nix-darwin, hjem, caisson-facter, caisson-microvm,
 caisson-nixops4-composite, caisson-nixops4-resource, nixops4,
 treefmt-nix, nvf, nixvim, nemacs, nix-topology, kubenix, nixidy, and
 nixpkgs.
-`mkAltIntegration` declares `caisson.nixos-minimal` and
-`caisson.home-manager-minimal`. Each overlay file holds the
+`mkAltIntegration` declares `caisson.nixos-minimal`,
+`caisson.microvm`, and `caisson.home-manager-minimal`. The first two
+evaluate the class that nixos owns, and the last the class that
+home-manager owns. Each overlay file holds the
 composition, the evaluator step, the patterns, and the extras of its
 integration, and nothing else.
 
@@ -5246,6 +5249,7 @@ it is published as `nixosConfigurations.<name>`.
 ```nix
 { lib, ... }:
 {
+  # The guest registered as `configs/microvm/builder`.
   caisson.nixos.configurations = {
     builder = lib.caisson.microvm.mkConfiguration { };
   };

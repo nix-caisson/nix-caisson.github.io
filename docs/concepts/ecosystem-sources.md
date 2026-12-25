@@ -236,7 +236,9 @@ caisson looks for a source in these places, in priority order:
    nothing else. A NixOS configuration that sets `ecosystemSrc` does not
    change the source of the home-manager configurations nested in it. A
    package config on a different nixpkgs revision writes
-   `ecosystemSrc = dependencies: dependencies.nixpkgs-stable;`.
+   `ecosystemSrc = dependencies: dependencies.nixpkgs-stable;`. It adds
+   `configModule = { };` when no configuration is registered under its
+   name.
 2. **Composition default.** `defaultEcosystemSrc` on `mkLib` is a
    function of `dependencies`, returning the source of each ecosystem by
    its exact key:

@@ -48,7 +48,10 @@ the package `pkgs.acme.status`:
 ```
 
 The NixOS module, `provider/modules/nixos/motd/default.nix`, uses
-the library function and the package:
+the library function and the package. It reads the function from
+`closure-lib`, the library of acme, which the module receives before
+the arguments of the module system. It reads the package from `pkgs`,
+the package set of the configuration that imports it:
 
 ```nix
 {{#include ../../examples/projects/provider/modules/nixos/motd/default.nix}}
@@ -66,7 +69,9 @@ manifest. caisson's flake-parts support also publishes the exports as
 flake outputs:
 
 - `modules.<class>.<name>` has the exported modules, here
-  `modules.nixos.motd`.
+  `modules.nixos.motd`. A NixOS configuration built without caisson
+  imports it and applies `overlays.default` to its package set, which
+  gives it `pkgs.acme.status`.
 - `overlays.<name>` has the exported package overlays as plain
   nixpkgs overlays, here `overlays.default`, for a flake that does not
   use caisson.
@@ -190,8 +195,24 @@ caisson.forChildren.defaultPkgs = pkgSets: pkgSets.stable;
 ```
 
 To declare a package config on another revision of nixpkgs, add it to
-`pkgSets` with
-`lib.caisson.nixpkgs.mkConfiguration { ecosystemSrc = dependencies: dependencies.nixpkgs-stable; }`.
+`pkgSets` beside the package configs that `mkConfigurations` declares:
+
+```nix
+pkgSets =
+  lib:
+  lib.caisson.nixpkgs.mkConfigurations { }
+  // {
+    stable = lib.caisson.nixpkgs.mkConfiguration {
+      ecosystemSrc = dependencies: dependencies.nixpkgs-stable;
+      configModule = { };
+    };
+  };
+```
+
+`configModule = { };` declares the package config with no config
+module. Without it, `mkConfiguration` takes the configuration
+registered as `configs/nixpkgs/stable`, and refuses the call when
+none is registered.
 The [Library](../reference/lib.md) reference describes the functions
 of caisson's nixpkgs support.
 

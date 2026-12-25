@@ -1577,6 +1577,21 @@ leaves out `self`. An input that is a plain source tree has no inputs,
 and neither has a store path that the caller writes directly as a
 value.
 
+**Cycles.** An input can lead back to a flake the walk is already
+inside of. A test flake that sets `sub.inputs.parent.follows = "";`
+makes the input `parent` of `sub` the test flake itself, and the
+inputs of the test flake hold `sub` again. The function walks each
+input at most once along any path of names, and compares inputs by
+store path. The function leaves out a name whose input has the store
+path of an input the walk is inside of, and does not walk its inputs.
+It does the same for an input with the store path of `self` when the
+argument holds `self`. The input is
+already in the result under a shorter name, or it is `self`, which
+needs no flag. So `realizeInputs inputs` gives `sub` and no name under
+`sub/parent`. `realizeInputs { inherit (inputs) sub; }` has no `self`,
+so the function walks the test flake once, as `sub/parent`, and leaves
+out `sub/parent/sub`.
+
 **The problem the function solves.** Some tools evaluate a flake from
 inside a Nix build. nix-unit does this when it runs as a flake check.
 The check is a derivation. The builder of that derivation runs
@@ -1693,7 +1708,8 @@ described below.
 ### `modules.nixos."caisson/default"`, `modules.homeManager."caisson/nixos-parent"`
 
 - **Source:** `modules/nixos/default/`,
-  `modules/homeManager/nixos-parent/`
+  `modules/homeManager/nixos-parent/`; the registered modules that
+  `caisson/default` imports are under `modules/generic/`
 
 These modules set the options that a home-manager configuration nested
 in a NixOS configuration gets from the NixOS configuration, such as
@@ -1732,6 +1748,11 @@ configuration, and adds
 the hjem module
 [`caisson/nixos-parent`](#moduleshjemcaissonnixos-parent) to the modules
 those configurations import by default.
+
+`caisson/default` also imports `caisson/profile-activation`, described
+under [profiles](#profiles-caissonprofile-activation). It activates the
+profile of each nvf, nixvim, or nemacs configuration nested in the
+NixOS configuration.
 
 `caisson/default` also defines `networking.hostName` as the attribute
 name of the NixOS configuration, at `mkDefault` priority. So the NixOS
@@ -1790,9 +1811,14 @@ selection. The home-manager configuration lists
 `caisson/nixos-parent`, which is a home-manager module, in its
 selection.
 
-`nixos-parent` reads the NixOS configuration through the manifest of
-the home-manager configuration, so only a home-manager configuration with
-a NixOS configuration above it can import it.
+`nixos-parent` gets the settings of the nearest NixOS or
+system-manager configuration above the home-manager configuration
+through the manifest of the home-manager configuration. So only a
+home-manager configuration with a NixOS or system-manager
+configuration above it can import it. A system-manager configuration
+gives it to its home-manager configurations through
+[`caisson/default`](#modulessystemmanagercaissondefault) of the
+`systemManager` class.
 
 In a NixOS evaluation whose library is not a caisson composition,
 `caisson/default` defines nothing, as the core module declares
@@ -1970,9 +1996,13 @@ with a message naming the user, and
 refuses the hjem configuration.
 
 A hjem configuration that passes `moduleImports` gets this module only
-if its list names it. The module gets the settings of the NixOS configuration through the manifest
-of the hjem configuration, so only a hjem configuration with a NixOS
-configuration above it can import it.
+if its list names it. The module gets the settings of the nearest
+NixOS or system-manager configuration through the manifest of the hjem
+configuration. So only a hjem configuration with a NixOS or
+system-manager configuration above it can import it. A system-manager
+configuration gives it to its hjem configurations through
+[`caisson/default`](#modulessystemmanagercaissondefault) of the
+`systemManager` class.
 
 ### Drift detection: `caisson/activation-marker`, `modules.homeManager."caisson/activation-drift"`
 
@@ -2161,15 +2191,24 @@ writes its marker.
 
 ### `modules.darwin."caisson/default"`
 
-- **Source:** `modules/darwin/default/`, `modules/homeManager/darwin-parent/`,
-  `modules/hjem/darwin-parent/`, `modules/darwin/home-manager-activation/`,
-  `modules/darwin/hjem-activation/`
+- **Source:** `modules/darwin/default/`,
+  `modules/homeManager/darwin-parent/`, `modules/hjem/darwin-parent/`,
+  `modules/darwin/home-manager-activation/`,
+  `modules/darwin/hjem-activation/`,
+  `modules/darwin/profile-activation/`,
+  `modules/generic/activation-marker/`
 
 `caisson/default` is the `default` darwin module caisson registers. A
 nix-darwin configuration imports every registered module named `default`
 unless it passes `moduleImports`. It holds the modules a nix-darwin
 configuration needs for its nested home-manager and hjem
-configurations.
+configurations. It imports
+[`caisson/home-manager-activation`](#modulesdarwincaissonhome-manager-activation)
+and [`caisson/hjem-activation`](#modulesdarwincaissonhjem-activation)
+of the `darwin` class, the darwin module `caisson/profile-activation`,
+described under [profiles](#profiles-caissonprofile-activation), and the
+`generic` module `caisson/activation-marker`, described under
+[drift detection](#drift-detection-caissonactivation-marker-moduleshomemanagercaissonactivation-drift).
 
 It adds the home-manager module `caisson/darwin-parent` to the modules
 that the home-manager configurations nested in the nix-darwin
@@ -2405,13 +2444,10 @@ activates, user by user.
 
 ### `modules.systemManager."caisson/default"`
 
-- **Source:** `modules/systemManager/default/`; the modules
-  `modules/systemManager/home-manager-activation`,
-  `modules/systemManager/hjem-activation`,
-  `modules/systemManager/profile-activation`, and
-  `modules/systemManager/activation-marker` are the NixOS modules of the
-  same names, and `modules/homeManager/system-manager-parent` and
-  `modules/hjem/system-manager-parent` are the `nixos-parent` modules
+- **Source:** `modules/systemManager/default/`; the registered modules
+  it imports are under `modules/generic/`, and the modules it gives
+  the nested configurations are `modules/homeManager/nixos-parent/`
+  and `modules/hjem/nixos-parent/`
 
 `caisson/default` is the `default` system-manager module caisson
 registers. A system-manager configuration imports every registered
@@ -2421,34 +2457,39 @@ configurations, as `caisson/default` of the `nixos` class holds them
 for a NixOS configuration. A system-manager configuration is for a
 computer running another Linux distribution.
 
+`caisson/default` imports the same `generic` modules as
+`caisson/default` of the `nixos` class, and sets
+`caisson.forChildren` the same way:
+
 | Part | What it does |
 | --- | --- |
-| `caisson/home-manager-activation` | writes the system unit `home-manager-<user>` that activates each home-manager configuration nested in the system-manager configuration |
-| `caisson/hjem-activation` | writes the units of hjem that apply each hjem configuration nested in the system-manager configuration, and adds the packages of each user to `users.users.<user>.packages` |
-| `caisson/profile-activation` | activates the profile of each nvf, nixvim, or nemacs configuration nested in the system-manager configuration, and puts the programs of each on `PATH`; see [profiles](#profiles-caissonprofile-activation) |
-| `caisson/activation-marker` | records what the system-manager configuration applied; see [drift detection](#drift-detection-caissonactivation-marker-moduleshomemanagercaissonactivation-drift) |
-| `caisson.forChildren` | gives each home-manager configuration the home-manager module `caisson/system-manager-parent` and each hjem configuration the hjem module `caisson/system-manager-parent` |
+| [`caisson/home-manager-activation`](#modulesgenericcaissonhome-manager-activation) | writes the system unit `home-manager-<user>` that activates each home-manager configuration nested in the system-manager configuration |
+| [`caisson/hjem-activation`](#modulesgenericcaissonhjem-activation) | writes the units of hjem that apply each hjem configuration nested in the system-manager configuration, and adds the packages of each user to `users.users.<user>.packages` |
+| [`caisson/profile-activation`](#profiles-caissonprofile-activation) | activates the profile of each nvf, nixvim, or nemacs configuration nested in the system-manager configuration, and puts the programs of each on `PATH` |
+| [`caisson/activation-marker`](#drift-detection-caissonactivation-marker-moduleshomemanagercaissonactivation-drift) | records what the system-manager configuration applied |
+| `caisson.forChildren` | gives each home-manager configuration the home-manager module [`caisson/nixos-parent`](#modulesnixoscaissondefault-moduleshomemanagercaissonnixos-parent) and each hjem configuration the hjem module [`caisson/nixos-parent`](#moduleshjemcaissonnixos-parent) |
 
-`caisson/home-manager-activation` and `caisson/hjem-activation` are
-the modules of a NixOS configuration. system-manager declares
-`users.users` and the systemd options. It starts the units that ask
-for `multi-user.target` with `system-manager.target`. So
-`system-manager switch` applies the home-manager configurations and
-the hjem configurations. The units and their checks are described at
-[`caisson/home-manager-activation`](#modulesgenericcaissonhome-manager-activation)
-and [`caisson/hjem-activation`](#modulesgenericcaissonhjem-activation).
+The modules `caisson/home-manager-activation`,
+`caisson/hjem-activation`, `caisson/profile-activation`, and
+`caisson/activation-marker` are registered in the `generic` class
+because they apply to a NixOS configuration and to a system-manager
+configuration alike. system-manager declares `users.users` and the
+systemd options. It starts the units that ask for `multi-user.target`
+with `system-manager.target`. So `system-manager switch` applies the
+home-manager configurations and the hjem configurations.
 system-manager has no `system.extraDependencies`, so the hjem module
 keeps no extra dependencies in the system there.
 
-The home-manager and hjem modules `caisson/system-manager-parent` are
-the `nixos-parent` modules. They get the settings of the nearest NixOS
-or system-manager configuration above the child configuration. They set `home.homeDirectory` and `directory` from the account
-that configuration declares in `users.users`. A home-manager
-configuration or a hjem configuration nested in a system-manager
-configuration is refused when the system-manager configuration
-declares no account for its user, unless, for a home-manager
-configuration, the user is listed in
-`caisson.home-manager.activation.usersDeclaredElsewhere`.
+The home-manager and hjem modules `caisson/nixos-parent` get the
+settings of the nearest NixOS or system-manager configuration above
+the child configuration. They set `home.homeDirectory` and `directory`
+from the account that configuration declares in `users.users`. A
+home-manager configuration or a hjem configuration nested in a
+system-manager configuration is refused when the system-manager
+configuration declares no account for its user. A home-manager
+configuration whose user is listed in
+`caisson.home-manager.activation.usersDeclaredElsewhere` is not
+refused.
 
 A home-manager configuration nested in a system-manager configuration
 is published as `homeConfigurations."<user>@<name>"`, where `<name>`
@@ -3921,17 +3962,25 @@ runner. Activation on a running machine is not tested.
   an option that only home-manager's NixOS module declares, and
   caisson does not use that module.
 - `mkTopConfiguration` takes the same arguments. It finalizes the
-  home-manager configuration in a caisson top and returns the evaluated
-  home-manager configuration with its `activationPackage`, which is
-  what the home-manager CLI reads.
+  home-manager configuration in a caisson top, and returns what a tool
+  reads (see `caisson.integrations.topValue`). With a single
+  evaluation result, that is the evaluated home-manager configuration
+  with its `activationPackage`, which is what the home-manager CLI
+  reads. With more than one, it is the evaluated configurations by
+  system. A composition with the systems `x86_64-linux` and
+  `aarch64-linux` gives an attribute set with the attributes
+  `x86_64-linux` and `aarch64-linux`, and the `activationPackage` of
+  each configuration is under its system. With no system, it is the
+  empty set.
 - A caisson top publishes home-manager configurations as
   `homeConfigurations.<name>`. A home-manager configuration declared
-  inside a NixOS configuration is published under the name the
-  home-manager configuration is declared under, `@`, and the name the
-  NixOS configuration is declared under. The home-manager CLI looks up
-  `$USER@$(hostname)`, so that is the name it finds when the
-  names are the user and the hostname. A home-manager configuration
-  with no NixOS configuration above it is published under its name.
+  inside a NixOS, nix-darwin, or system-manager configuration is
+  published under the name the home-manager configuration is declared
+  under, `@`, and the name of the nearest such configuration above it.
+  The home-manager CLI looks up `$USER@$(hostname)`, so that is the
+  name it finds when the names are the user and the hostname. A
+  home-manager configuration with no such configuration above it is
+  published under its name.
 
 ### `caisson.hjem` (module class `hjem`)
 
@@ -4076,8 +4125,10 @@ home-manager integration composed beside it.
   The configuration is a home-manager configuration: it is declared
   under `caisson.home-manager.configurations` and published under
   `homeConfigurations`.
-- `mkTopConfiguration` takes the same arguments and returns the
-  evaluated home-manager configuration.
+- `mkTopConfiguration` takes the same arguments. With a single
+  evaluation result, it returns the evaluated home-manager
+  configuration. With more than one, it returns the evaluated
+  configurations by system. With no system, it returns the empty set.
 - `mkConfigurationWithEcosystemArgs` is the variant with
   `ecosystemArgs`.
 

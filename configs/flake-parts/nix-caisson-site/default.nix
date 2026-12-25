@@ -67,6 +67,15 @@ in
                 bash ${../../../tests/code-width.sh} ${../../../.}
                 touch $out
               '';
+              # Every module of caisson that the docs name, by path or
+              # by registry entry, exists in the caisson of the checks.
+              module-names =
+                pkgs.runCommand "module-names" { nativeBuildInputs = [ pkgs.python3 ]; }
+                  ''
+                    python3 -I ${../../../tests/module-names.py} \
+                      ${../../../.} ${inputs.caisson}
+                    touch $out
+                  '';
             };
           };
       };

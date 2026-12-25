@@ -141,9 +141,11 @@ source is the `root` that the project gives to `mkLib`, or the
 `outPath` of the project where it gives none. A project that declares
 a name and is listed under two names keeps one inner key for each
 entry. A configuration that selects such an entry under both names
-imports it once. A project that declares no name gets one inner key
-for each name it is listed under, so its entry selected under both
-names is imported twice. A listed project must not key its entries by the name of the flake
+imports it once. A project that declares no name keys its entries by
+the name it is listed under, so `mkLib` refuses it listed under two
+names from the same source. The error asks for a `name` in the
+`mkLib` of the project, or a single listing. A listed project must
+not key its entries by the name of the flake
 that lists it either, as a flake named `caisson` that lists caisson
 would. The error names the projects and the names they are listed
 under. A project that a listed project lists is not checked. It is a

@@ -189,8 +189,11 @@ unexpected argument is an error of Nix at the call site, which names
   when both have a source and the sources are the same, the `root` of
   the project's manifest or the `outPath` of the project where it
   gives no `root`. It refuses a project of `projects` with this `name`
-  in its keys, whatever its source. The error names the projects and
-  the names they are listed under. The refusal fails every output of
+  in its keys, whatever its source. A project that declares no name
+  is keyed by each name it is listed under, so `mkLib` refuses it
+  listed under two names from the same source, and the error asks for
+  a `name` in the `mkLib` of the project, or a single listing. The
+  error names the projects and the names they are listed under. The refusal fails every output of
   the caisson top. A project that a listed project lists is not
   checked. It is a dependency of that project, and a project of the
   same name at another revision is the same project.

@@ -3387,24 +3387,24 @@ The program runs with no arguments. It is one of:
   `"${pkgs.curl}/bin/curl"`;
 - a path, which Nix copies into the store.
 
-The builder sets no `PATH`, and the build sandbox has no CA bundle, so
-the program above puts curl on its `PATH` with `runtimeInputs` and names
-the bundle of `pkgs.cacert`. `impureEnvVars` names the environment
-variables of the Nix process that runs the build which Nix passes on to
-the program.
+The builder sets no `PATH`, so the program above puts curl on its `PATH`
+with `runtimeInputs`. The build sandbox has no CA bundle, so the program
+names the bundle of `pkgs.cacert`. The Nix process that runs the build
+passes on to the program the environment variables that `impureEnvVars`
+names.
 
 Nix computes the output path of a fixed-output derivation from its name
 and the declared hash alone, and every pass marker has the same hash.
-The name of the marker is `<name>-<identity>`, where the identity is a
-hash of every other attribute of the derivation: the system, the
-builder, its arguments, the full path of the program, and
-`impureEnvVars`. Two checks share a marker only when their builds run
-the same executable with the same builder, for the same system, with
-the same variables passed to it. Two executables of one store path have
-two markers. While the build stays the same, the marker path stays the
-same, and a marker already in the store, or in a cache, counts as a
-pass without the program running. `topside check --rerun-volatile`
-builds the marker again with substitution off and `--rebuild`.
+The marker is named `<name>-<identity>`. The identity is a hash of the
+derivation's other attributes: the system, the builder, its arguments,
+the full path of the program, and `impureEnvVars`. Two checks share a
+marker only when their builds run the same executable with the same
+builder, for the same system, with the same variables passed to it. Two
+executables in the same store path have different markers. While the
+build stays the same, the marker path stays the same. A marker already
+in the store, or in a cache, counts as a pass without the program
+running. `topside check --rerun-volatile` builds the marker again with
+substitution off and `--rebuild`.
 
 ## Integration namespaces
 

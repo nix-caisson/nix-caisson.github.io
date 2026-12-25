@@ -73,17 +73,19 @@ annotates the check of the package. The caisson top declares
 fails on an entry that throws when it is read, such as a stray file
 in a directory that a reader reads. It evaluates each module of the
 registries that a configuration selects, in that configuration. It
-evaluates each module that the project registers itself and no
-configuration selects alone, in a module evaluation that holds the
-module and the modules it imports. A module that sets an option under
-`caisson` passes when it imports the module that declares the option,
-since a configuration evaluated outside caisson, such as one built
-with `nixpkgs.lib.nixosSystem`, declares no option under `caisson`.
-The evaluation of a module alone passes the special arguments that the
-evaluators of the integrations pass, such as `modulesPath` and
-`inputs`, as values that throw when they are read. The check skips a
-module that no configuration selects and whose evaluation alone
-throws, such as one that imports a module through `modulesPath`. The
+evaluates each module that the project itself registers and no
+configuration selects. It evaluates such a module alone, in a module
+evaluation that holds the module and the modules it imports. A module
+that sets an option under `caisson` passes when it imports the module
+that declares the option. It needs the import because a configuration
+evaluated outside caisson, such as one built with
+`nixpkgs.lib.nixosSystem`, declares no option under `caisson`. The
+evaluation of a module alone gives it the special arguments that the
+integrations' evaluators pass, such as `modulesPath` and `inputs`.
+Each of those arguments is a value that throws when it is read. The
+check skips an unselected module whose evaluation alone throws. Such
+an evaluation throws when, for example, the module imports another
+module through `modulesPath`. The
 [integrations table](integrations.md) lists the check of each
 integration. The checks are published under `checks.<system>`, so
 `nix flake check` builds them. The manifest says what each check

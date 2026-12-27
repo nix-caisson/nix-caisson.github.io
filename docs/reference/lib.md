@@ -1119,6 +1119,41 @@ elide [
 # [ [ "a" "host-1" ] [ "b" "host-1" ] [ "host-2" ] ]
 ```
 
+A path that ends at the fork has no segment there, so it keeps its
+last segment alone. The paths that go on keep the segment where they
+go on. The check `toplevel` of a NixOS configuration `laptop` and the
+check `toplevel` of the NixOS configuration `installer` nested in it
+fork beneath `laptop`, where the first path ends. So do the NixOS
+configuration `laptop` and a NixOS configuration `laptop` nested in
+it.
+
+```nix
+elide [
+  [
+    { type = "nixos"; name = "laptop"; }
+    { type = "check"; name = "toplevel"; }
+  ]
+  [
+    { type = "nixos"; name = "laptop"; }
+    { type = "nixos"; name = "installer"; }
+    { type = "check"; name = "toplevel"; }
+  ]
+  [
+    { type = "nixos"; name = "laptop"; }
+  ]
+  [
+    { type = "nixos"; name = "laptop"; }
+    { type = "nixos"; name = "laptop"; }
+  ]
+]
+# [
+#   [ "toplevel" ]
+#   [ "installer" "toplevel" ]
+#   [ "laptop" ]
+#   [ "laptop" "laptop" ]
+# ]
+```
+
 A name that is alone stays bare, whatever sits above it, so the system
 above a configuration evaluated for a single system drops out. A
 segment is kept as its name, or as `type/name` where the branches of

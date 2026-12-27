@@ -309,7 +309,11 @@ configuration `web` declared in the caisson top and another declared
 in the structural configuration `group` are published as
 `x86_64-linux/web` and `group/web`. Their paths differ at the first
 segment. That segment is the system for the `web` in the caisson top
-and `group` for the `web` in `group`. A segment is written as
+and `group` for the `web` in `group`. A path that ends where the paths
+fork keeps its name alone. A NixOS configuration `laptop` declared in
+the caisson top and a NixOS configuration `laptop` nested in it are
+published as `laptop` and `laptop/laptop`. Their paths fork beneath
+the outer `laptop`, where its path ends. A segment is written as
 `type/name` where configurations of two types hold its name at that
 point, or where its name alone would let two published names read the
 same. [`elide`](../reference/lib.md#elide) states the rule.

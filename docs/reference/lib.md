@@ -1121,9 +1121,10 @@ segment is kept as its name, or as `type/name` where the branches of
 that fork hold the same name under more than one type. A segment is
 also kept as `type/name` where its name would make a path in its
 branch, written out with `/` between the kept segments, read the same
-as a path in another branch of that fork. Every segment of that
-branch is written the same way, for each path in it, and the other
-branches keep their names.
+as a path in another branch of that fork. The segment at that fork is
+then written as `type/name` in every path of the branch, and the other
+branches keep their names. The segments below that fork are kept by
+the forks below it.
 
 ```nix
 elide [
@@ -1141,6 +1142,11 @@ elide [
     { type = "nixos"; name = "h"; }
   ]
   [
+    { type = "structural"; name = "nixos"; }
+    { type = "structural"; name = "b"; }
+    { type = "nixos"; name = "h"; }
+  ]
+  [
     { type = "structural"; name = "c"; }
     { type = "nixos"; name = "h"; }
   ]
@@ -1149,16 +1155,24 @@ elide [
 #   [ "nixos/a" "h" ]
 #   [ "structural/a" "h" ]
 #   [ "structural/nixos" "a" "h" ]
+#   [ "structural/nixos" "b" "h" ]
 #   [ "c" "h" ]
 # ]
 ```
 
-Kept as `nixos`, the segment of the third path would make it read
-`nixos/a/h`, as the first does. So two paths give two names when the
-kept segments are written out with `/`, if their types and names hold
-no `/` and they differ in more than the type of the last segment.
-Paths that give the same name, and how the kept segments are written out, are
-for whoever publishes them (`caisson.integrations.publish`).
+The first fork has four branches: `nixos/a`, `structural/a`,
+`structural/nixos`, and `structural/c`. Two of them hold the name `a`,
+so both are kept as `type/name`. The branch `structural/nixos` holds
+two paths, which fork again at `a` and `b`. Kept as `nixos`, its first
+path would read `nixos/a/h`, as the first path does. So that branch is
+kept as `structural/nixos`, in both of its paths. The branch `c`
+clashes with nothing and keeps its name.
+
+Two paths give two names when the kept segments are written out with
+`/`, if their types and names hold no `/` and they differ in more than
+the type of the last segment. Paths that give the same name, and how
+the kept segments are written out, are for whoever publishes them
+(`caisson.integrations.publish`).
 
 ### `finalizeTop`
 

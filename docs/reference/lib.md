@@ -5648,8 +5648,8 @@ nix-unit runs inside the build sandbox, where Nix can fetch nothing,
 and it evaluates the file there. The file receives these arguments:
 
 - `lib`, the library that a module of the configuration that declares
-  the nix-unit configuration receives, except for the parts listed
-  below;
+  the nix-unit configuration receives, except for its package configs
+  and its evaluation manifest;
 - `manifest`, the manifest of that library;
 - `dependencies`, the pinned dependencies of the nix-unit
   configuration.
@@ -5667,12 +5667,13 @@ record:
   that the library applied them.
 
 The library composed in the sandbox differs from the library that a
-module of the declaring configuration receives in two places. A test
-that reads either fails with a message that names it:
+module of the declaring configuration receives in its package configs
+and its evaluation manifest. A test that reads a package config or the
+evaluation manifest fails with a message that names it:
 
-- The record does not hold the declarations of the package configs of
-  the library, which are functions. So the library has the names of
-  its package configs and no package config.
+- The record does not hold the declarations of the library's package
+  configs, which are functions. So the library has the names of its
+  package configs and no package config.
 - The record holds no evaluation. So the library has no evaluation
   manifest, `lib.caisson-core.evalManifest`. That manifest holds the
   evaluation of the declaring configuration, the configurations above
@@ -5920,13 +5921,13 @@ named `core` that the flake of nemacs registers for the class. The
 flake of nemacs registers it when the composition lists the nemacs
 project in the `projects` of `mkLib`, as in
 `projects = dependencies: { inherit (dependencies) caisson nemacs; };`.
-A nemacs configuration in a composition that does not list it has no
-option `build.package` and is refused, with an error that names the
-configuration and the project to list. Its outputs and its checks fail
-with the refusal, and the configurations beside it evaluate. The
-evaluator is the module system on the composed library, with `pkgs`
-given as a module argument, as the `evalNemacs` function of nemacs
-gives it.
+A nemacs configuration in a composition that does not list the nemacs
+project has no option `build.package`. Such a configuration is
+refused, with an error that names the configuration and the project to
+list. Its outputs and its checks fail with the refusal, and the
+configurations beside it evaluate. The evaluator is the module system
+on the composed library, with `pkgs` given as a module argument, as
+the `evalNemacs` function of nemacs gives it.
 
 The output is `package`, the editor, which is the
 `config.build.package` of the evaluation. A caisson top publishes the
@@ -5974,16 +5975,17 @@ to the NixOS configurations that belong to the nix-topology
 configuration. They are evaluated for the system of the nix-topology
 configuration. Each is keyed by the name that the nix-topology
 configuration publishes it under, relative to the nix-topology
-configuration, and not by the name the caisson top publishes. A NixOS
-configuration `h1` in the nix-topology configuration `topology`,
-which the caisson top publishes as `topology/h1` because another `h1`
-sits beside `topology`, is keyed `h1`. A
-NixOS configuration belongs to it when no other NixOS configuration
-sits between them. A NixOS configuration nested in the nix-topology
-configuration, directly or through a structural group, is drawn. A
-NixOS configuration nested in such a NixOS configuration is not drawn. They are read from
-the configurations the nix-topology configuration exports, so its
-`caisson.nixos.exported` selector decides which are drawn.
+configuration, and not by the name that the caisson top publishes it
+under. A NixOS configuration `h1` in the nix-topology configuration
+`topology` is keyed `h1`. The caisson top publishes it as
+`topology/h1` when another `h1` sits beside `topology`. A NixOS
+configuration belongs to the nix-topology configuration when no other
+NixOS configuration sits between them. A NixOS configuration nested in
+the nix-topology configuration, directly or through a structural
+group, is drawn. A NixOS configuration nested in such a NixOS
+configuration is not drawn. They are read from the configurations the
+nix-topology configuration exports, so its `caisson.nixos.exported`
+selector decides which are drawn.
 
 The default module of the class adds the NixOS module `topology` of
 caisson to the nearest NixOS configurations nested in a nix-topology

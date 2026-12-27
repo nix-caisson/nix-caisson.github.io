@@ -1489,8 +1489,10 @@ of its subflake from this reader, when the subflake has a separate
 lock file.
 
 `pins.npins ./npins` reads `sources.json` format 8 and fetches each
-pin as the `default.nix` that npins generates does. It refuses
-Container pins, which need nixpkgs.
+pin as the `default.nix` that npins 0.5.1 and later generate does, so
+each pin has the store path that `default.nix` gives it. A file pin
+that is not unpacked is fetched under the store name `source`.
+The reader refuses Container pins, which need nixpkgs.
 
 Like that `default.nix`, the reader replaces a pin with a local path
 when the environment variable `NPINS_OVERRIDE_<name>` is set. In

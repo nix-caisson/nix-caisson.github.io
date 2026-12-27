@@ -1481,9 +1481,9 @@ flake-compat. `pins.flake` and `pins.flake-compat` resolve the follows
 paths of a lock the same way. A follows path that steps into an input
 that does not exist throws an error, and so do follows paths that form
 a cycle. Each error names the input and the lock file. The flake
-evaluator of Nix does not see
-those files, so no `--override-input` applies to them, and the reader
-returns no root. The reader works under read-only evaluation, such as
+evaluator of Nix does not see that `flake.nix` and `flake.lock`, so
+no `--override-input` applies to them, and the reader returns no
+root. The reader works under read-only evaluation, such as
 `nix flake check --no-build`. A flake-parts partition takes the inputs
 of its subflake from this reader, when the subflake has a separate
 lock file.

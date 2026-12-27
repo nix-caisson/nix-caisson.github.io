@@ -3673,25 +3673,23 @@ Common conventions:
   the outer `laptop` evaluates and the nested `laptop` is refused.
   Where the files of `ping` and `pong` declare each other's
   configurations, the first configuration whose name repeats a name
-  above it is refused: under a `ping`, that is the `ping` nested in its
-  `pong`.
-  The error names the configuration refused, its path, and the
+  above it is refused. Under a `ping`, that is the `ping` nested in its
+  `pong`. The error names the configuration refused, its path, and the
   configuration nested above it whose file it is. The refusal fails the
   outputs of the nested configuration alone. A configuration given
   `configModule` takes no file by its name and is not refused: a NixOS
-  configuration `laptop` may declare a NixOS configuration `laptop`
-  with another module. The configuration stays registered for the
+  configuration `laptop` may declare a NixOS configuration `laptop` with
+  another module. The configuration stays registered for the
   configurations beside it and for every other reader of
-  `lib.caisson.configs`. A caisson top whose `mkLib` call
-  passes no `name` has no name to find a registered configuration
-  under. With configurations registered for its integration, it is
-  refused. The error lists them and asks for a `name` or a
-  `configModule`. With none registered for its integration, such as in
-  a project that only registers modules, it has no config module. A
-  configuration that has no config module passes `configModule = { }`.
-  A structural configuration and the package config `default` need no
-  registration. Each has no config module when nothing is registered
-  under its name.
+  `lib.caisson.configs`. A caisson top whose `mkLib` call passes no
+  `name` has no name to find a registered configuration under. With
+  configurations registered for its integration, it is refused. The
+  error lists them and asks for a `name` or a `configModule`. With none
+  registered for its integration, such as in a project that only
+  registers modules, it has no config module. A configuration that has
+  no config module passes `configModule = { }`. A structural
+  configuration and the package config `default` need no registration.
+  Each has no config module when nothing is registered under its name.
 - `defaultPkgs` is taken by the nixos, nixos-minimal, nixos-test,
   nix-unit, nix-darwin, hjem, home-manager, home-manager-minimal, terranix,
   flake-parts, structural, caisson-colmena, colmena, caisson-disko,

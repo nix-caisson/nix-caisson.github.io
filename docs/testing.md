@@ -67,8 +67,9 @@ partition, and the partition takes its inputs as
 To evaluate a nested flake from a check, the check has to call the
 outputs function of the nested flake with `self`, which refers back
 to those outputs, and with each of its inputs resolved. Doing that by
-hand is the hard part, and `callConsumerFlake` does it. The flake under test
-of `examples/testing` declares its checks in a flake-parts partition:
+hand is the hard part, and `callConsumerFlake` does it. In
+`examples/testing`, the flake under test declares its checks in a
+flake-parts partition:
 
 ```nix
 {{#include ../examples/testing/configs/flake-parts/my-project/default.nix:checks}}

@@ -2738,15 +2738,16 @@ integrationsDeclaringIn : options -> listOf str
 configurationClasses    : listOf str
 ```
 
-`configurationClasses` lists the classes of the configurations of the
-integrations of the library, each once, such as `nixos` and
+For the integrations of the library, `configurationClasses` lists the
+classes of their configurations, each once, such as `nixos` and
 `homeManager`. The `core` module of caisson takes the keys of the
-`forChildren`, `forNearestChildren`, and `forDirectChildren` options
-keyed by class, such as `caisson.forChildren.extraDefaultModuleImports`,
-from these classes, the classes of the integrations of caisson, and
-the classes with a registered module other than `generic`. It takes the
-keys of `caisson.modules` from the classes with a registered module
-other than `generic` (see the
+options keyed by class under `forChildren`, `forNearestChildren`, and
+`forDirectChildren` from these classes, from the classes of the
+integrations of caisson, and from the classes other than `generic`
+with a registered module.
+`caisson.forChildren.extraDefaultModuleImports` is such an option. The
+`core` module takes the keys of `caisson.modules` from the classes
+other than `generic` with a registered module (see the
 [options reference](options.md#caissonforchildrenextradefaultmoduleimports)).
 
 `integrationsDeclaringIn` lists the integrations of `integrationsIn`

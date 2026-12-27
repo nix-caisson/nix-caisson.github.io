@@ -12,7 +12,7 @@
     flake-parts.follows = "deps/flake-parts";
   };
 
-  # The flake reads `parent` the way any flake that uses it does.
+  # The flake uses `parent` the way any flake that depends on it does.
   outputs =
     { parent, ... }:
     {

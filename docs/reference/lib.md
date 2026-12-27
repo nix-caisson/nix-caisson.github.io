@@ -3664,15 +3664,17 @@ Common conventions:
   registered for the integration. So a name that differs from the name
   of its registered file fails. A `name` on `mkLib` that names no
   registered caisson top fails too. The file of a configuration is
-  not available to the configurations nested inside it: a
-  configuration that takes the file registered as
-  `configs/nixos/laptop` by its name, and every configuration nested in
-  it at any depth, finds nothing under `laptop` for nixos by name. So a
-  NixOS configuration `laptop` whose file declares
-  `caisson.nixos.configurations.laptop = lib.caisson.nixos.mkConfiguration { };`
-  is refused where the nested `laptop` is declared. Where the files of
-  `ping` and `pong` declare each other's configurations, the `ping`
-  nested in `pong` is refused.
+  not available to the configurations nested inside it. Suppose a
+  configuration takes the file registered as `configs/nixos/laptop` by
+  its name. A lookup of `laptop` for nixos by name, in that
+  configuration or in any configuration nested in it, is refused. So
+  when the file of a NixOS configuration `laptop` declares
+  `caisson.nixos.configurations.laptop = lib.caisson.nixos.mkConfiguration { };`,
+  the outer `laptop` evaluates and the nested `laptop` is refused.
+  Where the files of `ping` and `pong` declare each other's
+  configurations, the first configuration whose name repeats a name
+  above it is refused: under a `ping`, that is the `ping` nested in its
+  `pong`.
   The error names the configuration refused, its path, and the
   configuration nested above it whose file it is. The refusal fails the
   outputs of the nested configuration alone. A configuration given

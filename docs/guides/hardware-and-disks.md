@@ -120,7 +120,8 @@ nixos-install --flake .#box-1
 `topside tree` shows the disk layout under the hardware configuration
 and the NixOS configuration under the disk layout. `topside checks`
 lists the checks that the disk layout and the NixOS configuration
-declare:
+declare. The hardware configuration declares no check, so caisson
+gives it the check [`evaluation`](checks-and-topside.md#checks):
 
 ```console
 $ topside tree
@@ -134,9 +135,10 @@ configurations
     caisson-disko   box-1                  diskoConfigurations.box-1
       nixos         box-1   x86_64-linux   nixosConfigurations.box-1
 $ topside checks
-...   3 checks for x86_64-linux
+...   4 checks for x86_64-linux
 
 name         category   needs   stages   description
+evaluation   eval                        the configuration defines no option that does not exist, its assertions hold, and caisson refuses none of its arguments
 format       build                       the format script of the disk layout, which disko's command runs, builds
 registries   eval                        every registry entry can be read, and every registry entry that defines an option under `caisson` imports a module that declares it
 toplevel     build                       the system closure of the NixOS configuration builds

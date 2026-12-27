@@ -80,30 +80,48 @@ that sets an option under `caisson` passes when it imports the module
 that declares the option. It needs the import because a configuration
 evaluated outside caisson, such as one built with
 `nixpkgs.lib.nixosSystem`, declares no option under `caisson`. The
-evaluation of a module alone gives it the special arguments that the
-integrations' evaluators pass, such as `modulesPath` and `inputs`.
-Each of those arguments is a value that throws when it is read. The
-check skips an unselected module whose evaluation alone throws. Such
-an evaluation throws when, for example, the module imports another
-module through `modulesPath`. The
+evaluation of a module alone gives the module each argument that it
+or a module it imports asks for, such as `modulesPath`, `osClass`, or
+`inputs`, beyond the arguments of the module system. Each of those
+arguments is a value that throws when it is read. The check skips an
+unselected module whose evaluation alone throws. Such an evaluation
+throws when, for example, the module imports another module through
+`modulesPath`, or when its definitions depend on `osClass`. The
 [integrations table](integrations.md) lists the check of each
-integration. The checks are published under `checks.<system>`, so
-`nix flake check` builds them. The manifest says what each check
-checks:
+integration.
+
+A configuration that declares no other check for a system declares the
+check `evaluation` for that system. A configuration evaluated for no
+system declares it for each system in force where the configuration is
+declared. The check is of the category `eval` and builds nothing. It
+fails when the configuration defines an option that does not exist,
+when an assertion of the configuration fails, or when caisson refuses
+an argument of the configuration. Every check of a configuration fails
+in those cases, so each configuration has a check that fails with its
+error. A structural configuration that declares no check under
+`perSystem` has the check `evaluation`, and so does a flake-parts
+configuration without packages or checks. A misspelled option in such
+a configuration fails its check `evaluation`, and no check of the
+configurations beside it or nested in it.
+
+The checks are published under `checks.<system>`, so `nix flake
+check` builds them. The manifest says what each check checks:
 
 ```console
 $ topside checks
-...   3 checks for x86_64-linux
+...   4 checks for x86_64-linux
 
 name         category   needs   stages   description
+evaluation   eval                        the configuration defines no option that does not exist, its assertions hold, and caisson refuses none of its arguments
 format       build                       the format script of the disk layout, which disko's command runs, builds
 registries   eval                        every registry entry can be read, and every registry entry that defines an option under `caisson` imports a module that declares it
 toplevel     build                       the system closure of the NixOS configuration builds
 
 declared
-  format       caisson-facter box-1 / caisson-disko box-1                 lib-overlays/caisson-disko/default.nix:373, configs/caisson-facter/box-1/default.nix:9
-  registries   the caisson top                                            lib-overlays/integrations/default.nix:2612
-  toplevel     caisson-facter box-1 / caisson-disko box-1 / nixos box-1   lib-overlays/nixos/default.nix:158, configs/caisson-disko/box-1/default.nix:34
+  evaluation   caisson-facter box-1                                       lib-overlays/integrations/default.nix:1820, configs/flake-parts/homelab/default.nix:7
+  format       caisson-facter box-1 / caisson-disko box-1                 lib-overlays/caisson-disko/default.nix:375, configs/caisson-facter/box-1/default.nix:9
+  registries   the caisson top                                            lib-overlays/integrations/default.nix:4354
+  toplevel     caisson-facter box-1 / caisson-disko box-1 / nixos box-1   lib-overlays/nixos/default.nix:219, configs/caisson-disko/box-1/default.nix:34
 ```
 
 `topside check` builds the checks you select by name, with
@@ -113,7 +131,7 @@ others:
 
 ```console
 $ topside check registries
-...   1 of 3 checks for x86_64-linux selected   (name registries)
+...   1 of 4 checks for x86_64-linux selected   (name registries)
 
 registries   eval   present   /nix/store/bgil4pjkzzlkq1nr6c50rdy3hsxn5yyq-registries
 

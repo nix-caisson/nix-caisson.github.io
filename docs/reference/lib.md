@@ -5654,13 +5654,21 @@ the evaluation. The modules get the composed library as the `lib`
 argument. terranix merges and checks the options with the library of
 the package set. terranix returns only the configuration that
 Terraform reads and its `_meta`. So caisson passes the values of the
-`caisson` options through `_meta.caisson`. It passes the options
-themselves through `_meta.caissonOptions`, a list that holds them.
-caisson reads both back from there. A terranix configuration
-therefore declares checks in `caisson.checks`, check categories,
-check stages, and configurations nested in it, as a NixOS
+`caisson` options through `_meta.caisson`, a list that holds them. It
+passes the options themselves through `_meta.caissonOptions`, a list
+that holds them too. caisson reads both back from there. A terranix
+configuration therefore declares checks in `caisson.checks`, check
+categories, check stages, and configurations nested in it, as a NixOS
 configuration does. `caisson.checks.json.enable = false;` turns off
 its default check `json`.
+
+terranix merges `_meta` as `anything`. A read through that merge
+evaluates every value beside the value read, at each level of the
+attribute path. A list of one element passes through the merge
+unchanged. So a read of a configuration nested in a terranix
+configuration evaluates no more of it than the same read in a
+structural configuration, and a nested configuration that fails fails
+only the outputs built from it.
 
 - `mkModule : freeformModule -> module` is `mkModule` bound to the
   `terranix` class.

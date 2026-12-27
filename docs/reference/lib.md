@@ -4117,14 +4117,19 @@ runner. Activation on a running machine is not tested.
   configuration, with `darwinConfig` inside a nix-darwin
   configuration.
 
-  A home-manager configuration is evaluated per system. A home-manager
-  configuration nested in a NixOS configuration is evaluated for the
-  system of that NixOS configuration by default, and the NixOS
-  configuration can list other systems with
-  `caisson.forChildren.systems`. A home-manager configuration nested
-  anywhere else is evaluated for each system the composition declares
-  on `mkLib`, unless a configuration above it lists other systems the
-  same way.
+  A home-manager configuration is evaluated per system, once for each
+  system that its parent evaluates its children for. Nested in a
+  configuration evaluated per system, such as a NixOS, nix-darwin,
+  system-manager, or home-manager configuration, it is evaluated for
+  the system of that configuration. Nested in a configuration
+  evaluated once that states its `system`, it is evaluated for that
+  system. Nested in any other configuration evaluated once, such as a
+  structural configuration or the caisson top, it is evaluated for the
+  systems in force there. At the caisson top, those are the `systems`
+  of `mkLib`. A configuration above it lists other systems with
+  `caisson.forChildren.systems`. The list applies to the
+  configurations nested in that configuration, down to the first
+  configuration that is evaluated for a system or states its own list.
 
   `configModule` defaults to the configuration registered as
   `configs/home-manager/<name>`, where `<name>` is the name of the

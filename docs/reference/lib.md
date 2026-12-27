@@ -533,10 +533,11 @@ nothing of it:
 
 A plain module is imported or registered directly, without
 `mkModule`. A module given as a path gets `_file`, and a `key` made
-from the path so that the module system imports it once. A module
-given as a wrapper, an attribute set with `_file` and a single entry
-in `imports`, gets the closure applied to the module in `imports` and
-keeps its other attributes, as with [`importApply`](#importapply).
+from the path so that the module system imports it once. A module can
+also be given as a wrapper, an attribute set with `_file` and a single
+entry in `imports`. Such a module gets the closure applied to the
+module in `imports` and keeps its other attributes, as with
+[`importApply`](#importapply).
 
 The `mkModule` in the closure belongs to the same class, so a module
 that registers further modules registers them in that class. A module
@@ -1120,11 +1121,11 @@ above a configuration evaluated for a single system drops out. A
 segment is kept as its name, or as `type/name` where the branches of
 that fork hold the same name under more than one type. A segment is
 also kept as `type/name` where its name would make a path in its
-branch, written out with `/` between the kept segments, read the same
-as a path in another branch of that fork. The segment at that fork is
-then written as `type/name` in every path of the branch, and the other
-branches keep their names. The segments below that fork are kept by
-the forks below it.
+branch read the same as a path in another branch of that fork. A path
+reads as its kept segments written out with `/` between them. The
+segment at that fork is then written as `type/name` in every path of
+the branch, and the other branches keep their names. The segments
+below that fork are kept by the forks below it.
 
 ```nix
 elide [
@@ -1161,18 +1162,19 @@ elide [
 ```
 
 The first fork has four branches: `nixos/a`, `structural/a`,
-`structural/nixos`, and `structural/c`. Two of them hold the name `a`,
-so both are kept as `type/name`. The branch `structural/nixos` holds
-two paths, which fork again at `a` and `b`. Kept as `nixos`, its first
-path would read `nixos/a/h`, as the first path does. So that branch is
-kept as `structural/nixos`, in both of its paths. The branch `c`
-clashes with nothing and keeps its name.
+`structural/nixos`, and `structural/c`. The branches `nixos/a` and
+`structural/a` hold the name `a`, so each is kept as `type/name`. The
+branch `structural/nixos` holds two paths, which fork again at `a` and
+`b`. Kept as `nixos`, its first path would read `nixos/a/h`, as the
+first path of the example does. So that branch is kept as
+`structural/nixos`, in both of its paths. The branch `c` clashes with
+nothing and keeps its name.
 
-Two paths give two names when the kept segments are written out with
-`/`, if their types and names hold no `/` and they differ in more than
-the type of the last segment. Paths that give the same name, and how
-the kept segments are written out, are for whoever publishes them
-(`caisson.integrations.publish`).
+Take two paths whose types and names hold no `/`. If they differ in
+more than the type of the last segment, they give two names when their
+kept segments are written out with `/`. Paths that give the same
+name, and how the kept segments are written out, are for whoever
+publishes them (`caisson.integrations.publish`).
 
 ### `finalizeTop`
 
@@ -1304,7 +1306,7 @@ system reports errors against the file. When the module is itself
 a wrapper, an attribute set with `_file` and a single entry in
 `imports`, `importApply` applies the arguments to the module in
 `imports`. It keeps every other attribute of the wrapper as it is,
-such as `_file`, `key`, `options` and `config`. So the arguments
+such as `_file`, `key`, `options`, and `config`. So the arguments
 arrive at the function under a chain of such wrappers. `mkModule`
 reads a module given as an attribute set the same way when it applies
 the closure.

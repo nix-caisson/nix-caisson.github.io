@@ -1,8 +1,9 @@
 # SPDX-License-Identifier: MIT
 #
-# docs/reference/lib.md shows the example of tests/elide-example.nix:
-# a code block that calls `elide` on its paths, one segment a line,
-# followed by its expected result as a comment, one path a line.
+# docs/reference/lib.md shows the example of tests/elide-example.nix
+# as a code block. The block calls `elide` on the paths of the example,
+# one segment a line. The expected result follows as a comment, one
+# path a line.
 #
 #   elide-example.py REPO EXAMPLE_JSON
 #

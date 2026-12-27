@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: MIT
 #
-# The second example of `elide` in docs/reference/lib.md: the paths it
-# passes and the segments it shows `elide` returning. The check
-# `elide-example` evaluates `elide` of the caisson of the checks on
-# `paths` and compares the result with `expected`.
-# tests/elide-example.py checks that lib.md shows the same paths and
-# result.
+# `paths` and `expected` are the paths that the second example of
+# `elide` in docs/reference/lib.md passes and the segments it shows
+# `elide` returning. The check `elide-example` evaluates `elide`, from
+# the caisson that the checks use, on `paths`. It compares the result
+# with `expected`. tests/elide-example.py checks that lib.md shows the
+# same paths and result.
 let
   segment = type: name: { inherit type name; };
   nixos = segment "nixos";

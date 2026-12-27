@@ -95,9 +95,9 @@ in
                       ${../../../.} "$constructorArgsPath"
                     touch $out
                   '';
-              # `elide` of the caisson of the checks returns what the
-              # example in docs/reference/lib.md shows, and lib.md
-              # shows the paths and the result of
+              # `elide`, from the caisson that the checks use, returns
+              # what the example in docs/reference/lib.md shows.
+              # lib.md shows the paths and the result of
               # tests/elide-example.nix.
               elide-example =
                 let

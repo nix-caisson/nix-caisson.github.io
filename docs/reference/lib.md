@@ -4821,33 +4821,32 @@ configurations it deploys, such as a NixOS configuration. A caisson top
 declares the root with
 
 ```nix
-caisson.caisson-nixops4-composite.configurations.nixops4 =
-  lib.caisson.caisson-nixops4-composite.mkConfiguration { };
+{{#include ../../examples/nixops4/configs/flake-parts/homelab/default.nix:root}}
 ```
 
 and the flake registers its module as
 `configs/caisson-nixops4-composite/nixops4/default.nix`:
 
 ```nix
-{ lib, ... }:
-{
-  caisson.caisson-nixops4-resource.configurations.nas-1 =
-    lib.caisson.caisson-nixops4-resource.mkConfiguration { };
-}
+{{#include ../../examples/nixops4/configs/caisson-nixops4-composite/nixops4/default.nix}}
 ```
 
 The resource `nas-1` takes its module from
-`configs/caisson-nixops4-resource/nas-1/default.nix`, and the NixOS
-configuration nested in the resource takes its module from
+`configs/caisson-nixops4-resource/nas-1/default.nix`:
+
+```nix
+{{#include ../../examples/nixops4/configs/caisson-nixops4-resource/nas-1/default.nix}}
+```
+
+The NixOS configuration nested in the resource takes its module from
 `configs/nixos/nas-1/default.nix`:
 
 ```nix
-{ lib, ... }:
-{
-  ssh.hostPublicKey = "ssh-ed25519 AAAA...";
-  caisson.nixos.configurations.nas-1 = lib.caisson.nixos.mkConfiguration { };
-}
+{{#include ../../examples/nixops4/configs/nixos/nas-1/default.nix}}
 ```
+
+These files are the flake
+[`examples/nixops4`](https://github.com/nix-caisson/nix-caisson.github.io/tree/main/examples/nixops4).
 
 The root is published as the flake output `nixops4`, which the NixOps4
 command reads. The output holds a single value, so a composite

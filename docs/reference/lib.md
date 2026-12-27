@@ -2842,8 +2842,11 @@ defines.
 frameworkModules      : str -> attrsOf module -> listOf module
 mkModuleConfiguration :
   { type : str; perSystem ? false; defaultPkgs ? null; exportsTo ? null;
-    selection ? null; evaluate : { lib, manifest } -> evaluated; }
+    selection ? null;
+    checks ? { outputs, system, pkgs, pkgSets, name, root } -> attrsOf check;
+    evaluate : { lib, manifest } -> evaluated; }
   -> configuration
+check     = { derivation; category : str; description : str; }
 evaluated = { value; outputs ? { }; config ? value.config;
               options ? value.options; confirm ? a -> a;
               modules ? listOf (module | unit);
@@ -2890,6 +2893,22 @@ the checks are read without the check. An integration that reads
 `confirm`. One whose `value` is the result of `lib.evalModules`,
 read with the check on, can leave it out. The check of `value` and
 the entries of its option `assertions` then decide.
+
+`checks` returns the default checks of the integration, by name, for
+an evaluation result that has a system. caisson calls it with
+`outputs`, the outputs of the evaluation result, `system`, its system,
+`pkgSets`, the package sets for that system by the name of the package
+config, `pkgs`, the set the configuration selects of them, `name`, the
+name of the configuration, null at a caisson top, and `root`, the
+`root` of `mkLib`, null where the composition has none. The names of
+the checks it returns are read from `system`, `name`, and `root`, or
+from names that the modules of the configuration declare, such as the
+packages of a flake. A configuration whose package set fails, or whose
+ecosystem source caisson refuses, then fails the derivations of its
+checks, and the `checks` output lists them beside the checks of the
+other configurations. The treefmt-nix integration returns the check
+`treefmt` for the configuration named `formatter` where `root` is not
+null.
 
 `defaultPkgs` is the package set selection that the configuration was
 constructed with. The builder records it on the manifest (see
@@ -5795,11 +5814,16 @@ Its `rootCheck` is the check `treefmt` of the configuration, in the
 category `format`. The caisson top gathers it into its `checks`, as
 `checks.<system>.treefmt` when no other check has that name. It also
 lists it in its check record. So `nix flake check` builds it, and
-fails when the source tree is not formatted. The tests of caisson
-check that the wrapper is the derivation that the `mkWrapper` of
-treefmt-nix builds from the same module on the same package set. They
-also check that the gathered check is the `check` of the configuration
-over the root.
+fails when the source tree is not formatted. Whether the configuration
+has the check `treefmt` is read from its name and from the `root` of
+`mkLib`. A configuration `formatter` whose package set fails, or whose
+treefmt-nix source caisson refuses, has the check `treefmt` too. That
+check and its `formatter` output fail, and the other checks evaluate.
+The tests of caisson check that the wrapper is the derivation that the
+`mkWrapper` of treefmt-nix builds from the same module on the same
+package set. They also check that the gathered check is the `check` of
+the configuration over the root, and that a `formatter` whose package
+set fails or whose source caisson refuses fails its check alone.
 
 - `mkModule : freeformModule -> module` is `mkModule` bound to the
   `treefmt` class.
@@ -6053,11 +6077,30 @@ configuration does. `caisson.checks.environment.enable = false;` turns
 off its default check `environment`.
 `ecosystemSrc` is the nixidy flake, resolved under the name `nixidy`.
 
+caisson sets the environment of a nixidy configuration as the `mkEnvs`
+of nixidy sets it for each of its `envs`. `nixidy.env` is the name the
+configuration is declared under, and `nixidy.target.rootPath` is
+`./manifests/<name>`. Both are set with `mkDefault`, so a module of
+the configuration can set others. The nixidy configurations
+`prod` and `staging` render into `./manifests/prod` and
+`./manifests/staging`, and the prune selector of each environment
+names that environment. A nixidy configuration nested in another
+configuration takes the name it is declared under there, not the name
+it is published under. Two nixidy configurations declared under the
+same name in different configurations render the same environment
+into the same root path, unless a module of one sets others. A nixidy
+configuration that is a caisson top is declared under no name, so
+caisson sets neither, and it keeps the defaults of nixidy: the
+environment `default` and the root path `./`.
+
 The outputs are `environmentPackage`, the rendered manifests,
 `activationPackage`, and `bootstrapPackage`. A caisson top publishes
 the configuration as `nixidyEnvs.<system>.<name>`, which the nixidy CLI
-reads. The tests of caisson check that the environment is the
-environment that `mkEnv` renders from the same module.
+reads. The tests of caisson check that the environment of a nixidy
+configuration is the environment that `mkEnvs` renders under the same
+name from the same module, and that the environment of a nixidy
+configuration that is a caisson top is the environment that `mkEnv`
+renders from the same module.
 
 The nix-topology, kubenix, and nixidy integrations each take the arguments
 of `caisson.treefmt-nix`:

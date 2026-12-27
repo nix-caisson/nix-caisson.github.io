@@ -31,9 +31,10 @@ evaluated source, not by line numbers:
   evaluation uses.
 - `moduleSystemEvals`: `evalModules` runs, including submodules
 
-These counts have to match the baseline exactly. An extra
+These counts may not rise above the baseline. An extra
 instantiation of nixpkgs is the regression the check is there to
-catch.
+catch. A count below the baseline passes, and the check prints a note
+suggesting a tighter baseline.
 
 ## mkCheck
 

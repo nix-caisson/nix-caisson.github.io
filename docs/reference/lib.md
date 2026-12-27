@@ -1622,7 +1622,10 @@ flake-parts with it.
 given by hand. A flake checks the flakes under its `tests/` this way.
 The declared inputs of that flake resolve by name. `overrides` comes
 first, then `follows` chains through the other resolved inputs, then
-`pool`. An input that does not resolve throws an error that names it.
+`pool`. An input declared with `follows = ""` is the flake itself, as
+in Nix. An input that does not resolve throws an error that names it.
+So does an input whose `follows` is not a string, and so do inputs
+whose follows paths form a cycle.
 `callConsumerFlake` then passes the resolved inputs to `callFlake`,
 which builds `self` as a fixed point and adds the attributes
 `inputs`, `outputs`, `outPath`, and `_type`. Nothing is fetched.

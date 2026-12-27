@@ -220,15 +220,19 @@ configurations
 
 caisson adds a flake check for each configuration that builds
 something: the system closure of each NixOS configuration, and the
-activation package of each home-manager configuration. `nix flake
-check` builds them, and `topside checks` lists them:
+activation package of each home-manager configuration. The hive
+builds nothing, so it declares the check
+[`evaluation`](checks-and-topside.md#checks), which fails when its
+modules misspell an option. `nix flake check` builds them, and
+`topside checks` lists them:
 
 ```console
 $ topside checks
-...   4 checks for x86_64-linux
+...   5 checks for x86_64-linux
 
 name                category   needs   stages   description
 activation          build                       the activation package of the home-manager configuration builds
+evaluation          eval                        the configuration defines no option that does not exist, its assertions hold, and caisson refuses none of its arguments
 laptop/toplevel     build                       the system closure of the NixOS configuration builds
 registries          eval                        every registry entry can be read, and every registry entry that defines an option under `caisson` imports a module that declares it
 server-1/toplevel   build                       the system closure of the NixOS configuration builds

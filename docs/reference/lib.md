@@ -533,7 +533,10 @@ nothing of it:
 
 A plain module is imported or registered directly, without
 `mkModule`. A module given as a path gets `_file`, and a `key` made
-from the path so that the module system imports it once.
+from the path so that the module system imports it once. A module
+given as a wrapper, an attribute set with `_file` and a single entry
+in `imports`, gets the closure applied to the module in `imports` and
+keeps its other attributes, as with [`importApply`](#importapply).
 
 The `mkModule` in the closure belongs to the same class, so a module
 that registers further modules registers them in that class. A module
@@ -1115,9 +1118,47 @@ elide [
 A name that is alone stays bare, whatever sits above it, so the system
 above a configuration evaluated for a single system drops out. A
 segment is kept as its name, or as `type/name` where the branches of
-that fork hold the same name under more than one type. How the kept
-segments are written out as a name, and a clash between equal paths,
-are for whoever publishes them (`caisson.integrations.publish`).
+that fork hold the same name under more than one type. A segment is
+also kept as `type/name` where its name would make a path in its
+branch, written out with `/` between the kept segments, read the same
+as a path in another branch of that fork. Every segment of that
+branch is written the same way, for each path in it, and the other
+branches keep their names.
+
+```nix
+elide [
+  [
+    { type = "nixos"; name = "a"; }
+    { type = "nixos"; name = "h"; }
+  ]
+  [
+    { type = "structural"; name = "a"; }
+    { type = "nixos"; name = "h"; }
+  ]
+  [
+    { type = "structural"; name = "nixos"; }
+    { type = "structural"; name = "a"; }
+    { type = "nixos"; name = "h"; }
+  ]
+  [
+    { type = "structural"; name = "c"; }
+    { type = "nixos"; name = "h"; }
+  ]
+]
+# [
+#   [ "nixos/a" "h" ]
+#   [ "structural/a" "h" ]
+#   [ "structural/nixos" "a" "h" ]
+#   [ "c" "h" ]
+# ]
+```
+
+Kept as `nixos`, the segment of the third path would make it read
+`nixos/a/h`, as the first does. So two paths give two names when the
+kept segments are written out with `/`, if their types and names hold
+no `/` and they differ in more than the type of the last segment.
+Paths that give the same name, and how the kept segments are written out, are
+for whoever publishes them (`caisson.integrations.publish`).
 
 ### `finalizeTop`
 
@@ -1246,10 +1287,13 @@ Applies fixed arguments to a module and returns a module. A module
 given as a path is imported first. The result is
 `{ _file = <path>; imports = [ <applied module> ]; }`, so the module
 system reports errors against the file. When the module is itself
-such a wrapper, an attribute set with `_file` and a single entry in
-`imports`, `importApply` keeps that `_file` and applies the arguments
-to the module in `imports`. So the arguments arrive at the function
-under a chain of such wrappers.
+a wrapper, an attribute set with `_file` and a single entry in
+`imports`, `importApply` applies the arguments to the module in
+`imports`. It keeps every other attribute of the wrapper as it is,
+such as `_file`, `key`, `options` and `config`. So the arguments
+arrive at the function under a chain of such wrappers. `mkModule`
+reads a module given as an attribute set the same way when it applies
+the closure.
 
 ### `compose`, `resolve`
 

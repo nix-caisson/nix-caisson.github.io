@@ -2727,7 +2727,7 @@ entry named `default` in the same way. That list is the default
 selection, which an evaluation gets when it passes no
 `moduleImports`.
 
-#### `integrationsIn`, `childrenOf`, `configurationsModuleFor`, `nearestOf`
+#### `integrationsIn`, `childrenOf`, `configurationsModuleFor`, `nearestOf`, `configurationClasses`
 
 ```
 integrationsIn          : options -> listOf str
@@ -2735,7 +2735,20 @@ childrenOf              : { options; config } -> attrsOf (attrsOf manifest)
 configurationsModuleFor : listOf str -> module
 nearestOf               : listOf str -> manifest -> manifest or null
 integrationsDeclaringIn : options -> listOf str
+configurationClasses    : listOf str
 ```
+
+For the integrations of the library, `configurationClasses` lists the
+classes of their configurations, each once, such as `nixos` and
+`homeManager`. The `core` module of caisson takes the keys of the
+options keyed by class under `forChildren`, `forNearestChildren`, and
+`forDirectChildren` from these classes, from the classes of the
+integrations of caisson, and from the classes other than `generic`
+with a registered module.
+`caisson.forChildren.extraDefaultModuleImports` is such an option. The
+`core` module takes the keys of `caisson.modules` from the classes
+other than `generic` with a registered module (see the
+[options reference](options.md#caissonforchildrenextradefaultmoduleimports)).
 
 `integrationsDeclaringIn` lists the integrations of `integrationsIn`
 whose `caisson.<integration>.configurations` a module of the

@@ -59,7 +59,8 @@ overrides_for() {
 add_overrides() {
   local prefix=$1 dir=$2 name
   overrides+=(--override-input "${prefix}caisson" "$caisson_ref")
-  for name in nixpkgs nixpkgs-lib flake-parts home-manager colmena disko git-hooks; do
+  for name in nixpkgs nixpkgs-lib flake-parts home-manager colmena disko git-hooks \
+    nixops4; do
     if grep -qE "(^|[^a-z-])$name\.url" "$dir/flake.nix"; then
       overrides+=(--override-input "$prefix$name" "$(pin "$name")")
     fi
@@ -71,7 +72,9 @@ run_topside=${EXAMPLES_TOPSIDE:-run}
 # The expressions each example is evaluated with, as attribute paths of
 # the flake, one to a line, and the topside verbs run on it. An expression written
 # `<path>==<json>` must evaluate to that JSON value, which holds a
-# statement of the guide that includes the example.
+# statement of the guide that includes the example. An expression
+# written `<path>|<function>` is the function applied to the value at
+# the path, as `nix eval --apply` applies it.
 declare -A attrs verbs
 attrs[getting-started]="
   packages.x86_64-linux.default.drvPath
@@ -180,6 +183,14 @@ attrs[testing]="
   packages.x86_64-linux.default.drvPath
 "
 verbs[testing]="tree"
+# NixOps4 evaluates the root when it deploys, so nothing in the
+# deployment is evaluated at flake time. The expressions call the root
+# as NixOps4 does.
+attrs[nixops4]="
+  nixops4._type==\"nixops4Component\"
+  nixops4|r: builtins.attrNames (r.rootFunction { outputValues = { nas-1 = { }; }; resourceProviderSystem = \"x86_64-linux\"; }).members==[\"nas-1\"]
+"
+verbs[nixops4]="tree"
 
 # The examples without flakes: the expressions are attribute paths of
 # the value of their default.nix.
@@ -213,7 +224,12 @@ check_flake() {
   mapfile -t attr_list < <(sed 's/^ *//;/^$/d' <<<"${attrs[$example]:-}")
   for attr in "${attr_list[@]}"; do
     echo "== $example: $attr"
-    if ! expect "$attr" nix eval "${nix_flags[@]}" "${overrides[@]}" --json "path:$dir#${attr%%==*}"; then
+    local expr=${attr%%==*} apply=()
+    if [[ $expr == *'|'* ]]; then
+      apply=(--apply "${expr#*|}")
+      expr=${expr%%|*}
+    fi
+    if ! expect "$attr" nix eval "${nix_flags[@]}" "${overrides[@]}" --json "path:$dir#$expr" "${apply[@]}"; then
       failed+=("$example: $attr")
     fi
   done

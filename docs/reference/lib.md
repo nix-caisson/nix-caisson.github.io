@@ -4117,14 +4117,19 @@ runner. Activation on a running machine is not tested.
   configuration, with `darwinConfig` inside a nix-darwin
   configuration.
 
-  A home-manager configuration is evaluated per system. A home-manager
-  configuration nested in a NixOS configuration is evaluated for the
-  system of that NixOS configuration by default, and the NixOS
-  configuration can list other systems with
-  `caisson.forChildren.systems`. A home-manager configuration nested
-  anywhere else is evaluated for each system the composition declares
-  on `mkLib`, unless a configuration above it lists other systems the
-  same way.
+  A home-manager configuration is evaluated per system, once for each
+  system that its parent evaluates its children for. Nested in a
+  configuration evaluated per system, such as a NixOS, nix-darwin,
+  system-manager, or home-manager configuration, it is evaluated for
+  the system of that configuration. Nested in a configuration
+  evaluated once that states its `system`, it is evaluated for that
+  system. Nested in any other configuration evaluated once, such as a
+  structural configuration or the caisson top, it is evaluated for the
+  systems in force there. At the caisson top, those are the `systems`
+  of `mkLib`. A configuration above it lists other systems with
+  `caisson.forChildren.systems`. The list applies to the
+  configurations nested in that configuration, down to the first
+  configuration that is evaluated for a system or states its own list.
 
   `configModule` defaults to the configuration registered as
   `configs/home-manager/<name>`, where `<name>` is the name of the
@@ -4821,33 +4826,32 @@ configurations it deploys, such as a NixOS configuration. A caisson top
 declares the root with
 
 ```nix
-caisson.caisson-nixops4-composite.configurations.nixops4 =
-  lib.caisson.caisson-nixops4-composite.mkConfiguration { };
+{{#include ../../examples/nixops4/configs/flake-parts/homelab/default.nix:root}}
 ```
 
 and the flake registers its module as
 `configs/caisson-nixops4-composite/nixops4/default.nix`:
 
 ```nix
-{ lib, ... }:
-{
-  caisson.caisson-nixops4-resource.configurations.nas-1 =
-    lib.caisson.caisson-nixops4-resource.mkConfiguration { };
-}
+{{#include ../../examples/nixops4/configs/caisson-nixops4-composite/nixops4/default.nix}}
 ```
 
 The resource `nas-1` takes its module from
-`configs/caisson-nixops4-resource/nas-1/default.nix`, and the NixOS
-configuration nested in the resource takes its module from
+`configs/caisson-nixops4-resource/nas-1/default.nix`:
+
+```nix
+{{#include ../../examples/nixops4/configs/caisson-nixops4-resource/nas-1/default.nix}}
+```
+
+The NixOS configuration nested in the resource takes its module from
 `configs/nixos/nas-1/default.nix`:
 
 ```nix
-{ lib, ... }:
-{
-  ssh.hostPublicKey = "ssh-ed25519 AAAA...";
-  caisson.nixos.configurations.nas-1 = lib.caisson.nixos.mkConfiguration { };
-}
+{{#include ../../examples/nixops4/configs/nixos/nas-1/default.nix}}
 ```
+
+These files are the flake
+[`examples/nixops4`](https://github.com/nix-caisson/nix-caisson.github.io/tree/main/examples/nixops4).
 
 The root is published as the flake output `nixops4`, which the NixOps4
 command reads. The output holds a single value, so a composite

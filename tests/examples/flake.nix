@@ -16,5 +16,6 @@
   inputs.topside.url = "github:nix-caisson/topside";
   inputs.git-hooks.url = "github:cachix/git-hooks.nix";
   inputs.git-hooks.flake = false;
+  inputs.nixops4.url = "github:nixops4/nixops4";
   outputs = { ... }: { };
 }

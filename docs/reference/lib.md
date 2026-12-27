@@ -4442,11 +4442,13 @@ under `caisson.nixpkgs` declare the package sets:
   an entry with it keeps the default:
   `caisson.nixpkgs.extraOverlays = [ lib.caisson.pkgOverlays.<name> ];`.
 
-caisson instantiates the package sets itself, without
-`pkgs/top-level/default.nix`. It boots the stdenv stages and
-`stage.nix` on the composed library with `pkgsManifest` filled in. So
-`pkgs.lib` is the library that declares the package config, and
-`pkgs.lib.caisson-core.pkgsManifest` is the manifest of the package
+`pkgs/top-level/default.nix` of the nixpkgs source builds each
+package set, so the set is checked, refused, or warned about as
+`import nixpkgs` checks, refuses, or warns about it at that revision.
+caisson passes it the stdenv stages, booted on the composed library with
+`pkgsManifest` filled in, and each stage builds `stage.nix` on that
+library. So `pkgs.lib` is the library that declares the package config,
+and `pkgs.lib.caisson-core.pkgsManifest` is the manifest of the package
 set. The derivations are those that
 `import nixpkgs { system; config; overlays; }` produces.
 `mkConfigurationWithEcosystemArgs` also takes `ecosystemArgs`, merged
@@ -4585,7 +4587,8 @@ lib.caisson.nixpkgs.pkgSets : attrsOf manifest # the package configs, by name
   `makeScope`, and passes the scope function its `callPackage`.
 - `mkPackagesOverlay : pkgsFn -> name -> overlayFn` turns a scope
   function, or the path of a file that holds one, into an overlay. The
-  function can take the named arguments `{ callPackage, lib }`. The
+  function takes `callPackage`, or named arguments from
+  `{ callPackage, lib }`, and gets the ones it names. The
   overlay merges the scope under the attribute `name`. The function
   reads the pinned sources of the composition as
   `lib.caisson.dependencies.<name>`.

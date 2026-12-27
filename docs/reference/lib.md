@@ -687,8 +687,10 @@ history of the stage before it:
   are the selected overlays, and any registration that replaces a
   `caisson-core` entry. Such a registration therefore comes after the
   entry it replaces.
-- The full lib adds the `modules`, `configs`, and `pkgOverlays`
+- The registered lib adds the `modules`, `configs`, and `pkgOverlays`
   registrations.
+- The full lib adds the `pkgSets` registrations, one per package
+  config, such as `pkgSets.default`.
 
 A layer event carries `prev` and `result` as the stage that recorded
 it composed them.

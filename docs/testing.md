@@ -50,24 +50,7 @@ Each one takes the project as an input and tests that the project
 behaves as documented. They are written as ordinary flakes:
 
 ```nix
-{
-  inputs = {
-    # Standalone equivalent (without shared deps infrastructure):
-    #   nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    #   flake-parts.url = "github:hercules-ci/flake-parts";
-    #   parent.url = "github:example/my-flake";
-
-    deps.url = "path:../../dependencies";
-    parent.url = "path:../../..";
-
-    nixpkgs.follows = "deps/nixpkgs";
-    flake-parts.follows = "deps/flake-parts";
-  };
-
-  outputs = inputs@{ parent, ... }: {
-    # consume `parent` the way any downstream flake would
-  };
-}
+{{#include ../examples/testing/tests/integration/minimal-consumer/flake.nix}}
 ```
 
 ## tests/dependencies
@@ -84,28 +67,17 @@ partition, and the partition takes its inputs as
 To evaluate a nested flake from a check, the check has to call the
 outputs function of the nested flake with `self`, which refers back
 to those outputs, and with each of its inputs resolved. Doing that by
-hand is the hard part, and `callConsumerFlake` does it. In the checks of the parent flake:
+hand is the hard part, and `callConsumerFlake` does it. The flake under test
+of `examples/testing` declares its checks in a flake-parts partition:
 
 ```nix
-let
-  consumerPool = {
-    inherit (inputs)
-      flake-parts
-      nixpkgs
-      ;
-    deps = inputs.self;      # the tests/dependencies flake
-    parent = self;           # the flake under test
-  };
-
-  minimalConsumer = lib.my-flake.callConsumerFlake {
-    path = self.outPath + "/tests/integration/minimal-consumer";
-    pool = consumerPool;
-  };
-in
-{
-  checks = minimalConsumer.checks.${system};
-}
+{{#include ../examples/testing/configs/flake-parts/my-project/default.nix:checks}}
 ```
+
+The partition evaluates the tests/dependencies flake from its source
+with `callConsumerFlake` too, as `deps`. A nested flake that declares
+`nixpkgs.follows = "deps/nixpkgs"` then gets the `nixpkgs` that the
+partition pins. In the partition, `self` is the flake under test.
 
 `callConsumerFlake` resolves each input that the nested flake declares
 by name: from `overrides` first, then through `follows`, then from the

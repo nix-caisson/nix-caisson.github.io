@@ -175,6 +175,11 @@ attrs[volatile-checks]="
   caisson.manifest.checkRecord.x86_64-linux.mirror-answers.volatile==true
 "
 verbs[volatile-checks]="tree|checks"
+attrs[testing]="
+  checks.x86_64-linux.package.drvPath
+  packages.x86_64-linux.default.drvPath
+"
+verbs[testing]="tree"
 
 # The examples without flakes: the expressions are attribute paths of
 # the value of their default.nix.

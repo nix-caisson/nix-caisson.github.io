@@ -2899,8 +2899,9 @@ an evaluation result that has a system. caisson calls it with
 `outputs`, the outputs of the evaluation result, `system`, its system,
 `pkgSets`, the package sets for that system by the name of the package
 config, `pkgs`, the set the configuration selects of them, `name`, the
-name of the configuration, null at a caisson top, and `root`, the
-`root` of `mkLib`, null where the composition has none. The names of
+name of the configuration, and `root`, the `root` of `mkLib`, null
+where the composition has none. At a caisson top, `name` is the `name`
+of `mkLib`, null where `mkLib` is given none. The names of
 the checks it returns are read from `system`, `name`, and `root`, or
 from names that the modules of the configuration declare, such as the
 packages of a flake. A configuration whose package set fails, or whose

@@ -5676,10 +5676,7 @@ that reads either fails with a message that names it:
 - The record holds no evaluation. So the library has no evaluation
   manifest, `lib.caisson-core.evalManifest`. That manifest holds the
   evaluation of the declaring configuration, the configurations above
-  it, and those nested in it. Evaluating them again in the sandbox
-  would take the arguments of each configuration from the caisson top
-  down, which are functions and modules, and the pin reader of the
-  caisson top, which fetches. A test of what that evaluation holds is
+  it, and those nested in it. A test of what that evaluation holds is
   a check of the declaring configuration.
 
 A registry entry that was given as a value, with no file, cannot be

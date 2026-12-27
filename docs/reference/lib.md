@@ -5667,8 +5667,8 @@ evaluates every value beside the value read, at each level of the
 attribute path. A list of one element passes through the merge
 unchanged. So a read of a configuration nested in a terranix
 configuration evaluates no more of it than the same read in a
-structural configuration, and a nested configuration that fails fails
-only the outputs built from it.
+structural configuration. When a nested configuration fails, only the
+outputs built from it fail.
 
 - `mkModule : freeformModule -> module` is `mkModule` bound to the
   `terranix` class.

@@ -95,6 +95,29 @@ in
                       ${../../../.} "$constructorArgsPath"
                     touch $out
                   '';
+              # `elide`, from the caisson that the checks use, returns
+              # what the example in docs/reference/lib.md shows.
+              # lib.md shows the paths and the result of
+              # tests/elide-example.nix.
+              elide-example =
+                let
+                  example = import ../../../tests/elide-example.nix;
+                  returned = lib.caisson-core.elide example.paths;
+                in
+                assert
+                  returned == example.expected
+                  || throw "elide returns ${builtins.toJSON returned} for the example of tests/elide-example.nix, which expects ${builtins.toJSON example.expected}";
+                pkgs.runCommand "elide-example"
+                  {
+                    nativeBuildInputs = [ pkgs.python3 ];
+                    example = builtins.toJSON example;
+                    passAsFile = [ "example" ];
+                  }
+                  ''
+                    python3 -I ${../../../tests/elide-example.py} \
+                      ${../../../.} "$examplePath"
+                    touch $out
+                  '';
             };
           };
       };

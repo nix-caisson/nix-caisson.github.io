@@ -119,7 +119,11 @@ Some refusals of checks fail only checks. caisson reads the names of the checks 
 
 - a stage of checks, `caisson.checkStages`, declared in a configuration nested in the caisson top. Each check of that configuration fails;
 - a check category declared with different properties, by two configurations or by two definitions in one configuration. Each check of that category fails;
-- a check that names a category no configuration declares. That check fails.
+- a check that names a category no configuration declares. That check fails;
+- an entry of `caisson.checks` without a `derivation` that annotates a check the configuration does not have, such as `caisson.checks.toplevle.enable = false;`. The entry is listed under its name whatever its `enable` says, and that check fails;
+- an entry of `caisson.checks` with a `derivation` and no `category`, or with a `derivation` under the name of a default check of the integration. The entry is listed whatever its `enable` says, and that check fails;
+- an entry of `checks` under `perSystem` in a flake-parts configuration, under the name of a default check of the integration. That check fails;
+- an entry of `caisson.checks` with a `top` that also sets a `derivation`, that has the name of a default check of the integration, or, under `perSystem`, that has the name of an entry of `checks`. Each check of its test caisson top is listed whatever the `enable` of the entry says, and each fails.
 
 `caisson.structural.exported = _: { };` exports none of the structural child configurations, and a selector returning a subset exports those. The selection is made in the full evaluation, which holds the configurations. It is absent from the result of the childless evaluation, and from an evaluation result that has no manifest.
 

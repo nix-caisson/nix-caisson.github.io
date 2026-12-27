@@ -3663,7 +3663,24 @@ Common conventions:
   `configs/<integration>/<name>`, and lists the configurations
   registered for the integration. So a name that differs from the name
   of its registered file fails. A `name` on `mkLib` that names no
-  registered caisson top fails too. A caisson top whose `mkLib` call
+  registered caisson top fails too. The file of a configuration is
+  not available to the configurations nested inside it: a
+  configuration that takes the file registered as
+  `configs/nixos/laptop` by its name, and every configuration nested in
+  it at any depth, finds nothing under `laptop` for nixos by name. So a
+  NixOS configuration `laptop` whose file declares
+  `caisson.nixos.configurations.laptop = lib.caisson.nixos.mkConfiguration { };`
+  is refused where the nested `laptop` is declared. Where the files of
+  `ping` and `pong` declare each other's configurations, the `ping`
+  nested in `pong` is refused.
+  The error names the configuration refused, its path, and the
+  configuration nested above it whose file it is. The refusal fails the
+  outputs of the nested configuration alone. A configuration given
+  `configModule` takes no file by its name and is not refused: a NixOS
+  configuration `laptop` may declare a NixOS configuration `laptop`
+  with another module. The configuration stays registered for the
+  configurations beside it and for every other reader of
+  `lib.caisson.configs`. A caisson top whose `mkLib` call
   passes no `name` has no name to find a registered configuration
   under. With configurations registered for its integration, it is
   refused. The error lists them and asks for a `name` or a
@@ -5459,7 +5476,11 @@ A flake registers the hardware as
 ./facter.json;` and the NixOS configuration
 `caisson.nixos.configurations.${lib.caisson-core.evalManifest.name} =
 lib.caisson.nixos.mkConfiguration { };`. It is not published under an
-output attribute set, and its outputs are on its manifest.
+output attribute set, and its outputs are on its manifest. The NixOS
+configuration takes `configs/nixos/box-1` by its name. The same
+declaration in that NixOS file is refused, since the file of a
+configuration is not available to the configurations nested inside
+it (`configModule`, under the common arguments above).
 
 - `mkModule : freeformModule -> module` is `mkModule` bound to the
   `caisson-facter` class.

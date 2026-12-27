@@ -3606,10 +3606,10 @@ share an ecosystem:
 
 [Ecosystem sources](../concepts/ecosystem-sources.md) has the same
 list as a table. The integrations `structural`, `nemacs`,
-`caisson-facter`, `facter`, and `nix-unit` resolve no ecosystem
-source. When none of these places gives a source, the entry point
-throws an error that names them. A composition built without `mkLib`
-has no manifest, and accepts only the explicit argument.
+`caisson-facter`, and `nix-unit` resolve no ecosystem source. When
+none of these places gives a source, the entry point throws an error
+that names them. A composition built without `mkLib` has no manifest,
+and accepts only the explicit argument.
 Common conventions:
 
 - Every integration exports `mkConfiguration` (evaluate the module
@@ -5648,7 +5648,8 @@ nix-unit runs inside the build sandbox, where Nix can fetch nothing,
 and it evaluates the file there. The file receives these arguments:
 
 - `lib`, the library that a module of the configuration that declares
-  the nix-unit configuration receives;
+  the nix-unit configuration receives, except for the parts listed
+  below;
 - `manifest`, the manifest of that library;
 - `dependencies`, the pinned dependencies of the nix-unit
   configuration.
@@ -5665,13 +5666,26 @@ record:
 - The applied lib overlays are named by registry name, in the order
   that the library applied them.
 
-The record does not hold the declarations of the package configs of
-the library, which are functions. So the library composed in the
-sandbox has the names of its package configs, and a test that reads a
-package config fails. A registry entry that was given as a value, with
-no file, cannot be registered again. A file outside the Nix store is
-not in the sandbox. Each makes the check fail during evaluation,
-with a message that names the entry.
+The library composed in the sandbox differs from the library that a
+module of the declaring configuration receives in two places. A test
+that reads either fails with a message that names it:
+
+- The record does not hold the declarations of the package configs of
+  the library, which are functions. So the library has the names of
+  its package configs and no package config.
+- The record holds no evaluation. So the library has no evaluation
+  manifest, `lib.caisson-core.evalManifest`. That manifest holds the
+  evaluation of the declaring configuration, the configurations above
+  it, and those nested in it. Evaluating them again in the sandbox
+  would take the arguments of each configuration from the caisson top
+  down, which are functions and modules, and the pin reader of the
+  caisson top, which fetches. A test of what that evaluation holds is
+  a check of the declaring configuration.
+
+A registry entry that was given as a value, with no file, cannot be
+registered again. A file outside the Nix store is not in the sandbox.
+Each makes the check fail during evaluation, with a message that names
+the entry.
 
 A nix-unit configuration is always nested in another configuration,
 and its tests receive the library of that parent configuration. So the
@@ -5906,6 +5920,13 @@ for. It runs on the package set selected for it, which is
 `defaultPkgs` or else the package set named `default`. The integration
 needs no ecosystem source. The core module of nemacs is the module
 named `core` that the flake of nemacs registers for the class. The
+flake of nemacs registers it when the composition lists the nemacs
+project in the `projects` of `mkLib`, as in
+`projects = dependencies: { inherit (dependencies) caisson nemacs; };`.
+A nemacs configuration in a composition that does not list it has no
+option `build.package` and is refused, with an error that names the
+configuration and the project to list. Its outputs and its checks fail
+with the refusal, and the configurations beside it evaluate. The
 evaluator is the module system on the composed library, with `pkgs`
 given as a module argument, as the `evalNemacs` function of nemacs
 gives it.
@@ -5954,7 +5975,12 @@ caisson evaluates the `topology` modules of nix-topology with
 `evalModules` on the composed library. It sets `nixosConfigurations`
 to the NixOS configurations that belong to the nix-topology
 configuration. They are evaluated for the system of the nix-topology
-configuration, under the names they are published under. A
+configuration. Each is keyed by the name that the nix-topology
+configuration publishes it under, relative to the nix-topology
+configuration, and not by the name the caisson top publishes. A NixOS
+configuration `h1` in the nix-topology configuration `topology`,
+which the caisson top publishes as `topology/h1` because another `h1`
+sits beside `topology`, is keyed `h1`. A
 NixOS configuration belongs to it when no other NixOS configuration
 sits between them. A NixOS configuration nested in the nix-topology
 configuration, directly or through a structural group, is drawn. A

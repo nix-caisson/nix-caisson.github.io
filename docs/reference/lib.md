@@ -3663,16 +3663,33 @@ Common conventions:
   `configs/<integration>/<name>`, and lists the configurations
   registered for the integration. So a name that differs from the name
   of its registered file fails. A `name` on `mkLib` that names no
-  registered caisson top fails too. A caisson top whose `mkLib` call
-  passes no `name` has no name to find a registered configuration
-  under. With configurations registered for its integration, it is
-  refused. The error lists them and asks for a `name` or a
-  `configModule`. With none registered for its integration, such as in
-  a project that only registers modules, it has no config module. A
-  configuration that has no config module passes `configModule = { }`.
-  A structural configuration and the package config `default` need no
-  registration. Each has no config module when nothing is registered
-  under its name.
+  registered caisson top fails too. The file of a configuration is
+  not available to the configurations nested inside it. Suppose a
+  configuration takes the file registered as `configs/nixos/laptop` by
+  its name. A lookup of `laptop` for nixos by name, in that
+  configuration or in any configuration nested in it, is refused. So
+  when the file of a NixOS configuration `laptop` declares
+  `caisson.nixos.configurations.laptop = lib.caisson.nixos.mkConfiguration { };`,
+  the outer `laptop` evaluates and the nested `laptop` is refused.
+  Where the files of `ping` and `pong` declare each other's
+  configurations, the first configuration whose name repeats a name
+  above it is refused. Under a `ping`, that is the `ping` nested in its
+  `pong`. The error names the configuration refused, its path, and the
+  configuration nested above it whose file it is. The refusal fails the
+  outputs of the nested configuration alone. A configuration given
+  `configModule` takes no file by its name and is not refused: a NixOS
+  configuration `laptop` may declare a NixOS configuration `laptop` with
+  another module. The configuration stays registered for the
+  configurations beside it and for every other reader of
+  `lib.caisson.configs`. A caisson top whose `mkLib` call passes no
+  `name` has no name to find a registered configuration under. With
+  configurations registered for its integration, it is refused. The
+  error lists them and asks for a `name` or a `configModule`. With none
+  registered for its integration, such as in a project that only
+  registers modules, it has no config module. A configuration that has
+  no config module passes `configModule = { }`. A structural
+  configuration and the package config `default` need no registration.
+  Each has no config module when nothing is registered under its name.
 - `defaultPkgs` is taken by the nixos, nixos-minimal, nixos-test,
   nix-unit, nix-darwin, hjem, home-manager, home-manager-minimal, terranix,
   flake-parts, structural, caisson-colmena, colmena, caisson-disko,
@@ -5459,7 +5476,11 @@ A flake registers the hardware as
 ./facter.json;` and the NixOS configuration
 `caisson.nixos.configurations.${lib.caisson-core.evalManifest.name} =
 lib.caisson.nixos.mkConfiguration { };`. It is not published under an
-output attribute set, and its outputs are on its manifest.
+output attribute set, and its outputs are on its manifest. The NixOS
+configuration takes `configs/nixos/box-1` by its name. The same
+declaration in that NixOS file is refused, since the file of a
+configuration is not available to the configurations nested inside
+it (`configModule`, under the common arguments above).
 
 - `mkModule : freeformModule -> module` is `mkModule` bound to the
   `caisson-facter` class.

@@ -1454,12 +1454,16 @@ pinned.
   present and to the root of the flake otherwise.
 - `pin.dir` is the directory holding the pin files, for a reader given
   a directory.
-- `pin.url` is the ref as the pin files write it.
+- `pin.url` is the ref as the pin files write it. It is null for a
+  flake input that follows the flake itself, since the lock records no
+  ref for that flake.
 - `pin.rev`, `pin.narHash`, and `pin.lastModified` identify the source
   tree, where the pin system records them.
 - `pin.follows` is set for a flake input declared as a `follows`. It
   is the path of input names that the input follows. Its source tree
-  is that of the input at the end of the path.
+  is that of the input at the end of the path. The empty path,
+  `follows = ""`, is the flake itself, and a path that starts with an
+  input declared that way steps into the inputs of the flake.
 - `pin.overridden` is set by `pins.flake` and `pins.npins`. It is true
   when an `--override-input` replaced the input, or when
   `NPINS_OVERRIDE_<name>` replaced the pin. Then `pin.url` describes
@@ -1470,8 +1474,14 @@ resolved for the flake being evaluated. These are the `inputs` that
 its `outputs` function receives. It returns the `root` from `self`.
 
 `pins.flake-compat ./dir` resolves the `flake.lock` beside a
-`flake.nix` in that directory, as flake-compat does, and stops before
-the `outputs` of that flake. The flake evaluator of Nix does not see
+`flake.nix` in that directory, as flake-compat does. It evaluates the
+`outputs` of that flake only for an input that follows the flake
+itself: that input is the flake, with its `outputs`, as in
+flake-compat. Both flake readers
+resolve the follows paths of a lock the same way. A follows path that
+steps into an input that does not exist throws an error, and so do
+follows paths that form a cycle. Each error names the input and the
+lock file. The flake evaluator of Nix does not see
 those files, so no `--override-input` applies to them, and the reader
 returns no root. The reader works under read-only evaluation, such as
 `nix flake check --no-build`. A flake-parts partition takes the inputs

@@ -687,8 +687,10 @@ history of the stage before it:
   are the selected overlays, and any registration that replaces a
   `caisson-core` entry. Such a registration therefore comes after the
   entry it replaces.
-- The full lib adds the `modules`, `configs`, and `pkgOverlays`
+- The registered lib adds the `modules`, `configs`, and `pkgOverlays`
   registrations.
+- The full lib adds the `pkgSets` registrations, one per package
+  config, such as `pkgSets.default`.
 
 A layer event carries `prev` and `result` as the stage that recorded
 it composed them.
@@ -1117,6 +1119,41 @@ elide [
 # [ [ "a" "host-1" ] [ "b" "host-1" ] [ "host-2" ] ]
 ```
 
+A path that ends at the fork has no segment there, so it keeps its
+last segment alone. The paths that go on keep the segment where they
+go on. The check `toplevel` of a NixOS configuration `laptop` and the
+check `toplevel` of the NixOS configuration `installer` nested in it
+fork beneath `laptop`, where the first path ends. So do the NixOS
+configuration `laptop` and a NixOS configuration `laptop` nested in
+it.
+
+```nix
+elide [
+  [
+    { type = "nixos"; name = "laptop"; }
+    { type = "check"; name = "toplevel"; }
+  ]
+  [
+    { type = "nixos"; name = "laptop"; }
+    { type = "nixos"; name = "installer"; }
+    { type = "check"; name = "toplevel"; }
+  ]
+  [
+    { type = "nixos"; name = "laptop"; }
+  ]
+  [
+    { type = "nixos"; name = "laptop"; }
+    { type = "nixos"; name = "laptop"; }
+  ]
+]
+# [
+#   [ "toplevel" ]
+#   [ "installer" "toplevel" ]
+#   [ "laptop" ]
+#   [ "laptop" "laptop" ]
+# ]
+```
+
 A name that is alone stays bare, whatever sits above it, so the system
 above a configuration evaluated for a single system drops out. A
 segment is kept as its name, or as `type/name` where the branches of
@@ -1488,9 +1525,12 @@ root. The reader works under read-only evaluation, such as
 of its subflake from this reader, when the subflake has a separate
 lock file.
 
-`pins.npins ./npins` reads `sources.json` format 8 and fetches each
-pin as the `default.nix` that npins generates does. It refuses
-Container pins, which need nixpkgs.
+`pins.npins ./npins` reads `sources.json` format 8. It fetches each
+pin as the `default.nix` that npins 0.5.1 and later generate does, so
+each pin has the store path that `default.nix` gives it. A `Url` or
+`MutableUrl` pin with `unpack = false` and a PyPi pin are fetched as
+files, under the store name `source`.
+The reader refuses Container pins, which need nixpkgs.
 
 Like that `default.nix`, the reader replaces a pin with a local path
 when the environment variable `NPINS_OVERRIDE_<name>` is set. In

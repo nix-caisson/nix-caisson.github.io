@@ -302,7 +302,7 @@ These are the files and attributes each integration checks:
 | Key | Read by | The source holds or publishes |
 | --- | --- | --- |
 | `nixpkgs-lib` | the `nixpkgs-lib` entry | `lib/default.nix` and `lib/fixed-points.nix`, or `default.nix` and `fixed-points.nix` for the `lib` directory itself |
-| `nixpkgs` | `caisson.nixpkgs` | `lib/default.nix`, `pkgs/top-level/stage.nix`, `pkgs/top-level/config.nix`, `pkgs/stdenv/booter.nix`, `pkgs/stdenv/default.nix` |
+| `nixpkgs` | `caisson.nixpkgs` | `lib/default.nix`, `pkgs/top-level/default.nix`, `pkgs/top-level/stage.nix`, `pkgs/top-level/config.nix`, `pkgs/stdenv/booter.nix`, `pkgs/stdenv/default.nix` |
 | `nixpkgs` | `caisson.nix-darwin` | `default.nix`, `lib/default.nix`, `pkgs/top-level/default.nix` |
 | `nixos` | `caisson.nixos`, `caisson.nixos-minimal`, `caisson.microvm` | `nixos/lib/default.nix`, `nixos/lib/eval-config.nix`, `nixos/modules/module-list.nix` |
 | `nixos` | `caisson.nixos-test` | `nixos/lib/default.nix` |

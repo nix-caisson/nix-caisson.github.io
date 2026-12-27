@@ -22,7 +22,9 @@ The same run also counts how often some known pieces of code are
 evaluated. The check finds those pieces by stable markers in the
 evaluated source, not by line numbers:
 
-- `nixpkgsEvals`: full nixpkgs instantiations
+- `nixpkgsEvals`: full nixpkgs instantiations, counted as the stdenv
+  bootstraps of `pkgs/stdenv/booter.nix`. `import nixpkgs` and a
+  package set of a caisson package config each boot the stdenv once.
 - `nixpkgsLibEvals`: how many times the nixpkgs library is built from
   `lib/default.nix`. Nix imports a file from the same source only
   once, so this counts the different sources of the library that the

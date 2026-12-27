@@ -911,8 +911,9 @@ entries and the same `libManifest`, composed as a new fixed point.
 Code in the library that reads `final.caisson-core.pkgsManifest` then
 sees the manifest, and `manifestOf` returns it.
 
-The nixpkgs integration uses `withManifests` to build `pkgs.lib`,
-which is the bootstrap lib with `pkgsManifest` filled in. A module
+The nixpkgs integration uses `withManifests` to fill in
+`pkgsManifest` for `pkgs.lib`, and then merges the package-set
+libraries of the package set's source over the result. A module
 evaluation fills in `evalManifest` the same way. The rebuilt library
 has `withManifests` too, and a further call keeps what is already
 filled in. Any other name, `libManifest` included, is refused, and so
@@ -4442,10 +4443,16 @@ under `caisson.nixpkgs` declare the package sets:
   an entry with it keeps the default:
   `caisson.nixpkgs.extraOverlays = [ lib.caisson.pkgOverlays.<name> ];`.
 
-caisson instantiates the package sets itself, without
-`pkgs/top-level/default.nix`. It boots the stdenv stages and
-`stage.nix` on the composed library with `pkgsManifest` filled in. So
-`pkgs.lib` is the library that declares the package config, and
+`pkgs/top-level/default.nix` of the nixpkgs source builds each
+package set. A package set is checked, refused, or warned about as
+`import nixpkgs` at the same revision checks, refuses, or warns about
+it. caisson passes `pkgs/top-level/default.nix` the stdenv stages,
+and each stage builds `stage.nix` on the library of the package set.
+That library is the composed library with `pkgsManifest` filled in
+and with the package-set libraries of the package set's source merged
+over it.
+[Ecosystem sources](../concepts/ecosystem-sources.md#the-library-the-package-set-and-nixos-from-a-nixpkgs-checkout)
+describes that merge. `pkgs.lib` is that library, and
 `pkgs.lib.caisson-core.pkgsManifest` is the manifest of the package
 set. The derivations are those that
 `import nixpkgs { system; config; overlays; }` produces.
@@ -4585,7 +4592,8 @@ lib.caisson.nixpkgs.pkgSets : attrsOf manifest # the package configs, by name
   `makeScope`, and passes the scope function its `callPackage`.
 - `mkPackagesOverlay : pkgsFn -> name -> overlayFn` turns a scope
   function, or the path of a file that holds one, into an overlay. The
-  function can take the named arguments `{ callPackage, lib }`. The
+  function takes `callPackage`, or named arguments from
+  `{ callPackage, lib }`, and gets the ones it names. The
   overlay merges the scope under the attribute `name`. The function
   reads the pinned sources of the composition as
   `lib.caisson.dependencies.<name>`.

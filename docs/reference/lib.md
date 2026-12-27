@@ -4444,14 +4444,15 @@ under `caisson.nixpkgs` declare the package sets:
   `caisson.nixpkgs.extraOverlays = [ lib.caisson.pkgOverlays.<name> ];`.
 
 `pkgs/top-level/default.nix` of the nixpkgs source builds each
-package set, so the set is checked, refused, or warned about as
-`import nixpkgs` checks, refuses, or warns about it at that revision.
-caisson passes it the stdenv stages, and each stage builds `stage.nix`
-on the library of the package set. That library is the composed
-library with `pkgsManifest` filled in and with the package-set
-libraries of the package set's source merged over it, as
+package set. A package set is checked, refused, or warned about as
+`import nixpkgs` at the same revision checks, refuses, or warns about
+it. caisson passes `pkgs/top-level/default.nix` the stdenv stages,
+and each stage builds `stage.nix` on the library of the package set.
+That library is the composed library with `pkgsManifest` filled in
+and with the package-set libraries of the package set's source merged
+over it.
 [Ecosystem sources](../concepts/ecosystem-sources.md#the-library-the-package-set-and-nixos-from-a-nixpkgs-checkout)
-describes. `pkgs.lib` is that library, and
+describes that merge. `pkgs.lib` is that library, and
 `pkgs.lib.caisson-core.pkgsManifest` is the manifest of the package
 set. The derivations are those that
 `import nixpkgs { system; config; overlays; }` produces.

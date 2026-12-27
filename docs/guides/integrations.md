@@ -17,8 +17,8 @@ lists the integrations.
 - **Published as** is the flake output a configuration appears under.
 - **Check** is the check that the integration declares for each
   configuration. `topside checks` lists it, and `nix flake check`
-  builds it. A configuration that declares no check for a system
-  declares the check
+  builds it. A configuration that declares no other check for a
+  system declares the check
   [`evaluation`](checks-and-topside.md#checks) for that system.
 
 | Integration | Module class | Ecosystem key | Published as | Check |

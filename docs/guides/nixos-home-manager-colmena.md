@@ -222,9 +222,9 @@ caisson adds a flake check for each configuration that builds
 something: the system closure of each NixOS configuration, and the
 activation package of each home-manager configuration. The hive
 builds nothing, so it declares the check
-[`evaluation`](checks-and-topside.md#checks), which fails when its
-modules misspell an option. `nix flake check` builds them, and
-`topside checks` lists them:
+[`evaluation`](checks-and-topside.md#checks). That check fails when
+the modules of the hive misspell an option. `nix flake check` builds
+the checks, and `topside checks` lists them:
 
 ```console
 $ topside checks

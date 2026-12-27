@@ -1525,10 +1525,11 @@ root. The reader works under read-only evaluation, such as
 of its subflake from this reader, when the subflake has a separate
 lock file.
 
-`pins.npins ./npins` reads `sources.json` format 8 and fetches each
+`pins.npins ./npins` reads `sources.json` format 8. It fetches each
 pin as the `default.nix` that npins 0.5.1 and later generate does, so
-each pin has the store path that `default.nix` gives it. A file pin
-that is not unpacked is fetched under the store name `source`.
+each pin has the store path that `default.nix` gives it. A `Url` or
+`MutableUrl` pin with `unpack = false` and a PyPi pin are fetched as
+files, under the store name `source`.
 The reader refuses Container pins, which need nixpkgs.
 
 Like that `default.nix`, the reader replaces a pin with a local path

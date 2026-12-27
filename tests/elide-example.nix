@@ -1,10 +1,11 @@
 # SPDX-License-Identifier: MIT
 #
-# Each entry holds the `paths` that an example of `elide` after the
-# first in docs/reference/lib.md passes, and the segments it shows
-# `elide` returning as `expected`. The check `elide-example` evaluates
-# `elide`, from the caisson that the checks use, on the `paths` of each
-# entry. It compares the result with `expected`.
+# Each entry holds an example of `elide` in docs/reference/lib.md,
+# other than the first. Its `paths` are the paths the example passes.
+# Its `expected` holds the segments the example shows `elide`
+# returning. The check `elide-example` evaluates `elide`, from the
+# caisson that the checks use, on the `paths` of each entry. It
+# compares the result with `expected`.
 # tests/elide-example.py checks that lib.md shows the same paths and
 # results.
 let

@@ -131,25 +131,27 @@ in conventions above:
   top behaves the same way whether an integration that caisson
   provides evaluates it or one written as
   [Writing an integration](guides/writing-an-integration.md) describes.
-  A configuration is registered in `configs/<integration>/<name>`, and
-  a module in `modules/<class>/<name>`. A configuration imports the
+  A configuration given no module takes the one registered in
+  `configs/<integration>/<name>`, and a module is registered in
+  `modules/<class>/<name>`. A configuration imports the
   modules named `core` in its class, and the modules named `default`
   unless it passes `moduleImports`. `caisson.forChildren`,
   `caisson.forNearestChildren`, and `caisson.forDirectChildren` add
-  modules to the nested configurations of any class. A configuration
-  declares checks in `caisson.checks`, and it declares the `evaluation`
-  check for a system where no other check is enabled. The caisson top
-  publishes the checks under `checks.<system>`. A misspelled option or
-  a failed assertion in a nested configuration fails only the outputs
-  built from that configuration. The integration in the guide gets
-  this behavior by returning its evaluation through
-  `deferOptionCheck`. In an integration whose evaluation caisson reads
-  with the option check on, a misspelled option fails every output of
-  the caisson top.
+  modules to the default selection of the nested configurations of any
+  class. A configuration declares checks in `caisson.checks`, under
+  `perSystem` in a flake-parts or structural configuration, and it
+  declares the `evaluation` check for a system where no other check is
+  enabled. The caisson top gathers the checks under `checks.<system>`.
+  A misspelled option or a failed assertion in a nested configuration
+  fails only the outputs built from that configuration. The
+  integration in the guide gets this behavior by returning its
+  evaluation through `deferOptionCheck`.
   `caisson.<integration>.exported` selects the configurations a
-  configuration exports, and the caisson top refuses two published
-  configurations that share a name. A user learns the layout and the
-  checks once, and a new integration follows the same rules.
+  configuration exports. The caisson top publishes them under names
+  made from their paths, and refuses two configurations that would
+  still share a name. A user learns the layout and the checks once,
+  and an integration written as the guide describes follows the same
+  rules.
 - **Evaluation-weight gates** ([guide](eval-weight.md)): CI measures
   the evaluation cost that caisson adds and fails when it exceeds the
   committed limits.

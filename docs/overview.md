@@ -9,11 +9,11 @@ dependencies pinned by another tool, such as npins. The library functions, the m
 files work the same way with each tool. A configuration nested in the
 caisson top, whether an integration that caisson provides evaluates it
 or one written by following
-[Writing an integration](guides/writing-an-integration.md), is read
-from `configs/<integration>/<name>`, selects modules from
-`modules/<class>/<name>`, and declares checks that the caisson top
-publishes under `checks.<system>`, so a user learns the layout and the
-checks once.
+[Writing an integration](guides/writing-an-integration.md), takes its
+module from `configs/<integration>/<name>` when it is given none,
+selects modules from `modules/<class>/<name>`, and declares checks
+that the caisson top gathers under `checks.<system>`, so a user learns
+the layout and the checks once.
 
 To set up a first project, start with
 [Getting started](getting-started.md). The [FAQ](faq.md) answers

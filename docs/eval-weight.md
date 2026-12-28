@@ -10,9 +10,9 @@ docs come from it.
 ## How it measures
 
 A scenario is an evaluation to measure. The check runs a pinned Nix
-evaluator on each scenario inside a derivation's sandbox, with the
-inputs passed in explicitly, and records the evaluator's statistics.
-Some counters are deterministic: thunks, values,
+evaluator on each scenario in a sandboxed derivation, with the inputs
+passed in explicitly, and records the statistics the evaluator
+reports. Some counters are deterministic: thunks, values,
 environments, function and primop calls, and total allocations. They
 are the same for a fixed set of locks and a fixed Nix version, so the
 check can fail on them. CPU and wall-clock time depend on the machine,

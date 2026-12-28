@@ -48,11 +48,11 @@ runs the same mdBook, builds the book into `site/docs/` and serves
 it. Open the landing page from `site/index.html` directly; it links
 to the book by relative path.
 
-`nix flake check` builds the website and checks the Nix formatting
-and the code line width. Against the caisson that
+`nix flake check` builds the website and checks how the Nix files are
+formatted and how wide the code lines are. Against the caisson that
 `tests/dependencies/flake.lock` pins, it checks that every caisson
-module the docs name exists, and that every integration's
-constructors take the arguments `docs/reference/lib.md` gives them.
+module the docs name exists, and that the constructors for every
+integration take the arguments `docs/reference/lib.md` gives them.
 `nix fmt` formats the Nix files.
 
 ## Publishing

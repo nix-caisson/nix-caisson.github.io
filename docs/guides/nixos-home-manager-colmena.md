@@ -219,12 +219,12 @@ configurations
 ## Checks
 
 caisson adds a flake check for each configuration that builds
-something: each NixOS configuration's system closure, and each
-home-manager configuration's activation package. The hive builds
-nothing, so it declares the
+something: the system closure for each NixOS configuration, and the
+activation package for each home-manager configuration. The hive
+builds nothing, so it declares the
 [`evaluation`](checks-and-topside.md#checks) check. That check fails
-when the hive's modules misspell an option. `nix flake check` builds
-the checks, and `topside checks` lists them:
+when a module in the hive misspells an option. `nix flake check`
+builds the checks, and `topside checks` lists them:
 
 ```console
 $ topside checks

@@ -72,17 +72,16 @@ the hardware configuration:
   with `mkDefault` priority.
 - The nearest disk layouts nested in the hardware configuration get
   the `caisson-facter-hardware` caisson-disko module. The module sets
-  the disk layout's `facter.report` to the report.
+  `facter.report` in the disk layout to the report.
 
 In a module, `lib.caisson-core.evalManifest` describes the
 configuration that is being evaluated, such as its name and the
 configurations it is nested in. In the hardware configuration file,
-`lib.caisson-core.evalManifest.name` is the hardware configuration's
-attribute name: `box-1` for
-`caisson.caisson-facter.configurations.box-1`. The disk
-layout is declared under that attribute name too, so
-`mkConfiguration { }` uses the disk layout registered as
-`configs/caisson-disko/box-1`.
+`lib.caisson-core.evalManifest.name` is the attribute name that
+configuration is declared under, `box-1` for
+`caisson.caisson-facter.configurations.box-1`. The disk layout is
+declared under that attribute name too, so `mkConfiguration { }` uses
+the disk layout registered as `configs/caisson-disko/box-1`.
 
 ## The disk layout
 
@@ -90,10 +89,10 @@ layout is declared under that attribute name too, so
 {{#include ../../examples/hardware-disks/configs/caisson-disko/box-1/default.nix}}
 ```
 
-`disko.devices` uses the disko format for describing disks. The
-NixOS configurations nested in the disk layout get the
-`caisson-disko-layout` module, which defines `fileSystems`, `boot`, and
-`swapDevices` from the disk layout. The flake publishes the disk
+`disko.devices` uses the disko format for describing disks. The NixOS
+configurations nested in the disk layout get the
+`caisson-disko-layout` module, which defines `fileSystems`, `boot`,
+and `swapDevices` from the disk layout. The flake publishes the disk
 layout as `diskoConfigurations.box-1`, and the disko command formats
 and mounts it:
 

@@ -8,7 +8,7 @@ flakes, pinned with npins.
 
 The files below are the
 [`examples/getting-started`](https://github.com/nix-caisson/nix-caisson.github.io/tree/main/examples/getting-started)
-example in this site's repository. CI evaluates the example against
+example in the site repository. CI evaluates the example against
 caisson's main branch.
 
 ## The files
@@ -22,7 +22,7 @@ pkg-overlays/default/default.nix
 ```
 
 caisson reads each directory into a registry: an attribute set of
-entries, each keyed by its directory name.
+entries, each keyed by the name of the directory that holds it.
 
 - `configs/<integration>/<name>/default.nix` is a configuration. The
   first directory says which integration evaluates it:
@@ -65,8 +65,8 @@ explains how a configuration and a module differ.
   too, with the same list, when `configs/flake-parts` holds a
   configuration.
 - `systems` lists the systems that caisson evaluates per-system
-  configurations for, such as flake-parts `perSystem` outputs and
-  NixOS configurations.
+  configurations for, such as NixOS configurations and the
+  `perSystem` outputs in flake-parts.
 - `projects` is a function of the dependencies that the pin reader
   returned. It returns the other caisson projects whose registries join
   this project's registries. Under `pins.flake` a dependency is
@@ -75,14 +75,14 @@ explains how a configuration and a module differ.
   module registry, as `caisson/<name>`.
 - `modules`, `configs`, `libOverlays`, and `pkgOverlays` read the
   directories above. `caisson.lib.caisson.conventions ./.` returns the
-  `mkLib` arguments that the layout decides, so `flake.nix` does not
+  arguments to `mkLib` that the layout decides, so `flake.nix` does not
   write them by hand: `modules`, `configs`, `libOverlays`,
   `pkgOverlays`, and `pkgSets`. The `mkLib` call inherits the ones it
   uses. Each of them is a function that takes the library being built,
   and each but `pkgSets` reads the directory named after it. The
   library does not exist yet when `flake.nix` calls `conventions`, so
-  `flake.nix` reads `conventions` from the `caisson` input's `lib`
-  output, as it reads `mkLib`.
+  `flake.nix` reads `conventions` from `caisson.lib`, as it reads
+  `mkLib`.
 
 An ecosystem is an upstream project that caisson evaluates code from,
 such as nixpkgs or flake-parts. caisson takes each ecosystem source
@@ -102,7 +102,7 @@ package config named `default`. It builds a package set from the
 `nixpkgs` source for each of the `systems` and applies the package
 overlays named `default`. A configuration uses the `default` package
 set unless it selects another. A project declares its package configs
-with the `mkLib` `pkgSets` argument, which `conventions` also
+with the `pkgSets` argument to `mkLib`, which `conventions` also
 returns, as
 [Package sets and projects](guides/package-sets-and-projects.md)
 shows.
@@ -138,10 +138,10 @@ a module:
 ```
 
 caisson calls the first argument set the closure. `closure-lib` is
-the library built by the project that registered the file, and
-`mkModule` is the function that registers a module of the file's
-class. A file that uses neither writes `{ ... }:` for it, as the
-files in this example do.
+the library that `mkLib` builds for the project that registered the
+file, and `mkModule` is the function that registers a module of the
+file's class. A file that uses neither writes `{ ... }:` for it, as
+the files in this example do.
 [Closed-over dependencies](concepts/closed-over-dependencies.md)
 explains the closure.
 
@@ -153,9 +153,9 @@ is the function from the library overlay below.
 
 [topside](https://github.com/nix-caisson/topside) is the command-line
 tool for a caisson project. It lists the configurations, shows where
-each of their modules came from, and lists the pinned dependencies.
-It also builds the checks and moves the pins
-forward. What it prints comes from the manifest that the caisson top
+each module in a configuration came from, and lists the pinned
+dependencies. It also builds the checks and moves the pins forward.
+What it prints comes from the manifest that the caisson top
 publishes. The manifest is the data caisson records about each
 configuration.
 
@@ -171,12 +171,12 @@ package configs
 
 The first line starts with the flake reference, cut to `...` here.
 The integration that evaluates the caisson top, `flake-parts`,
-follows in parentheses. The line ends with the caisson top's name,
-`my-project`. A package config is a nixpkgs package set that a
+follows in parentheses. The line ends with `my-project`, the name of
+the caisson top. A package config is a nixpkgs package set that a
 project declares on `mkLib`, and a project that declares none gets
-one named `default`. As the project declares
-NixOS or home-manager configurations, `tree` lists them under
-`configurations`, with the flake output each is published under.
+one named `default`. As the project declares NixOS or home-manager
+configurations, `tree` lists them under `configurations`, with the
+flake output each is published under.
 
 topside finds the project in the nearest directory upward that has a
 `flake.nix`, and otherwise uses `default.nix` in the current
@@ -250,7 +250,7 @@ $ topside selections
 ```
 
 Each entry under `default selection here` says "the registry entry
-named default", and their names tell them apart.
+named default", and the entry names tell them apart.
 `modules.flake.default` has no prefix, so this project registers it.
 It is the file above. `modules.flake."caisson/default"` has the prefix
 `caisson/`. `caisson` is the name under which the project lists
@@ -277,8 +277,7 @@ pins read by a different function. A `default.nix` takes the place of
 by Nix with `--file`. This example pins its dependencies with
 [npins](https://github.com/andir/npins). It is
 [`examples/without-flakes`](https://github.com/nix-caisson/nix-caisson.github.io/tree/main/examples/without-flakes)
-in this site's repository, and CI evaluates it with the other
-examples.
+in the site repository, and CI evaluates it with the other examples.
 
 The pins:
 
@@ -295,15 +294,15 @@ npins add github nix-caisson caisson -b main
 ```
 
 - `import ./npins` loads the file npins writes, which fetches the pins.
-- `import sources.caisson` evaluates caisson's `default.nix`. It
-  returns the caisson library as `lib`, the same library that the
-  caisson flake publishes as its `lib` output.
+- `import sources.caisson` evaluates `default.nix` in the caisson
+  source. It returns the caisson library as `lib`, the same library
+  that the caisson flake publishes as its `lib` output.
 - `pins.npins ./npins` reads `npins/sources.json` into
-  `dependencies`, with each pin's revision.
+  `dependencies`, with the revision each pin is at.
 - Under `pins.npins` a dependency is the source tree that npins
   fetched. The tree carries no manifest, so `mkLib` would find no
   exports in it. The `projects` function imports the tree, and the
-  project is what caisson's `default.nix` evaluates to.
+  project is what that `default.nix` evaluates to.
 - npins records no revision for the repository that holds the pins,
   so `pins.gitRoot ./.` reads `root` from the git working tree. That
   read needs an impure evaluation, and `--file` evaluations are impure
@@ -315,8 +314,8 @@ npins add github nix-caisson caisson -b main
   other configurations and publish them, without flake-parts. Its
   `mkTopConfiguration` returns the published outputs, such as
   `nixosConfigurations`. It also returns the manifest under
-  `caisson.manifest` and the library as `lib`. The
-  manifest lists the configurations, and topside reads it.
+  `caisson.manifest` and the library as `lib`. The manifest lists the
+  configurations, and topside reads it.
 
 Here the caisson top is a structural configuration,
 `configs/structural/my-project/default.nix`. It declares a NixOS

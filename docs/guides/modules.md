@@ -75,11 +75,11 @@ so they write `{ ... }:`. `modules/nixos/default/default.nix`:
 
 Inside a configuration, a registered module is
 `lib.caisson.modules.<class>.<name>`, such as
-`lib.caisson.modules.nixos.desktop`. The functions that select modules,
-shown below, receive the evaluation's lib as their argument and name
-modules the same way. Modules from a project listed in `projects`
-get the project's name as a prefix, so caisson's default NixOS module
-is `lib.caisson.modules.nixos."caisson/default"`.
+`lib.caisson.modules.nixos.desktop`. The functions that select
+modules, shown below, receive the lib the evaluation runs on as their
+argument and name modules the same way. Modules from a project listed
+in `projects` get the project's name as a prefix, so caisson's
+default NixOS module is `lib.caisson.modules.nixos."caisson/default"`.
 
 ## Modules a configuration imports without listing them
 
@@ -87,10 +87,10 @@ A configuration imports some registered modules without listing them.
 When it passes no `moduleImports` to `mkConfiguration`, it imports the
 modules named `default` in its class, from this project and from each
 project in `projects`. It also imports modules that a configuration
-above it adds for it. caisson calls these modules the configuration's
-default selection. For a NixOS configuration in this project, the
-modules named `default` are this project's `modules/nixos/default`
-and caisson's `caisson/default`. A module named `core` is imported by
+above it adds for it. caisson calls these modules the default
+selection. For a NixOS configuration in this project, the modules
+named `default` are this project's `modules/nixos/default` and
+caisson's `caisson/default`. A module named `core` is imported by
 every configuration in its class, even by a configuration that passes
 `moduleImports`.
 [Module classes](../concepts/module-classes.md) explains `core` and
@@ -132,9 +132,9 @@ configurations nested in it import by default with these options:
   modules to the configurations that the configuration declares
   directly.
 
-The value is a function that takes the receiving configuration's
-library. The function names a module from this project as
-`lib.caisson.modules.<class>.<name>`.
+The value is a function, and caisson calls it with the library of
+each configuration that receives the modules. The function names a
+module from this project as `lib.caisson.modules.<class>.<name>`.
 [Nested configurations](../concepts/nested-configurations.md#adding-modules-to-the-configurations-nested-in-a-parent)
 covers what else a configuration gives the configurations nested in it.
 
@@ -153,9 +153,9 @@ The NixOS configurations import these modules:
 | `laptop-installer` | yes | yes | yes | no |
 | `server-1` | yes | no | no | no |
 
-`topside selections` shows a configuration's modules and where each
-module comes from. For `laptop-installer`, `desktop` comes from
-`workstations`:
+`topside selections` shows the modules a configuration imports and
+where each module comes from. For `laptop-installer`, `desktop` comes
+from `workstations`:
 
 ```console
 $ topside selections nixosConfigurations.laptop.laptop-installer

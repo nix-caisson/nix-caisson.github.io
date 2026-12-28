@@ -2,8 +2,8 @@
 
 With this layout, a project registers all of its files with the
 expression `caisson.lib.caisson.conventions ./.` in `flake.nix`, which
-returns the `mkLib` arguments `modules`, `configs`, `libOverlays`,
-and `pkgOverlays`. Each of them reads the directory with that name.
+returns the `modules`, `configs`, `libOverlays`, and `pkgOverlays`
+arguments to `mkLib`. Each of them reads the directory with that name.
 It also returns `pkgSets`, which declares a package config for each
 configuration in `configs/nixpkgs`. A directory that does not exist
 registers nothing (see [`conventions`](reference/lib.md#conventions)).
@@ -40,8 +40,8 @@ read it.
 
 The caisson top is named after the project: in caisson it is
 `configs/flake-parts/caisson/`. Other configurations are named for the
-thing they describe, such as a NixOS configuration's
-`networking.hostName`, a home-manager configuration's user, or a
+thing they describe, such as the `networking.hostName` of a NixOS
+configuration, the user a home-manager configuration is for, or a
 deployment.
 
 A configuration nested in another configuration is also a directory
@@ -71,8 +71,8 @@ module registry as `closure-lib.caisson.modules.<class>.<name>`.
 pkg-overlays/<overlay>/default.nix
 ```
 
-Package overlays, by overlay name, read into the `mkLib`
-`pkgOverlays` argument. An overlay file is a function that takes the
+Package overlays, by overlay name, read into the `pkgOverlays`
+argument to `mkLib`. An overlay file is a function that takes the
 arguments caisson passes, `{ closure-lib, ... }:`, and returns
 `{ imports ? [ ], overlay }`, where `overlay` is a nixpkgs overlay. A
 package config that selects no overlays applies the overlays named

@@ -50,8 +50,9 @@ the `pkgs.acme.status` package:
 The NixOS module, `provider/modules/nixos/motd/default.nix`, uses
 the library function and the package. It reads the function from
 `closure-lib`, acme's library, which the module receives before the
-module system arguments. It reads the package from `pkgs`, the
-importing configuration's package set:
+arguments the module system gives. It reads the package from `pkgs`,
+the package set that comes from the configuration importing the
+module:
 
 ```nix
 {{#include ../../examples/projects/provider/modules/nixos/motd/default.nix}}
@@ -60,12 +61,13 @@ importing configuration's package set:
 ## What acme exports
 
 A project exports the library overlays, package overlays, and modules
-it registers. The exports are recorded in the caisson top's manifest.
-The manifest is the data caisson keeps about a configuration, and the
-caisson top is the outermost configuration, here
-`provider/configs/flake-parts/acme/default.nix`. In a project that
-uses acme, `mkLib` reads the exports from that manifest. caisson's
-flake-parts support also publishes the exports as flake outputs:
+it registers. The exports are recorded in the manifest that the
+caisson top publishes. The manifest is the data caisson keeps about a
+configuration, and the caisson top is the outermost configuration,
+here `provider/configs/flake-parts/acme/default.nix`. In a project
+that uses acme, `mkLib` reads the exports from that manifest.
+caisson's flake-parts support also publishes the exports as flake
+outputs:
 
 - `modules.<class>.<name>` has the exported modules, here
   `modules.nixos.motd`. A NixOS configuration built without caisson
@@ -93,7 +95,7 @@ overlays.
 
 An entry from another project is exported only when the selector names
 it, so a project that uses acme does not publish `acme/motd` again. The
-caisson top's selectors decide what the project exports. A
+selectors on the caisson top decide what the project exports. A
 configuration nested in the caisson top, such as a NixOS configuration
 that keeps the modules under test, exports none of the registry entries.
 The [Options](../reference/options.md) reference describes the selectors.
@@ -122,7 +124,7 @@ adds acme's entries to the homelab's registries, each named
 `libOverlayImports` on `mkLib` selects which library overlays apply.
 Each configuration selects its modules from the registry.
 
-`topside dependencies` lists the homelab's pins, acme among them:
+`topside dependencies` lists the pins, acme among them:
 
 ```console
 $ topside dependencies
@@ -176,8 +178,8 @@ options are under `caisson.nixpkgs`:
 {{#include ../../examples/projects/pkg-overlays/tools/default.nix}}
 ```
 
-- `caisson.nixpkgs.systems` defaults to the `mkLib` `systems`
-  argument.
+- `caisson.nixpkgs.systems` defaults to the `systems` argument to
+  `mkLib`.
 
 nixpkgs keeps a name its `config` does not declare as a free-form
 value. caisson refuses a name under `caisson` that it does not

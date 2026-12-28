@@ -9,7 +9,7 @@ writes aspects with the `denish` lib overlay.
 
 The example project is
 [`examples/aspects`](https://github.com/nix-caisson/nix-caisson.github.io/tree/main/examples/aspects)
-in this site's repository. CI evaluates it against caisson's main
+in the site repository. CI evaluates it against caisson's main
 branch. It is a flake. caisson does not require flakes, and
 [Without flakes](../getting-started.md#without-flakes) sets up the same
 `mkLib` call with npins.
@@ -60,8 +60,8 @@ class:
 ```
 
 Every part is a module registered in its class. The aspect names each
-part through `closure-lib`, the library built by the project that
-registered the aspect
+part through `closure-lib`, the library that `mkLib` builds for the
+project that registered the aspect
 ([Closed-over dependencies](../concepts/closed-over-dependencies.md)).
 `mkAspect` refuses a part that is not a registered module of its class.
 The error names the class.
@@ -71,12 +71,11 @@ In a NixOS configuration, the aspect imports its NixOS part, and in a
 home-manager configuration its home-manager part.
 
 The aspect reads the configuration class from the `_class` module
-argument. Every caisson integration gives the modules
-it evaluates its class as `_class`. An evaluation that gives its
-modules no class refuses the aspect, and the error names the
-configuration. A project may write an integration that calls
-`lib.evalModules` without `class`. That integration gives its modules
-no class.
+argument. Every caisson integration gives the modules it evaluates
+its class as `_class`. An evaluation that gives its modules no class
+refuses the aspect, and the error names the configuration. A project
+may write an integration that calls `lib.evalModules` without
+`class`. That integration gives its modules no class.
 
 ## Selecting the aspect
 
@@ -87,10 +86,10 @@ the aspect to its selection from the `generic` registry:
 {{#include ../../examples/aspects/configs/flake-parts/homelab/default.nix}}
 ```
 
-topside shows the aspect in the laptop's selection as
+topside shows the aspect in the selection for the laptop as
 `modules.generic.gaming`. The laptop adds defaults for the
-configurations declared inside it, and topside lists the aspect's
-file among them:
+configurations declared inside it, and topside lists the aspect file
+among them:
 
 ```console
 $ topside selections nixosConfigurations.laptop
@@ -114,7 +113,7 @@ for the home-manager configurations declared inside it:
 
 `alice` takes the default home-manager selection, which holds the
 home-manager part. topside shows it with the NixOS configuration that
-added it and the aspect's file:
+added it and the aspect file:
 
 ```console
 $ topside selections nixosConfigurations.laptop.alice
@@ -134,11 +133,10 @@ configuration.
 ## nix-darwin and system-manager
 
 A nix-darwin configuration or a system-manager configuration selects
-the same aspect from the `generic` registry. The aspect
-gives the home-manager and hjem parts to the configurations declared
-inside it. With a `darwin` part, registered as
-`modules/darwin/gaming`, the aspect also gives that part to the
-nix-darwin configuration. With a `systemManager` part, registered as
+the same aspect from the `generic` registry. The aspect gives the
+home-manager and hjem parts to the configurations declared inside it.
+With a `darwin` part, registered as `modules/darwin/gaming`, the
+aspect also gives that part to the nix-darwin configuration. With a `systemManager` part, registered as
 `modules/systemManager/gaming`, it also gives that part to the
 system-manager configuration.
 

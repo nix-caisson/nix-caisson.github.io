@@ -2,9 +2,9 @@
 
 A caisson project can unit-test its library with nix-unit, test
 itself from the point of view of another flake with nested flakes,
-and keep its test-only pins out of its `flake.lock`. The caisson
-repository's test suite, in its `tests/`, does each of these with the
-conventions and tools below.
+and keep its test-only pins out of its `flake.lock`. The test suite
+in the caisson repository, under `tests/`, does each of these with
+the conventions and tools below.
 
 ## Unit tests
 
@@ -31,7 +31,7 @@ flake input that the tests read has to be in the set.
 A flake that the tests use as a caisson project has inputs too. Those
 inputs also have to be in the set, under names such as
 `caisson/caisson-core`. `lib.caisson.realizeInputs` builds the whole
-set from the test flake's inputs:
+set from the inputs to the test flake:
 
 ```nix
 perSystem.nix-unit.inputs = lib.caisson.realizeInputs inputs;
@@ -65,8 +65,8 @@ partition, and the partition takes its inputs as
 ## Evaluating the nested flakes
 
 To evaluate a nested flake from a check, the check has to call the
-nested flake's outputs function with `self`, which refers back to
-those outputs, and with each of its inputs resolved. Doing that by
+`outputs` function in the nested flake with `self`, which refers back
+to those outputs, and with each of its inputs resolved. Doing that by
 hand is the hard part, and `callConsumerFlake` does it. In
 `examples/testing`, the flake under test declares its checks in a
 flake-parts partition:
@@ -84,9 +84,9 @@ partition pins. In the partition, `self` is the flake under test.
 by name: from `overrides` first, then through `follows`, then from the
 pool. An input that it cannot resolve throws an error that names the
 input and says what to do. Nothing is fetched and no lock file is
-read, so the test sees exactly the inputs you pass. A nested flake's
-outputs can be passed in the `overrides` for another, so a test can
-chain them: a flake that uses a flake that uses the flake under
+read, so the test sees exactly the inputs you pass. The outputs from
+a nested flake can be passed in the `overrides` for another, so a
+test can chain them: a flake that uses a flake that uses the flake under
 test.
 
 See [`callConsumerFlake`](reference/lib.md#callconsumerflake) for the
@@ -94,10 +94,10 @@ full signature.
 
 ## Checks in a caisson top
 
-The caisson top, a project's outermost configuration, collects the
-checks from the configurations nested in it. It publishes them as
-its `checks` output, keyed by system and then by name. Each check has
-a category and a sentence saying what it checks. The categories are
+The caisson top, the outermost configuration, collects the checks
+from the configurations nested in it. It publishes them as its
+`checks` output, keyed by system and then by name. Each check has a
+category and a sentence saying what it checks. The categories are
 `build`, `eval`, `unit`, `vm`, `qemu`, `format`, and any category that
 a configuration declares in `caisson.checkCategories`.
 
@@ -107,7 +107,7 @@ a configuration declares in `caisson.checkCategories`.
 - A `nix-unit` configuration declares its `unit` check, in the `unit`
   category.
 
-`caisson.checks` declares or annotates a configuration's checks.
+`caisson.checks` declares or annotates the checks on a configuration.
 `caisson.exportedChecks` selects which of the collected checks the
 caisson top publishes. `caisson.checkStages` selects the checks that a
 stage builds. The [options reference](reference/options.md) describes

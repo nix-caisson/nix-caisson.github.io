@@ -28,7 +28,7 @@ prints. Because of this, a NixOS configuration can declare
 home-manager configurations nested in it, and the caisson top, the
 outermost configuration, publishes them.
 
-### Where does a registered file find its flake's dependencies?
+### Where does a registered file find its dependencies?
 
 A registered file reads them as `closure-lib.caisson.dependencies.<name>`:
 
@@ -51,9 +51,10 @@ such as `dependencies` and `systems`, in
 `closure-lib.caisson.dependencies` is read from its `dependencies`
 field.
 
-A file always reads the dependencies that its flake pins. When
-another flake imports the overlay or module, the file still sees
-those dependencies, and the importing flake needs no matching inputs.
+A file always reads the dependencies pinned by the flake that
+registered it. When another flake imports the overlay or module, the
+file still sees those dependencies, and the importing flake needs no
+matching inputs.
 [Closed-over Dependencies](concepts/closed-over-dependencies.md)
 describes the convention in full.
 
@@ -71,12 +72,11 @@ enforces: an overlay reads what the overlays before it returned as
 
 ### Can I adopt this incrementally in an existing flake-parts flake?
 
-Yes. `lib.caisson.flake-parts.mkTopConfiguration` wraps
-flake-parts `mkFlake`, and plain
-flake-parts modules work unchanged. We recommend starting by
-composing a library with `lib.caisson.mkLib`. You can hand your
-existing top-level module to `mkTopConfiguration` and let the conventions
-spread file by file from there.
+Yes. `lib.caisson.flake-parts.mkTopConfiguration` wraps `mkFlake`
+from flake-parts, and plain flake-parts modules work unchanged. We
+recommend starting by composing a library with `lib.caisson.mkLib`.
+You can hand your existing top-level module to `mkTopConfiguration`
+and let the conventions spread file by file from there.
 
 ### What does `lib.caisson.flake-parts.mkModule` do to my module?
 
@@ -91,11 +91,11 @@ It does the following:
 ### Do I pin nixpkgs, home-manager, and the rest myself?
 
 Yes. You pin nixpkgs, home-manager, and the other tools in your
-flake. A caisson integration calls the tool's evaluator from whatever
-source you give it. caisson itself pins none of these tools, so two
-projects that use the same caisson revision can use different nixpkgs
-revisions. The tool versions are in your locks, where you can see and
-change them.
+flake. A caisson integration calls the evaluator for its tool from
+whatever source you give it. caisson itself pins none of these tools,
+so two projects that use the same caisson revision can use different
+nixpkgs revisions. The tool versions are in your locks, where you can
+see and change them.
 
 A flake whose configurations all use the same nixpkgs can set a
 default in `mkLib`, as a function of `dependencies`:

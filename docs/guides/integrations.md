@@ -25,7 +25,7 @@ lists the integrations.
 | --- | --- | --- | --- | --- |
 | `flake-parts` | `flake` | `flake-parts` | the flake outputs | `<package>-package` for each package in `packages` |
 | `structural` | `structural` | | the outputs from the configurations nested in the structural configuration | |
-| `nixpkgs` | `nixpkgsConfig` | `nixpkgs` | package sets, in the `mkLib` `pkgSets` argument | |
+| `nixpkgs` | `nixpkgsConfig` | `nixpkgs` | package sets, in the `pkgSets` argument to `mkLib` | |
 | `nixos` | `nixos` | `nixos` | `nixosConfigurations.<name>` | `toplevel` |
 | `nixos-minimal` | `nixos` | `nixos` | `nixosConfigurations.<name>` | |
 | `nixos-test` | `nixosTest` | `nixos` | no output | `test` |
@@ -62,18 +62,18 @@ under `caisson.<integration>`.
 Some tools have two integrations. The integration with the `caisson-`
 prefix is native: the configurations it acts on are caisson
 configurations nested in a configuration that the native integration
-evaluates, the same way a
-home-manager configuration is nested in a NixOS configuration. We
-recommend the native integration for new configurations. The
-integration without the prefix takes the configuration in the form
-that the tool documents. Use it to bring over an existing
-configuration together with the modules written for it.
+evaluates, the same way a home-manager configuration is nested in a
+NixOS configuration. We recommend the native integration for new
+configurations. The integration without the prefix takes the
+configuration in the form that the tool documents. Use it to bring
+over an existing configuration together with the modules written for
+it.
 
 | Tool | Native | Upstream-compatible |
 | --- | --- | --- |
 | colmena | `caisson-colmena`: the nodes are NixOS configurations nested in the colmena configuration, with the `deployment` options from the `colmena-deployment` module | `colmena`: a hive in the form that colmena's `makeHive` takes, with `meta`, `defaults`, and the nodes |
 | disko | `caisson-disko`: a disk layout. The disk layout declares the NixOS configurations installed on its disks in `caisson.nixos.configurations`. | `disko`: a standalone layout, or a NixOS configuration that selects the `disko` module and sets `disko.devices` |
-| nixos-facter | `caisson-facter`: a computer's hardware, read from its nixos-facter report. caisson checks the report against the report versions it knows. A project can add options for more of the report. The hardware configuration declares the NixOS configurations and disk layouts on that computer. | none: a NixOS configuration reads a `facter.json` by setting nixpkgs' `hardware.facter.reportPath` |
+| nixos-facter | `caisson-facter`: the hardware in a computer, read from its nixos-facter report. caisson checks the report against the report versions it knows. A project can add options for more of the report. The hardware configuration declares the NixOS configurations and disk layouts on that computer. | none: a NixOS configuration reads a `facter.json` by setting nixpkgs' `hardware.facter.reportPath` |
 | microvm.nix | `caisson-microvm`: guests nested in the NixOS configuration that runs them, which gets the `microvm-host` module | `microvm`: a guest in the form that microvm.nix reads |
 | NixOps4 | `caisson-nixops4-composite` and `caisson-nixops4-resource`: composites and resources with caisson configurations nested in them | `nixops4`: the root modules in the form that `mkRoot` takes |
 

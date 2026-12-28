@@ -14,8 +14,8 @@ questions that come up when reading the concept pages.
 
 [topside](https://github.com/nix-caisson/topside) is the command-line
 tool for a caisson project. It shows the configurations, where each
-of their modules came from, and the pinned dependencies. It also
-builds the checks and moves the pins forward. In the project from
+module in a configuration came from, and the pinned dependencies. It
+also builds the checks and moves the pins forward. In the project from
 [NixOS, home-manager, and colmena](guides/nixos-home-manager-colmena.md),
 `topside tree` lists the configurations, each with the flake output
 it is published under:
@@ -54,9 +54,9 @@ directories that the documentation and the examples use.
 order:
 
 - [Closed-over Dependencies](concepts/closed-over-dependencies.md): how
-  a module or a library overlay reads the dependencies that its
-  project pins, through the first argument that each registered file
-  takes.
+  a module or a library overlay reads the dependencies pinned by the
+  project that registered it, through the first argument that each
+  registered file takes.
 - [Module classes](concepts/module-classes.md): how modules are
   registered and exported, keyed by module class, such as `nixos` or
   `homeManager`.

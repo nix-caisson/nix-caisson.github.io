@@ -15,8 +15,8 @@ Overlays that write top-level attributes tend to collide in the same
 flat namespace.
 
 A NixOS configuration, a
-home-manager configuration, a nix-darwin configuration, and the
-configurations of other tools are each evaluated by a separate
+home-manager configuration, a nix-darwin configuration, and
+configurations for other tools are each evaluated by a separate
 function, and each of those functions takes a module list and a
 package set. A flake that puts a home-manager configuration in a NixOS
 configuration calls each function by hand, and decides which modules
@@ -26,9 +26,9 @@ the same module registry and package configs, and record the
 configurations they evaluate in the same manifest, which topside
 prints. Because of this, a NixOS configuration can declare
 home-manager configurations nested in it, and the caisson top, the
-outermost configuration of the project, publishes them.
+outermost configuration, publishes them.
 
-### Where does a registered file find the dependencies of its flake?
+### Where does a registered file find its flake's dependencies?
 
 A registered file reads them as `closure-lib.caisson.dependencies.<name>`:
 
@@ -51,10 +51,9 @@ such as `dependencies` and `systems`, in
 `closure-lib.caisson.dependencies` is read from its `dependencies`
 field.
 
-A file always reads the dependencies of the flake that registered it.
-When another flake imports the overlay or module, the file still sees
-the dependencies of the flake it came from, and the importing flake
-needs no matching inputs.
+A file always reads the dependencies that its flake pins. When
+another flake imports the overlay or module, the file still sees
+those dependencies, and the importing flake needs no matching inputs.
 [Closed-over Dependencies](concepts/closed-over-dependencies.md)
 describes the convention in full.
 
@@ -64,17 +63,16 @@ caisson applies the overlays in order. It walks the imports depth
 first and applies each overlay after the overlays it imports. An
 overlay that adds to an attribute set or a list from an earlier
 overlay writes `prev.<name> // { … }` or `prev.<name> ++ [ … ]`, and
-then the definitions of both overlays are kept. For any other value,
-the definition of the later overlay wins. These are conventions, not
-rules that caisson enforces: an overlay reads the result of the
-overlays before it as `prev`, so it can combine the values in any way
-it needs.
+then both definitions are kept. For any other value, the later
+definition wins. These are conventions, not rules that caisson
+enforces: an overlay reads what the overlays before it returned as
+`prev`, so it can combine the values in any way it needs.
 
 
 ### Can I adopt this incrementally in an existing flake-parts flake?
 
-Yes. `lib.caisson.flake-parts.mkTopConfiguration` wraps the
-`mkFlake` of flake-parts, and plain
+Yes. `lib.caisson.flake-parts.mkTopConfiguration` wraps
+flake-parts `mkFlake`, and plain
 flake-parts modules work unchanged. We recommend starting by
 composing a library with `lib.caisson.mkLib`. You can hand your
 existing top-level module to `mkTopConfiguration` and let the conventions
@@ -86,19 +84,18 @@ It does the following:
 
 - passes the closure, so the module can use `closure-lib`, including
   `closure-lib.caisson.dependencies`;
-- records the path of the file as `_file`, so error messages name the
-  file;
+- records the file path as `_file`, so error messages name the file;
 - gives a module registered by path a `key`, so the module system
   imports it at most once.
 
 ### Do I pin nixpkgs, home-manager, and the rest myself?
 
 Yes. You pin nixpkgs, home-manager, and the other tools in your
-flake. A caisson integration calls the evaluator of the tool from
-whatever source you give it. caisson itself pins none of these tools,
-so two projects that use the same caisson revision can use different
-nixpkgs revisions. The versions of the tools are in your locks, where
-you can see and change them.
+flake. A caisson integration calls the tool's evaluator from whatever
+source you give it. caisson itself pins none of these tools, so two
+projects that use the same caisson revision can use different nixpkgs
+revisions. The tool versions are in your locks, where you can see and
+change them.
 
 A flake whose configurations all use the same nixpkgs can set a
 default in `mkLib`, as a function of `dependencies`:
@@ -109,10 +106,10 @@ defaultEcosystemSrc = dependencies: { nixos = dependencies.nixpkgs; };
 
 A caisson call can also take `ecosystemSrc`, a function of
 `dependencies` of the same shape, and that argument wins over the
-default. When neither names a tool, caisson uses the dependency with
-the name of the tool, such as the input `home-manager` for
-home-manager. [Ecosystem sources](concepts/ecosystem-sources.md)
-covers these sources.
+default. When neither names a tool, caisson uses the dependency named
+after the tool, such as the `home-manager` input for home-manager.
+[Ecosystem sources](concepts/ecosystem-sources.md) covers these
+sources.
 
 
 ### What does this cost at evaluation time?

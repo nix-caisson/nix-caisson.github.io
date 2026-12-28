@@ -37,7 +37,7 @@ returns an ordinary module:
 
 The first argument set is explained in
 [Closed-over dependencies](../concepts/closed-over-dependencies.md);
-the files of these examples don't use it, so they write `{ ... }:`.
+the files in these examples don't use it, so they write `{ ... }:`.
 
 The outermost configuration is the flake-parts configuration named
 after the project, here `configs/flake-parts/homelab/default.nix`.
@@ -85,7 +85,7 @@ nixos-rebuild build --flake .#laptop
 ## Step 2: deploy a home-manager configuration to the laptop
 
 Add a `home-manager` input to the flake. caisson's home-manager support
-finds home-manager through the input of that name:
+finds home-manager through the input with that name:
 
 ```nix
 {{#include ../../examples/nixos-home-manager/flake.nix:2:7}}
@@ -122,7 +122,7 @@ without setting them:
   laptop's `nix.package`.
 
 [Nested configurations](../concepts/nested-configurations.md#using-settings-from-the-parent)
-explains how a nested configuration uses the settings of the
+explains how a nested configuration uses settings from the
 configuration it is nested in.
 
 Switching the laptop activates alice's configuration: caisson adds a
@@ -182,9 +182,9 @@ deployment option:
 ```
 
 `server-1` is deployed over SSH. `deployment.targetHost` defaults to
-`networking.fqdnOrHostName` of the node. The node sets no domain, so
-that default is `server-1`. The configuration of `server-1` sets
-`deployment.targetHost` to a full hostname:
+the node's `networking.fqdnOrHostName`. The node sets no domain, so
+that default is `server-1`. `server-1` sets `deployment.targetHost`
+to a full hostname:
 
 ```nix
 {{#include ../../examples/colmena/configs/nixos/server-1/default.nix}}
@@ -219,11 +219,11 @@ configurations
 ## Checks
 
 caisson adds a flake check for each configuration that builds
-something: the system closure of each NixOS configuration, and the
-activation package of each home-manager configuration. The hive
-builds nothing, so it declares the check
-[`evaluation`](checks-and-topside.md#checks). That check fails when
-the modules of the hive misspell an option. `nix flake check` builds
+something: each NixOS configuration's system closure, and each
+home-manager configuration's activation package. The hive builds
+nothing, so it declares the
+[`evaluation`](checks-and-topside.md#checks) check. That check fails
+when the hive's modules misspell an option. `nix flake check` builds
 the checks, and `topside checks` lists them:
 
 ```console

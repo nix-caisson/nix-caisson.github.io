@@ -1,31 +1,31 @@
 # Choosing an integration
 
 An integration is the part of caisson that evaluates a kind of
-configuration, such as NixOS or home-manager. A configuration of the
-integration `nixos` is registered in `configs/nixos/<name>/` and
+configuration, such as NixOS or home-manager. A configuration for the
+`nixos` integration is registered in `configs/nixos/<name>/` and
 declared with `lib.caisson.nixos.mkConfiguration`. The other
 integrations follow the same pattern with their names. The table below
 lists the integrations.
 
-- **Module class** is the class of the modules the configurations
-  import, as in `modules/<class>/<name>/`.
+- **Module class** is the class the configurations import modules
+  from, as in `modules/<class>/<name>/`.
 - **Ecosystem key** is the name the integration looks up the source it
-  evaluates by, such as `nix-darwin` for `darwin`. The source is the entry of
-  that name in `defaultEcosystemSrc`, or else the dependency of that
-  name. [Ecosystem sources](../concepts/ecosystem-sources.md)
+  evaluates by, such as `nix-darwin` for `darwin`. The source is the
+  `defaultEcosystemSrc` entry with that name, or else the dependency
+  with that name. [Ecosystem sources](../concepts/ecosystem-sources.md)
   describes the keys.
 - **Published as** is the flake output a configuration appears under.
 - **Check** is the check that the integration declares for each
   configuration. `topside checks` lists it, and `nix flake check`
   builds it. A configuration that has no check enabled for a system
-  declares the check
-  [`evaluation`](checks-and-topside.md#checks) for that system.
+  declares the [`evaluation`](checks-and-topside.md#checks) check for
+  that system.
 
 | Integration | Module class | Ecosystem key | Published as | Check |
 | --- | --- | --- | --- | --- |
-| `flake-parts` | `flake` | `flake-parts` | the outputs of the flake | `<package>-package` for each package of `packages` |
-| `structural` | `structural` | | the outputs of the configurations nested in the structural configuration | |
-| `nixpkgs` | `nixpkgsConfig` | `nixpkgs` | package sets, in `pkgSets` of `mkLib` | |
+| `flake-parts` | `flake` | `flake-parts` | the flake outputs | `<package>-package` for each package in `packages` |
+| `structural` | `structural` | | the outputs from the configurations nested in the structural configuration | |
+| `nixpkgs` | `nixpkgsConfig` | `nixpkgs` | package sets, in the `mkLib` `pkgSets` argument | |
 | `nixos` | `nixos` | `nixos` | `nixosConfigurations.<name>` | `toplevel` |
 | `nixos-minimal` | `nixos` | `nixos` | `nixosConfigurations.<name>` | |
 | `nixos-test` | `nixosTest` | `nixos` | no output | `test` |
@@ -61,8 +61,8 @@ under `caisson.<integration>`.
 
 Some tools have two integrations. The integration with the `caisson-`
 prefix is native: the configurations it acts on are caisson
-configurations nested in a configuration of the native integration,
-the same way a
+configurations nested in a configuration that the native integration
+evaluates, the same way a
 home-manager configuration is nested in a NixOS configuration. We
 recommend the native integration for new configurations. The
 integration without the prefix takes the configuration in the form
@@ -71,10 +71,10 @@ configuration together with the modules written for it.
 
 | Tool | Native | Upstream-compatible |
 | --- | --- | --- |
-| colmena | `caisson-colmena`: the nodes are NixOS configurations nested in the colmena configuration, with the `deployment` options from the module `colmena-deployment` | `colmena`: a hive in the form that colmena's `makeHive` takes, with `meta`, `defaults`, and the nodes |
-| disko | `caisson-disko`: a disk layout. The disk layout declares the NixOS configurations installed on its disks in `caisson.nixos.configurations`. | `disko`: a standalone layout, or a NixOS configuration that selects the module `disko` and sets `disko.devices` |
-| nixos-facter | `caisson-facter`: the hardware of a computer, read from its nixos-facter report. caisson checks the report against the report versions it knows. A project can add options for more of the report. The hardware configuration declares the NixOS configurations and disk layouts on that computer. | none: a NixOS configuration reads a `facter.json` by setting nixpkgs' `hardware.facter.reportPath` |
-| microvm.nix | `caisson-microvm`: guests nested in the NixOS configuration that runs them, which gets the module `microvm-host` | `microvm`: a guest in the form that microvm.nix reads |
+| colmena | `caisson-colmena`: the nodes are NixOS configurations nested in the colmena configuration, with the `deployment` options from the `colmena-deployment` module | `colmena`: a hive in the form that colmena's `makeHive` takes, with `meta`, `defaults`, and the nodes |
+| disko | `caisson-disko`: a disk layout. The disk layout declares the NixOS configurations installed on its disks in `caisson.nixos.configurations`. | `disko`: a standalone layout, or a NixOS configuration that selects the `disko` module and sets `disko.devices` |
+| nixos-facter | `caisson-facter`: a computer's hardware, read from its nixos-facter report. caisson checks the report against the report versions it knows. A project can add options for more of the report. The hardware configuration declares the NixOS configurations and disk layouts on that computer. | none: a NixOS configuration reads a `facter.json` by setting nixpkgs' `hardware.facter.reportPath` |
+| microvm.nix | `caisson-microvm`: guests nested in the NixOS configuration that runs them, which gets the `microvm-host` module | `microvm`: a guest in the form that microvm.nix reads |
 | NixOps4 | `caisson-nixops4-composite` and `caisson-nixops4-resource`: composites and resources with caisson configurations nested in them | `nixops4`: the root modules in the form that `mkRoot` takes |
 
 The guides use the native integrations:
@@ -83,6 +83,6 @@ declares a caisson-colmena configuration, and
 [Hardware and disks](hardware-and-disks.md) declares a caisson-facter
 configuration and a caisson-disko configuration.
 
-For a tool that no integration of caisson evaluates,
+For a tool that no caisson integration evaluates,
 [Writing an integration](writing-an-integration.md) adds one from a
-library overlay of the project.
+library overlay in the project.

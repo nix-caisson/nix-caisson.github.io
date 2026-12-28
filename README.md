@@ -11,14 +11,14 @@ the other nix-caisson projects, published at <https://nix-caisson.github.io/>.
 | `assets/brand/` | Brand sources: emblem, wordmark, favicon, and social card, with the palette and usage rules; published at `/assets/brand/` |
 
 `examples/` holds the projects the guides include, as directories a
-reader can copy. `tests/examples/check.sh` evaluates them against the
-main branch of caisson and the pins of `tests/examples/flake.lock`,
+reader can copy. `tests/examples/check.sh` evaluates them against
+caisson's main branch and the pins in `tests/examples/flake.lock`,
 and reads them with topside. `.github/workflows/examples.yml` runs it
 on pull requests, on pushes to `main`, and daily.
 
 `flake.nix`, `configs/`, and `pkg-overlays/` make up the caisson flake
 that builds the website as its `site` package. `tests/dependencies/`
-pins the inputs of the checks and of the formatter.
+pins the inputs that the checks and the formatter use.
 
 The documentation describes the caisson revision it was last checked
 against. The caisson repository does not contain the documentation,
@@ -48,11 +48,11 @@ runs the same mdBook, builds the book into `site/docs/` and serves
 it. Open the landing page from `site/index.html` directly; it links
 to the book by relative path.
 
-`nix flake check` builds the website and checks the formatting of the
-Nix files and the width of the code lines. Against the caisson that
+`nix flake check` builds the website and checks the Nix formatting
+and the code line width. Against the caisson that
 `tests/dependencies/flake.lock` pins, it checks that every caisson
-module the docs name exists, and that the constructors of every
-integration take the arguments `docs/reference/lib.md` gives them.
+module the docs name exists, and that every integration's
+constructors take the arguments `docs/reference/lib.md` gives them.
 `nix fmt` formats the Nix files.
 
 ## Publishing

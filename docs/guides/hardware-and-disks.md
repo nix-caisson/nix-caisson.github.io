@@ -3,12 +3,12 @@
 In this example, a flake describes the computer `box-1` with
 these configurations:
 
-1. the hardware of `box-1`, a caisson-facter configuration that reads
-   the report `nixos-facter` wrote on the computer;
-2. the disk layout of `box-1`, a caisson-disko configuration nested in
-   the hardware configuration;
-3. the NixOS configuration of `box-1`, nested in the disk layout and
-   installed onto it.
+1. the hardware, a caisson-facter configuration that reads the report
+   `nixos-facter` wrote on the computer;
+2. the disk layout, a caisson-disko configuration nested in the
+   hardware configuration;
+3. the NixOS configuration, nested in the disk layout and installed
+   onto it.
 
 The NixOS configuration gets its hardware settings from the
 nixos-facter report and its file systems from the disk layout, so its
@@ -29,7 +29,7 @@ caisson works without flakes too:
 {{#include ../../examples/hardware-disks/flake.nix}}
 ```
 
-caisson-disko uses the `disko` input for the type of `disko.devices`
+caisson-disko uses the `disko` input for the `disko.devices` type
 and to build the disko scripts. caisson-facter needs no input, because
 the NixOS module that reads a nixos-facter report is part of nixpkgs.
 [Checks, upgrades, and topside](checks-and-topside.md) describes the
@@ -54,32 +54,31 @@ declares the disk layout:
 ```
 
 `facter.json` is the report that `nixos-facter` writes on the computer.
-In this example it is the report from the nixos-facter test of
-nixpkgs. caisson-facter refuses a report whose `version` it does not
-know.
+In this example it is the report from the nixpkgs nixos-facter test.
+caisson-facter refuses a report whose `version` it does not know.
 
-Each value in the report becomes the default of the option with the
+Each value in the report becomes the default for the option with the
 same attribute path under `facter.report`. A module that defines a
 value, such as `facter.report.uefi.supported = true;`, replaces that
-value and keeps the rest of the report. A definition of a list
-replaces the whole list.
+value and keeps the rest of the report. A list definition replaces
+the whole list.
 
 caisson-facter passes the report on to the configurations nested in
 the hardware configuration:
 
 - The nearest NixOS configurations nested in the hardware
-  configuration get the NixOS module `caisson-facter-hardware`. The
-  module defines each value of `hardware.facter.report` from the
-  report, with `mkDefault` priority.
+  configuration get the `caisson-facter-hardware` NixOS module. The
+  module defines each `hardware.facter.report` value from the report,
+  with `mkDefault` priority.
 - The nearest disk layouts nested in the hardware configuration get
-  the caisson-disko module `caisson-facter-hardware`. The module sets
-  `facter.report` of the disk layout to the report.
+  the `caisson-facter-hardware` caisson-disko module. The module sets
+  the disk layout's `facter.report` to the report.
 
 In a module, `lib.caisson-core.evalManifest` describes the
 configuration that is being evaluated, such as its name and the
-configurations it is nested in. In the file of the hardware
-configuration, `lib.caisson-core.evalManifest.name` is the attribute
-name of the hardware configuration: `box-1` for
+configurations it is nested in. In the hardware configuration file,
+`lib.caisson-core.evalManifest.name` is the hardware configuration's
+attribute name: `box-1` for
 `caisson.caisson-facter.configurations.box-1`. The disk
 layout is declared under that attribute name too, so
 `mkConfiguration { }` uses the disk layout registered as
@@ -91,9 +90,9 @@ layout is declared under that attribute name too, so
 {{#include ../../examples/hardware-disks/configs/caisson-disko/box-1/default.nix}}
 ```
 
-`disko.devices` uses the format of disko for describing disks. The
-NixOS configurations nested in the disk layout get the module
-`caisson-disko-layout`, which defines `fileSystems`, `boot`, and
+`disko.devices` uses the disko format for describing disks. The
+NixOS configurations nested in the disk layout get the
+`caisson-disko-layout` module, which defines `fileSystems`, `boot`, and
 `swapDevices` from the disk layout. The flake publishes the disk
 layout as `diskoConfigurations.box-1`, and the disko command formats
 and mounts it:
@@ -121,7 +120,7 @@ nixos-install --flake .#box-1
 and the NixOS configuration under the disk layout. `topside checks`
 lists the checks that the disk layout and the NixOS configuration
 declare. The hardware configuration declares no check, so caisson
-gives it the check [`evaluation`](checks-and-topside.md#checks):
+gives it the [`evaluation`](checks-and-topside.md#checks) check:
 
 ```console
 $ topside tree
@@ -144,7 +143,7 @@ registries   eval                        every registry entry can be read, and e
 toplevel     build                       the system closure of the NixOS configuration builds
 ```
 
-A module of the NixOS configuration that needs more of the hardware
+A module in the NixOS configuration that needs more of the hardware
 report or the disk layout reads the configurations above the NixOS
 configuration through the manifest, the data caisson keeps about each
 configuration:

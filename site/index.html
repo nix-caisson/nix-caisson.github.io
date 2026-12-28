@@ -54,12 +54,12 @@
   <p class="lede">
     A caisson is sunk to bedrock, sealed, and becomes the foundation:
     the part of the bridge no one sees, and the part everything else
-    stands on. caisson keeps the library functions, modules, and
-    configurations of a Nix project in separate files, and evaluates
-    them the same way for NixOS, nix-darwin, Home Manager, and other
-    tools. Each file reads the dependencies of the project that defines
-    it, library functions live under the name of their project, and
-    modules are registered by the module system they belong to.
+    stands on. caisson keeps library functions, modules, and
+    configurations in separate files, and evaluates them the same way
+    for NixOS, nix-darwin, Home Manager, and other tools. Each file
+    reads its project's dependencies, library functions live under
+    their project's name, and modules are registered by the module
+    system they belong to.
   </p>
   <p class="hero-actions">
     <a class="button" href="#get-started">Get started</a>
@@ -165,8 +165,8 @@
       <div class="feature-text">
         <h2>Closed-over dependencies</h2>
         <p>
-          A module or an overlay uses the dependencies of the flake
-          that defines it, through <code>closure-lib</code>. A flake that
+          A module or an overlay uses its flake's dependencies,
+          through <code>closure-lib</code>. A flake that
           imports the module does not have to declare those
           dependencies, and can still override an input with the
           usual flake options.
@@ -238,8 +238,8 @@
     <h2>Get started</h2>
     <ol class="steps">
       <li><strong>Add the input.</strong> <code>inputs.caisson.url = "github:nix-caisson/caisson";</code></li>
-      <li><strong>Build your library.</strong> <code>lib.caisson.mkLib</code> applies your library overlays and the overlays of caisson, and returns the <code>lib</code> of your flake.</li>
-      <li><strong>Return your outputs.</strong> <code>lib.caisson.flake-parts.mkTopConfiguration</code> evaluates <code>configs/flake-parts/my-flake/default.nix</code>, the flake-parts configuration named after the project, and returns the outputs of the flake.</li>
+      <li><strong>Build your library.</strong> <code>lib.caisson.mkLib</code> applies your library overlays and the caisson library overlays, and returns your flake's <code>lib</code>.</li>
+      <li><strong>Return your outputs.</strong> <code>lib.caisson.flake-parts.mkTopConfiguration</code> evaluates <code>configs/flake-parts/my-flake/default.nix</code>, the flake-parts configuration named after the project, and returns the flake outputs.</li>
     </ol>
 <pre><code><span class="c"># flake.nix</span>
 {
@@ -275,16 +275,16 @@
       dependencies, module classes, library overlays, and how
       <code>lib</code> is built, with the reasons for the design. The
       <a href="docs/layout.html">layout conventions</a> describe the
-      directories of a caisson repository.
+      directories a caisson repository uses.
     </p>
   </section>
 
   <section class="integrations" id="integrations">
     <h2>Integrations</h2>
     <p>
-      An integration evaluates the configurations of a tool, such as
-      NixOS or colmena, with the library, the modules, and the package
-      sets of your project. Some tools have more than one integration:
+      An integration evaluates configurations for a tool, such as
+      NixOS or colmena, with your project's library, modules, and
+      package sets. Some tools have more than one integration:
     </p>
     <table class="where">
       <tr><th>Integration</th><th>wraps</th></tr>
@@ -297,19 +297,19 @@
       <tr><td><code>nix-darwin</code></td><td>nix-darwin configurations, published as <code>darwinConfigurations</code></td></tr>
       <tr><td><code>home-manager</code></td><td>Home Manager configurations</td></tr>
       <tr><td><code>home-manager-minimal</code></td><td>home-manager configurations evaluated with home-manager's minimal module list, so a configuration imports each other home-manager module it uses from <code>modulesPath</code></td></tr>
-      <tr><td><code>hjem</code></td><td>the files and packages of a user, as hjem manifests</td></tr>
+      <tr><td><code>hjem</code></td><td>a user's files and packages, as hjem manifests</td></tr>
       <tr><td><code>terranix</code></td><td>Terraform configurations written as terranix modules</td></tr>
       <tr><td><code>caisson-colmena</code></td><td>a colmena hive whose nodes are NixOS configurations nested in the hive</td></tr>
       <tr><td><code>colmena</code></td><td>a hive written for colmena, taken as it is</td></tr>
       <tr><td><code>caisson-disko</code></td><td>a disk layout, and the NixOS configurations installed onto its disks, nested in the layout</td></tr>
       <tr><td><code>disko</code></td><td>a standalone disk layout, published as <code>diskoConfigurations</code></td></tr>
-      <tr><td><code>caisson-facter</code></td><td>the hardware of a machine, as a nixos-facter report</td></tr>
-      <tr><td><code>caisson-microvm</code></td><td>microvm.nix guests nested in the NixOS configuration of the machine that runs them</td></tr>
+      <tr><td><code>caisson-facter</code></td><td>machine hardware, as a nixos-facter report</td></tr>
+      <tr><td><code>caisson-microvm</code></td><td>microvm.nix guests nested in the NixOS configuration that runs them</td></tr>
       <tr><td><code>microvm</code></td><td>a microvm.nix guest written as microvm.nix reads it</td></tr>
-      <tr><td><code>caisson-nixops4-composite</code></td><td>a composite of a NixOps4 deployment</td></tr>
-      <tr><td><code>caisson-nixops4-resource</code></td><td>a resource of a NixOps4 deployment</td></tr>
-      <tr><td><code>nixops4</code></td><td>the root modules of a NixOps4 deployment, for porting an existing deployment</td></tr>
-      <tr><td><code>treefmt-nix</code></td><td>the formatters of a tree, as treefmt-nix modules</td></tr>
+      <tr><td><code>caisson-nixops4-composite</code></td><td>a NixOps4 composite</td></tr>
+      <tr><td><code>caisson-nixops4-resource</code></td><td>a NixOps4 resource</td></tr>
+      <tr><td><code>nixops4</code></td><td>a NixOps4 deployment's root modules, for porting an existing deployment</td></tr>
+      <tr><td><code>treefmt-nix</code></td><td>a tree's formatters, as treefmt-nix modules</td></tr>
       <tr><td><code>nvf</code></td><td>a Neovim written as nvf modules</td></tr>
       <tr><td><code>nixvim</code></td><td>a Neovim written as nixvim modules</td></tr>
       <tr><td><code>nemacs</code></td><td>an Emacs written as nemacs modules</td></tr>
@@ -323,7 +323,7 @@
       Each integration is a library overlay that caisson exports. A
       project can also apply the overlays with
       <a href="https://github.com/nix-caisson/caisson-core">caisson-core</a>
-      directly. An integration takes the source of its tool as an
+      directly. An integration takes its tool's source as an
       <code>ecosystemSrc</code> argument and pins no version of it.
     </p>
   </section>

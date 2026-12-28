@@ -3,7 +3,7 @@
 In this example, a homelab flake uses a library function, a
 package, and a NixOS module from another caisson project called
 `acme`. The homelab's package set applies acme's package overlay and
-an overlay of the homelab, and the laptop's NixOS configuration gets a
+a homelab overlay, and the laptop's NixOS configuration gets a
 message of the day from acme's module:
 
 ```console
@@ -13,10 +13,10 @@ $ nix eval .#nixosConfigurations.laptop.config.users.motd
 
 The example is
 [`examples/projects`](https://github.com/nix-caisson/nix-caisson.github.io/tree/main/examples/projects),
-and CI evaluates it against caisson's main branch. Its directory
-`provider/` is the project `acme`, and the root directory of the
-example is the project `homelab`, which uses `acme`. The examples are
-flakes, but caisson works without flakes too:
+and CI evaluates it against caisson's main branch. Its `provider/`
+directory is the `acme` project, and its root directory is the
+`homelab` project, which uses `acme`. The examples are flakes, but
+caisson works without flakes too:
 [Without flakes](../getting-started.md#without-flakes) shows `mkLib`
 pinned with npins, and a project pinned that way lists `acme` in
 `projects` in the same way.
@@ -34,14 +34,14 @@ acme registers a library overlay, a package overlay, and a NixOS
 module.
 
 The library overlay, `provider/lib-overlays/default/default.nix`, adds
-the function `lib.acme.motd` to the library:
+the `lib.acme.motd` function to the library:
 
 ```nix
 {{#include ../../examples/projects/provider/lib-overlays/default/default.nix}}
 ```
 
 The package overlay, `provider/pkg-overlays/default/default.nix`, adds
-the package `pkgs.acme.status`:
+the `pkgs.acme.status` package:
 
 ```nix
 {{#include ../../examples/projects/provider/pkg-overlays/default/default.nix}}
@@ -49,9 +49,9 @@ the package `pkgs.acme.status`:
 
 The NixOS module, `provider/modules/nixos/motd/default.nix`, uses
 the library function and the package. It reads the function from
-`closure-lib`, the library of acme, which the module receives before
-the arguments of the module system. It reads the package from `pkgs`,
-the package set of the configuration that imports it:
+`closure-lib`, acme's library, which the module receives before the
+module system arguments. It reads the package from `pkgs`, the
+importing configuration's package set:
 
 ```nix
 {{#include ../../examples/projects/provider/modules/nixos/motd/default.nix}}
@@ -60,13 +60,12 @@ the package set of the configuration that imports it:
 ## What acme exports
 
 A project exports the library overlays, package overlays, and modules
-it registers. The exports are recorded in the manifest of the
-project's caisson top. The manifest is the data caisson keeps about a
-configuration, and the caisson top is the outermost configuration of
-the project, here `provider/configs/flake-parts/acme/default.nix`.
-`mkLib` of a project that uses acme reads the exports from that
-manifest. caisson's flake-parts support also publishes the exports as
-flake outputs:
+it registers. The exports are recorded in the caisson top's manifest.
+The manifest is the data caisson keeps about a configuration, and the
+caisson top is the outermost configuration, here
+`provider/configs/flake-parts/acme/default.nix`. In a project that
+uses acme, `mkLib` reads the exports from that manifest. caisson's
+flake-parts support also publishes the exports as flake outputs:
 
 - `modules.<class>.<name>` has the exported modules, here
   `modules.nixos.motd`. A NixOS configuration built without caisson
@@ -94,7 +93,7 @@ overlays.
 
 An entry from another project is exported only when the selector names
 it, so a project that uses acme does not publish `acme/motd` again. The
-selectors of the caisson top decide what the project exports. A
+caisson top's selectors decide what the project exports. A
 configuration nested in the caisson top, such as a NixOS configuration
 that keeps the modules under test, exports none of the registry entries.
 The [Options](../reference/options.md) reference describes the selectors.
@@ -111,19 +110,19 @@ The homelab's `flake.nix`:
 ```
 
 `projects = dependencies: { inherit (dependencies) caisson acme; }`
-adds the entries of acme to the registries of the homelab, each named
+adds acme's entries to the homelab's registries, each named
 `acme/<name>`:
 
-- the library overlay `acme/default` applies to the homelab's library, so
-  `lib.acme.motd` is available;
-- the package overlay `acme/default` joins the registry of package
-  overlays;
-- the module `acme/motd` joins the registry of NixOS modules.
+- the `acme/default` library overlay applies to the homelab's
+  library, so `lib.acme.motd` is available;
+- the `acme/default` package overlay joins the package overlay
+  registry;
+- the `acme/motd` module joins the NixOS module registry.
 
 `libOverlayImports` on `mkLib` selects which library overlays apply.
 Each configuration selects its modules from the registry.
 
-`topside dependencies` lists the pins of the homelab, acme among them:
+`topside dependencies` lists the homelab's pins, acme among them:
 
 ```console
 $ topside dependencies
@@ -170,21 +169,22 @@ options are under `caisson.nixpkgs`:
   `<project>/default`, here `acme/default`. A definition replaces that
   default.
 - `caisson.nixpkgs.extraOverlays` applies overlays in addition to that
-  selection. Here it adds `tools`, a package overlay of the homelab
-  with a name other than `default`:
+  selection. Here it adds `tools`, a homelab package overlay with a
+  name other than `default`:
 
 ```nix
 {{#include ../../examples/projects/pkg-overlays/tools/default.nix}}
 ```
 
-- `caisson.nixpkgs.systems` defaults to the `systems` of `mkLib`.
+- `caisson.nixpkgs.systems` defaults to the `mkLib` `systems`
+  argument.
 
 nixpkgs keeps a name its `config` does not declare as a free-form
 value. caisson refuses a name under `caisson` that it does not
 declare. A misspelled `caisson.nixpkgs.extraOverlay` is an error that
 suggests `caisson.nixpkgs.extraOverlays`.
 
-A configuration runs on the package set of the package config named
+A configuration runs on the package set from the package config named
 `default`. To run on another package set, a configuration passes
 `defaultPkgs` to its `mkConfiguration`. A parent configuration sets
 the default for its child configurations with
@@ -194,7 +194,7 @@ the default for its child configurations with
 caisson.forChildren.defaultPkgs = pkgSets: pkgSets.stable;
 ```
 
-To declare a package config on another revision of nixpkgs, add it to
+To declare a package config on another nixpkgs revision, add it to
 `pkgSets` beside the package configs that `mkConfigurations` declares:
 
 ```nix
@@ -214,10 +214,10 @@ module. Without it, `mkConfiguration` takes the configuration
 registered as `configs/nixpkgs/stable`. When none is registered, the
 package config is refused when its modules are evaluated.
 The [Library](../reference/lib.md) reference describes the functions
-of caisson's nixpkgs support.
+in caisson's nixpkgs support.
 
-`topside pkgsets` prints the package configs and the overlays of each
-package config:
+`topside pkgsets` prints the package configs and the overlays each
+one applies:
 
 ```console
 $ topside pkgsets
@@ -236,7 +236,7 @@ publishes the package `tools`:
 {{#include ../../examples/projects/configs/flake-parts/homelab/default.nix}}
 ```
 
-`topside selections` shows where each module of the laptop's NixOS
+`topside selections` shows where each module in the laptop's NixOS
 configuration came from:
 
 ```console
@@ -248,14 +248,14 @@ children.system.x86_64-linux.children.nixos.laptop  (nixos)
   ...
 ```
 
-`caisson/default` is the default NixOS module of caisson, and the
+`caisson/default` is caisson's default NixOS module, and the
 homelab registers no NixOS module named `default`. `extraModuleImports`
 at line number 5 of the caisson top appends `acme/motd` to the
 modules the laptop imports by default. Here the laptop imports
 `caisson/default` alone by default.
 
 The laptop's NixOS configuration, `configs/nixos/laptop/default.nix`,
-installs `pkgs.homelab.tools` from the overlay `tools`:
+installs `pkgs.homelab.tools` from the `tools` overlay:
 
 ```nix
 {{#include ../../examples/projects/configs/nixos/laptop/default.nix}}

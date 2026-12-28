@@ -107,8 +107,8 @@ defining project:
   explains. A module imports another module from the same flake by
   name from `closure-lib.caisson.modules.<class>`. The sources that
   flake pins are `closure-lib.caisson.dependencies`.
-- `mkModule` is the `mkModule` for the same class, so a module that
-  registers further modules registers them in that class.
+- `mkModule` is the `mkModule` bound to the same registry key, so a
+  module that registers further modules registers them under that key.
 
 For a package overlay, the closure contains `closure-lib` and
 `mkPkgOverlay`.

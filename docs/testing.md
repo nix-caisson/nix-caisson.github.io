@@ -92,8 +92,8 @@ a nested flake can be passed in the `overrides` for another, so a
 test can chain them: a flake that uses a flake that uses the flake under
 test.
 
-See [`callConsumerFlake`](reference/lib.md#callconsumerflake) for the
-full signature.
+See [`callConsumerFlake`](reference/lib.md#callflake-callconsumerflake)
+for the full signature.
 
 ## Checks in a caisson top
 

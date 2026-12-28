@@ -106,41 +106,53 @@ for its attribute path: in caisson,
 file is split again, it becomes a directory with a `default.nix`,
 split by the same rule.
 
-## eval-data-dirs/ and source-dirs/
+## eval-data-dirs/
 
 ```
 eval-data-dirs/<kind>/<name>/
-source-dirs/<kind>/<name>/
 ```
 
-Directories of files, by kind and then by name, read into the
-`evalDataDirs` and `sourceDirs` arguments to `mkLib`. A configuration
-reaches an entry by name, as `lib.caisson.evalDataDirs.<kind>.<name>`
-or `lib.caisson.sourceDirs.<kind>.<name>`, so the path does not depend
-on where the configuration file sits. The first level is a kind, and
-caisson keeps no list of kinds. Each entry is a directory, whatever it
-holds.
+Each directory two levels down is an entry, which holds files that
+evaluation reads. The first level groups the entries by kind, such as
+`ssh-keys` or `flake-pins`, and caisson keeps no list of kinds. The
+second level is the name of the entry. `mkLib` reads the tree into its
+`evalDataDirs` argument. A configuration gets an entry by name, as
+`lib.caisson.evalDataDirs.<kind>.<name>`, so the path does not depend
+on where the configuration file sits.
 
-`eval-data-dirs/` entries are read during evaluation. A kind that
-holds pins is named after the pin reader that reads them.
+A kind that holds pins is named after the pin reader that reads them.
 `eval-data-dirs/flake-pins/<name>/` holds a `flake.nix` and a
 `flake.lock` that `lib.caisson.pins.flake-compat` reads.
 `eval-data-dirs/npins-pins/<name>/` holds the files that
 `lib.caisson.pins.npins` reads. Other kinds hold other files that a
 configuration reads, such as public keys in
 `eval-data-dirs/ssh-keys/<name>/`. Each entry is the directory itself,
-not a copy in the store, so `nix flake check --no-build` reads it too.
+not a separate copy, so `nix flake check --no-build` reads it too.
 
-Files meant to end up in the store, such as the source of a package,
-a wallpaper, or a web root, go in `source-dirs/`, under kinds such as
-`rust-crates`, `go-modules`, and `python-packages`. Each entry is
-copied to a separate store path. A derivation that takes it as `src`
-therefore depends on that directory alone and not on the whole
-project.
+Do not put secrets in `eval-data-dirs/`. An entry is part of the
+project source, which is in the Nix store whenever the project is
+evaluated as a flake. Every user on the machine can read the Nix
+store.
 
-Nothing in either directory is for secrets: an entry of `source-dirs/`
-is copied into the store, and an entry of `eval-data-dirs/` is in the
-store whenever the tree that holds it is.
+## source-dirs/
+
+```
+source-dirs/<kind>/<name>/
+```
+
+Each directory two levels down is an entry, which holds files that a
+derivation takes as input, such as the source of a package, a
+wallpaper, or a web root. The first level groups the entries by kind, such as
+`rust-crates`, `go-modules`, or `python-packages`, and the second
+level is the name of the entry. `mkLib` reads the tree into its
+`sourceDirs` argument. A configuration gets an entry by name, as
+`lib.caisson.sourceDirs.<kind>.<name>`.
+
+Each entry is copied to a separate store path. A derivation that takes
+it as `src` therefore depends on that directory alone and not on the
+whole project. Do not put secrets in `source-dirs/`, because every
+user on the machine can read the Nix store.
+
 [`evalDataDirs`, `sourceDirs`](reference/lib.md#evaldatadirs-sourcedirs-mkevaldatadir-mksourcedir)
 describes both registries.
 

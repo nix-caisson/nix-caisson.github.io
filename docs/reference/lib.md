@@ -4559,10 +4559,8 @@ configuration evaluated with that list fails until it imports
 }
 ```
 
-The tests of caisson build the activation package of such a
-configuration. The minimal module list leaves out
-`programs/home-manager.nix`, which declares home-manager's
-command-line program. In a configuration that imports it, caisson sets
+The minimal module list leaves out `programs/home-manager.nix`, which
+declares home-manager's command-line program. In a configuration that imports it, caisson sets
 `programs.home-manager.path` to the home-manager source the
 configuration is evaluated with, as it does for every configuration of
 `caisson.home-manager`.

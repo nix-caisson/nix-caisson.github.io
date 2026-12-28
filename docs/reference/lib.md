@@ -635,9 +635,10 @@ is exported only when a selector names it.
 Some entries throw when they are read, such as a stray entry of a
 directory that a reader reads, or a file that throws. Such an entry
 fails only what reads it: its selection, an export that holds it, and
-the check `registries` of the flake that registers it. A flake that lists the project builds every
-output that reads no such entry. The error of such an entry names the
-entry and the project that registers it.
+the check `registries` of the flake that registers it. A flake that
+lists the project builds every output that reads no such entry. The
+error of such an entry names the entry and the project that registers
+it.
 
 Each composition made by `mkLib` carries its manifest, so the composed
 library of a consumer carries the manifest of that consumer. The

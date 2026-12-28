@@ -1506,20 +1506,31 @@ pinned.
   present and to the flake root otherwise.
 - `pin.dir` is the directory holding the pin files, for a reader given
   a directory.
-- `pin.url` is the ref as the pin files write it. It is null for a
-  flake input that follows the flake itself, since the lock records no
-  ref for that flake.
+- `pin.url` is the ref as the pin files write it. For a flake input
+  that the lock does not name, `pins.flake` reads the ref that the
+  flake's `flake.nix` declares. That is every input when the source of
+  the flake holds no `flake.lock`, as when Nix locks the flake in
+  memory with `--no-write-lock-file`. An input declared without a
+  `url` or ref attributes is an indirect ref to its name, such as
+  `flake:nixpkgs`. `pin.url` is null for a flake input that follows
+  the flake itself, since the lock records no ref for that flake. It
+  is also null for an input whose declared `follows` path steps into
+  the inputs of another input, when the lock does not name it.
 - `pin.rev`, `pin.narHash`, and `pin.lastModified` identify the source
   tree, where the pin system records them.
 - `pin.follows` is set for a flake input declared as a `follows`. It
-  is the path of input names that the input follows. Its source tree
+  is the path of input names that the input follows, read from the
+  lock, or from `flake.nix` when the lock does not name the input. Its source tree
   is that of the input at the end of the path. The empty path,
   `follows = ""`, is the flake itself, and a path that starts with an
   input declared that way steps into the flake inputs.
 - `pin.overridden` is set by `pins.flake` and `pins.npins`. It is true
   when an `--override-input` replaced the input, or when
   `NPINS_OVERRIDE_<name>` replaced the pin. Then `pin.url` describes
-  the pin files and not the source tree.
+  the pin files and not the source tree. `pins.flake` compares the
+  source tree with the lock, so `pin.overridden` is false for an input
+  that the lock does not name, even when an `--override-input`
+  replaced it.
 
 `pins.flake inputs` reads the inputs that the Nix flake evaluator
 resolved for the flake being evaluated. These are the `inputs` that
@@ -1568,9 +1579,11 @@ It identifies the source tree being built, with the source-info
 fields that `self` has in a flake. Each field is null where the reader
 has no value for it. The names are fixed and the values are lazy.
 Within the `outputs` function, asking which attributes `self` has
-forces the outputs being computed. A flake input has fixed names in
-its `pin` for the same reason, and `pin.url` and `pin.follows` are
-null where they do not apply.
+forces the outputs being computed. For the same reason, the `pin`
+that `pins.flake` gives a flake input has the fixed names `system`, `files`, `overridden`,
+`url`, and `follows`. `pin.url` and `pin.follows` are null where they
+do not apply. `rev`, `narHash`, and `lastModified` appear in the `pin`
+when the input has them.
 
 A caisson top without a flake, in a git working tree, reads its root
 with `pins.gitRoot ./.` under an impure evaluation. The result has the
@@ -6283,7 +6296,7 @@ configuration under `passthru.config`. A caisson top publishes it as
 `systemConfigs.default`, which `system-manager switch --flake .` reads
 when it is given no name. A system-manager configuration activates its
 nested home-manager and hjem configurations, and the profiles for its
-nested nvf and nixvim configurations, with
+nested nvf, nixvim, and nemacs configurations, with
 [`modules.systemManager."caisson/default"`](#modulessystemmanagercaissondefault).
 
 A system-manager configuration runs on the package set selected for

@@ -530,7 +530,7 @@ The caisson top gathers each check under `checks.<system>` in its outputs. When 
 - **Default:** `checks: checks`
 - **Source:** `modules/generic/caisson/exportedChecks.nix`
 
-Function that selects which of the gathered checks this configuration publishes in its `checks` output. It receives the gathered checks, by system and then name, and returns the checks to publish in the same shape. A check left out of the output is still a check: the check record lists it, and the manifest holds it under `outputs.checks`.
+Function that selects which of the gathered checks this configuration publishes in its `checks` output. It receives the gathered checks, by system and then name, and returns the checks to publish in the same shape. A check left out of the output is still a check: the check record lists it, and the manifest holds it under `outputs.checks`. The option has effect only in the caisson top, the configuration whose `checks` output the flake publishes. Set in a child configuration, it has no effect on which checks the flake publishes.
 
 ### `caisson.checkCategories`
 

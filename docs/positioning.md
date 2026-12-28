@@ -127,6 +127,35 @@ in conventions above:
   can declare home-manager configurations nested in it, a colmena
   configuration can declare NixOS configurations as its nodes, and the
   caisson top, the outermost configuration, publishes them.
+- **Integrations behave alike**: a configuration nested in the caisson
+  top behaves the same way whether an integration that caisson
+  provides evaluates it or an integration written by following
+  [Writing an integration](guides/writing-an-integration.md) does.
+  - A configuration given no module takes the one registered in
+    `configs/<integration>/<name>`.
+  - A module is registered in `modules/<class>/<name>`.
+  - A configuration imports the modules named `core` in its class, and
+    the modules named `default` unless it passes `moduleImports`.
+  - `caisson.forChildren`, `caisson.forNearestChildren`, and
+    `caisson.forDirectChildren` add modules to what nested
+    configurations of any class select by default.
+  - A configuration declares checks in `caisson.checks`, which a
+    flake-parts or structural configuration sets under `perSystem`.
+  - A configuration declares the `evaluation` check for a system where
+    no other check is enabled.
+  - The caisson top gathers the checks under `checks.<system>`.
+  - A misspelled option or a failed assertion in a nested configuration
+    fails only the outputs built from that configuration. The
+    integration in the guide gets this behavior by returning its
+    evaluation through `deferOptionCheck`.
+  - `caisson.<integration>.exported` selects the configurations that a
+    configuration exports.
+  - The caisson top publishes the exported configurations under names
+    made from their paths. It refuses two configurations whose paths
+    give the same name.
+
+  A user learns the layout and the checks once, and an integration
+  written by following the guide follows the same rules.
 - **Evaluation-weight gates** ([guide](eval-weight.md)): CI measures
   the evaluation cost that caisson adds and fails when it exceeds the
   committed limits.

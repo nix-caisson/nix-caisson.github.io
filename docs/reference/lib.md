@@ -574,9 +574,12 @@ manifest : { _type : "caisson-manifest"; type : "lib";
              history : listOf event;
              dependencies : attrs; root : nullOr root;
              modules : attrsOf (attrsOf module);
+             moduleProjects : attrsOf (attrsOf (nullOr str));
              configs : attrsOf (attrsOf module);
              libOverlays : attrsOf libOverlay;
+             libOverlayProjects : attrsOf (nullOr str);
              pkgOverlays : attrsOf pkgOverlay;
+             pkgOverlayProjects : attrsOf (nullOr str);
              defaultEcosystemSrc : dependencies -> attrs;
              systems : nullOr (listOf str);
              projects : attrs;
@@ -3405,6 +3408,26 @@ the caisson top by system. They are named as anything published is,
 and the name of the caisson top is left out of each, because the file
 that returns the caisson top stands for it. A single evaluation result
 is the value, and more than one give the values by system.
+
+#### `inlineModuleFile`, `showDefinitionFile`
+
+```
+inlineModuleFile   : manifest -> str
+showDefinitionFile : str | path -> str
+```
+
+`inlineModuleFile manifest` is the file that caisson gives the inline
+module of the configuration of `manifest`, such as
+"the inline module of the nixos configuration `laptop`, at
+children.system.x86_64-linux.children.nixos.laptop".
+An inline module is a `configModule` given as a function, or as an
+attribute set with no `_file` and no `key`. The module system names
+the definitions of that module with this file, and so do the refusals
+of caisson.
+
+`showDefinitionFile file` is a file as a message of caisson shows it.
+A path is shown in backticks. The file of an inline module is shown as
+it reads, since it holds backticks.
 
 #### `mkIntegration`
 

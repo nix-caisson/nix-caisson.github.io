@@ -435,13 +435,13 @@ The settings of every class are held in a single option, `caisson.modules`, an a
 
 ### `caisson.flakeOutputs.modules`
 
-- **Type:** `function -> attrsOf (attrsOf deferredModule)`
+- **Type:** `function -> attrsOf (lazyAttrsOf deferredModule)`
 - **Default:** `modules: modules`
 - **Source:** `modules/flake/core/caisson/exports.nix`
 
 Function that selects which exported modules are also published in the `modules` output. It receives the exported modules, as an attribute set of classes that each hold modules by name, and returns the modules to publish in the same shape. The option exists in a flake-parts configuration.
 
-The exported modules are the modules that the `caisson.modules.<class>.exported` selectors chose. They are in the manifest, and `mkLib` reads them from there for each entry of `projects`. `mkLib` reads every exported module, whatever this function returns.
+The exported modules are the modules that the `caisson.modules.<class>.exported` selectors chose. They are in the manifest, and `mkLib` reads them from there for each entry of `projects`. `mkLib` takes every exported module from the manifest, whatever this function returns, and reads a module when a selection includes it.
 
 The `modules` output is for an import by hand, as `inputs.<input>.modules.<class>.<name>`. Leave a module out of the output when it only works inside an evaluation that caisson makes. Such a module reads the options under `caisson`, the library under `lib.caisson`, or a function that a library overlay adds to `lib`. A module reads the library of the project that registers it from `closure-lib`. A module has `closure-lib` wherever it is imported.
 
@@ -479,7 +479,7 @@ Whether to enable package overlay registry export. When enabled, the package ove
 
 ### `caisson.pkgOverlays.exported`
 
-- **Type:** `function -> attrsOf raw`
+- **Type:** `function -> lazyAttrsOf raw`
 - **Default:** the package overlays that the composition registers itself
 - **Source:** `modules/generic/caisson/pkgOverlays.nix`
 

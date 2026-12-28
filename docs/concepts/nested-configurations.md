@@ -168,7 +168,7 @@ it or a configuration above it selects another. A
 configuration selects a set for itself and its children with
 `defaultPkgs` on its constructor, and a parent selects one for its
 children alone with `caisson.forChildren.defaultPkgs`
-([Package sets and other projects](../guides/package-sets-and-projects.md)).
+([Using another caisson project and declaring package configs](../guides/package-sets-and-projects.md)).
 
 ### Adding modules to the configurations nested in a parent
 

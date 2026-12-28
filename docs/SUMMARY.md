@@ -29,10 +29,10 @@
 
 # Guides
 
-- [NixOS, home-manager, and colmena](guides/nixos-home-manager-colmena.md)
+- [colmena, NixOS, and home-manager](guides/nixos-home-manager-colmena.md)
 - [Modules and default selections](guides/modules.md)
 - [Aspects](guides/aspects.md)
-- [Package sets and other projects](guides/package-sets-and-projects.md)
+- [Using another caisson project and declaring package configs](guides/package-sets-and-projects.md)
 - [Hardware and disks](guides/hardware-and-disks.md)
 - [Checks, upgrades, and topside](guides/checks-and-topside.md)
 - [Choosing an integration](guides/integrations.md)

@@ -1,4 +1,4 @@
-# Package sets and other projects
+# Using another caisson project and declaring package configs
 
 In this example, a homelab flake uses a library function, a
 package, and a NixOS module from another caisson project called

@@ -24,7 +24,7 @@ questions that come up when reading the concept pages.
 tool for a caisson project. It shows the configurations, where each
 module in a configuration came from, and the pinned dependencies. It
 also builds the checks and moves the pins forward. In the project from
-[NixOS, home-manager, and colmena](guides/nixos-home-manager-colmena.md),
+[colmena, NixOS, and home-manager](guides/nixos-home-manager-colmena.md),
 `topside tree` lists the configurations, each with the flake output
 it is published under:
 
@@ -88,14 +88,14 @@ flake to another.
 **Guides** are worked examples, and CI evaluates each of them against
 caisson:
 
-- [NixOS, home-manager, and colmena](guides/nixos-home-manager-colmena.md):
+- [colmena, NixOS, and home-manager](guides/nixos-home-manager-colmena.md):
   a home-manager configuration nested in a NixOS configuration, and
   the NixOS configuration nested in a colmena configuration.
 - [Modules and default selections](guides/modules.md): registering
   modules, the defaults a configuration sets for its child
   configurations, and selections that replace the defaults or append
   to them.
-- [Package sets and other projects](guides/package-sets-and-projects.md):
+- [Using another caisson project and declaring package configs](guides/package-sets-and-projects.md):
   package configs and overlays, using another caisson project, and
   what a project exports.
 - [Hardware and disks](guides/hardware-and-disks.md): a nixos-facter

@@ -3829,9 +3829,10 @@ Common conventions:
   no config module passes `configModule = { }`. A nested structural
   configuration and the package config `default` need no registration.
   Each has no config module when nothing is registered under its name.
-  A structural caisson top is refused, as the caisson top of any other
-  integration is, where configurations are registered for the
-  structural integration and its name finds none of them.
+  A structural caisson top needs no registration where nothing is
+  registered for the structural integration. Where configurations are
+  registered for it, a structural caisson top whose name finds none of
+  them is refused.
 - `defaultPkgs` is taken by the nixos, nixos-minimal, nixos-test,
   nix-unit, nix-darwin, hjem, home-manager, home-manager-minimal, terranix,
   flake-parts, structural, caisson-colmena, colmena, caisson-disko,

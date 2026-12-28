@@ -506,11 +506,16 @@ a wallpaper, or a web root, go in `sourceDirs`. `mkSourceDir` copies
 the directory to a separate store path. A derivation that takes it as
 `src` therefore depends on that directory alone and not on the whole
 tree it is in. The store path is named `<name>-source` after the
-directory. In that name, each character that a store path name may
-not hold is replaced with `-`. The entry keeps the directory name.
-The copy only flows into derivations, so it evaluates under
-`nix flake check --no-build` too. A read of a file through it during
-evaluation fails there, as any read through a copy does.
+directory. In that name, each byte that a store path name may not
+hold is replaced with `-`. A non-ASCII character therefore gives one
+`-` per byte. A store path name may not begin with `.-` or `..-`. In
+a name that would begin that way, the leading dots are replaced with
+`-` too. A store path name may have at most 211 bytes. A directory
+name longer than 204 bytes is therefore cut to 204 bytes. The entry
+keeps the directory name. The copy only flows into derivations, so it
+evaluates under `nix flake check --no-build` too. A read of a file
+through it during evaluation fails there, as any read through a copy
+does.
 
 ```nix
 packages.app = pkgs.rustPlatform.buildRustPackage {
@@ -1733,10 +1738,12 @@ override takes an impure evaluation, such as `nix-build` or
 `nix eval --impure`.
 
 A root is
-`{ outPath; dirty; rev; shortRev; dirtyRev; dirtyShortRev; lastModified; lastModifiedDate; narHash; }`.
+`{ outPath; dirty; workingTree; rev; shortRev; dirtyRev; dirtyShortRev; lastModified; lastModifiedDate; narHash; }`.
 It identifies the source tree being built, with the source-info
-fields that `self` has in a flake. Each field is null where the reader
-has no value for it. The names are fixed and the values are lazy.
+fields that `self` has in a flake. `workingTree` is the directory in
+the git working tree that the root was fetched from. `pins.gitRoot`
+sets it. Each field is null where the reader has no value for it. The
+names are fixed and the values are lazy.
 Within the `outputs` function, asking which attributes `self` has
 forces the outputs being computed. For the same reason, the `pin`
 that `pins.flake` gives a flake input has the fixed names `system`,
@@ -1752,7 +1759,9 @@ of the working tree that Nix fetches. Its `workingTree` is the
 directory in the working tree, as a path. When a directory pin reader
 reads a directory under `outPath` or under `workingTree`, `mkLib`
 writes its pin files relative to the root. `pins.npins ./npins` below
-is such a reader.
+is such a reader. For a directory outside any git working tree,
+`pins.gitRoot` gives the directory as the root. That root has no
+revision, and its `workingTree` is null.
 
 ```nix
 # flake.nix outputs
@@ -1888,12 +1897,14 @@ instantiates flake-parts with it.
 
 `callConsumerFlake` evaluates a flake from its source, with inputs
 given by hand. A flake checks the flakes under its `tests/` this way.
-The declared inputs resolve by name. `overrides` comes
-first, then `follows` chains through the other resolved inputs, then
-`pool`. An input declared with `follows = ""` is the flake itself, as
-in Nix. An input that does not resolve throws an error that names it.
-So does an input whose `follows` is not a string, and so do inputs
-whose follows paths form a cycle.
+As in Nix, the flake has an input for each name that `inputs` declares
+and for each formal argument of `outputs` other than `self`. They
+resolve by name. `overrides` comes first, then `follows` chains
+through the other resolved inputs, then `pool`. An input declared
+with `follows = ""` is the flake itself, as in Nix. An input that
+does not resolve throws an error that names it. So does an input
+whose `follows` is not a string, and so do inputs whose follows
+paths form a cycle.
 `callConsumerFlake` then passes the resolved inputs to `callFlake`,
 which builds `self` as a fixed point and adds the attributes
 `inputs`, `outputs`, `outPath`, and `_type`. Nothing is fetched.
@@ -3352,7 +3363,8 @@ selectionAccountOf : { class : str; args } -> { lib, manifest } -> account
 account = { act : "default" | "appended" | "reset";
             position : nullOr { file; line; };
             default : listOf { key : nullOr str; level : nullOr namePath;
-                               file : nullOr str; nearest ? true; };
+                               file : nullOr str; nearest ? true;
+                               direct ? true; };
             selected : listOf (nullOr str); }
 ```
 
@@ -3372,11 +3384,17 @@ its modules. Each configuration manifest records it as
   through `caisson.forChildren.extraDefaultModuleImports` for every
   configuration of the class nested in it. Each of these entries has
   the name path to that configuration and the file that defines the
-  entry. Last, it lists each entry that a configuration above added
+  entry. Next, it lists each entry that a configuration above added
   through `caisson.forNearestChildren.extraDefaultModuleImports` for
   the nearest configurations of the class, when this configuration is
   one of them. Each of these entries has the name path and the file
-  as well, and `nearest = true`. Only these entries have `nearest`.
+  as well, and `nearest = true`. Last, it lists each entry that the
+  parent added through
+  `caisson.forDirectChildren.extraDefaultModuleImports` for its direct
+  children of the class. Each of these entries has the name path and
+  the file as well, and `direct = true`. Only the entries from
+  `caisson.forNearestChildren` have `nearest`. Only the entries from
+  `caisson.forDirectChildren` have `direct`.
 - `selected` holds the registry keys of the selected modules, and null
   for a module that is not from the registry. A home-manager
   configuration nested in the NixOS configuration `laptop` records:

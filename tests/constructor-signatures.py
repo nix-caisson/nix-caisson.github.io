@@ -48,28 +48,30 @@ def section_text(name):
     return doc[start : start + heading.start()] if heading else doc[start:end]
 
 
-def parse(pattern, section):
-    # The arguments of a pattern written `{ a, b?, ... }` or
-    # `{ a ? default : type , b ? ... }`, with comments removed: each
-    # name, and whether it has a default. `section` names the section
-    # of lib.md that gives the pattern.
+def parse(pattern, section, constructor="mkConfiguration"):
+    # Reads the arguments of a pattern written `{ a, b?, ... }`,
+    # `{ a ? default : type , b ? ... }`, or `{ a ? default; b ? ...; }`,
+    # with comments removed. It returns each name, and whether it has a
+    # default. `section` names the section of lib.md that gives the
+    # pattern. `constructor` names the constructor whose signature the
+    # pattern is.
     pattern = re.sub(r"#[^\n]*", "", pattern)
     pattern = re.sub(r"\([^()]*\)", "", pattern)
     pattern = pattern.strip()
     if not (pattern.startswith("{") and pattern.endswith("}")):
         raise NotFound(
-            f"the signature of mkConfiguration in section `caisson.{section}` "
+            f"the signature of {constructor} in section `caisson.{section}` "
             f"of lib.md is not an attribute set pattern: {pattern!r}"
         )
     result = {}
-    for part in pattern[1:-1].split(","):
+    for part in re.split(r"[,;]", pattern[1:-1]):
         part = part.strip()
         if not part:
             continue
         name = re.match(r"[A-Za-z_][\w-]*", part)
         if name is None:
             raise NotFound(
-                f"the signature of mkConfiguration in section `caisson.{section}` "
+                f"the signature of {constructor} in section `caisson.{section}` "
                 f"of lib.md has an argument with no name: {part!r}"
             )
         result[name.group(0)] = part[name.end() :].lstrip().startswith("?")
@@ -175,6 +177,23 @@ for name, constructors in sorted(actual.items()):
             f"caisson.{name}.mkTopConfiguration takes {sorted(top)}, "
             f"not the arguments of mkConfiguration"
         )
+    # `mkConfigurations` takes the arguments of mkConfiguration except
+    # `configModule`. A section that gives its signature in a code
+    # block (`mkConfigurations :` then `{ ... }`) gives those arguments.
+    many = constructors.get("mkConfigurations")
+    if many is not None:
+        block = re.search(
+            r"^(?:lib\.caisson\.[\w-]+\.)?mkConfigurations :\n\s*(\{[^}]*\})",
+            text_of(name),
+            re.MULTILINE,
+        )
+        if block:
+            written = parse(block.group(1), name, "mkConfigurations")
+            if written != many:
+                failures.append(
+                    f"caisson.{name}.mkConfigurations takes {sorted(many)}, "
+                    f"and lib.md gives it {sorted(written)}"
+                )
 
 for failure in failures:
     print(failure)

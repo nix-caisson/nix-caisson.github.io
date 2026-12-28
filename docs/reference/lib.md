@@ -107,8 +107,9 @@ mkLib :
 Builds a composed library, starting from the empty attribute set. It
 applies these overlays in order:
 
-1. the `caisson-core` entry, registered under that name, so a
-   registration under the same name replaces it;
+1. the caisson-core entries, registered under the
+   `caisson-core/<name>` keys, so a registration under one of those keys
+   replaces that entry;
 2. the selected registered overlays;
 3. the local module registrations, so a local name wins over an entry
    of the same name from an overlay;
@@ -3825,9 +3826,13 @@ Common conventions:
   error lists them and asks for a `name` or a `configModule`. With none
   registered for its integration, such as in a project that only
   registers modules, it has no config module. A configuration that has
-  no config module passes `configModule = { }`. A structural
+  no config module passes `configModule = { }`. A nested structural
   configuration and the package config `default` need no registration.
   Each has no config module when nothing is registered under its name.
+  A structural caisson top needs no registration where nothing is
+  registered for the structural integration. Where configurations are
+  registered for it, a structural caisson top whose name finds none of
+  them is refused.
 - `defaultPkgs` is taken by the nixos, nixos-minimal, nixos-test,
   nix-unit, nix-darwin, hjem, home-manager, home-manager-minimal, terranix,
   flake-parts, structural, caisson-colmena, colmena, caisson-disko,
@@ -3940,8 +3945,12 @@ the current evaluation:
 
 When `configModule` is absent, the config module is the configuration
 registered under the name of the configuration,
-`lib.caisson.configs.structural.<name>`. There is no config module
-when nothing is registered under that name.
+`lib.caisson.configs.structural.<name>`. A nested structural
+configuration has no config module when nothing is registered under
+its name. A structural caisson top has no config module when nothing
+is registered for the structural integration. Where configurations
+are registered for it, a caisson top whose name finds none of them is
+refused, and the error lists them.
 
 - `value` of the manifest is the evaluation result as `evalModules`
   returned it (`config`, `options`).

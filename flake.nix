@@ -34,6 +34,7 @@
         inherit (caisson.lib.caisson.conventions ./.)
           configs
           pkgOverlays
+          evalDataDirs
           pkgSets
           ;
       };

@@ -53,13 +53,16 @@ behaves as documented. They are written as ordinary flakes:
 {{#include ../examples/testing/tests/integration/minimal-consumer/flake.nix}}
 ```
 
-## tests/dependencies
+## Test pins
 
-`tests/dependencies/` is a small flake with a `flake.lock`. It pins
-the inputs that the tests and the formatter need, so the main
-`flake.lock` has no test-only pins. The checks live in a flake-parts
-partition, and the partition takes its inputs as
-`(lib.caisson.pins.flake-compat ./tests/dependencies).dependencies`.
+`eval-data-dirs/flake-pins/dev-dependencies/` is a small flake with a
+`flake.lock`. It pins the inputs that the tests and the formatter need,
+so the main `flake.lock` has no test-only pins. It is an eval data
+directory (see [the layout](./layout.md#eval-data-dirs-and-source-dirs)),
+which the library holds as
+`lib.caisson.evalDataDirs.flake-pins.dev-dependencies`. The checks
+live in a flake-parts partition. The partition takes its inputs as
+`(lib.caisson.pins.flake-compat lib.caisson.evalDataDirs.flake-pins.dev-dependencies).dependencies`.
 `pins.flake-compat` reads the lock file without evaluating the flake.
 
 ## Evaluating the nested flakes
@@ -75,7 +78,7 @@ flake-parts partition:
 {{#include ../examples/testing/configs/flake-parts/my-project/default.nix:checks}}
 ```
 
-The partition evaluates the tests/dependencies flake from its source
+The partition evaluates the `dev-dependencies` flake from its source
 with `callConsumerFlake` too, as `deps`. A nested flake that declares
 `nixpkgs.follows = "deps/nixpkgs"` then gets the `nixpkgs` that the
 partition pins. In the partition, `self` is the flake under test.

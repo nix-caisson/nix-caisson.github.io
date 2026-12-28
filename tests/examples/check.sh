@@ -169,7 +169,7 @@ attrs[nested]="
   nixosConfigurations.laptop.config.system.build.toplevel.drvPath
   nixosConfigurations.server-1.config.system.build.toplevel.drvPath
   checks.x86_64-linux.treefmt.drvPath
-  caisson.manifest.children.flake-parts.checks.shadowedDependencies.nixpkgs.pin.files.revisions==\"tests/dependencies/flake.lock\"
+  caisson.manifest.children.flake-parts.checks.shadowedDependencies.nixpkgs.pin.files.revisions==\"eval-data-dirs/flake-pins/dev-dependencies/flake.lock\"
 "
 verbs[nested]="tree|dependencies|ancestors nixosConfigurations.laptop.alice"
 attrs[git-hooks]="

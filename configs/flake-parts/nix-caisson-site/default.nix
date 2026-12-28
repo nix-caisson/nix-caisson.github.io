@@ -35,7 +35,8 @@ in
 
   partitions.formatter = {
     extraInputs =
-      (lib.caisson.pins.flake-compat ../../../tests/dependencies).dependencies;
+      (lib.caisson.pins.flake-compat lib.caisson.evalDataDirs.flake-pins.dev-dependencies)
+      .dependencies;
     module =
       { inputs, ... }:
       {
@@ -46,7 +47,8 @@ in
 
   partitions.checks = {
     extraInputs =
-      (lib.caisson.pins.flake-compat ../../../tests/dependencies).dependencies;
+      (lib.caisson.pins.flake-compat lib.caisson.evalDataDirs.flake-pins.dev-dependencies)
+      .dependencies;
     module =
       { inputs, self, ... }:
       {

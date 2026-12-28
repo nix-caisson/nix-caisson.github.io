@@ -77,12 +77,13 @@ explains how a configuration and a module differ.
   directories above. `caisson.lib.caisson.conventions ./.` returns the
   arguments to `mkLib` that the layout decides, so `flake.nix` does not
   write them by hand: `modules`, `configs`, `libOverlays`,
-  `pkgOverlays`, and `pkgSets`. The `mkLib` call inherits the ones it
-  uses. Each of them is a function that takes the library being built,
-  and each but `pkgSets` reads the directory named after it. The
-  library does not exist yet when `flake.nix` calls `conventions`, so
-  `flake.nix` reads `conventions` from `caisson.lib`, as it reads
-  `mkLib`.
+  `pkgOverlays`, `evalDataDirs`, `sourceDirs`, and `pkgSets`. The
+  `mkLib` call inherits the ones it uses. Each of them is a function
+  that takes the library being built. Each but `pkgSets` reads the
+  directory named after it, such as `eval-data-dirs` for
+  `evalDataDirs`. The library does not exist yet when `flake.nix`
+  calls `conventions`, so `flake.nix` reads `conventions` from
+  `caisson.lib`, as it reads `mkLib`.
 
 An ecosystem is an upstream project that caisson evaluates code from,
 such as nixpkgs or flake-parts. caisson takes each ecosystem source

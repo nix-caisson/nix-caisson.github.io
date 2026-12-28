@@ -84,6 +84,12 @@ mkLib :
     # given the bootstrap lib
   , pkgOverlays       ? (lib: { })
                       : lib -> attrsOf pkgOverlay
+    # kind -> name -> directory read during evaluation
+  , evalDataDirs      ? (lib: { })
+                      : lib -> attrsOf (attrsOf path)
+    # kind -> name -> directory that ends up in the store
+  , sourceDirs        ? (lib: { })
+                      : lib -> attrsOf (attrsOf path)
     # package configs by name, given the registered lib
   , pkgSets           ? (lib: { })
                       : lib -> attrsOf configuration
@@ -134,14 +140,17 @@ the empty attribute set, with a manifest in
   `libOverlayImports` receives it.
 - The **bootstrap lib** adds the selected overlays, and with them the
   `nixpkgs-lib` entry and the integration attribute sets.
-  `modules` and `configs` receive it. Its manifest has no `modules`,
-  `moduleProjects`, `configs`, `pkgOverlays`, `pkgOverlayProjects`, or
-  `pkgSets`.
+  `modules`, `configs`, `pkgOverlays`, `evalDataDirs`, and
+  `sourceDirs` receive it. Its manifest has no `modules`,
+  `moduleProjects`, `configs`, `pkgOverlays`, `pkgOverlayProjects`,
+  `evalDataDirs`, `evalDataDirProjects`, `sourceDirs`,
+  `sourceDirProjects`, or `pkgSets`.
 - The **registered lib** is the bootstrap lib with the module
-  registrations, the configurations, and the package overlay registry
-  added. `pkgSets` receives it, because a package config selects from
-  those registries. Its manifest has no `pkgSets`. It is built only
-  when a package config is read.
+  registrations, the configurations, the package overlay registry, and
+  the `evalDataDirs` and `sourceDirs` registries added. `pkgSets`
+  receives it, because a package config selects from those registries.
+  Its manifest has no `pkgSets`. It is built only when a package config
+  is read.
 - The **full lib** adds `pkgSets`. `mkLib` returns it.
 
 The core, bootstrap, and registered libs have manifests with
@@ -234,9 +243,20 @@ unexpected argument is a Nix error at the call site, which names
   package overlays. An entry is made with `lib.caisson.mkPkgOverlay`.
   `lib: lib.caisson.mkPkgOverlays ./pkg-overlays` reads the layout
   (see `pkgOverlays` below).
+- `evalDataDirs` receives the bootstrap lib and returns directories
+  that evaluation reads, keyed by kind and then name. An entry is made
+  with `lib.caisson.mkEvalDataDir`.
+  `lib: lib.caisson.mkEvalDataDirs ./eval-data-dirs` reads the layout
+  (see `evalDataDirs` below).
+- `sourceDirs` receives the bootstrap lib and returns directories that
+  end up in the store, keyed by kind and then name. An entry is made
+  with `lib.caisson.mkSourceDir`.
+  `lib: lib.caisson.mkSourceDirs ./source-dirs` reads the layout.
 
-  `modules`, `configs`, `libOverlays`, and `pkgOverlays` take exactly
-  the function shape shown, and any other value is an error.
+  `modules`, `configs`, `libOverlays`, `pkgOverlays`, `evalDataDirs`,
+  and `sourceDirs` take exactly the function shape shown, and any
+  other value is an error. `evalDataDirs` and `sourceDirs` also return
+  an attribute set.
   [`conventions`](#conventions) gives them for the conventional
   layout.
 - `pkgSets` receives the registered lib and returns the package
@@ -322,7 +342,8 @@ unexpected argument is a Nix error at the call site, which names
   `defaultEcosystemSrc` also receives. It returns the upstream
   projects by name: `dependencies: { inherit (dependencies) my-dep; }`.
   A project provides the attribute sets `libOverlays`, `pkgOverlays`,
-  and `modules` (keyed by class). For a flake built with caisson,
+  `modules` (keyed by class), and `evalDataDirs` and `sourceDirs`
+  (keyed by kind). For a flake built with caisson,
   `mkLib` reads them from the flake manifest,
   `lib.caisson-core.evalManifest` in the `lib` output, under
   `outputs.exports`. `mkLib` ignores every other output of that
@@ -359,15 +380,19 @@ unexpected argument is a Nix error at the call site, which names
   registration beats a project entry of the same name. To pick a
   single overlay from a project, or to rename it, register it by hand.
 
-### `mkModules`, `mkLibOverlays`, `mkPkgOverlays`
+### `mkModules`, `mkLibOverlays`, `mkPkgOverlays`, `mkEvalDataDirs`, `mkSourceDirs`
 
 ```
 # <dir>/<class>/<name>/default.nix
-mkModules     : path -> attrsOf (attrsOf module)
+mkModules      : path -> attrsOf (attrsOf module)
 # <dir>/<name>/default.nix
-mkLibOverlays : path -> attrsOf libOverlay
+mkLibOverlays  : path -> attrsOf libOverlay
 # <dir>/<name>/default.nix
-mkPkgOverlays : path -> attrsOf pkgOverlay
+mkPkgOverlays  : path -> attrsOf pkgOverlay
+# <dir>/<kind>/<name>/
+mkEvalDataDirs : path -> attrsOf (attrsOf path)
+# <dir>/<kind>/<name>/
+mkSourceDirs   : path -> attrsOf (attrsOf str)
 ```
 
 The directory readers. A reader belongs to the lib it is read from:
@@ -381,41 +406,135 @@ modules = lib: lib.caisson.mkModules ./modules;
 configs = lib: lib.caisson.mkModules ./configs;
 libOverlays = lib: lib.caisson.mkLibOverlays ./lib-overlays;
 pkgOverlays = lib: lib.caisson.mkPkgOverlays ./pkg-overlays;
+evalDataDirs = lib: lib.caisson.mkEvalDataDirs ./eval-data-dirs;
+sourceDirs = lib: lib.caisson.mkSourceDirs ./source-dirs;
 ```
 
-The readers are the registered entry `caisson-core/readers`, so a
-composition that registers another entry under that name reads its
-directories with that entry.
+The readers and the constructors `mkEvalDataDir` and `mkSourceDir`
+are the registered entry `caisson-core/readers`, so a composition that
+registers another entry under that name reads its directories with
+that entry.
 
 `mkModules` reads the first directory level as the class, whatever
 its name. It registers each entry directory through the `mkModule` in
 that lib, with the name of that directory as the class. caisson keeps
 no list of classes: the integration that evaluates a class names it
 in its declaration. `mkLibOverlays` applies `mkLibOverlay`, and
-`mkPkgOverlays` applies `mkPkgOverlay`.
+`mkPkgOverlays` applies `mkPkgOverlay`. `mkEvalDataDirs` and
+`mkSourceDirs` read the first directory level as the kind, whatever
+its name, and caisson keeps no list of kinds either. They apply
+`mkEvalDataDir` and `mkSourceDir` to each entry directory.
 
 An entry is a directory that holds a `default.nix`, or a symlink to
-such a directory. A reader reads a symlink as what it points to. Any
-other entry in a directory being read is listed under its name, and
-reading it throws an error. Such an entry may be a `README.md`, a
-directory without a `default.nix`, a symlink to a file, or a symlink
-that points to nothing. The error names the entry and says what the
-directory may hold. `mkModules` lists a stray entry at the first
-level as a class that holds one entry under the same name. Listing
-the directory does not throw. An output that reads no such entry
-therefore builds. The `registries` check reads every registry entry
-and lists each entry that throws. `nix flake check`
-fails while a directory holds such an entry. A stray file cannot
-silently vanish from a registry. A directory that does not exist
-registers nothing, and the reader gives the empty set. In a flake, a
-directory that git does not track is not in the flake source, so it
-registers nothing too. A flake with another layout writes the
+such a directory. An entry that `mkEvalDataDirs` or `mkSourceDirs`
+reads is any directory, or a symlink to one, whatever it holds. A
+reader reads a symlink as what it points to. Any other entry in a
+directory being read is listed under its name, and reading it throws
+an error. Such an entry may be a `README.md`, a directory without a
+`default.nix` where an entry needs one, a symlink to a file, or a
+symlink that points to nothing. The error names the entry and says
+what the directory may hold. `mkModules` lists a stray entry at the
+first level as a class that holds one entry under the same name.
+`mkEvalDataDirs` and `mkSourceDirs` list it as a kind that holds one
+entry under the same name. Listing the directory does not throw. An
+output that reads no such entry therefore builds. The `registries`
+check reads every registry entry and lists each entry that throws.
+`nix flake check` fails while a directory holds such an entry. A stray
+file cannot silently vanish from a registry. A directory that does not
+exist registers nothing, and the reader gives the empty set. In a
+flake, a directory that git does not track is not in the flake source,
+so it registers nothing too. A flake with another layout writes the
 registration by hand.
 
-`defaultDirs root` gives `modules`, `configs`, `libOverlays`, and
-`pkgOverlays` as above, for the directories under `root`. A caisson
-top calls [`lib.caisson.conventions`](#conventions), which gives the
-same functions and `pkgSets` beside them.
+`defaultDirs root` gives `modules`, `configs`, `libOverlays`,
+`pkgOverlays`, `evalDataDirs`, and `sourceDirs` as above, for the
+directories under `root`. A caisson top calls
+[`lib.caisson.conventions`](#conventions), which gives the same
+functions and `pkgSets` beside them.
+
+### `evalDataDirs`, `sourceDirs`, `mkEvalDataDir`, `mkSourceDir`
+
+```
+mkEvalDataDir : path -> path
+mkSourceDir   : path -> str
+lib.caisson.evalDataDirs : attrsOf (attrsOf path)
+lib.caisson.sourceDirs   : attrsOf (attrsOf str)
+```
+
+`evalDataDirs` and `sourceDirs` are registries of directories of
+files, keyed by kind and then name, which a configuration reads by
+name: `lib.caisson.evalDataDirs.<kind>.<name>` and
+`lib.caisson.sourceDirs.<kind>.<name>`. A configuration file reaches
+an entry the same way wherever the file sits. The views read the
+registries from the library manifest
+(`caisson-core.libManifest.evalDataDirs` and
+`caisson-core.libManifest.sourceDirs`). They are empty in a library
+that no `mkLib` call built. Entries from listed projects appear as
+`<kind>.<project>/<name>`, as module entries do. A local entry wins
+over a project entry of the same name.
+
+`evalDataDirs` entries are read during evaluation. Such an entry holds
+a `flake.nix` and a `flake.lock` that a pin reader reads, or a key
+file that a NixOS configuration reads. `mkEvalDataDir` returns the
+path itself, a part of the tree it is in. It does not copy the path to
+the store. `nix flake check --no-build` evaluates in read-only mode,
+where a copy to the store is computed and never made. A read through
+such a copy fails there with "path '…' is not valid". A read through
+the path itself succeeds.
+
+```nix
+caisson.flake-parts.configurations.checks =
+  lib.caisson.flake-parts.mkConfiguration {
+    inherit
+      (lib.caisson.pins.flake-compat
+        lib.caisson.evalDataDirs.flake-pins.dev-dependencies
+      )
+      dependencies
+      ;
+  };
+```
+
+Files meant to end up in the store, such as the source of a package,
+a wallpaper, or a web root, go in `sourceDirs`. `mkSourceDir` copies
+the directory to a separate store path, named `<name>-source` after
+the directory. A derivation that takes it as `src` therefore depends
+on that directory alone and not on the whole tree it is in. The copy
+only flows into derivations, so it evaluates under
+`nix flake check --no-build` too. A read of a file through it during
+evaluation fails there, as any read through a copy does.
+
+```nix
+packages.app = pkgs.rustPlatform.buildRustPackage {
+  pname = "app";
+  version = "0.1.0";
+  src = lib.caisson.sourceDirs.rust-crates.app;
+  cargoHash = "sha256-…";
+};
+```
+
+Both constructors take a path and refuse any other value. Neither
+constructor filters files. Nothing in either registry is for secrets:
+an entry of `sourceDirs` is copied into the store, and an entry of
+`evalDataDirs` is in the store whenever the tree that holds it is.
+
+An `evalDataDirs` kind that holds pins is named after the pin reader
+that reads them, such as `flake-pins` for `pins.flake-compat` and
+`npins-pins` for `pins.npins`. Other `evalDataDirs` kinds are named
+after what they hold, such as `ssh-keys`. `sourceDirs` kinds are named
+after the packages they hold, such as `rust-crates`, `go-modules`, or
+`python-packages`.
+
+A repository whose crate sits at its root registers it by hand:
+
+```nix
+sourceDirs = lib: { rust-crates.app = lib.caisson.mkSourceDir ./.; };
+```
+
+A project exports the entries that `caisson.evalDataDirs.exported` and
+`caisson.sourceDirs.exported` select in its caisson top. By default
+they select the entries that its composition registers itself (see
+[options](options.md)). A composition that lists the project in
+`projects` reads them from its manifest.
 
 ### `pkgOverlays`, `mkPkgOverlay`, `pkgOverlaysFor`
 
@@ -579,6 +698,10 @@ manifest : { _type : "caisson-manifest"; type : "lib";
              libOverlayProjects : attrsOf (nullOr str);
              pkgOverlays : attrsOf pkgOverlay;
              pkgOverlayProjects : attrsOf (nullOr str);
+             evalDataDirs : attrsOf (attrsOf path);
+             evalDataDirProjects : attrsOf (attrsOf (nullOr str));
+             sourceDirs : attrsOf (attrsOf str);
+             sourceDirProjects : attrsOf (attrsOf (nullOr str));
              defaultEcosystemSrc : dependencies -> attrs;
              systems : nullOr (listOf str);
              projects : attrs;
@@ -611,7 +734,8 @@ The manifest is an attribute set that describes the composition.
   When a directory pin reader reads a directory inside the root, its
   pin files are written relative to the root, and `pin.dir` is kept
   otherwise. Each dependency also carries `upgrade`, described below.
-- `libOverlays`, `modules`, and `pkgOverlays` are the registries.
+- `libOverlays`, `modules`, `pkgOverlays`, `evalDataDirs`, and
+  `sourceDirs` are the registries.
   Entries from listed projects appear as `<project>/<name>` beside the
   local registrations, and a local entry wins over a project entry of
   the same name.
@@ -623,8 +747,11 @@ and `caisson-core` for the lib overlay entries that caisson-core adds
 to each composition. `moduleProjects.<class>.<name>` holds the same
 for modules, beside the module registry. `libOverlayProjects.<name>`
 and `pkgOverlayProjects.<name>` hold it for the lib overlays and the
-package overlays, beside their registries. The export selectors
-default to the entries whose project is null, which are the local
+package overlays, beside their registries.
+`evalDataDirProjects.<kind>.<name>` and
+`sourceDirProjects.<kind>.<name>` hold it for the eval data
+directories and the source directories. The export selectors default
+to the entries whose project is null, which are the local
 registrations. They read the project from these tables, so they read
 no entry. An entry from a project, or an entry that caisson-core adds,
 is exported only when a selector names it.
@@ -698,8 +825,8 @@ before it:
   are the selected overlays, and any registration that replaces a
   `caisson-core` entry. Such a registration therefore comes after the
   entry it replaces.
-- The registered lib adds the `modules`, `configs`, and `pkgOverlays`
-  registrations.
+- The registered lib adds the `modules`, `configs`, `pkgOverlays`,
+  `evalDataDirs`, and `sourceDirs` registrations.
 - The full lib adds the `pkgSets` registrations, one per package
   config, such as `pkgSets.default`.
 
@@ -1394,6 +1521,12 @@ integration, beside the manifests they describe.
   are joined with `//`, and an entry is checked when it is read.
   Options that hold overlays use them, such as
   `caisson.exports.libOverlays`.
+- `types.dataDirs` is the registered directories by kind and then
+  name, as a configuration exports them. Each entry is a path or a
+  string that names a store path. The definitions are joined kind by
+  kind with `//`, and an entry is checked when it is read.
+  `caisson.exports.evalDataDirs` and `caisson.exports.sourceDirs` use
+  it.
 - `types.manifest` is a structural type for the lib manifest that
   caisson-core builds:
   `{ dependencies, root, modules, libOverlays, defaultEcosystemSrc, projects, systems }`.
@@ -1447,16 +1580,17 @@ lib = caisson.lib.caisson.mkLib {
 | Group | Names under `lib.caisson` |
 | --- | --- |
 | composing | `mkLib`, `pins`, `conventions`, `callFlake`, `callConsumerFlake`, `realizeInputs` |
-| making and reading entries | `mkModule`, `mkModules`, `mkLibOverlay`, `mkLibOverlays`, `mkPkgOverlay`, `mkPkgOverlays`, `importApply` |
-| registries | `modules`, `configs`, `libOverlays`, `pkgOverlays`, `pkgOverlaysFor` |
+| making and reading entries | `mkModule`, `mkModules`, `mkLibOverlay`, `mkLibOverlays`, `mkPkgOverlay`, `mkPkgOverlays`, `mkEvalDataDir`, `mkEvalDataDirs`, `mkSourceDir`, `mkSourceDirs`, `importApply` |
+| registries | `modules`, `configs`, `libOverlays`, `pkgOverlays`, `evalDataDirs`, `sourceDirs`, `pkgOverlaysFor` |
 | manifests | `libManifest`, `pkgsManifest`, `evalManifest`, `manifestOf` |
 | for an integration written outside caisson | `finalizeTop`, `elide`, `ecosystemSrc` |
 
 - `pins`, `conventions`, `callFlake`, `callConsumerFlake`, and
   `realizeInputs` are defined in caisson and documented below.
-- `modules`, `configs`, `libOverlays`, and `pkgOverlays` are read from
-  the library manifest (`lib.caisson-core.libManifest`). They are
-  empty in a library that no `mkLib` built.
+- `modules`, `configs`, `libOverlays`, `pkgOverlays`, `evalDataDirs`,
+  and `sourceDirs` are read from the library manifest
+  (`lib.caisson-core.libManifest`). They are empty in a library that
+  no `mkLib` built.
 - Every other name holds the same value as that name under
   `lib.caisson-core` in the same library, documented in
   [The caisson-core namespace](#the-caisson-core-namespace).
@@ -1599,7 +1733,12 @@ inherit (caisson.lib.caisson.pins.flake inputs)
   ;
 
 # test-only pins beside the pins of the flake
-inherit (lib.caisson.pins.flake-compat ./tests/dependencies) dependencies;
+inherit
+  (lib.caisson.pins.flake-compat
+    lib.caisson.evalDataDirs.flake-pins.dev-dependencies
+  )
+  dependencies
+  ;
 
 # a flakeless caisson top pinned with npins
 inherit (lib.caisson.pins.npins ./npins) dependencies;
@@ -1609,7 +1748,8 @@ root = lib.caisson.pins.gitRoot ./.;
 ### `conventions`
 
 ```
-conventions : path -> { modules; configs; libOverlays; pkgOverlays; pkgSets; }
+conventions : path -> { modules; configs; libOverlays; pkgOverlays;
+                        evalDataDirs; sourceDirs; pkgSets; }
 ```
 
 `conventions root` returns the `mkLib` arguments that the layout
@@ -1622,6 +1762,8 @@ settles for the tree under `root`. Each value is the function that a
 | `configs` | `lib: lib.caisson-core.mkModules (root + "/configs")` |
 | `libOverlays` | `lib: lib.caisson-core.mkLibOverlays (root + "/lib-overlays")` |
 | `pkgOverlays` | `lib: lib.caisson-core.mkPkgOverlays (root + "/pkg-overlays")` |
+| `evalDataDirs` | `lib: lib.caisson-core.mkEvalDataDirs (root + "/eval-data-dirs")` |
+| `sourceDirs` | `lib: lib.caisson-core.mkSourceDirs (root + "/source-dirs")` |
 | `pkgSets` | `lib: lib.caisson.nixpkgs.mkConfigurations { }` |
 
 `pkgSets` declares a package config for each configuration registered
@@ -1650,6 +1792,23 @@ lib = caisson.lib.caisson.mkLib {
     pkgSets
     ;
 };
+```
+
+The whole set can be passed at once, with the other arguments merged
+over it:
+
+```nix
+lib = caisson.lib.caisson.mkLib (
+  caisson.lib.caisson.conventions ./.
+  // {
+    inherit (caisson.lib.caisson.pins.flake inputs)
+      dependencies
+      root
+      ;
+    name = "my-flake";
+    projects = dependencies: { inherit (dependencies) caisson; };
+  }
+);
 ```
 
 The arguments that the layout does not settle stay in the `mkLib`
@@ -3964,7 +4123,8 @@ refused, and the error lists them.
 - `value` in the manifest is the evaluation result as `evalModules`
   returned it (`config`, `options`).
 - `outputs.exports` is `caisson.exports`: the `lib`, `libOverlays`,
-  `modules`, and `pkgOverlays` that the selectors chose.
+  `modules`, `pkgOverlays`, `evalDataDirs`, and `sourceDirs` that the
+  selectors chose.
 - `children` holds the child configurations.
 
 The integration wraps no ecosystem, so the signature has no
@@ -4037,7 +4197,7 @@ mkConfiguration :
 
   `dependencies` adds pins to those of the parent, as a pin reader
   returns them, such as
-  `(lib.caisson.pins.flake-compat ../../../tests/dependencies).dependencies`.
+  `(lib.caisson.pins.flake-compat lib.caisson.evalDataDirs.flake-pins.dev-dependencies).dependencies`.
   The flake-parts `inputs` hold both. So do the dependencies that the
   configurations nested in it resolve their ecosystem sources from. A
   name that the parent already pins keeps the parent's pin, and the

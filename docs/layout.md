@@ -2,8 +2,10 @@
 
 With this layout, a project registers all of its files with the
 expression `caisson.lib.caisson.conventions ./.` in `flake.nix`, which
-returns the `modules`, `configs`, `libOverlays`, and `pkgOverlays`
-arguments to `mkLib`. Each of them reads the directory with that name.
+returns the `modules`, `configs`, `libOverlays`, `pkgOverlays`,
+`evalDataDirs`, and `sourceDirs` arguments to `mkLib`. Each of them
+reads the directory with that name, such as `eval-data-dirs` for
+`evalDataDirs`.
 It also returns `pkgSets`, which declares a package config for each
 configuration in `configs/nixpkgs`. A directory that does not exist
 registers nothing (see [`conventions`](reference/lib.md#conventions)).
@@ -102,22 +104,61 @@ for its attribute path: in caisson,
 file is split again, it becomes a directory with a `default.nix`,
 split by the same rule.
 
+## eval-data-dirs/ and source-dirs/
+
+```
+eval-data-dirs/<kind>/<name>/
+source-dirs/<kind>/<name>/
+```
+
+Directories of files, by kind and then by name, read into the
+`evalDataDirs` and `sourceDirs` arguments to `mkLib`. A configuration
+reaches an entry by name, as `lib.caisson.evalDataDirs.<kind>.<name>`
+or `lib.caisson.sourceDirs.<kind>.<name>`, so the path does not depend
+on where the configuration file sits. The first level is a kind, and
+caisson keeps no list of kinds. Each entry is a directory, whatever it
+holds.
+
+`eval-data-dirs/` entries are read during evaluation. A kind that
+holds pins is named after the pin reader that reads them.
+`eval-data-dirs/flake-pins/<name>/` holds a `flake.nix` and a
+`flake.lock` that `lib.caisson.pins.flake-compat` reads.
+`eval-data-dirs/npins-pins/<name>/` holds the files that
+`lib.caisson.pins.npins` reads. Other kinds hold other files that a
+configuration reads, such as public keys in
+`eval-data-dirs/ssh-keys/<name>/`. Each entry is the directory itself,
+not a copy in the store, so `nix flake check --no-build` reads it too.
+
+Files meant to end up in the store, such as the source of a package,
+a wallpaper, or a web root, go in `source-dirs/`, under kinds such as
+`rust-crates`, `go-modules`, and `python-packages`. Each entry is
+copied to a separate store path. A derivation that takes it as `src`
+therefore depends on that directory alone and not on the whole
+project.
+
+Nothing in either directory is for secrets: an entry of `source-dirs/`
+is copied into the store, and an entry of `eval-data-dirs/` is in the
+store whenever the tree that holds it is.
+[`evalDataDirs`, `sourceDirs`](reference/lib.md#evaldatadirs-sourcedirs-mkevaldatadir-mksourcedir)
+describes both registries.
+
 ## tests/
 
 ```
 tests/unit/           # pure evaluation tests, wired into checks
 tests/integration/    # nested flakes that use this flake as an input
-tests/dependencies/   # a small flake whose lock pins test-only inputs
 ```
 
 Unit tests are pure Nix expressions, evaluated as a check. Integration
 tests are nested flakes that take the project as an input and test
 that it behaves as documented when another flake uses it.
-`tests/dependencies/` holds a `flake.nix` and a `flake.lock` that pin
-the inputs that the tests and the formatter use, so the main
-`flake.lock` has no test-only pins. The checks read those pins with
-`pins.flake-compat`. The [Testing](./testing.md) page covers how the
-nested flakes are evaluated.
+The inputs that the tests and the formatter use are pinned in the eval
+data directory `eval-data-dirs/flake-pins/dev-dependencies/`, so the
+main `flake.lock` has no test-only pins. That directory holds a
+`flake.nix` and a `flake.lock`. The checks read its pins with
+`pins.flake-compat`.
+The [Testing](./testing.md) page covers how the nested flakes are
+evaluated.
 
 ## Other directories
 

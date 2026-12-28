@@ -108,12 +108,13 @@ in its manifest.
 A flake-parts configuration can add pins for itself and the
 configurations nested in it, with the `dependencies` argument. The
 `checks` configuration that the caisson top above declares does that
-with the pins in `tests/dependencies`, a directory holding a
-`flake.nix` and a `flake.lock` that `lib.caisson.pins.flake-compat`
-loads:
+with the pins in `eval-data-dirs/flake-pins/dev-dependencies`, an eval
+data directory holding a `flake.nix` and a `flake.lock`. The caisson
+top reads it as `lib.caisson.evalDataDirs.flake-pins.dev-dependencies`,
+and `lib.caisson.pins.flake-compat` loads it:
 
 ```nix
-{{#include ../../examples/nested/tests/dependencies/flake.nix}}
+{{#include ../../examples/nested/eval-data-dirs/flake-pins/dev-dependencies/flake.nix}}
 ```
 
 `configs/flake-parts/checks/default.nix` uses the added `treefmt-nix`
@@ -124,8 +125,8 @@ pin from `inputs`, which flake-parts gives every module:
 ```
 
 In the `checks` configuration, `inputs` holds the pins from
-`flake.lock` and from `tests/dependencies` together. A name that the
-parent already pins keeps the parent's pin. `tests/dependencies` pins
+`flake.lock` and from `dev-dependencies` together. A name that the
+parent already pins keeps the parent's pin. `dev-dependencies` pins
 `nixpkgs`, and `flake.lock` pins it too, so the `checks` configuration
 runs on the nixpkgs from `flake.lock`. Its manifest records the pin it
 did not use under `shadowedDependencies.nixpkgs`. An added pin cannot
@@ -134,7 +135,7 @@ single nixpkgs however deep a configuration is declared.
 
 A project that uses `homelab` as an input locks the pins that
 `homelab` records in `flake.lock`, and not those in
-`tests/dependencies`. `nix flake check` on `homelab` builds the
+`dev-dependencies`. `nix flake check` on `homelab` builds the
 `treefmt` formatting check from the added pin. The caisson top refuses
 `dependencies`, because its pins are the ones passed to `mkLib`.
 

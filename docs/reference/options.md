@@ -94,12 +94,19 @@ A misspelled option, a value of the wrong type, or a failed assertion in a neste
 
 The value of the wrong type may be:
 
-- the `top`, `category`, `description`, or `enable` of a `caisson.checks` entry, such as `caisson.checks.smoke.enable = "no";`;
-- the `description` or `volatile` of a `caisson.checkCategories` entry;
-- the `derivation` of a `caisson.checks` entry with `enable = false`;
-- the `derivation` of a `caisson.checks` entry under `perSystem` of a flake-parts configuration.
+- any field of a `caisson.checks` entry, such as `caisson.checks.smoke.enable = "no";` or `caisson.checks.smoke.description = 5;`;
+- the `description` or `volatile` of a `caisson.checkCategories` entry.
 
-A `derivation` of the wrong type in any other entry fails the check of that entry alone. The outputs built from a configuration include each check that the configuration declares: the checks of `caisson.checks`, the checks under `perSystem` of a flake-parts or structural configuration, and the default checks of its integration, such as `toplevel`. A configuration that declares none of these for a system declares the check `evaluation` for that system. A configuration evaluated for no system declares it for each system in force where the configuration is declared. The check is of the category `eval` and builds nothing. Every configuration therefore declares a check that fails with the error, including a structural configuration without `perSystem` checks and a flake-parts configuration without packages. caisson reads the names of the checks from an evaluation that does not check the option definitions. The names are therefore published. The derivation of each check fails with the error.
+caisson lists the checks of a configuration from these fields of its `caisson.checks` entries, and reads no other field to list them:
+
+- the name of each entry;
+- its `enable`;
+- whether its `top` is null;
+- for an entry with a `top`, the names under `checks.<system>` of its test caisson top.
+
+A throw or a value of the wrong type in one of these fields fails only checks of that configuration. Nix catches a throw and no other error of evaluation. Any other error in one of these fields fails the listing of the checks, and with it the whole `checks.<system>` output. An example is `enable = config.services.foo.enabel;`, which reads an attribute that is missing. The other fields of an entry, `derivation`, `category`, and `description`, are read when a check of the configuration is built. Any error there fails each check of that configuration and no other check. That error may be a value of the wrong type, a throw, or another error of evaluation, such as `description = "the system of ${config.networking.hostNam}";`. The fields of a `caisson.checkCategories` entry are read when a check of that configuration or a check of that category is built.
+
+The outputs built from a configuration include each check that the configuration declares: the checks of `caisson.checks`, the checks under `perSystem` of a flake-parts or structural configuration, and the default checks of its integration, such as `toplevel`. A configuration none of whose checks is enabled for a system declares the check `evaluation` for that system. That includes a configuration that declares no check, and one that turns off each check it has, such as a NixOS configuration with `caisson.checks.toplevel.enable = false;`. A configuration evaluated for no system declares it for each system in force where the configuration is declared. The check is of the category `eval` and builds nothing. Every configuration therefore declares a check that fails with the error, including a structural configuration without `perSystem` checks and a flake-parts configuration without packages. An entry `caisson.checks.evaluation` with `enable = false` turns that check off, and a configuration with that entry and no other enabled check has no check that fails with the error. caisson reads the names of the checks from an evaluation that does not check the option definitions. The names are therefore published. The derivation of each check fails with the error.
 
 An error in the structure of the configuration tree fails every output of the caisson top, `lib` and `packages` included. The output names of a caisson top include the names of the configurations nested in it and the systems they are evaluated for. Nix needs every output name before it returns any output. To find these names, caisson works out which configurations exist, their systems, and their names. An error raised in that work therefore fails every output. These errors are in the structure of the configuration tree:
 
@@ -136,11 +143,13 @@ Some refusals of checks fail only checks. caisson reads the names of the checks 
 - a stage of checks, `caisson.checkStages`, declared in a configuration nested in the caisson top. Each check of that configuration fails;
 - a check category declared with different properties, by two configurations or by two definitions in one configuration. Each check of that category fails;
 - a check that names a category no configuration declares. That check fails;
-- an entry of `caisson.checks` without a `derivation` that annotates a check the configuration does not have, such as `caisson.checks.toplevle.enable = false;`. The entry is listed under its name whatever its `enable` says, and that check fails;
-- an entry of `caisson.checks` with a `derivation` and no `category`, or with a `derivation` under the name of a default check of the integration. The entry is listed whatever its `enable` says, and that check fails;
+- an entry of `caisson.checks` without a `derivation` that annotates a check the configuration does not have, such as `caisson.checks.toplevle.category = "eval";`. The entry is listed under its name, and that check fails;
+- an entry of `caisson.checks` with a `derivation` and no `category`, or with a `derivation` under the name of a default check of the integration. The entry is listed under its name, and that check fails;
 - an entry of `checks` under `perSystem` in a flake-parts configuration, under the name of a default check of the integration. That check fails;
-- an entry of `caisson.checks` with a `top` that also sets a `derivation`, that has the name of a default check of the integration, or, under `perSystem`, that has the name of an entry of `checks`. Each check of its test caisson top is listed whatever the `enable` of the entry says, and each fails;
-- an entry of `caisson.checks` with a `top` that has no `checks`, or has `checks` that are not an attribute set, such as `top = { checks = 5; };`. The same holds for a `top` whose checks for the system throw when they are read, such as `top = { checks = throw "no"; };`, or are not an attribute set. The entry is listed under its name, and that check fails with the error.
+- an entry of `caisson.checks` with a `top` that also sets a `derivation`, that has the name of a default check of the integration, or, under `perSystem`, that has the name of an entry of `checks`. Each check of its test caisson top is listed, and each fails;
+- an entry of `caisson.checks` with a `top` that has no `checks`, or has `checks` that are not an attribute set, such as `top = { checks = 5; };`. The same holds for a `top` whose checks for the system throw when they are read, such as `top = { checks = throw "no"; };`, or are not an attribute set. The entry is listed under its name, and that check fails with the error. A `top` whose checks fail with an error other than a throw fails the listing of every configuration's checks. An example is `top = { checks = pkgs.lib.testChecks; };`, which reads an attribute that is missing.
+
+An entry with `enable = false` that caisson refuses for one of these reasons is not listed, and neither are the checks of its test caisson top. Its refusal fails each check of its configuration, such as the check `toplevel` of a NixOS configuration with `caisson.checks.toplevle.enable = false;`. Where the configuration has no other check that is enabled, the refusal fails its check `evaluation`.
 
 `caisson.structural.exported = _: { };` exports none of the structural child configurations, and a selector returning a subset exports those. The selection is made in the full evaluation, which holds the configurations. It is absent from the result of the childless evaluation, and from an evaluation result that has no manifest.
 

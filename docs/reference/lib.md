@@ -2899,11 +2899,11 @@ the configuration's checks through it. These are the default checks
 of the integration, the checks of `caisson.checks`, the checks under
 `perSystem`, the check `registries` of a caisson top, the checks of a
 test caisson top, and the check `evaluation`. A configuration
-declares the check `evaluation` for each system where it declares no
-other check. A misspelled option, a failed assertion, or a refused
-argument then fails each check of the configuration. The names of
-the checks are read without the check. An integration that reads
-`config` from an evaluation with the check turned off returns
+declares the check `evaluation` for each system where none of its
+other checks is enabled. A misspelled option, a failed assertion, or
+a refused argument then fails each check of the configuration. The
+names of the checks are read without the check. An integration that
+reads `config` from an evaluation with the check turned off returns
 `confirm`. One whose `value` is the result of `lib.evalModules`,
 read with the check on, can leave it out. The check of `value` and
 the entries of its option `assertions` then decide.
@@ -3049,7 +3049,7 @@ deferOptionCheckFollowing :
   manifest -> (config -> listOf config) -> evaluation -> deferred
 deferred = { value; config; options; graph; confirm; }
 checkDeclarationsOf :
-  { option; value; readsDerivation ? false; } -> attrsOf declaration
+  { option; value; } -> attrsOf declaration
 declaration = { derivation; category; description; enable; top; code;
                 unreadable ?; }
 ```
@@ -3086,19 +3086,20 @@ and its value as `value`. It returns the checks that the option
 declares, by name. Each declaration holds the `derivation`,
 `category`, `description`, `enable`, and `top` of the entry. It also
 holds `code`, the positions where the entry is defined.
-`checkDeclarationsOf` reads the `top`, `category`, `description`,
-and `enable` of each entry, and its `derivation` when `enable` is
-false. A reader may list the checks by whether the `derivation` of
-each entry is null. Such a reader passes `readsDerivation = true`,
-and the `derivation` of every entry is read as well. The core module
-of the flake class does so for `perSystem`. An entry has
-`unreadable` set when reading one of these fields throws. That
-happens, for example, when the entry sets a field that does not
-exist or a value of the wrong type. The `derivation` and the
-`category` of such an entry fail with the error, its `enable` is
-true, and its `top` and its `description` are null. The checks of
-the configuration fail with that error, and the checks of the other
-entries are still listed.
+`checkDeclarationsOf` reads the `top` and the `enable` of each entry,
+the fields the checks are listed from. An entry has `unreadable` set
+when reading one of these fields throws. That happens, for example,
+when the entry sets a field that does not exist or a value of the
+wrong type. The `derivation` and the `category` of such an entry fail
+with the error, its `enable` is true, and its `top` and its
+`description` are null. The checks of the configuration fail with
+that error, and the checks of the other entries are still listed.
+Nix catches a throw and no other error of evaluation. An entry whose
+`top` or `enable` fails with another error, such as an attribute that
+is missing, fails the listing. The `derivation`, the `category`, and
+the `description` of each entry are read when a check of the
+configuration is built, and an error there fails each check of the
+configuration.
 
 #### `moduleImportsOf`
 
@@ -4538,7 +4539,32 @@ machine is not tested.
 A second integration over the `homeManager` class. It uses the
 minimal evaluation of home-manager, which home-manager selects with
 its `minimal` flag. That module list leaves out what a standalone
-activation needs.
+activation needs. A configuration imports the modules it uses beyond
+that list from `modulesPath`, a special argument of the configuration.
+
+The minimal module list of the home-manager that caisson's tests pin
+holds `programs/autojump.nix`, which defines `programs.fish`, and
+leaves out `programs/fish.nix`, which declares that option. A
+configuration evaluated with that list fails until it imports
+`programs/fish.nix`. That module reads `programs.man`, which
+`programs/man` declares. The configuration therefore imports
+`programs/fish.nix` and `programs/man`:
+
+```nix
+{ modulesPath, ... }:
+{
+  imports = [
+    "${modulesPath}/programs/fish.nix"
+    "${modulesPath}/programs/man"
+  ];
+}
+```
+
+The minimal module list leaves out `programs/home-manager.nix`, which
+declares home-manager's command-line program. In a configuration
+that imports it, caisson sets `programs.home-manager.path` to the
+home-manager source the configuration is evaluated with, as it does
+for every configuration of `caisson.home-manager`.
 
 It holds constructors alone. The class, its `mkModule`
 (`caisson.home-manager.mkModule`), its framework module, and its

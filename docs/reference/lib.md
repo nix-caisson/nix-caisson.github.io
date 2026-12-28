@@ -2987,10 +2987,9 @@ key `packages` and `formatter`. Each configuration is published under
 the system it is evaluated for, as `<attrset>.<system>.<name>`. The
 name follows the usual rules over its path, without the systems on
 the path. A refusal of two configurations that would share a name
-prints each path with its systems, so paths that differ only in a
-system read apart. With `single` too, the output holds the configuration named
-for it for each system, as `formatter.<system>` holds the
-configuration named `formatter`. A configuration with no system, one
+prints each path with its systems. With `single` too, the output
+holds the configuration named for it for each system, as
+`formatter.<system>` holds the configuration named `formatter`. A configuration with no system, one
 that is not evaluated per system, is refused in such an output.
 
 `name` is for an integration whose configurations are published under

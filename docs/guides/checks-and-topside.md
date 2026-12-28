@@ -137,9 +137,9 @@ registries   eval                        every registry entry can be read, and e
 toplevel     build                       the system closure of the NixOS configuration builds
 
 declared
-  evaluation   caisson-facter box-1                                       lib-overlays/integrations/default.nix:1920, configs/flake-parts/homelab/default.nix:7
+  evaluation   caisson-facter box-1                                       lib-overlays/integrations/default.nix:1956, configs/flake-parts/homelab/default.nix:7
   format       caisson-facter box-1 / caisson-disko box-1                 lib-overlays/caisson-disko/default.nix:375, configs/caisson-facter/box-1/default.nix:9
-  registries   the caisson top                                            lib-overlays/integrations/default.nix:4770
+  registries   the caisson top                                            lib-overlays/integrations/default.nix:4812
   toplevel     caisson-facter box-1 / caisson-disko box-1 / nixos box-1   lib-overlays/nixos/default.nix:219, configs/caisson-disko/box-1/default.nix:34
 ```
 

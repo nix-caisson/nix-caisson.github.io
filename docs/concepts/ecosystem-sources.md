@@ -288,8 +288,11 @@ only the source under the `nixos` key changes.
 ### A source of the wrong kind
 
 Each integration checks the source it resolves before its evaluator
-reads it. The source must hold the files, and publish the attributes,
-that the integration reads from it. caisson refuses any other source,
+reads it. The source must hold every file that the integration reads
+directly from it, and publish every attribute that the integration
+reads from it. A file that one of those files loads is not checked,
+such as a module that the `module-list.nix` of nixpkgs lists.
+caisson refuses any other source,
 such as the home-manager source returned by a NixOS configuration's
 `ecosystemSrc`:
 

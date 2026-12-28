@@ -4,13 +4,13 @@ With this layout, a project registers all of its files with the line
 `conventions = caisson.lib.caisson.conventions;` in its `mkLib` call.
 `mkLib` calls `conventions` with `root.path`, the directory of
 `flake.nix`. The result holds the `modules`, `configs`, `libOverlays`,
-`pkgOverlays`, `evalDataDirs`, and `sourceDirs` arguments, and `mkLib`
-takes each one that the call leaves out from it. Each of them reads
-the directory with that name, such as `eval-data-dirs` for
-`evalDataDirs`.
-`conventions` also gives `pkgSets`, which declares a package config
-for each configuration in `configs/nixpkgs`. A directory that does not
-exist registers nothing (see [`conventions`](reference/lib.md#conventions)).
+`pkgOverlays`, `evalDataDirs`, and `sourceDirs` arguments. `mkLib`
+takes from it each argument that the call leaves out. Each of them
+reads the directory named after it, such as `eval-data-dirs` for
+`evalDataDirs`. `conventions` also gives `pkgSets`, which declares a
+package config for each configuration in `configs/nixpkgs`. A
+directory that does not exist registers nothing (see
+[`conventions`](reference/lib.md#conventions)).
 
 caisson accepts any layout, because each registration is a path. A
 project with another layout writes its registrations by hand. We

@@ -624,20 +624,20 @@ package overlay entry carries `project`. It is null for a local
 registration, the name of the project for an entry from a project,
 and `caisson-core` for the lib overlay entries that caisson-core adds
 to each composition. `moduleProjects.<class>.<name>` holds the same
-for modules, beside the module registry, and `libOverlayProjects.<name>`
+for modules, beside the module registry. `libOverlayProjects.<name>`
 and `pkgOverlayProjects.<name>` hold it for the lib overlays and the
-package overlays, beside their registries. The export selectors default
-to the entries whose project is null, which are the local
-registrations, and read the project from these tables, so they read no
-entry. An entry from a project, or an entry that caisson-core
-adds, is exported only when a selector names it.
+package overlays, beside their registries. The export selectors
+default to the entries whose project is null, which are the local
+registrations. They read the project from these tables, so they read
+no entry. An entry from a project, or an entry that caisson-core adds,
+is exported only when a selector names it.
 
-An entry that throws when it is read, such as a stray entry of a
-directory that a reader reads or a file that throws, fails only what
-reads it: its selection, an export that holds it, and the check
-`registries`. A flake that lists the project builds every output that
-reads no such entry. The error of such an entry names the entry and
-the project that registers it.
+Some entries throw when they are read, such as a stray entry of a
+directory that a reader reads, or a file that throws. Such an entry
+fails only what reads it: its selection, an export that holds it, and
+the check `registries`. A flake that lists the project builds every
+output that reads no such entry. The error of such an entry names the
+entry and the project that registers it.
 
 Each composition made by `mkLib` carries its manifest, so the composed
 library of a consumer carries the manifest of that consumer. The
@@ -3417,7 +3417,7 @@ showDefinitionFile : str | path -> str
 ```
 
 `inlineModuleFile manifest` is the file that caisson gives the inline
-module of the configuration of `manifest`, such as
+module of the configuration whose manifest is `manifest`, such as
 "the inline module of the nixos configuration `laptop`, at
 children.system.x86_64-linux.children.nixos.laptop".
 An inline module is a `configModule` given as a function, or as an
@@ -3717,14 +3717,14 @@ Common conventions:
 - `configModule` is the top-level module of the configuration. It is
   always a single module, and further modules are composed with
   `imports`. The selected modules of the class are applied beside it.
-  A `configModule` written inline, as a function or as an attribute
-  set with no `_file` and no `key`, gets a `_file` that names it as the
+  A `configModule` written inline is a function, or an attribute set
+  with no `_file` and no `key`. It gets a `_file` that names it as the
   inline module of the configuration, with its path, such as "the
   inline module of the structural configuration `group`, at
-  children.structural.group". An error of the module system about one of
-  its definitions, such as a definition of an option that does not
-  exist, names it so, and so do the refusals of caisson. A file and a
-  registered configuration keep the file they have.
+  children.structural.group". An error of the module system about one
+  of its definitions names it so, such as an error about a definition
+  of an option that does not exist. The refusals of caisson name it so
+  too. A file and a registered configuration keep the file they have.
   When `configModule` is absent, the config module is the
   configuration registered under the name of the configuration for
   its integration, `lib.caisson.configs.<integration>.<name>`. A

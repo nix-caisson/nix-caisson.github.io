@@ -48,8 +48,16 @@ pin() {
 declare -A nested
 nested[projects]="acme=provider"
 
+# A variant of an example, by the name of the variant. It is evaluated
+# in a temporary copy of the example with the files of
+# tests/examples/variants/<variant>/ copied over it. A variant checks a
+# case the guide describes, and the example the guide includes stays
+# without it.
+declare -A variants
+variants[git-hooks-unregistered]="git-hooks"
+
 overrides_for() {
-  local example=$1 dir=$root/examples/$1 name entry
+  local example=$1 dir=$2 name entry
   overrides=()
   add_overrides "" "$dir"
   for entry in ${nested[$example]:-}; do
@@ -171,6 +179,15 @@ attrs[git-hooks]="
   devShells.x86_64-linux.default.drvPath
 "
 verbs[git-hooks]="tree|checks"
+# A git-hooks configuration with no file is refused. The refusal fails
+# the check of that configuration and no other output.
+attrs[git-hooks-unregistered]="
+  checks.x86_64-linux|builtins.attrNames==[\"default/git-hooks\",\"other/git-hooks\",\"registries\"]
+  checks.x86_64-linux|c: (builtins.tryEval c.\"other/git-hooks\".drvPath).success==false
+  checks.x86_64-linux.\"default/git-hooks\".drvPath
+  devShells.x86_64-linux.default.drvPath
+"
+verbs[git-hooks-unregistered]="tree"
 attrs[volatile-checks]="
   checks.x86_64-linux.mirror-answers.drvPath
   checks.x86_64-linux.mirror-answers.drvAttrs.outputHashMode==\"flat\"
@@ -218,9 +235,15 @@ nix_flags=(--no-write-lock-file --extra-experimental-features 'nix-command flake
 failed=()
 
 check_flake() {
-  local example=$1 dir=$root/examples/$1
+  local example=$1 dir=$root/examples/$1 tmp=
   local attr
-  overrides_for "$example"
+  if [ -n "${variants[$example]+set}" ]; then
+    tmp=$(mktemp -d)
+    cp -r "$root/examples/${variants[$example]}/." "$tmp"
+    cp -r "$root/tests/examples/variants/$example/." "$tmp"
+    dir=$tmp
+  fi
+  overrides_for "$example" "$dir"
   mapfile -t attr_list < <(sed 's/^ *//;/^$/d' <<<"${attrs[$example]:-}")
   for attr in "${attr_list[@]}"; do
     echo "== $example: $attr"
@@ -243,6 +266,7 @@ check_flake() {
       failed+=("$example: topside $verb")
     fi
   done
+  [ -z "$tmp" ] || rm -rf "$tmp"
 }
 
 check_file() {

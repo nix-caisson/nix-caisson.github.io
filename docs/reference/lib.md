@@ -363,9 +363,12 @@ unexpected argument is a Nix error at the call site, which names
   - Under `pins.flake`, a dependency is the flake input as Nix
     resolved it, outputs included. The dependency is the project.
   - Under `pins.flake-compat`, a flake input is the flake as
-    flake-compat evaluates it. It has the shape that `pins.flake`
-    gives, so the selection is the same. An input with
-    `flake = false` is its source tree.
+    flake-compat evaluates it. It has the outputs and manifest that
+    `pins.flake` gives, so the selection is the same. A relative
+    path input of the flake itself differs in its source
+    information, as the `pins.flake-compat` entry under
+    [`pins`](#pins) describes. An input with `flake = false` is its
+    source tree.
   - Under `pins.npins`, a dependency is the source tree that npins
     fetched. The tree carries no manifest. The project is what the
     `default.nix` at its root evaluates to. For a caisson project, that
@@ -1693,15 +1696,30 @@ pinned.
   ref is another cause. That happens in a read-only evaluation or one
   with `--no-write-lock-file`. Nix then resolves the ref that
   `flake.nix` declares, and `pin.url` is the ref that the lock records.
-  `pin.overridden` is false for an input that the lock does not name,
-  even when an `--override-input` replaced it.
+  A relative path input, such as `./sub`, has no narHash in the lock.
+  Nix gives it the source information of the flake that declares it.
+  `pins.flake` therefore compares its narHash with the narHash of the
+  tree that holds that flake. For an input of the flake itself, that
+  is the narHash of `self`. For an input that another input declares,
+  it is the narHash that the lock records for that input. When that
+  input is a relative path input too, it is the narHash of the tree
+  that input lies in. `pin.overridden` is false for an input that the
+  lock does not name, even when an `--override-input` replaced it. It
+  is also false for a relative path input when the tree that holds the
+  flake that declares it has no known narHash. That happens when `self`
+  has no `narHash`, or when the lock records no narHash for that tree.
 
 `pins.flake inputs` reads the inputs that the Nix flake evaluator
 resolved for the flake being evaluated. These are the `inputs` that
 its `outputs` function receives. It returns the `root` from `self`.
 
 `pins.flake-compat ./dir` resolves the `flake.lock` beside a
-`flake.nix` in that directory, as flake-compat does. It evaluates the
+`flake.nix` in that directory, as flake-compat does. As in Nix, a
+relative path input has the source information of the flake that
+declares it. It carries the `narHash`, `lastModified`, and `rev` of that
+flake where that flake has them. The reader has no root. For an
+input of the flake itself, the source information is therefore the
+directory alone, `{ outPath = ./dir; }`. The reader evaluates the
 flake `outputs` only for an input that follows the flake itself. That
 input is the flake, with its `outputs`, as in flake-compat.
 `pins.flake` and `pins.flake-compat` resolve follows paths in a lock
@@ -1724,8 +1742,9 @@ The reader refuses Container pins, which need nixpkgs.
 
 Like that `default.nix`, the reader replaces a pin with a local path
 when the environment variable `NPINS_OVERRIDE_<name>` is set. In
-`<name>`, each character of the pin name that is not an ASCII letter
-or digit is written as `_`. The pin `my-lib.v2` is replaced by
+`<name>`, each byte of the pin name that is not an ASCII letter or
+digit is written as `_`. A non-ASCII character therefore gives one
+`_` per byte. The pin `my-lib.v2` is replaced by
 `NPINS_OVERRIDE_my_lib_v2`. An absolute value is the path itself. Any
 other value is relative to the directory in `PWD`. The pin is not
 fetched. The dependency is `{ outPath; pin; }`, with `outPath` the
@@ -2976,9 +2995,11 @@ The function refuses a source that lacks a file listed in `holds` or
 an attribute listed in `publishes`. The refusal names the caller, the
 key, the configuration that `manifest` describes, the source, how it
 was selected, and each file or attribute it lacks. An integration
-lists in `holds` and `publishes` every file and attribute it reads
-from the source, so a source for another ecosystem is refused before
-the evaluator reads it.
+lists in `holds` every file it reads directly from the source. It lists
+in `publishes` every attribute it reads from the source. A source for
+another ecosystem is therefore refused before the evaluator reads it.
+A file that a listed file loads is not listed, such as a module that
+nixpkgs lists in `module-list.nix`.
 
 `ecosystemSrcRefusalOf` takes the same arguments and returns that
 refusal message, or null for a source that holds and
@@ -6090,10 +6111,26 @@ that names it:
   it, and those nested in it. A test of what that evaluation holds is
   a check on the declaring configuration.
 
-A registry entry that was given as a value, with no file, cannot be
-registered again. A file outside the Nix store is not in the sandbox.
-Each makes the check fail during evaluation, with a message that names
-the entry.
+The check refuses five things during evaluation, each with a message
+that names it:
+
+- A registry entry that was given as a value, with no file. The
+  sandbox cannot register it again. Register it from a file, as the
+  caisson-core directory readers do.
+- A file outside the Nix store, which is not in the sandbox. Nix
+  copies the files of a flake to the store. Evaluate the caisson top
+  as a flake, or move the file into a source that the caisson top
+  pins.
+- A source directory that a derivation built. No copy of a directory
+  gives its store path. The sandbox therefore cannot register it
+  again. Register the directory with `lib.caisson-core.mkSourceDir`.
+- A `defaultEcosystemSrc` that returns a source that is none of the
+  dependencies of the library.
+- A project with no `outPath`, such as the caisson top that
+  `import dependencies.<name>` returns. The sandbox evaluates each
+  project again from its source tree. Select the project from the
+  dependencies that `pins.flake` or `pins.flake-compat` returns.
+  These flake pin readers hand over the flake with its source tree.
 
 A nix-unit configuration is always nested in another configuration,
 and its tests receive the library that the parent configuration

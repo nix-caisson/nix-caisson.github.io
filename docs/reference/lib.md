@@ -260,11 +260,12 @@ unexpected argument is a Nix error at the call site, which names
   caisson-core checks every entry of both registries, local or from a
   listed project, when it is read: each is a path, or a string with
   store-path context, which is what `mkEvalDataDir` and `mkSourceDir`
-  return. A kind or an entry of another shape is refused with an
-  error that names the registry, the `<kind>.<name>` key, and what
-  was found.
-  [`conventions`](#conventions) gives them for the conventional
-  layout.
+  return. A local kind that is not an attribute set is refused with an
+  error that names the registry, the kind, and what was found. An
+  entry of another shape is refused with an error that names the
+  registry, the `<kind>.<name>` key, and what was found.
+  [`conventions`](#conventions) gives the six functions for the
+  conventional layout.
 - `pkgSets` receives the registered lib and returns the package
   configs by name. Each is a configuration that an integration
   constructor built.
@@ -502,10 +503,11 @@ caisson.flake-parts.configurations.checks =
 
 Files meant to end up in the store, such as the source of a package,
 a wallpaper, or a web root, go in `sourceDirs`. `mkSourceDir` copies
-the directory to a separate store path, named `<name>-source` after
-the directory, with each character a store path name may not hold
-replaced with `-`. The entry keeps the name of the directory. A derivation that takes it as `src` therefore depends
-on that directory alone and not on the whole tree it is in. The copy
+the directory to a separate store path. A derivation that takes it as
+`src` therefore depends on that directory alone and not on the whole
+tree it is in. The store path is named `<name>-source` after the
+directory, with each character a store path name may not hold
+replaced with `-`. The entry keeps the name of the directory. The copy
 only flows into derivations, so it evaluates under
 `nix flake check --no-build` too. A read of a file through it during
 evaluation fails there, as any read through a copy does.
@@ -739,9 +741,10 @@ The manifest is an attribute set that describes the composition.
   `projects`, and `configs` are the `mkLib` arguments as given, with
   these changes. `projects` is what the `projects` function returned.
   When a directory pin reader reads a directory inside the root, or
-  inside the working tree the root was fetched from (the `workingTree`
-  of the root, which `pins.gitRoot` sets), its pin files are written
-  relative to the root, and `pin.dir` is kept otherwise. Each dependency also carries `upgrade`, described below.
+  inside the directory of the root in the working tree it was fetched
+  from (the `workingTree` of the root, which `pins.gitRoot` sets), its
+  pin files are written relative to the root, and `pin.dir` is kept
+  otherwise. Each dependency also carries `upgrade`, described below.
 - `libOverlays`, `modules`, `pkgOverlays`, `evalDataDirs`, and
   `sourceDirs` are the registries.
   Entries from listed projects appear as `<project>/<name>` beside the
@@ -3363,9 +3366,11 @@ its modules. Each configuration manifest records it as
   the argument, and null for `default`.
 - `default` is the default that applies, whatever the act. It lists
   the registry entries named `default`, with a null `level` and
-  `file`. Then it lists each entry that a configuration above added,
-  with the name path to that configuration and the file that defines
-  the entry. Then it lists each entry that a configuration above added
+  `file`. Then it lists each entry that a configuration above added
+  for every configuration of the class nested in it
+  (`caisson.forChildren.extraDefaultModuleImports`), with the name
+  path to that configuration and the file that defines the entry.
+  Then it lists each entry that a configuration above added
   for the nearest configurations of the class
   (`caisson.forNearestChildren.extraDefaultModuleImports`), where this
   configuration is one of them, with its name path and file and

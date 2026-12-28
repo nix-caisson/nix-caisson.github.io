@@ -1,6 +1,6 @@
 # Nested configurations
 
-A configuration declares other configurations in its modules. The
+A configuration can declare other configurations in its modules. The
 caisson top declares the laptop's NixOS configuration, and the laptop's
 NixOS configuration declares alice's home-manager configuration. The
 configuration that declares another is its parent, and the declared

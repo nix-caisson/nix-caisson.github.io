@@ -781,9 +781,9 @@ The manifest is an attribute set that describes the composition.
 - `dependencies`, `root`, `defaultEcosystemSrc`, `systems`,
   `projects`, and `configs` are the `mkLib` arguments as given, with
   these changes. `projects` is what the `projects` function returned.
-  When a directory pin reader reads a directory inside `root.path`, or
-  inside `root.outPath` where the root has no `path`, its pin files
-  are written relative to the root. Otherwise `pin.dir` is kept. Each dependency with a `pin` also
+  When a directory pin reader reads a directory inside `root.path` or
+  inside `root.outPath`, its pin files are written relative to the
+  root. Otherwise `pin.dir` is kept. Each dependency with a `pin` also
   carries `upgrade`, described below.
 - `libOverlays`, `modules`, `pkgOverlays`, `evalDataDirs`, and
   `sourceDirs` are the registries.
@@ -1757,18 +1757,19 @@ relative path input has the source information of the flake that
 declares it. It carries the `narHash`, `lastModified`, and `rev` of that
 flake where that flake has them. For an input of the flake itself,
 the reader has no source information beyond the directory, so that
-input is the directory alone, `{ outPath = ./dir; }`. The reader evaluates the
-flake `outputs` only for an input that follows the flake itself. That
+input is the directory alone, `{ outPath = ./dir; }`. The reader
+evaluates the flake `outputs` only for an input that follows the
+flake itself. That
 input is the flake, with its `outputs`, as in flake-compat.
 `pins.flake` and `pins.flake-compat` resolve follows paths in a lock
 the same way. A follows path that steps into an input that does not
 exist throws an error, and so do follows paths that form a cycle.
 Each error names the input and the lock file. The Nix flake evaluator
 does not see that `flake.nix` and `flake.lock`, so no
-`--override-input` applies to them. The reader works under read-only evaluation, such as
-`nix flake check --no-build`. A flake-parts partition takes its
-subflake inputs from this reader, when the subflake has a separate
-lock file.
+`--override-input` applies to them. The reader works under read-only
+evaluation, such as `nix flake check --no-build`. A flake-parts
+partition takes its subflake inputs from this reader, when the
+subflake has a separate lock file.
 
 `pins.npins ./npins` reads `sources.json` format 8. It fetches each
 pin as the `default.nix` that npins 0.5.1 and later generate does, so
@@ -1858,11 +1859,12 @@ working tree. Its `outPath` is the directory in the copy of the
 working tree that Nix fetches, and its `path` is the directory in the
 working tree. A file that git does not track is not in the copy, and
 `roots.git` refuses a directory that holds no file git tracks and
-asks for `git add`. For a directory outside any git working tree, `roots.git`
-gives the directory as both `path` and `outPath`, with no revision.
+asks for `git add`. For a directory outside any git working tree,
+`roots.git` gives the directory as both `path` and `outPath`, with no
+revision.
 
 `roots.mkRoot info path` builds a root by hand, with `path` and the
-fields that `info` gives. A root reader that `mkLib` does not ship
+fields that `info` gives. A root reader that caisson does not ship
 uses it.
 
 ```nix
@@ -1901,8 +1903,8 @@ returns the empty set, and `mkLib` declares the package config
 that does not compose the nixpkgs integration, it returns the empty
 set.
 
-A `mkLib` call passes `conventions` itself, with a `root`, and
-`mkLib` applies it to `root.path`. The root is any directory, whatever
+A `mkLib` call passes `conventions` and a `root`, and `mkLib` applies
+`conventions` to `root.path`. The root is any directory, whatever
 pins it: a flake, a `default.nix` reading `pins.npins`, or a plain
 path. In a flake:
 

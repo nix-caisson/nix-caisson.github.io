@@ -1,10 +1,10 @@
-# Using another caisson project and declaring package configs
+# Using another caisson project
 
 In this example, a homelab flake uses a library function, a
 package, and a NixOS module from another caisson project called
-`acme`. The homelab's package set applies acme's package overlay and
-a homelab overlay, and the laptop's NixOS configuration gets a
-message of the day from acme's module:
+`acme`. The homelab's package sets apply acme's package overlay. The
+laptop's NixOS configuration gets a message of the day from acme's
+module:
 
 ```console
 $ nix eval .#nixosConfigurations.laptop.config.users.motd
@@ -125,6 +125,11 @@ adds acme's entries to the homelab's registries, each named
 `libOverlayImports` on `mkLib` selects which library overlays apply.
 Each configuration selects its modules from the registry.
 
+`mkLib` declares the homelab's package config `default`. By default,
+that package config applies the `acme/default` package overlay.
+[Package configs](package-configs.md) shows how a package config
+selects its overlays.
+
 `topside dependencies` lists the pins, acme among them:
 
 ```console
@@ -140,101 +145,10 @@ root   homelab   ...   no revision
 
 acme is a `path:` input, so it has no revision.
 
-## A package config
-
-A package config describes how caisson imports nixpkgs: the overlays
-it applies and the `config` it passes. caisson builds a package set
-from the package config for each system.
-
-A project that leaves `pkgSets` out of its `mkLib` call still gets a
-package config named `default`, provided the call declares `systems`
-and a `nixpkgs` source resolves. `mkLib` then behaves as if the call
-declared this:
-
-```nix
-pkgSets = lib: { default = lib.caisson.nixpkgs.mkConfiguration { }; };
-```
-
-The homelab declares its package configs. The homelab's `flake.nix`
-passes `lib.caisson.conventions` to `mkLib`, and `pkgSets` comes from
-it as `lib: lib.caisson.nixpkgs.mkConfigurations { }`. That function
-declares a package config for each file in `configs/nixpkgs`.
-
-`configs/nixpkgs/default/default.nix` is a module whose options are
-the options that `import nixpkgs { config = …; }` takes. caisson's
-options are under `caisson.nixpkgs`:
-
-```nix
-{{#include ../../examples/projects/configs/nixpkgs/default/default.nix}}
-```
-
-- `caisson.nixpkgs.overlays` selects the package overlays that the
-  package sets apply. It defaults to the overlays named `default` and
-  `<project>/default`, here `acme/default`. A definition replaces that
-  default.
-- `caisson.nixpkgs.extraOverlays` applies overlays in addition to that
-  selection. Here it adds `tools`, a homelab package overlay with a
-  name other than `default`:
-
-```nix
-{{#include ../../examples/projects/pkg-overlays/tools/default.nix}}
-```
-
-- `caisson.nixpkgs.systems` defaults to the `systems` argument to
-  `mkLib`.
-
-nixpkgs keeps a name its `config` does not declare as a free-form
-value. caisson refuses a name under `caisson` that it does not
-declare. A misspelled `caisson.nixpkgs.extraOverlay` is an error that
-suggests `caisson.nixpkgs.extraOverlays`.
-
-By default, a configuration runs on the package set from the package
-config named `default`. To run on another package set, a
-configuration passes `defaultPkgs` to its `mkConfiguration`. A parent
-configuration sets the default for its child configurations with
-`caisson.forChildren.defaultPkgs`:
-
-```nix
-caisson.forChildren.defaultPkgs = pkgSets: pkgSets.stable;
-```
-
-To declare a package config on another nixpkgs revision, add it to
-`pkgSets` beside the package configs that `mkConfigurations` declares:
-
-```nix
-pkgSets =
-  lib:
-  lib.caisson.nixpkgs.mkConfigurations { }
-  // {
-    stable = lib.caisson.nixpkgs.mkConfiguration {
-      ecosystemSrc = dependencies: dependencies.nixpkgs-stable;
-      configModule = { };
-    };
-  };
-```
-
-`configModule = { };` declares the package config with no config
-module. Without it, `mkConfiguration` takes the configuration
-registered as `configs/nixpkgs/stable`. When none is registered, the
-package config is refused when its modules are evaluated.
-The [Library](../reference/lib.md) reference describes the functions
-in caisson's nixpkgs support.
-
-`topside pkgsets` prints the package configs and the overlays each
-one applies:
-
-```console
-$ topside pkgsets
-...  (flake-parts)
-  pkgSets.default   systems x86_64-linux   overlays acme/default tools
-  runs on no single set: evaluated once for every system
-```
-
 ## The laptop
 
 The homelab's caisson top, `configs/flake-parts/homelab/default.nix`,
-adds the module `acme/motd` to the laptop's NixOS configuration and
-publishes the package `tools`:
+adds the module `acme/motd` to the laptop's NixOS configuration:
 
 ```nix
 {{#include ../../examples/projects/configs/flake-parts/homelab/default.nix}}
@@ -259,7 +173,7 @@ modules the laptop imports by default. Here the laptop imports
 `caisson/default` alone by default.
 
 The laptop's NixOS configuration, `configs/nixos/laptop/default.nix`,
-installs `pkgs.homelab.tools` from the `tools` overlay:
+declares the boot loader and the root file system:
 
 ```nix
 {{#include ../../examples/projects/configs/nixos/laptop/default.nix}}

@@ -221,7 +221,7 @@ The exported modules have the upstream flake's closure applied, so the downstrea
 
 The `lib` and `pkgs` module arguments belong to the configuration that imports the module. A downstream flake that lists the upstream flake in `projects` composes the upstream library overlays into its `lib`. A downstream package config applies the upstream `default` package overlay by default. A downstream configuration built without caisson has neither. Such a configuration can apply the upstream `overlays` output to its package set. A module that reads `pkgs.<name>` from an upstream package overlay then works there. A module that reads `lib.<name>` from a library overlay, the options under `caisson`, or the library under `lib.caisson` works only in an evaluation that caisson makes.
 
-In [Using another caisson project and declaring package configs](../guides/package-sets-and-projects.md), acme's `motd` module reads `closure-lib.acme.motd` and `pkgs.acme.status`. A NixOS configuration built with `nixosSystem` imports it:
+In [Using another caisson project](../guides/other-projects.md), acme's `motd` module reads `closure-lib.acme.motd` and `pkgs.acme.status`. A NixOS configuration built with `nixosSystem` imports it:
 
 ```nix
 imports = [ inputs.acme.modules.nixos.motd ];

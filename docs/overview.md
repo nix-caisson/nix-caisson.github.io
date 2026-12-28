@@ -126,9 +126,10 @@ caisson:
   modules, the defaults a configuration sets for its child
   configurations, and selections that replace the defaults or append
   to them.
-- [Using another caisson project and declaring package configs](guides/package-sets-and-projects.md):
-  package configs and overlays, using another caisson project, and
-  what a project exports.
+- [Package configs](guides/package-configs.md): package configs, the
+  overlays they apply, and the package set a configuration runs on.
+- [Using another caisson project](guides/other-projects.md): using
+  another caisson project and what a project exports.
 - [Hardware and disks](guides/hardware-and-disks.md): a nixos-facter
   report, a disko layout, and the NixOS configuration installed onto
   the disks.

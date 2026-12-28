@@ -1261,7 +1261,7 @@ entry = record // { _type = "caisson-deferred"; name; type; class; parent;
 
 A deferred configuration is a configuration whose evaluation waits for
 args. Args are values a deployment tool supplies after the flake is
-evaluated, such as the outputs of the resources a NixOps4 deployment
+evaluated, such as the outputs of the resources that NixOps4
 applies. A deferred configuration is a function of exactly
 `{ name, parent, args }`, where a configuration is a function of
 exactly `{ name, parent }`. The args are passed to it only through `args`.
@@ -5040,33 +5040,32 @@ up, as caisson-colmena does, and is published as `colmenaHive`.
 
 `caisson-nixops4-composite` and `caisson-nixops4-resource` are the
 native NixOps4 integrations. We recommend them for writing new
-deployments. The integration named `nixops4`, below, exists for
-porting a deployment written for NixOps4 as it is.
+NixOps4 roots. The integration named `nixops4`, below, exists for
+porting root modules written for NixOps4 as they are.
 
 NixOps4 deploys from a root component. A component is a resource or a
-composite. A resource is a real thing that a provider creates,
-updates, and deletes. It has `inputs`, which the provider receives, and
-`outputs`, which the provider reports back after an apply. A composite
-holds further components as its members. NixOps4 evaluates the root
-when it deploys, and again each time it learns outputs from a
-resource.
-A component can therefore read the outputs of another, and a
-composite can compute its members from them.
+composite. A resource represents a real-world entity that a provider
+creates, updates, and destroys. It has `inputs`, which the provider
+receives, and `outputs`, which the provider reports back after an
+apply. A composite holds further components as its members. NixOps4
+evaluates the root when it deploys, and again each time it learns
+outputs from a resource. A component can therefore read the outputs
+of another, and a composite can compute its members from them.
 
 A composite and a resource are deferred configurations (see
 [Deferred configurations](#deferred-configurations)). Their args are
 `outputValues` and `resourceProviderSystem`. `resourceProviderSystem`
 is the system NixOps4 runs providers on. For a composite,
 `outputValues` holds the outputs from its members, by member name.
-For a resource, `outputValues` holds its outputs. Nothing in a
-deployment is evaluated at flake time, so a NixOS configuration deployed
-through NixOps4 is not published as `nixosConfigurations`.
+For a resource, `outputValues` holds its outputs. No component is
+evaluated at flake time, so a NixOS configuration deployed through
+NixOps4 is not published as `nixosConfigurations`.
 
-In a deployment, the root is the composite declared under the name
-`nixops4` where no composite holds it. Its members are the composites
-and resources nested in the root. A resource may hold the caisson
-configurations it deploys, such as a NixOS configuration. A caisson top
-declares the root with
+The root is the composite declared under the name `nixops4` where no
+composite holds it. Its members are the composites and resources
+nested in the root. A resource may hold the caisson configurations it
+deploys, such as a NixOS configuration. A caisson top declares the
+root with
 
 ```nix
 {{#include ../../examples/nixops4/configs/flake-parts/homelab/default.nix:root}}
@@ -5151,17 +5150,19 @@ resource, and a resource that does fails with an error that names it. It
 may read the outputs of another member.
 
 The root gives `discoverArgs`, which reads the outputs NixOps4
-recorded. It reads the `state` option of each resource in the
-deployment, which names the resource that holds the state for that
-resource. When no resource sets `state`, `discoverArgs { system }`
+recorded. It reads the `state` option of each resource under the
+root. That option names the state resource that the resource is
+tracked in. When no resource sets `state`, `discoverArgs { system }`
 returns null. Otherwise it returns a program built for `system`, the
 system of the tool that asks. The program runs `nixops4 state dump`
-for each resource that holds state, in the working directory, which
-NixOps4 finds the flake from. It passes the arguments it was given on to
+for each state resource, in the working directory, which NixOps4
+finds the flake from. It passes the arguments it was given on to
 NixOps4, such as `--override-input`. It prints the outputs NixOps4
 recorded as `outputValues`, with the system as
-`resourceProviderSystem`. Only resources with a state have recorded
-outputs. A composite nested in the root gives no discovery program.
+`resourceProviderSystem`. Only tracked resources have recorded
+outputs. NixOps4 refuses to dump a state resource that does not exist
+yet, so the program fails until an apply creates every state
+resource. A composite nested in the root gives no discovery program.
 
 - `mkModule : freeformModule -> module` is `mkModule` bound to the
   `caisson-nixops4-composite` class.
@@ -5187,8 +5188,8 @@ outputs. A composite nested in the root gives no discovery program.
 
 - **Source:** `lib-overlays/caisson-nixops4-resource/default.nix`
 
-A resource in a NixOps4 deployment. A resource is a member of the
-composite that declares it under
+A caisson-nixops4-resource configuration is a NixOps4 resource. It is
+a member of the composite that declares it under
 `caisson.caisson-nixops4-resource.configurations`, and a deferred
 configuration like the composite. The composite finalizes it with its
 part of the args that the composite was given. A resource is evaluated
@@ -5209,7 +5210,7 @@ gives the resource. A resource holds no NixOps4 members. A resource
 that sets `members` is refused where it sets it.
 
 `cacheableOutputs` lists the resource outputs that a tool which
-evaluates the deployment ahead of time may keep in a cache only its
+evaluates the components ahead of time may keep in a cache only its
 user can read. NixOps4 marks no output as secret, so an output is not
 cacheable unless it is listed. For a resource, `argsNeeded` names
 `resourceProviderSystem` and an arg for each output in its
@@ -5283,13 +5284,12 @@ and drift checks as anywhere else. Composites and resources have none.
 - **Source:** `lib-overlays/nixops4/default.nix`
 
 `nixops4` is the NixOps4 integration that is compatible with NixOps4
-itself. Its configuration module is a deployment root module, as
-NixOps4 users write root modules for `mkRoot`, in the
-`nixops4Component` class. caisson evaluates each component. A nixops4
-configuration is the root composite of the deployment, a deferred
-configuration as a native composite is.
-Declared under the name `nixops4`, it is published as the `nixops4`
-output, as the native root is:
+itself. Its configuration module is a root module, as NixOps4 users
+write root modules for `mkRoot`, in the `nixops4Component` class.
+caisson evaluates each component. A nixops4 configuration is the
+root. It is a composite and a deferred configuration, as a native
+composite is. Declared under the name `nixops4`, it is published as
+the `nixops4` output, as the native root is:
 
 ```nix
 caisson.nixops4.configurations = {
@@ -5299,7 +5299,7 @@ caisson.nixops4.configurations = {
 
 Here the flake registers the root module as
 `configs/nixops4/nixops4/default.nix`, which the configuration takes
-because it is declared under that name. A deployment written as a list
+because it is declared under that name. A root written as a list
 of root modules passes `configModule.imports = [ … ];`.
 
 Each component is evaluated with the NixOps4 class name, so a module
@@ -5314,7 +5314,8 @@ caisson-nixops4-resource configuration nested in the composite. Any
 other member becomes a caisson-nixops4-composite configuration. Each
 is evaluated with the class `nixops4Component`. A member that sets
 `type` and also declares members is refused, where NixOps4 drops the
-members.
+members. NixOps4 requires the root to be a composite, so a root module
+that sets `type` is refused where the members of the root are read.
 
 In a composite, the `members` module argument and `config.members`
 hold the member configs, as NixOps4 gives them. Upstream code that
@@ -5338,8 +5339,8 @@ nixops4-nixos `apply` module.
 - `mkModule : freeformModule -> module` is `mkModule` bound to the
   `nixops4Component` class.
 - `mkConfiguration : { configModule?, cacheableOutputs?, defaultPkgs?, ecosystemSrc?, moduleImports?, extraModuleImports? }`
-  builds the root composite of a deployment, a deferred configuration
-  of class `nixops4Component`, declared as
+  builds the root, which is a composite and a deferred configuration
+  of class `nixops4Component`. The root is declared as
   `caisson.nixops4.configurations.nixops4`. `configModule` is the
   root component module, a root module as `mkRoot` takes them.
   It defaults to the configuration registered under its name in

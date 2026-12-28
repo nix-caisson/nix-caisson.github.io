@@ -88,7 +88,7 @@ Add a `home-manager` input to the flake. caisson's home-manager support
 finds home-manager through the input with that name:
 
 ```nix
-{{#include ../../examples/nixos-home-manager/flake.nix:2:7}}
+{{#include ../../examples/nixos-home-manager/flake.nix:2:9}}
 ```
 
 The laptop's NixOS configuration declares alice's home-manager
@@ -156,7 +156,7 @@ configurations
 Add a `colmena` input:
 
 ```nix
-{{#include ../../examples/colmena/flake.nix:2:8}}
+{{#include ../../examples/colmena/flake.nix:2:10}}
 ```
 
 The caisson top now declares a colmena hive instead of the laptop:

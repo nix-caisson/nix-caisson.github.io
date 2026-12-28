@@ -330,11 +330,11 @@ These are the files and attributes each integration checks:
 | `nixpkgs` | `caisson.nix-darwin` | `default.nix`, `lib/default.nix`, `pkgs/top-level/default.nix` |
 | `nixos` | `caisson.nixos`, `caisson.nixos-minimal`, `caisson.microvm` | `nixos/lib/default.nix`, `nixos/lib/eval-config.nix`, `nixos/modules/module-list.nix` |
 | `nixos` | `caisson.nixos-test` | `nixos/lib/default.nix` |
-| `nixos` | `caisson.system-manager` | `nixos/lib/utils.nix`, `nixos/modules/module-list.nix` |
+| `nixos` | `caisson.system-manager` | `nixos/lib/utils.nix`, `nixos/modules/module-list.nix`, `nixos/modules/config/nix.nix` |
 | `flake-parts` | `caisson.flake-parts` | `flake.nix`, `lib.nix` |
 | `home-manager` | `caisson.home-manager`, `caisson.home-manager-minimal` | `modules/lib/default.nix`, `modules/modules.nix` |
 | `nix-darwin` | `caisson.nix-darwin` | `eval-config.nix` |
-| `hjem` | `caisson.hjem` | `modules/common/user.nix`, `lib.nix` |
+| `hjem` | `caisson.hjem` | `modules/common/user.nix`, `lib.nix`, `modules/nixos/systemd.nix`, `manifest/v3.cue`, `cli/package.nix` |
 | `colmena` | `caisson.caisson-colmena`, `caisson.colmena` | the `lib.makeHive` and `nixosModules` attributes |
 | `colmena` | the `colmena-deployment` NixOS module | the `nixosModules.deploymentOptions`, `nixosModules.assertionModule`, `nixosModules.keyChownModule`, and `nixosModules.keyServiceModule` attributes |
 | `nixops4` | `caisson.caisson-nixops4-composite`, `caisson.caisson-nixops4-resource`, `caisson.nixops4` | `nix/component/base-modules.nix`, `nix/component/resource.nix`, `nix/component/provider-values.nix`, `nix/component/provider-declarations.nix`, and the `modules.nixops4Provider` attribute |
@@ -346,7 +346,7 @@ These are the files and attributes each integration checks:
 | `terranix` | `caisson.terranix` | `core/default.nix` |
 | `nixvim` | `caisson.nixvim` | `lib/overlay.nix`, `modules/top-level/default.nix` |
 | `nvf` | `caisson.nvf` | `modules/modules.nix`, `lib/default.nix`, and the `inputs` attribute |
-| `system-manager` | `caisson.system-manager` | `nix/lib.nix`, and the `inputs.userborn` attribute |
+| `system-manager` | `caisson.system-manager` | `nix/lib.nix`, `nix/modules/default.nix`, `nix/modules/upstream/nixpkgs/default.nix`, `nix/packages/wrapper.nix`, `package.nix`, and the `inputs.userborn` attribute |
 | `treefmt-nix` | `caisson.treefmt-nix` | `default.nix` and `module-options.nix` |
 | `nix-topology` | `caisson.nix-topology` | `topology/default.nix`, `nixos/module.nix`, `pkgs/default.nix` |
 | `kubenix` | `caisson.kubenix` | `lib/default.nix`, `lib/upstreamables.nix`, `lib/eval-modules.nix`, `modules/default.nix` |

@@ -14,7 +14,7 @@ caisson passes them in an argument set called the **closure**. A file registered
 }
 ```
 
-A project's pinned sources are its **dependencies**: the `dependencies` argument that the project passes to `mkLib`. A registered file reads a dependency as `closure-lib.caisson.dependencies.<name>`. A plain module, or an overlay that is already a `final: prev:` function, is registered without `mkModule` or `mkLibOverlay`.
+The sources a project pins are its **dependencies**: the `dependencies` argument that the project passes to `mkLib`. A registered file reads a dependency as `closure-lib.caisson.dependencies.<name>`. A plain module, or an overlay that is already a `final: prev:` function, is registered without `mkModule` or `mkLibOverlay`.
 
 ## The Problem
 
@@ -32,9 +32,9 @@ None of these compose well when modules are re-exported for downstream consumpti
 
 A flake registers a module with the `mkModule` from the integration that
 evaluates its class, such as `lib.caisson.nixos.mkModule` or
-`lib.caisson.flake-parts.mkModule`. Each integration's `mkModule` is
-`lib.caisson.mkModule`, a function of the class, applied to the
-integration's class:
+`lib.caisson.flake-parts.mkModule`. In each integration, `mkModule` is
+`lib.caisson.mkModule`, a function of the class, applied to the class
+that the integration evaluates:
 
 ```nix
 mkModule = class: freeformModule: ...
@@ -59,8 +59,8 @@ The closure contains these attributes:
 
 | Key | Value |
 |---|---|
-| `closure-lib` | The composed `lib` of the project that registered the file. It is a different value from the `lib` module argument. A module imports another module from the same project by name from `closure-lib.caisson.modules.<class>`. A module reads one of that project's dependencies from `closure-lib.caisson.dependencies.<name>`. |
-| `mkModule` | `mkModule` for the same class, for a module that registers further modules |
+| `closure-lib` | The composed `lib` of the project that registered the file. It is a different value from the `lib` module argument. A module imports another module from the same project by name from `closure-lib.caisson.modules.<class>`. A module reads a dependency that project pins from `closure-lib.caisson.dependencies.<name>`. |
+| `mkModule` | The `mkModule` function for the same class, for a module that registers further modules |
 
 `closure-lib.caisson.dependencies` is read from `closure-lib.caisson-core.libManifest.dependencies`. It holds the registering project's pinned sources under their names, without `self`. The flake-parts `inputs` module argument is a different value: it holds the consuming flake's inputs. A module reads a dependency in its body:
 
@@ -87,7 +87,7 @@ Passing a value that is not a function, such as an attribute set, a path to a pl
 - `overlay` is the `final: prev:` function.
 - `imports` lists the overlays that this overlay depends on.
 
-`closure-lib` is the composed library of the project that registered the overlay, and it is bound lazily. Read `closure-lib` in the `overlay` function body. While the overlay is being registered, `closure-lib` does not exist yet, so `imports` cannot read it. An integration reads the registry of the project that registered it through `closure-lib`:
+`closure-lib` is the composed library of the project that registered the overlay, and it is bound lazily. Read `closure-lib` inside the `overlay` function. While the overlay is being registered, `closure-lib` does not exist yet, so `imports` cannot read it. An integration reads the registry of the project that registered it through `closure-lib`:
 
 ```nix
 { closure-lib, ... }:
@@ -110,8 +110,8 @@ The string in `imports` names a registry entry. `some-flake/default` is the `def
 | `mkModules`, `mkLibOverlays` | Derive the registrations from `modules/<class>/<name>` (also `configs/`) and `lib-overlays/<name>`, applying `mkModule` and `mkLibOverlay` |
 | `conventions` | Gives those registrations for the conventional directories under a root, and a package config for each configuration in `configs/nixpkgs` |
 | `importApply` | Applies static arguments to a module through the import chain |
-| `mkLib` | Composes the library from a project's registered overlays |
-| `lib.caisson.flake-parts.mkTopConfiguration` | Evaluates a flake's caisson top into the flake outputs |
+| `mkLib` | Composes a library from the overlays a project registers |
+| `lib.caisson.flake-parts.mkTopConfiguration` | Evaluates the caisson top into the flake outputs |
 
 ## Further Reading
 

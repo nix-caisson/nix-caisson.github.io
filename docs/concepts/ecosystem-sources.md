@@ -23,8 +23,8 @@ it takes:
   key (it evaluates `nixos/lib/eval-config.nix` from it);
   `caisson.nixos-minimal` takes the same key and evaluates
   `nixos/lib`'s `evalModules` from it; `caisson.nixos-test` takes the
-  same key and evaluates the NixOS test framework modules with
-  `evalTest` from `nixos/lib`.
+  same key and evaluates the modules that make up the NixOS test
+  framework with `evalTest` from `nixos/lib`.
 - `caisson.nixpkgs` takes a nixpkgs source tree under the `nixpkgs`
   key, for the package set and its configuration.
 - `caisson.caisson-microvm` and `caisson.microvm` take the microvm.nix
@@ -136,22 +136,22 @@ nixpkgs `lib/` directory:
 inputs.nixpkgs-lib.url = "github:nix-community/nixpkgs.lib";
 ```
 
-A flake that lists a project reads that project's outputs, and reading
-them builds its lib. Building that lib fetches the library source the
-project pins. The nixpkgs.lib mirror is about 1.4 MB in the store, and
-a nixpkgs checkout is about 210 MB. A flake that lists projects
-fetches each project's library source, once for each distinct
+Listing a project reads its outputs, and reading them builds its lib.
+Building that lib fetches the library source the project pins. The
+nixpkgs.lib mirror is about 1.4 MB in the store, and a nixpkgs
+checkout is about 210 MB. A flake that lists projects fetches the
+library source that each of them pins, once for each distinct
 revision.
 
 The nixpkgs.lib mirror follows the nixpkgs `master` branch and is
 updated about once a week. Its revision therefore rarely matches the
-nixpkgs a package set comes from. A project that only publishes
+nixpkgs revision a package set comes from. A project that only publishes
 modules and overlays runs its registrations and its caisson top on
 that library, and nothing else. The flakes that list the project
 evaluate its modules and overlays on the listing flake's lib, so the
 difference does not affect them. A project that also builds packages
 or configurations runs them on general utilities and a module system
-from the nixpkgs.lib mirror's revision.
+from the revision that the nixpkgs.lib mirror holds.
 
 In the nixpkgs library, the general utilities
 (`strings`, `lists`, `attrsets`, and the rest) and the module system
@@ -166,16 +166,16 @@ describe and build packages:
 - `derivations`, `fetchers`, and `versions`.
 
 Inside a package set, the nixpkgs integration takes the package-set
-libraries from that package set's source, together with the names
-nixpkgs publishes from them at the top level of its library, such as
-`lib.getExe` and `lib.callPackageWith`. The packages in a set are
-written against the package-set libraries from the same revision. The
-general utilities still come from the nixpkgs.lib mirror, which
+libraries from the same source as the package set, together with the
+names nixpkgs publishes from them at the top level of its library,
+such as `lib.getExe` and `lib.callPackageWith`. The packages in a set
+are written against the package-set libraries from the same revision.
+The general utilities still come from the nixpkgs.lib mirror, which
 follows the unstable branch. So the packages in a package set from a
 stable release call general utilities from a later revision. nixpkgs
 reads `maintainers` and `teams` from its `maintainers` directory
-beside `lib/`, so a package set needs them from the package set's
-source in any case.
+beside `lib/`, so a package set needs them from that source in any
+case.
 
 The module system still comes from `nixpkgs-lib`. A NixOS
 configuration whose `nixos` key names a stable release runs that
@@ -334,7 +334,7 @@ no attribute, so a key that requires one takes the flake.
 
 ### Where each source came from
 
-Each configuration's manifest has an `ecosystems` attribute. For
+Every configuration manifest has an `ecosystems` attribute. For
 each ecosystem that the configuration used, it records which of the
 places above supplied the source, and which pinned source it is.
 
@@ -351,6 +351,6 @@ where the manifest records its revision under
 `dependencies.<name>.pin`. It is null when a selection builds the
 value in another way, such as a directory inside a source. A package
 config also lists, under `nixpkgs.libraries`, the names its sets take
-from the package set's source
+from their source
 ([`ecosystemAccountOf`](../reference/lib.md#ecosystemaccountof) has the
 details).

@@ -78,8 +78,8 @@ configuration `server-1`:
 `caisson.nixos.configurations.server-1` gives the configuration its
 name, `server-1`. The NixOS integration then looks for
 `configs/nixos/server-1/default.nix`, the file registered for the
-`nixos` integration under that name, and evaluates it as the
-configuration's module. The laptop's NixOS configuration is named `laptop`
+`nixos` integration under that name, and evaluates it as the module
+for `server-1`. The laptop's NixOS configuration is named `laptop`
 because `workstations`, a configuration the caisson top above declares,
 declares it at `caisson.nixos.configurations.laptop`
 ([Which modules a configuration evaluates, in order](#which-modules-a-configuration-evaluates-in-order) shows that
@@ -128,7 +128,7 @@ the laptop and adds the `desktop` and `backup` modules:
 
 [topside](https://github.com/nix-caisson/topside) is the command-line
 tool that prints what a caisson project composed. `topside selections`
-prints a configuration's selection. The laptop passes no
+prints the module selection for a configuration. The laptop passes no
 `moduleImports`, so it gets the modules named `default`, from caisson
 and from this project, and the `desktop` and `backup` modules, which
 `workstations` adds:
@@ -196,10 +196,10 @@ The [caisson top](../getting-started.md#the-caisson-top-configsflake-partsmy-pro
 is the outermost configuration in a project. `mkTopConfiguration` in
 `flake.nix` evaluates it, and finds its file under the name the project
 gives `mkLib`: `configs/flake-parts/homelab/default.nix` for the
-`homelab` project. It is a configuration like the others, and it
-declares the project's configurations in its modules. A configuration
-it declares can declare more configurations in turn: the laptop above
-declares an installer and a home-manager configuration.
+`homelab` project. It is a configuration like the others, and its
+modules declare configurations. A configuration it declares can
+declare more configurations in turn: the laptop above declares an
+installer and a home-manager configuration.
 [Nested configurations](nested-configurations.md) describes what a
 configuration gives the configurations declared in its modules, and how
 the configuration and those configurations use each other's settings.

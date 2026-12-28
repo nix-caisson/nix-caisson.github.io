@@ -33,7 +33,7 @@ conventional directories under a root (see
 The first directory level is the class, whatever its name. Each entry
 is registered with `lib.caisson.mkModule`, with the directory name as
 the class. The integration that evaluates a class names the class in
-its declaration, in the `mkIntegration` `class` argument. caisson
+its declaration, in the `class` argument to `mkIntegration`. caisson
 keeps no other list of classes. When the integration evaluates a
 configuration, it gives the modules that class as the `_class`
 argument. The `generic` directory holds modules that any class may
@@ -47,8 +47,8 @@ file at the first level, such as `modules/README.md`, is listed as a
 class that holds one entry under the same name. The configuration
 registry is keyed by integration. Reading an entry in a group that
 names no integration, such as `configs/README.md` or
-`configs/flake/<name>`, throws too. The caisson top's `registries`
-check reads every entry and lists each entry that throws.
+`configs/flake/<name>`, throws too. The `registries` check on the
+caisson top reads every entry and lists each entry that throws.
 `nix flake check` fails while a directory holds such an entry. A stray
 file cannot silently vanish from a registry.
 
@@ -69,8 +69,8 @@ modules = lib: {
 };
 ```
 
-Each integration's `mkModule` is `lib.caisson.mkModule` with its class
-filled in:
+In each integration, `mkModule` is `lib.caisson.mkModule` with the
+class that the integration evaluates filled in:
 
 ```nix
 mkModule = class: freeformModule: ...
@@ -95,8 +95,8 @@ caisson and for each other project that a composition lists:
   a configuration passes no `moduleImports`, each entry named
   `default` (`default`, `<project>/default`) applies. A configuration
   that selects modules by name gets the list it names in place of the
-  default. caisson's `default` for the `flake` class holds the nixpkgs
-  integration module.
+  default. caisson's `default` for the `flake` class holds the module
+  for the nixpkgs integration.
 
 caisson's core module is the `caisson` entry in `generic`. Each
 class has a `core` entry that imports it, such as `modules/nixos/core`.
@@ -117,9 +117,9 @@ The registry, keyed by class, is in the library manifest, and
 entry wraps its module in an outer module and an inner module. The
 outer module has the outer key `modules.<class>.<name>@<project>`,
 which joins the registry key and the project that registered the
-module. The `declaration` events in a configuration's history name
-each module's registry entry by this key. The outer module imports the
-inner module, which imports the registered module. The inner module
+module. The `declaration` events in a configuration history name the
+registry entry for each module by this key. The outer module imports
+the inner module, which imports the registered module. The inner module
 has the inner key `registered.modules.<class>.<name>@<project>`. The
 `<name>` in it is the name that the registering project gives the
 entry, so the inner key is the same in every registry that holds the
@@ -129,7 +129,7 @@ or from two, is therefore imported once.
 
 The project in the outer and inner keys is the name that the
 registering project declares to `mkLib`. A project can also declare no
-name. Its entry keys then carry the name that a flake listing the
+name. Its entries are then keyed by the name that a flake listing the
 project gives it in `projects`. An entry from such a project keeps
 the same inner key across flakes only where every flake lists the
 project under the same name. For the entries that a flake with no
@@ -142,8 +142,8 @@ they are the same project. That holds for two projects that declare
 the same name, and for a project that declares no name, listed under
 the name that another listed project declares. Two listed projects are
 the same project when both have a source and the sources are the same.
-The source is the `root` that the project gives to `mkLib`, or the
-project's `outPath` where it gives none. A project that declares
+The source is the `root` that the project gives to `mkLib`, or its
+`outPath` where it gives none. A project that declares
 a name and is listed under two names keeps one inner key for each
 entry. A configuration that selects such an entry under both names
 imports it once. A project that declares no name keys its entries by
@@ -171,13 +171,13 @@ too.
 
 Modules are added to the registry in these ways:
 
-- **Local registration.** The `mkLib` `modules` argument is a
+- **Local registration.** The `modules` argument to `mkLib` is a
   function that receives the composed `lib` and returns the
   registration, keyed by class. `lib.caisson.mkModules` derives that
   registration from the conventional layout, and helpers such as
   `lib.caisson.flake-parts.mkModule` build entries by hand. This is
   how a flake registers the modules it defines.
-- **Projects.** The `mkLib` `projects` argument is a function that
+- **Projects.** The `projects` argument to `mkLib` is a function that
   returns projects by name, such as `my-dep` in
   `projects = dependencies: { inherit (dependencies) my-dep; }`.
   Each project adds the modules that it exports to the registry.
@@ -187,7 +187,7 @@ Modules are added to the registry in these ways:
   beats a project entry of the same name.
 
 Each composition has a registry, keyed by class. The names in a class
-are flat: a project's entries start with its name
+are flat: the entries from a project start with its name
 (`my-flake/my-service`), and short names are for the registrations in
 the `mkLib` call itself. The local registrations apply last, so a
 local entry wins over a project entry of the same name.
@@ -195,7 +195,7 @@ local entry wins over a project entry of the same name.
 Use the `flake` class for flake-parts modules and other class keys for other module systems. Each caisson integration names its class in its declaration. The integrations are `caisson.nixos`, `caisson.nixos-test`, `caisson.nix-unit`, `caisson.nix-darwin`, `caisson.home-manager`, `caisson.hjem`, `caisson.terranix`, `caisson.caisson-colmena`, `caisson.colmena`, `caisson.caisson-nixops4-composite`, `caisson.caisson-nixops4-resource`, `caisson.nixops4`, `caisson.caisson-disko`, `caisson.disko`, `caisson.caisson-facter`, `caisson.caisson-microvm`, `caisson.microvm`, `caisson.system-manager`, `caisson.treefmt-nix`, `caisson.nvf`, `caisson.nixvim`, `caisson.nemacs`, `caisson.nix-topology`, `caisson.kubenix`, `caisson.nixidy`, and `caisson.nixpkgs`. Some of their classes:
 
 - caisson-colmena has the `caisson-colmena` class, and caisson-disko has the `caisson-disko` class.
-- Each native NixOps4 integration names its class after itself. The `nixops4` integration has the NixOps4 `nixops4Component` class.
+- Each native NixOps4 integration names its class after itself. The `nixops4` integration has the `nixops4Component` class from NixOps4.
 - The classes of `nixos-test`, `nix-unit`, `nemacs`, and `caisson-microvm` are `nixosTest`, `nixUnit`, `nemacs`, and `caisson-microvm`.
 - The nodes of a colmena configuration, what a NixOps4 resource deploys, what a disko configuration lays out disks for, the guests of a caisson-microvm configuration, and the configurations of `caisson.microvm` are NixOS configurations.
 

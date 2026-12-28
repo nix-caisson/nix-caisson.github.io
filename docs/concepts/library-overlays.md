@@ -24,11 +24,11 @@ overlay = final: prev: {
 };
 ```
 
-Two independent projects collide only when their names do: `lib.projectA.helper` and `lib.projectB.helper` exist side by side. A project declares its name as the `mkLib` `name` argument, and its library overlays add functions under `lib.<name>`. Choose a distinctive name for a flake. Generic names like `utils` or `helpers` invite collisions, and project-specific names like `caisson` or `acme-infra` make them rare. caisson does not enforce the convention: if upstream flakes choose the same `name`, their functions are merged into the same attribute set.
+Two independent projects collide only when their names do: `lib.projectA.helper` and `lib.projectB.helper` exist side by side. A project declares its name as the `name` argument to `mkLib`, and its library overlays add functions under `lib.<name>`. Choose a distinctive name for a flake. Generic names like `utils` or `helpers` invite collisions, and project-specific names like `caisson` or `acme-infra` make them rare. caisson does not enforce the convention: if upstream flakes choose the same `name`, their functions are merged into the same attribute set.
 
 ### prev-Based Merging
 
-With the `(prev.myProject or {}) // { ... }` pattern, overlays can add functions to `lib.myProject`, such as a base overlay and an extension overlay from the same project. Each overlay's functions are merged with the functions that the earlier overlays added, and none replaces another. This is the standard Nix overlay contract.
+With the `(prev.myProject or {}) // { ... }` pattern, overlays can add functions to `lib.myProject`, such as a base overlay and an extension overlay from the same project. The functions that each overlay adds are merged with those that the earlier overlays added, and none replaces another. This is the standard Nix overlay contract.
 
 ### Dependency Closure
 
@@ -62,13 +62,13 @@ An imported overlay can declare further imports, and `mkLib` applies the whole d
 
 Namespacing, the closure, and declared dependencies apply to package overlays as well as library overlays. Each is a `final: prev:` function that extends an attribute set.
 
-For package overlays, the `mkLib` `pkgOverlays` registry declares each entry's imports, and a package config selects entries from the registry. See the [library reference](../reference/lib.md) for `pkgOverlays` and `mkPkgOverlay`.
+For package overlays, the `pkgOverlays` registry on `mkLib` declares what each entry imports, and a package config selects entries from the registry. See the [library reference](../reference/lib.md) for `pkgOverlays` and `mkPkgOverlay`.
 
 ## Tradeoffs
 
-These conventions cost evaluation time. caisson-core walks the import chains depth-first, and applies an overlay's imports before the overlay. A registered overlay has a key, its registry name, and is applied once, where its key first occurs, however many overlays import it. An overlay built in place in `imports` gets a key made from its importer and its position, so it is applied once for each overlay that imports it. caisson-core then folds the ordered overlays into the library. The evaluation cost rises with the number of overlays and the depth of the dependency graph.
+These conventions cost evaluation time. caisson-core walks the import chains depth-first, and applies what an overlay imports before the overlay. A registered overlay has a key, its registry name, and is applied once, where its key first occurs, however many overlays import it. An overlay built in place in `imports` gets a key made from its importer and its position, so it is applied once for each overlay that imports it. caisson-core then folds the ordered overlays into the library. The evaluation cost rises with the number of overlays and the depth of the dependency graph.
 
-The base library is added to the composition as an opaque attribute set. An overlay that overrides a base library attribute changes what readers of the composed library see. The functions inside the base library keep calling the original attribute.
+The base library is added to the composition as an opaque attribute set. An overlay that overrides an attribute in the base library changes what readers of the composed library see. The functions inside the base library keep calling the original attribute.
 
 For most flakes the overhead is small. It is larger when a flake composes many upstream library overlays. The [eval-weight harness](../eval-weight.md) measures the cost and holds it to a ceiling.
 

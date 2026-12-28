@@ -65,7 +65,7 @@ when a module in that evaluation declares it. caisson's options
 module, `lib.caisson.modules.generic.caisson`, imports a module that
 declares the option for every integration in `lib.caisson`, the
 project's library. Every configuration of a caisson integration
-imports caisson's options module. The `core` module for its class
+imports that options module. The `core` module for its class
 imports it, and a class that has no `core` module in caisson gets it
 from `frameworkModules`. So a NixOS
 configuration can declare home-manager configurations, and a
@@ -88,22 +88,22 @@ is the manifest of the evaluation in progress. A manifest is an attribute
 set that describes an evaluation: the integration that made it as `type`, its `name`,
 its `parent`, and its `ancestors` from the caisson top down. A module
 learns where its configuration sits from it. caisson's default NixOS
-module sets `networking.hostName` to the manifest's `name`, which is
-why the laptop's host name is `laptop`.
+module sets `networking.hostName` to `name` from the manifest, which
+is why the laptop's host name is `laptop`.
 
 Each file a project registers takes a first argument set from caisson,
-before the module system arguments. In it, `closure-lib` is the
-library of the project that registered the file. It stays that library
-wherever the configuration that imports the file is declared, so a
-module from another project keeps using the library and pins of the
-project that registered it ([Closed-over dependencies](closed-over-dependencies.md)).
+before the arguments the module system passes. In it, `closure-lib` is
+the library of the project that registered the file. It stays that
+library wherever the configuration that imports the file is declared,
+so a module from another project keeps using the library and pins of
+the project that registered it ([Closed-over dependencies](closed-over-dependencies.md)).
 
 ### Which pins a nested configuration uses, and how to add pins for one
 
-A project's pins are the `dependencies` passed to `mkLib`, taken from
-`flake.lock` here. Every configuration in the project is evaluated
-with them, and each child records its parent's dependencies in its
-manifest.
+The pins are the `dependencies` that a project passes to `mkLib`,
+taken from `flake.lock` here. Every configuration in the project is
+evaluated with them, and each child records its parent's dependencies
+in its manifest.
 
 A flake-parts configuration can add pins for itself and the
 configurations nested in it, with the `dependencies` argument. The
@@ -129,14 +129,14 @@ parent already pins keeps the parent's pin. `tests/dependencies` pins
 `nixpkgs`, and `flake.lock` pins it too, so the `checks` configuration
 runs on the nixpkgs from `flake.lock`. Its manifest records the pin it
 did not use under `shadowedDependencies.nixpkgs`. An added pin cannot
-replace one of the caisson top's pins, so a project evaluates with a
+replace a pin from the caisson top, so a project evaluates with a
 single nixpkgs however deep a configuration is declared.
 
-A project that uses `homelab` as an input locks the pins in the
-`homelab` `flake.lock` and not those in `tests/dependencies`.
-`nix flake check` on `homelab` builds the `treefmt` formatting check
-from the added pin. The caisson top refuses `dependencies`, because
-its pins are the ones passed to `mkLib`.
+A project that uses `homelab` as an input locks the pins that
+`homelab` records in `flake.lock`, and not those in
+`tests/dependencies`. `nix flake check` on `homelab` builds the
+`treefmt` formatting check from the added pin. The caisson top refuses
+`dependencies`, because its pins are the ones passed to `mkLib`.
 
 ### Which systems a nested configuration is evaluated for
 
@@ -191,7 +191,7 @@ class. The message names the module's registry key, its class, and the
 class the option adds to. A module of the `generic` class states no
 class, and every class takes it.
 
-caisson adds modules to children's defaults in the same way. caisson's
+caisson adds modules to default selections in the same way. caisson's
 default NixOS module adds the `nixos-parent` home-manager module to the
 home-manager configurations that a NixOS configuration declares.
 `nixos-parent` sets alice's home directory from `users.users.alice`.
@@ -270,9 +270,9 @@ A module in the parent that refers to
 manifest. For a configuration evaluated per system it gets an
 attribute set of manifests by system, so alice's manifest is
 `config.caisson.home-manager.configurations.alice.x86_64-linux`. The
-child's options are under `.value.config` in its manifest. In the
-childless evaluation the children do not exist, so a definition in the
-parent that uses a child's settings is guarded with
+options are under `.value.config` in that manifest. In the childless
+evaluation the children do not exist, so a definition in the parent
+that uses a child's settings is guarded with
 `lib.caisson.evalManifest.childless`.
 The laptop's NixOS configuration above writes
 `/etc/alice-git-name` from alice's home-manager configuration this way.
@@ -282,8 +282,8 @@ file sets for the childless evaluation.
 
 ## Using settings across sibling configurations
 
-A parent's children get its childless result, so a child cannot use
-another child's settings.
+A parent gives its children its childless result, so a child cannot
+use another child's settings.
 `caisson.forChildren.unsafeCrossChildReferences`, set by class on the
 parent, gives its children of that class the parent's full result in
 place of the childless one. They can then use each other's settings,
@@ -301,7 +301,7 @@ setting takes.
 
 A configuration exports its child configurations to its parent,
 which exports them in turn, and the caisson top publishes each under
-its integration's output:
+the output for its integration:
 `nixosConfigurations.laptop`, and alice's home-manager configuration as
 `homeConfigurations."alice@laptop"`. A configuration is published under
 its name alone when that name is unique in the project. Names that

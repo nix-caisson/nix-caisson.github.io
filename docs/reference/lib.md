@@ -2989,8 +2989,10 @@ name follows the usual rules over its path, without the systems on
 the path. A refusal of two configurations that would share a name
 prints each path with its systems. With `single` too, the output
 holds the configuration named for it for each system, as
-`formatter.<system>` holds the configuration named `formatter`. A configuration with no system, one
-that is not evaluated per system, is refused in such an output.
+`formatter.<system>` holds the configuration named `formatter`, and
+the refusal of a second configuration for that system prints the
+paths with their systems as well. A configuration with no system,
+one that is not evaluated per system, is refused in such an output.
 
 `name` is for an integration whose configurations are published under
 a name other than their attribute name. It takes the attribute name

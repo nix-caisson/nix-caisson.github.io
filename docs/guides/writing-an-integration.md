@@ -115,8 +115,10 @@ read. caisson reads the options under `caisson` of every nested
 configuration to find the outputs of the caisson top. Read with the
 check on, one misspelled option, or one refusal such as a
 configuration with no file under `configs/git-hooks/`, fails every
-output of the caisson top. `deferOptionCheck` evaluates the modules a
-second time with the check off, for caisson to read. It returns
+output of the caisson top. For a nested configuration,
+`deferOptionCheck` evaluates the modules a second time with the check
+off, for caisson to read. At a caisson top it uses the evaluation as
+it is, with the check on. It returns
 `value`, the evaluation, each attribute of which is read after the
 check passes, and `confirm`, a function that returns its argument
 after the check passes and the assertions hold.

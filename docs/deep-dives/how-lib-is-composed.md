@@ -40,10 +40,10 @@ arguments:
   project exports are registered as `<project>/<name>`.
 
 The registry also holds the caisson-core entries, keyed
-`caisson-core/<name>`, such as `caisson-core/strings`, and the entry
-of caisson that composes the nixpkgs library, keyed
-`caisson/nixpkgs-lib` in a composition that lists caisson in
-`projects`. These sit beside the registered integrations and tooling.
+`caisson-core/<name>`, such as `caisson-core/strings`, and the caisson
+entry that composes the nixpkgs library, keyed `caisson/nixpkgs-lib`
+in a composition that lists caisson in `projects`. These sit beside
+the registered integrations and tooling.
 A registration under one of those keys replaces that entry for each
 overlay that imports it. So a polyfill over the nixpkgs library, or a
 replacement of a part of caisson-core, is an ordinary registration.

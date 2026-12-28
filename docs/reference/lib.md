@@ -1753,8 +1753,9 @@ its `outputs` function receives. It reads the lock from `self`, so
 `flake.nix` in that directory, as flake-compat does. As in Nix, a
 relative path input has the source information of the flake that
 declares it. It carries the `narHash`, `lastModified`, and `rev` of
-that flake where that flake has them. For an input of the flake in
-`./dir`, the reader has no source information beyond the directory,
+that flake where that flake has them. For a relative path input that
+the flake in `./dir` declares, the reader has no source information
+beyond the directory,
 so that input is the directory alone, `{ outPath = ./dir; }`. The
 reader evaluates the flake `outputs` only for an input that follows
 the flake in `./dir`. That input is the flake, with its `outputs`, as

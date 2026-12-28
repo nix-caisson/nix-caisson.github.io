@@ -135,7 +135,8 @@ argument of `mkLib` is a function of it:
 - The **bootstrap lib** adds the selected overlays, and with them the
   `nixpkgs-lib` entry and the attribute set of each integration.
   `modules` and `configs` receive it. Its manifest has no `modules`,
-  `moduleProjects`, `configs`, `pkgOverlays`, or `pkgSets`.
+  `moduleProjects`, `configs`, `pkgOverlays`, `pkgOverlayProjects`, or
+  `pkgSets`.
 - The **registered lib** is the bootstrap lib with the module
   registrations, the configurations, and the package overlay registry
   added. `pkgSets` receives it, because a package config selects from
@@ -620,10 +621,20 @@ package overlay entry carries `project`. It is null for a local
 registration, the name of the project for an entry from a project,
 and `caisson-core` for the lib overlay entries that caisson-core adds
 to each composition. `moduleProjects.<class>.<name>` holds the same
-for modules, beside the module registry. The export selectors default
-to the entries whose `project` is null, which are the local
-registrations. An entry from a project, or an entry that caisson-core
+for modules, beside the module registry, and `libOverlayProjects.<name>`
+and `pkgOverlayProjects.<name>` hold it for the lib overlays and the
+package overlays, beside their registries. The export selectors default
+to the entries whose project is null, which are the local
+registrations, and read the project from these tables, so they read no
+entry. An entry from a project, or an entry that caisson-core
 adds, is exported only when a selector names it.
+
+An entry that throws when it is read, such as a stray entry of a
+directory that a reader reads or a file that throws, fails only what
+reads it: its selection, an export that holds it, and the check
+`registries`. A flake that lists the project builds every output that
+reads no such entry. The error of such an entry names the entry and
+the project that registers it.
 
 Each composition made by `mkLib` carries its manifest, so the composed
 library of a consumer carries the manifest of that consumer. The
@@ -3683,6 +3694,14 @@ Common conventions:
 - `configModule` is the top-level module of the configuration. It is
   always a single module, and further modules are composed with
   `imports`. The selected modules of the class are applied beside it.
+  A `configModule` written inline, as a function or as an attribute
+  set with no `_file` and no `key`, gets a `_file` that names it as the
+  inline module of the configuration, with its path, such as "the
+  inline module of the structural configuration `group`, at
+  children.structural.group". An error of the module system about one of
+  its definitions, such as a definition of an option that does not
+  exist, names it so, and so do the refusals of caisson. A file and a
+  registered configuration keep the file they have.
   When `configModule` is absent, the config module is the
   configuration registered under the name of the configuration for
   its integration, `lib.caisson.configs.<integration>.<name>`. A

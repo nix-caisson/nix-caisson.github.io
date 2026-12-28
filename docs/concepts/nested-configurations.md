@@ -7,7 +7,7 @@ configuration that declares another is its parent, and the declared
 configuration is a child of that parent. A child is evaluated with what
 its parent gives it: the project's library and pins, the systems, the
 package set, and modules added to its defaults. Its modules can use
-its parent's settings, and its parent publishes it.
+its parent's settings, and by default its parent publishes it.
 
 The files below are
 [`examples/nested`](https://github.com/nix-caisson/nix-caisson.github.io/tree/main/examples/nested)
@@ -91,9 +91,10 @@ learns where its configuration sits from it. caisson's default NixOS
 module sets `networking.hostName` to `name` from the manifest, which
 is why the laptop's host name is `laptop`.
 
-Each file a project registers takes a first argument set from caisson,
-before the arguments the module system passes. In it, `closure-lib` is
-the library of the project that registered the file. It stays that
+Each file a project registers with a constructor such as `mkModule`
+takes a first argument set from caisson, before the arguments the
+module system passes. In it, `closure-lib` is the library of the
+project that registered the file. It stays that
 library wherever the configuration that imports the file is declared,
 so a module from another project keeps using the library and pins of
 the project that registered it ([Closed-over dependencies](closed-over-dependencies.md)).
@@ -300,9 +301,9 @@ setting takes.
 
 ## What a parent publishes from the configurations nested in it
 
-A configuration exports its child configurations to its parent,
-which exports them in turn, and the caisson top publishes each under
-the output for its integration:
+By default, a configuration exports its child configurations to its
+parent, which exports them in turn, and the caisson top publishes each
+under the output for its integration:
 `nixosConfigurations.laptop`, and alice's home-manager configuration as
 `homeConfigurations."alice@laptop"`. A configuration is published under
 its name alone when that name is unique in the project. Names that
@@ -327,7 +328,8 @@ children of an integration it exports. By default it exports every
 child, so in `examples/nested` the caisson top publishes its `checks`
 configuration. The caisson top gathers checks from every configuration
 nested in it, at any depth, into its `checks` output, whatever
-`exported` selects. `nix flake check` therefore builds `treefmt`. The
+`exported` selects, unless `caisson.exportedChecks` leaves them out.
+`nix flake check` therefore builds `treefmt`. The
 [options reference](../reference/options.md) describes `exported`, and
 `caisson.<integration>.exportNote`, a sentence that says what a
 selector does to the configurations it exports.

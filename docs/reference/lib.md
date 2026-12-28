@@ -473,9 +473,10 @@ first level as a class that holds one entry under the same name.
 `mkEvalDataDirs` and `mkSourceDirs` list it as a kind that holds one
 entry under the same name. Listing the directory does not throw. An
 output that reads no such entry therefore builds. The `registries`
-check reads every registry entry and lists each entry that throws.
-`nix flake check` fails while a directory holds such an entry. A stray
-file cannot silently vanish from a registry. A directory that does not
+check reads every registry entry and lists each entry that throws. By
+default, `nix flake check` fails while a directory holds such an
+entry. A stray file cannot silently vanish from a registry. A
+directory that does not
 exist registers nothing, and the reader gives the empty set. In a
 flake, a directory that git does not track is not in the flake source,
 so it registers nothing too. A flake with another layout writes the
@@ -819,7 +820,7 @@ consumer. The manifest is checked where it is exported. The flake-parts
 integration type-checks it and takes the exports and the `flake.modules`
 output from it. So an `exported` selection can export an entry from a
 project in the same way as an entry registered by hand. A project that
-publishes a manifest checks it in its CI.
+publishes a manifest can check it in its CI.
 
 Each dependency with a `pin`, as every pin reader returns it, carries
 `upgrade`, its default updater as `upgrades` declares it in the
@@ -1210,7 +1211,8 @@ caisson top first. Each selection is an attribute set
 
 Each configuration extends the selections in turn. So the
 configurations nested in the configuration that added a selection get
-it, at any depth, and so do their evaluation results for each system.
+it, at any depth when it was added through `forChildren`, and so do
+their evaluation results for each system.
 
 Both the childless and the full evaluation results carry these
 attributes:
@@ -1453,8 +1455,9 @@ applies. A deferred configuration is a function of exactly
 exactly `{ name, parent }`. The args are passed to it only through `args`.
 Apart from that, it is an ordinary configuration. It is declared under
 its parent, and it gets the result of the childless evaluation of
-its parent, as every configuration does. Its `type` and `class` are
-known when the flake is evaluated. So a configuration above it that
+its parent, as every configuration does by default. Its `type` and
+`class` are known when the flake is evaluated. So a configuration
+above it that
 adds modules for the nearest configurations in its class, through
 `caisson.forNearestChildren`, adds them to the deferred configuration
 as to any other.
@@ -1766,7 +1769,7 @@ form a cycle. Each error names the input and the lock file. The Nix
 flake evaluator does not see that `flake.nix` and `flake.lock`, so no
 `--override-input` applies to them. The reader works under read-only
 evaluation, such as `nix flake check --no-build`. A flake-parts
-partition takes its subflake inputs from this reader when the
+partition can take its subflake inputs from this reader when the
 subflake has a separate lock file.
 
 `pins.npins ./npins` reads `sources.json` format 8. It fetches each
@@ -1927,7 +1930,7 @@ hand-written form does. Every name is present whatever the root
 holds. A name whose directory does not exist registers nothing. A
 registry argument that the call gives replaces the value from
 `conventions`. To register more in one registry, give that argument.
-It reads the root from the library it receives, as
+It can read the root from the library it receives, as
 `lib.caisson.root.path`:
 
 ```nix
@@ -1966,7 +1969,8 @@ given as values and fetches nothing. The flake-parts integration
 instantiates flake-parts with it.
 
 `callConsumerFlake` evaluates a flake from its source, with inputs
-given by hand. A flake checks the flakes under its `tests/` this way.
+given by hand. A flake can check the flakes under its `tests/` this
+way.
 As in Nix, the flake has an input for each name that `inputs` declares
 and for each formal argument of `outputs` other than `self`. They
 resolve by name. `overrides` comes first, then `follows` chains
@@ -2162,8 +2166,8 @@ configurations in a NixOS configuration. For each home-manager
 configuration, that module sets a few home-manager options from the
 NixOS configuration. caisson does not use that NixOS module. A
 home-manager configuration nested in a NixOS configuration under
-`caisson.home-manager.configurations` is a caisson configuration, and it
-gets the same settings from the home-manager module
+`caisson.home-manager.configurations` is a caisson configuration, and by
+default it gets the same settings from the home-manager module
 `caisson/nixos-parent`.
 
 `caisson/default` is the `default` NixOS module caisson registers. A
@@ -2441,8 +2445,8 @@ A hjem configuration that passes `moduleImports` gets this module only
 if its list names it. The module reads the settings of the nearest
 NixOS or system-manager configuration from the hjem manifest. So only a
 hjem configuration with a NixOS or system-manager configuration above it
-can import it. A system-manager configuration gives it to its hjem
-configurations through
+can import it. By default, a system-manager configuration gives it to
+its hjem configurations through
 [`caisson/default`](#modulessystemmanagercaissondefault) in the
 `systemManager` class.
 
@@ -2580,7 +2584,8 @@ activation of the configuration writes a digest into the marker, as
 store path of the identity. Computing the store path forces the
 childless evaluation result and builds nothing. The digest
 names no store path, so the marker depends on nothing and cannot be
-read as a path.
+read as a path. A configuration that imports
+`caisson/activation-marker` writes the marker this way:
 
 - A NixOS, nix-darwin, or system-manager configuration writes the
   marker with `environment.etc`.
@@ -2765,8 +2770,8 @@ the agents and in how it applies the files at an activation:
 An nvf, nixvim, or nemacs configuration is a program a person runs. An nvf
 configuration nested in a home-manager configuration has a separate
 activation, as a home-manager configuration nested in a NixOS
-configuration does. The configuration it is nested in runs that
-activation each time that configuration is activated.
+configuration does. By default, the configuration it is nested in runs
+that activation each time that configuration is activated.
 
 **The profile.** The configuration has the outputs `activationPackage`,
 `standaloneActivationPackage`, and `profile`. The `activate` script
@@ -2795,10 +2800,11 @@ keeps its generations, so it can be rolled back with
 | nothing (a caisson top) | the same | running `activate` by hand |
 
 `<kind>` is `nvf`, `nixvim`, or `nemacs`. A hjem configuration has no
-activation step that a configuration can add to. A NixOS, nix-darwin,
-or system-manager configuration activates the profiles of a hjem
-configuration nested in it. In a NixOS configuration, `hjem.target`
-starts the units that apply the files for each user, at boot and
+activation step that a configuration can add to. By default, a NixOS,
+nix-darwin, or system-manager configuration activates the profiles of
+a hjem configuration nested in it. In a NixOS configuration,
+`hjem.target` starts the units that apply the files for each user, at
+boot and
 again at every switch, and each profile unit starts with it.
 
 system-manager differs from NixOS in how it applies units:
@@ -2848,8 +2854,8 @@ hjem keeps the manifest when `XDG_STATE_HOME` is unset. To activate the
 profiles before the next login, run
 `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/org.caisson.profiles.plist`.
 
-**Reset.** The configuration above runs `activate` each time it is
-activated. A profile changed by hand is put back to what the
+**Reset.** By default, the configuration above runs `activate` each
+time it is activated. A profile changed by hand is put back to what the
 configuration above declares at the next activation. That activation
 is one of these:
 
@@ -2926,9 +2932,9 @@ keeps no extra dependencies in the system there.
 The home-manager and hjem modules `caisson/nixos-parent` get the
 settings of the nearest NixOS or system-manager configuration above
 the child configuration. They set `home.homeDirectory` and `directory`
-from the account that configuration declares in `users.users`. A
-home-manager configuration or a hjem configuration nested in a
-system-manager configuration is refused when the system-manager
+from the account that configuration declares in `users.users`. By
+default, a home-manager configuration or a hjem configuration nested
+in a system-manager configuration is refused when the system-manager
 configuration declares no account for its user. A home-manager
 configuration whose user is listed in
 `caisson.home-manager.activation.usersDeclaredElsewhere` is not
@@ -4475,7 +4481,7 @@ mkConfiguration :
 
   A NixOS configuration records `exportsTo` as `nixosConfigurations`,
   with the evaluated configuration as the value. A flake-parts or
-  structural caisson top publishes the NixOS configurations nested in
+  structural caisson top publishes the NixOS configurations exported to
   it there, under names made from their paths.
 - `mkTopConfiguration` takes the same arguments. It finalizes the
   configuration with `lib.caisson-core.finalizeTop`, and returns what
@@ -4558,7 +4564,8 @@ the nix-darwin defaults.
 Like a NixOS configuration, a nix-darwin configuration is evaluated per
 system, for each system that its parent evaluates its children for.
 It runs on the package set selected for it, which is `defaultPkgs` or
-else the package set named `default`. caisson passes that package set
+else, when no configuration above selects one, the package set named
+`default`. caisson passes that package set
 to `nixpkgs.pkgs`. caisson defines `nixpkgs.hostPlatform` as the
 system of the evaluation result, so a module that sets another
 platform is a definition conflict. nix-darwin records no nixpkgs
@@ -4584,8 +4591,8 @@ configuration with `caisson.forChildren.systems = [ "aarch64-darwin" ];`,
 and its NixOS configurations under a configuration narrowed to its
 Linux systems.
 
-A nix-darwin configuration activates its nested home-manager and hjem
-configurations with the modules in
+By default, a nix-darwin configuration activates its nested
+home-manager and hjem configurations with the modules in
 [`modules.darwin."caisson/default"`](#modulesdarwincaissondefault).
 A home-manager configuration nested in a nix-darwin configuration is
 published as `<user>@<name>`, where `<name>` is the nix-darwin
@@ -4684,15 +4691,15 @@ macOS runner. Activation on a running machine is not tested.
   home-manager alone does. An `osConfig` passed to `mkConfiguration`
   takes the place of the NixOS `config`.
 
-  Such a home-manager configuration also imports the home-manager
-  module `nixos-parent` by default, which the NixOS configuration adds,
-  and which sets the home-manager options that come from the NixOS
-  configuration. The home-manager `default` module gives every
-  home-manager configuration `activation-drift`, which declares
-  `caisson.drift.warn`. The home-manager standalone activation prints a
-  warning when it is activated on a system other than the system it
-  was built for. The NixOS configuration activates the home-manager
-  configuration with the NixOS module `home-manager-activation`. See
+  By default, such a home-manager configuration also imports the
+  home-manager module `nixos-parent`, which the NixOS configuration
+  adds, and which sets the home-manager options that come from the
+  NixOS configuration. The home-manager `default` module gives it
+  `activation-drift`, which declares `caisson.drift.warn`. The
+  home-manager standalone activation prints a warning when it is
+  activated on a system other than the system it was built for. The
+  NixOS configuration activates the home-manager configuration with
+  the NixOS module `home-manager-activation`. See
   [`modules.nixos."caisson/default"`](#modulesnixoscaissondefault-moduleshomemanagercaissonnixos-parent).
 
   A home-manager configuration that passes `moduleImports` selects all
@@ -4782,9 +4789,10 @@ against the configurations above, then runs `activate` from the
 with `manifest` and `packages`. When a configuration above the hjem
 configuration has an activation, the `activate` script from
 `activationPackage` then activates the profiles nested in the hjem
-configuration. Otherwise the hjem module `profile-activation` adds
-units to the hjem files, and those units activate the profiles. Run
-directly, `hjem standalone switch --flake` does not check for drift.
+configuration. Otherwise the hjem module `profile-activation`,
+imported by default, adds units to the hjem files, and those units
+activate the profiles. Run directly, `hjem standalone switch --flake`
+does not check for drift.
 `hjem standalone switch --flake .` reads `hjemConfigurations."$USER"`
 from the flake in the current directory. So it finds the
 configuration for the user who runs it, when the names are the same.
@@ -4792,8 +4800,8 @@ configuration for the user who runs it, when the names are the same.
 a caisson top has `manifest` and `packages` in its value too, which
 is what `hjem standalone switch --config` reads from a file.
 
-**Nested in a NixOS configuration.** A NixOS configuration activates
-its nested hjem configurations with
+**Nested in a NixOS configuration.** By default, a NixOS configuration
+activates its nested hjem configurations with
 [`caisson/hjem-activation`](#modulesgenericcaissonhjem-activation), and
 gives each of them the hjem module
 [`caisson/nixos-parent`](#moduleshjemcaissonnixos-parent), which sets
@@ -4804,8 +4812,9 @@ NixOS module embeds does. So it can declare systemd user units under
 `systemd.services` and the other unit types. The hjem NixOS module is
 not used.
 
-**Nested in a nix-darwin configuration.** A nix-darwin configuration
-applies its nested hjem configurations with the launchd agent from
+**Nested in a nix-darwin configuration.** By default, a nix-darwin
+configuration applies its nested hjem configurations with the launchd
+agent from
 [`caisson/hjem-activation`](#modulesdarwincaissonhjem-activation). It
 gives each of them the hjem module `caisson/darwin-parent`, which sets
 `directory` from the account for the user in the nix-darwin
@@ -4813,8 +4822,9 @@ configuration.
 The module with the agent refuses a hjem configuration whose user has
 no account there, or whose account sets no home directory.
 
-**Nested in a system-manager configuration.** A system-manager
-configuration activates its nested hjem configurations with the same
+**Nested in a system-manager configuration.** By default, a
+system-manager configuration activates its nested hjem configurations
+with the same
 `caisson/hjem-activation` module and units as a NixOS configuration.
 It gives each of them the hjem module `caisson/nixos-parent`, which
 gets the settings of the nearest NixOS or system-manager configuration
@@ -4908,8 +4918,9 @@ The nixpkgs integration builds package sets from package configs. A
 package config is a module evaluation of the class that nixpkgs
 evaluates `pkgs/top-level/config.nix` in. The nixpkgs options, such
 as `allowUnfree`, are at the configuration root, as nixpkgs declares
-them. The options that caisson adds are under `caisson.nixpkgs`. A
-package config module is at `configs/nixpkgs/<name>/default.nix`.
+them. The options that caisson adds are under `caisson.nixpkgs`. By
+default, a package config module is at
+`configs/nixpkgs/<name>/default.nix`.
 Further class modules are registered under
 `modules/nixpkgsConfig/<name>`.
 
@@ -5790,8 +5801,8 @@ configuration is declared under:
 `mkConfiguration` without `configModule` takes the NixOS configuration
 registered under its attribute name. So the layout `nas-1`
 holds the NixOS configuration registered as `configs/nixos/nas-1`, and
-publishes it as `nixosConfigurations.nas-1`, whose host name is `nas-1`
-unless its modules set another.
+publishes it as `nixosConfigurations.nas-1`, whose host name is, by
+default, `nas-1` unless its modules set another.
 
 A disko configuration is published as `diskoConfigurations.<name>`, in
 the form that the disko CLI reads:
@@ -6005,7 +6016,8 @@ and `microvm.vms.<guest>.restartIfChanged`. A NixOS configuration
 selects that module to run the guests. It imports the microvm.nix host
 module, and defines `microvm.vms.<guest>` from the start options. The
 default module in the class adds the NixOS module `microvm-guest` from
-caisson to the nearest NixOS configurations nested in the
+caisson to the default selection of the nearest NixOS configurations
+nested in the
 caisson-microvm configuration, which are the guests. That module imports
 the microvm.nix guest module, from the microvm.nix source that this
 configuration resolved.
@@ -6226,8 +6238,9 @@ A terranix configuration is a Terraform configuration written as
 terranix modules. It is evaluated with the terranix core, the
 `core/default.nix` in the terranix flake or source tree, for each
 system that its parent evaluates its children for. It runs on the
-package set selected for it, which is `defaultPkgs` or else the
-package set named `default`. A flake registers it as
+package set selected for it, which is `defaultPkgs` or else, when no
+configuration above selects one, the package set named `default`. A
+flake registers it as
 `configs/terranix/infra/default.nix` and declares it with
 `caisson.terranix.configurations.infra = lib.caisson.terranix.mkConfiguration { };`,
 which finds the configuration by its name.
@@ -6286,8 +6299,8 @@ A treefmt-nix configuration declares the formatters for a source
 tree, written as treefmt-nix modules (`projectRootFile`,
 `programs.<name>.enable`, `settings`). It is evaluated per system, once
 for each system that its parent evaluates its children for. It runs on
-the package set selected for it, which is `defaultPkgs` or else the
-package set named `default`.
+the package set selected for it, which is `defaultPkgs` or else, when
+no configuration above selects one, the package set named `default`.
 
 treefmt-nix evaluates its modules on a nixpkgs library. caisson
 evaluates them with `evalModules`, on the composed library, over
@@ -6347,7 +6360,8 @@ whose source caisson refuses, fails its check alone.
 An nvf configuration is a Neovim, written as nvf modules (`vim.*`). It
 is evaluated per system, once for each system that its parent
 evaluates its children for. It runs on the package set selected for
-it, which is `defaultPkgs` or else the package set named `default`.
+it, which is `defaultPkgs` or else, when no configuration above
+selects one, the package set named `default`.
 
 nvf evaluates its modules with `neovimConfiguration`, on the nixpkgs
 library extended with the nvf `lib.nvim`. caisson evaluates the same
@@ -6368,7 +6382,8 @@ the Neovim is the derivation that `neovimConfiguration` builds from
 the same module on the same package set.
 
 An nvf configuration is kept in a separate Nix profile, and its parent
-configuration, such as a home-manager configuration, activates it. See
+configuration, such as a home-manager configuration, activates it by
+default. See
 [profiles](#profiles-caissonprofile-activation). Its outputs
 `activationPackage` and `profile` are that profile.
 
@@ -6391,8 +6406,8 @@ configuration, such as a home-manager configuration, activates it. See
 A nixvim configuration is a Neovim, written as nixvim modules
 (`plugins.*`, `opts`, `keymaps`). It is evaluated per system, once for
 each system that its parent evaluates its children for. It runs on the
-package set selected for it, which is `defaultPkgs` or else the
-package set named `default`.
+package set selected for it, which is `defaultPkgs` or else, when no
+configuration above selects one, the package set named `default`.
 
 nixvim evaluates its modules with `evalNixvim`. That is `evalModules`
 over `modules/top-level`, on a library extended with the nixvim
@@ -6418,7 +6433,8 @@ the package is the derivation that `evalNixvim` builds outside a
 flake from the same module on the same package set.
 
 A nixvim configuration is kept in a separate Nix profile, as an nvf
-configuration is, and its parent configuration activates it. See
+configuration is, and its parent configuration activates it by
+default. See
 [profiles](#profiles-caissonprofile-activation).
 
 - `mkModule : freeformModule -> module` is `mkModule` bound to the
@@ -6441,7 +6457,8 @@ A nemacs configuration is an Emacs, written as nemacs modules
 (`bundles`, `init`, `packages`, `overrides`). It is evaluated per
 system, once for each system that its parent evaluates its children
 for. It runs on the package set selected for it, which is
-`defaultPkgs` or else the package set named `default`. The integration
+`defaultPkgs` or else, when no configuration above selects one, the
+package set named `default`. The integration
 needs no ecosystem source. The nemacs core module is the module named
 `core` that the nemacs flake registers for the class. The nemacs
 flake registers it when the composition lists the nemacs project in
@@ -6469,9 +6486,9 @@ home-manager configuration keeps its generations
 holds `activate`, which points the profile at the editor, and
 `profile` says where the profile is. A NixOS, nix-darwin, or
 system-manager configuration, a home-manager configuration, or a hjem
-configuration activates its nested nemacs configurations each time it
-is activated, with the `profile-activation` module in its class.
-`activate` switches the editor alone.
+configuration activates its nested nemacs configurations by default
+each time it is activated, with the `profile-activation` module in its
+class. `activate` switches the editor alone.
 
 - `mkModule : freeformModule -> module` is `mkModule` bound to the
   `nemacs` class.
@@ -6633,14 +6650,15 @@ evaluates its children for. A flake registers it as
 Its value and its output `toplevel` are the system, with the evaluated
 configuration under `passthru.config`. A caisson top publishes it as
 `systemConfigs.default`, which `system-manager switch --flake .` reads
-when it is given no name. A system-manager configuration activates its
-nested home-manager and hjem configurations, and the profiles for its
-nested nvf, nixvim, and nemacs configurations, with
+when it is given no name. By default, a system-manager configuration
+activates its nested home-manager and hjem configurations, and the
+profiles for its nested nvf, nixvim, and nemacs configurations, with
 [`modules.systemManager."caisson/default"`](#modulessystemmanagercaissondefault).
 
 A system-manager configuration runs on the package set selected for
-it, which is `defaultPkgs` or else the package set named `default`, as
-with each other integration. It also runs on the source resolved under
+it, which is `defaultPkgs` or else, when no configuration above
+selects one, the package set named `default`, as with each other
+integration. It also runs on the source resolved under
 the `nixos` key, as a NixOS configuration does (see
 [Ecosystem sources](../concepts/ecosystem-sources.md)). The
 system-manager flake publishes `makeSystemConfig` from its

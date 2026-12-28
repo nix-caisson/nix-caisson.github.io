@@ -22,7 +22,7 @@ The manifest of this evaluation result. The manifest is an attribute set that de
 
 Structural, flake-parts, and NixOS configurations have a manifest. Reading the option type-checks the manifest. The `flake.modules` and `flake.overlays` outputs are taken from the manifest. The flake-parts `systems` option defaults to the `systems` list in the manifest (`modules/flake/core/caisson/systems.nix`). When the composition declares no systems, that list is empty, and the flake has no per-system outputs.
 
-The caisson top is the outermost configuration of a project: the flake-parts or structural configuration registered under the project name, such as `configs/flake-parts/my-project/default.nix`, which `mkTopConfiguration` evaluates into the outputs. Its manifest also holds the export record, which lists what the caisson top publishes, and the check record, which lists the checks it gathers.
+The caisson top is the outermost configuration of a project: the flake-parts or structural configuration that `mkTopConfiguration` evaluates into the outputs. By default it is the configuration registered under the project name, such as `configs/flake-parts/my-project/default.nix`. Its manifest also holds the export record, which lists what the caisson top publishes, and the check record, which lists the checks it gathers.
 
 ### `caisson.<integration>.configurations`
 

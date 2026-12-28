@@ -3,8 +3,9 @@
 An aspect is a name with a module per class, in the manner of
 [den](https://github.com/denful/den). Each part is a module registered
 in its class, and the aspect ties those modules together. A NixOS
-configuration that selects the aspect gets its NixOS part, and its
-child home-manager configurations get its home-manager part. caisson
+configuration that selects the aspect gets its NixOS part, and by
+default its child home-manager configurations get its home-manager
+part. caisson
 writes aspects with the `denish` lib overlay.
 
 The example project is

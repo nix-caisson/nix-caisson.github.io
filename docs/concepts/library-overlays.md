@@ -14,7 +14,7 @@ Applied together, namespacing, merging with `prev`, closed-over dependencies, an
 
 ### Namespacing
 
-Every overlay adds its functions under a dedicated attribute path rather than mixing into the top-level `lib`. A project called `myProject` puts its functions at `lib.myProject.*`:
+By convention, every overlay adds its functions under a dedicated attribute path rather than mixing into the top-level `lib`. A project called `myProject` puts its functions at `lib.myProject.*`:
 
 ```nix
 overlay = final: prev: {
@@ -24,7 +24,7 @@ overlay = final: prev: {
 };
 ```
 
-Two independent projects collide only when their names do: `lib.projectA.helper` and `lib.projectB.helper` exist side by side. A project declares its name as the `name` argument to `mkLib`, and its library overlays add functions under `lib.<name>`. Choose a distinctive name for a flake. Generic names like `utils` or `helpers` invite collisions, and project-specific names like `caisson` or `acme-infra` make them rare. caisson does not enforce the convention: if upstream flakes choose the same `name`, their functions are merged into the same attribute set.
+Two independent projects collide only when their names do: `lib.projectA.helper` and `lib.projectB.helper` exist side by side. A project can declare its name as the `name` argument to `mkLib`, and by convention its library overlays add functions under `lib.<name>`. Choose a distinctive name for a flake. Generic names like `utils` or `helpers` invite collisions, and project-specific names like `caisson` or `acme-infra` make them rare. caisson does not enforce the convention: if upstream flakes choose the same `name`, their functions are merged into the same attribute set.
 
 ### prev-Based Merging
 

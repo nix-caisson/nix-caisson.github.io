@@ -100,9 +100,11 @@ caisson and for each other project that a composition lists:
   default. caisson's `default` for the `flake` class holds the module
   for the nixpkgs integration.
 
-caisson's core module is the `caisson` entry in `generic`. Each
-class has a `core` entry that imports it, such as `modules/nixos/core`.
-So every evaluation of the class has the core module, whatever the
+caisson's core module is the `caisson` entry in `generic`. Most
+classes have a `core` entry that imports it, such as
+`modules/nixos/core`. A class without one, such as `nixpkgsConfig`,
+gets it from the framework module of the class. So every evaluation
+of the class has the core module, whatever the
 configuration selects. `modules/flake/core` also adds the flake
 mechanics.
 

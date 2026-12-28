@@ -23,14 +23,16 @@ caisson's flake-parts integration calls flake-parts with the library
 that `mkLib` builds, and plain flake-parts modules work with it.
 caisson adds conventions that its functions enforce:
 
-- Each registered file takes a first argument set from caisson, and
-  reads from it the dependencies its project pins, instead of reading
-  `inputs` from the flake that evaluates it.
-- Library overlays add functions under the project name and declare
-  the overlays they depend on, and caisson-core combines them.
+- Each file registered with a constructor such as `mkModule` takes a
+  first argument set from caisson, and reads from it the dependencies
+  its project pins, instead of reading `inputs` from the flake that
+  evaluates it.
+- Library overlays add functions under the project name by convention
+  and declare the overlays they depend on, and caisson-core combines
+  them.
 - Modules are registered and exported by module class, such as `nixos`
   or `homeManager`.
-- Integrations take the source for each tool, such as nixpkgs, as an
+- Integrations can take the source for each tool, such as nixpkgs, as an
   `ecosystemSrc` argument.
 - CI measures the evaluation cost that caisson adds and fails above a
   committed limit.
@@ -133,7 +135,8 @@ in conventions above:
   [Writing an integration](guides/writing-an-integration.md) does.
   - A configuration given no module takes the one registered in
     `configs/<integration>/<name>`.
-  - A module is registered in `modules/<class>/<name>`.
+  - In the conventional layout, a module is registered in
+    `modules/<class>/<name>`.
   - A configuration imports the modules named `core` in its class, and
     the modules named `default` unless it passes `moduleImports`.
   - `caisson.forChildren`, `caisson.forNearestChildren`, and
@@ -150,9 +153,9 @@ in conventions above:
     evaluation through `deferOptionCheck`.
   - `caisson.<integration>.exported` selects the configurations that a
     configuration exports.
-  - The caisson top publishes the exported configurations under names
-    made from their paths. It refuses two configurations whose paths
-    give the same name.
+  - Where their integration has an output, the caisson top publishes
+    the exported configurations under names made from their paths. It
+    refuses two configurations whose paths give the same name.
 
   A user learns the layout and the checks once, and an integration
   written by following the guide follows the same rules.

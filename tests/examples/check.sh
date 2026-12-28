@@ -202,8 +202,9 @@ attrs[testing]="
 verbs[testing]="tree"
 # NixOps4 evaluates the root when it deploys, so nothing in the
 # deployment is evaluated at flake time. The expressions call the root
-# as NixOps4 does. The last reads the toplevel that the resource nas-1
-# deploys, which is built with the `apply` module of nixops4-nixos.
+# as NixOps4 does. The last expression reads the toplevel that the
+# nas-1 resource deploys, which is built with the `apply` module from
+# nixops4-nixos.
 attrs[nixops4]="
   nixops4._type==\"nixops4Component\"
   nixops4|r: builtins.attrNames (r.rootFunction { outputValues = { nas-1 = { }; }; resourceProviderSystem = \"x86_64-linux\"; }).members==[\"nas-1\"]

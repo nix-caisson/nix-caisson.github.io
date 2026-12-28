@@ -508,7 +508,11 @@ the directory to a separate store path. A derivation that takes it as
 tree it is in. The store path is named `<name>-source` after the
 directory. In that name, each byte that a store path name may not
 hold is replaced with `-`, so a non-ASCII character gives one `-` per
-byte. The entry keeps the directory name.
+byte. A name that would begin with `.-` or `..-` has its leading dots
+replaced with `-` too, since a store path name may not begin that
+way. A directory name longer than 204 bytes is cut to 204 bytes, so
+that the store path name fits in the 211 bytes a store path name may
+have. The entry keeps the directory name.
 The copy only flows into derivations, so it evaluates under
 `nix flake check --no-build` too. A read of a file through it during
 evaluation fails there, as any read through a copy does.

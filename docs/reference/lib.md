@@ -1669,15 +1669,15 @@ pinned.
 - `pin.overridden` is set by `pins.flake` and `pins.npins`. It is true
   when the resolved source tree differs from the pin files. Then
   `pin.url` describes the pin files and not the source tree. For
-  `pins.npins`, `NPINS_OVERRIDE_<name>` replaced the pin. `pins.flake`
-  compares the narHash of the source tree with the lock. An
-  `--override-input` that replaced the input is one cause. A lock that
-  Nix did not rewrite after `flake.nix` changed the input's ref is
-  another, as in a read-only evaluation or one with
-  `--no-write-lock-file`: Nix resolves the ref that `flake.nix`
-  declares, and `pin.url` is the ref the lock records. `pin.overridden`
-  is false for an input that the lock does not name, even when an
-  `--override-input` replaced it.
+  `pins.npins`, the cause is that `NPINS_OVERRIDE_<name>` replaced the
+  pin. `pins.flake` compares the narHash of the source tree with the
+  lock. An `--override-input` that replaced the input is one cause. A
+  lock that Nix did not rewrite after `flake.nix` changed the input's
+  ref is another cause. That happens in a read-only evaluation or one
+  with `--no-write-lock-file`. Nix then resolves the ref that
+  `flake.nix` declares, and `pin.url` is the ref that the lock records.
+  `pin.overridden` is false for an input that the lock does not name,
+  even when an `--override-input` replaced it.
 
 `pins.flake inputs` reads the inputs that the Nix flake evaluator
 resolved for the flake being evaluated. These are the `inputs` that
@@ -4143,8 +4143,8 @@ The integration wraps no ecosystem, so the signature has no
 `ecosystemSrc`.
 
 - `mkConfigurations` builds a configuration for each configuration
-  registered for the integration, `configs/structural/<name>`, each as
-  `mkConfiguration` builds it without `configModule`.
+  registered for the integration as `configs/structural/<name>`. It
+  builds each as `mkConfiguration` builds it without `configModule`.
 - `mkConfigurationWithEcosystemArgs` is the `WithEcosystemArgs`
   variant. `ecosystemArgs` is merged over the `evalModules` call
   (`class`, `modules`), and its `specialArgs` join `lib`.
@@ -4259,8 +4259,8 @@ mkConfiguration :
   `flake.nix` returns that value from `outputs`. A caisson top without a
   flake that keeps flake-parts returns it from `default.nix`.
 - `mkConfigurations` builds a configuration for each configuration
-  registered for the integration, `configs/flake-parts/<name>`, each
-  as `mkConfiguration` builds it without `configModule`.
+  registered for the integration as `configs/flake-parts/<name>`. It
+  builds each as `mkConfiguration` builds it without `configModule`.
 
 ### `caisson.nixos` (module class `nixos`)
 
@@ -4368,8 +4368,8 @@ mkConfiguration :
   argument `baseModules` is one of the arguments it can set. Its
   `specialArgs` join `lib`.
 - `mkConfigurations` builds a configuration for each configuration
-  registered for the integration, `configs/nixos/<name>`, each as
-  `mkConfiguration` builds it without `configModule`.
+  registered for the integration as `configs/nixos/<name>`. It builds
+  each as `mkConfiguration` builds it without `configModule`.
 - `compose : { context?, nixpkgsModule? } -> { lib, manifest } -> args -> { modules, specialArgs, system, pkgSets, src }`
   is the class composition for the current evaluation. It is built
   from what caisson supplies: the framework and selected
@@ -4886,9 +4886,9 @@ lib.caisson.nixpkgs.mkConfigurations :
 Declares a package config for each configuration registered in
 `configs/nixpkgs`, by its name, each as `mkConfiguration` builds it
 without `configModule`. It takes every argument of `mkConfiguration`
-except `configModule`, and the arguments apply to all of them.
-`pkgSets = lib: lib.caisson.nixpkgs.mkConfigurations { };` is the
-usual declaration, and [`conventions`](#conventions) gives this
+except `configModule`. The arguments apply to every package config it
+declares. `pkgSets = lib: lib.caisson.nixpkgs.mkConfigurations { };`
+is the usual declaration, and [`conventions`](#conventions) gives this
 `pkgSets`. A flake that wants only some package configs, or a package
 config that differs, declares them with `mkConfiguration`.
 `mkIntegration` generates this function for each integration whose
@@ -6006,7 +6006,7 @@ and it evaluates the file there. The file receives these arguments:
 
 - `lib`, the library that a module in the configuration that declares
   the nix-unit configuration receives, except for its package configs,
-  the pins of its sources, and its evaluation manifest;
+  its source pins, and its evaluation manifest;
 - `manifest`, the manifest in that library;
 - `dependencies`, the dependencies that the nix-unit configuration
   pins.
@@ -6018,30 +6018,31 @@ record:
 - Each source that the library and the configuration use is named by
   its store path, and evaluated again with `lib.caisson.callFlake`
   over its inputs.
-- The root of the library is named by its store path and by its
-  source information, each field of the root included, null or not.
+- The library root is named by its store path and by its source
+  information. That information includes every field of the root,
+  null or not.
 - Each registry entry in the library is named by the file it was
   registered from, and registered again from that file.
 - The applied lib overlays are named by registry name, in the order
   that the library applied them.
 - The default updaters that `upgrades` declares are recorded and
-  declared again. The position that the manifest records for each is
-  the position in the file that the sandbox evaluates.
+  declared again. The position that the manifest records for each
+  updater is the position in the file that the sandbox evaluates.
 
 The library composed in the sandbox differs from the library that a
 module in the declaring configuration receives in its package configs,
-the pins of its sources, and its evaluation manifest. A test that
-reads a package config, a pin, or the evaluation manifest fails with a
-message that names it:
+its source pins, and its evaluation manifest. A test that reads a
+package config, a pin, or the evaluation manifest fails with a message
+that names it:
 
 - The record does not hold the package config declarations in the
   library, which are functions. So the library holds the package
   config names and no package config.
-- The record does not hold the pins of the sources, and no pin reader
-  runs in the sandbox, since a pin reader fetches. So each source
-  that has a `pin` holds the names of its pin and no pin. That covers
-  the dependencies and the projects of the library and the
-  dependencies of the nix-unit configuration.
+- The record does not hold the source pins. No pin reader runs in the
+  sandbox, since a pin reader fetches. So each source that has a `pin`
+  holds the names of its pin and no pin. That covers the dependencies
+  and projects of the library, and the dependencies of the nix-unit
+  configuration.
 - The record holds no evaluation. So the library has no evaluation
   manifest, `lib.caisson-core.evalManifest`. That manifest holds the
   evaluation of the declaring configuration, the configurations above

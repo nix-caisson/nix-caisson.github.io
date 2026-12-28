@@ -68,24 +68,24 @@ it takes:
 - `caisson.flake-parts` takes a flake-parts source tree and calls its
   `flake.nix` with the composed library as `nixpkgs-lib`.
 - `caisson.treefmt-nix` takes the treefmt-nix flake or source tree
-  under the `treefmt-nix` key and imports its library from its
-  `default.nix`, which reads the options of `module-options.nix`.
+  under the `treefmt-nix` key. It imports treefmt-nix's library from
+  its `default.nix`, which reads the options in `module-options.nix`.
 - `caisson.nvf` takes the nvf flake under the `nvf` key. It imports
   nvf's library from its `lib` and its modules from
-  `modules/modules.nix`, and passes them the `inputs` of the flake,
-  which nvf's modules read.
+  `modules/modules.nix`. It passes them the flake `inputs`, which
+  nvf's modules read.
 - `caisson.nix-topology` takes the nix-topology flake or source tree
   under the `nix-topology` key. It evaluates the topology modules
-  under its `topology` and extends the package set with the overlay in
+  under its `topology`. It extends the package set with the overlay in
   its `pkgs/default.nix`. The nearest NixOS configurations nested in
-  a nix-topology configuration import the NixOS module in its
-  `nixos/module.nix`.
+  a nix-topology configuration import the NixOS module in the
+  nix-topology `nixos/module.nix`.
 - `caisson.kubenix` takes the kubenix flake or source tree under the
   `kubenix` key. It evaluates the configuration on the composed
-  library extended with kubenix's `lib/upstreamables.nix`. The special
-  argument `kubenix` holds kubenix's library from its `lib`, the
-  `evalModules` of its `lib/eval-modules.nix`, and its modules from
-  `modules`.
+  library extended with kubenix's `lib/upstreamables.nix`. The
+  `kubenix` special argument holds kubenix's library from its `lib`,
+  the `evalModules` from its `lib/eval-modules.nix`, and its modules
+  from `modules`.
 - `caisson.nixidy` takes the nixidy flake under the `nixidy` key and
   evaluates the configuration with the `lib.mkEnv` it publishes.
 - `caisson.nemacs`, `caisson.nix-unit`, `caisson.caisson-facter`, and

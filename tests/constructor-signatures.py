@@ -49,11 +49,12 @@ def section_text(name):
 
 
 def parse(pattern, section, constructor="mkConfiguration"):
-    # The arguments of a pattern written `{ a, b?, ... }`,
+    # Reads the arguments of a pattern written `{ a, b?, ... }`,
     # `{ a ? default : type , b ? ... }`, or `{ a ? default; b ? ...; }`,
-    # with comments removed: each name, and whether it has a default.
-    # `section` names the section of lib.md that gives the pattern, and
-    # `constructor` the constructor it is the signature of.
+    # with comments removed. It returns each name, and whether it has a
+    # default. `section` names the section of lib.md that gives the
+    # pattern. `constructor` names the constructor whose signature the
+    # pattern is.
     pattern = re.sub(r"#[^\n]*", "", pattern)
     pattern = re.sub(r"\([^()]*\)", "", pattern)
     pattern = pattern.strip()
@@ -178,7 +179,7 @@ for name, constructors in sorted(actual.items()):
         )
     # `mkConfigurations` takes the arguments of mkConfiguration except
     # `configModule`. A section that gives its signature in a code
-    # block (`mkConfigurations :` then `{ ... }`) gives those.
+    # block (`mkConfigurations :` then `{ ... }`) gives those arguments.
     many = constructors.get("mkConfigurations")
     if many is not None:
         block = re.search(

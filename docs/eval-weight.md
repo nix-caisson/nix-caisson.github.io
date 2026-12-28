@@ -81,7 +81,7 @@ checks.eval-weight = lib.caisson.eval-weight.mkCheck {
   the entry decides exactly which evaluation is measured. An entry
   that evaluates a flake imports `call-flake.nix` from a store path in
   `args`. `call-flake.nix` is the file that
-  [`callConsumerFlake`](reference/lib.md#callconsumerflake) uses too.
+  [`callConsumerFlake`](reference/lib.md#callflake-callconsumerflake) uses too.
 - **gates**: the limits the check enforces. By default each scenario
   has a gate. A subtraction gate measures the *difference* between
   two scenarios. A 2× regression in caisson is invisible in a total

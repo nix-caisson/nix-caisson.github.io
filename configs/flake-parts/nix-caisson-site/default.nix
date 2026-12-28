@@ -76,6 +76,23 @@ in
                 bash ${../../../tests/include-ranges.sh} ${../../../.}
                 touch $out
               '';
+              # The anchor of every relative link in docs/ is an id
+              # that mdBook generates on the page the link names.
+              doc-anchors =
+                pkgs.runCommand "doc-anchors" { nativeBuildInputs = [ pkgs.python3 ]; }
+                  ''
+                    python3 -I ${../../../tests/doc-anchors.py} \
+                      ${../../../.} ${self.packages.${system}.site}/docs
+                    touch $out
+                  '';
+              # Each position in caisson that the `topside checks`
+              # sample of guides/checks-and-topside.md shows is a line
+              # of the caisson of the checks that declares the check
+              # it names.
+              topside-positions = pkgs.runCommand "topside-positions" { } ''
+                bash ${../../../tests/topside-positions.sh} ${../../../.} ${inputs.caisson}
+                touch $out
+              '';
               # Every module of caisson that the docs name, by path or
               # by registry entry, exists in the caisson of the checks.
               module-names =

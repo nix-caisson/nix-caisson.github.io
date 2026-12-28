@@ -1107,6 +1107,24 @@ options finalize each entry this way. They hold a deferred
 configuration as an entry instead
 ([Deferred configurations](#deferred-configurations)).
 
+### `typeOfConfiguration`
+
+```
+lib.caisson-core.typeOfConfiguration :
+  { name : str; parent : manifest; } -> configuration -> nullOr str
+```
+
+Returns the integration of a configuration declared as `name` beneath
+`parent`: the `type` of the manifest, or of the evaluation results by
+system, that the configuration returns. Nothing of the configuration
+is evaluated. A configuration evaluated per system returns no
+evaluation result where no system is in force, so its type is read
+from the configuration declared beneath `parent` with one system in
+force, whose evaluation is not read. The result is null for a
+function that returns neither a manifest nor evaluation results. The
+`caisson.<integration>.configurations` options read the integration of
+each entry this way, and refuse an entry of another integration.
+
 ### `mkConfiguration`
 
 ```
@@ -1214,7 +1232,11 @@ flake
 
 There are as many evaluation results as there are systems its parent
 evaluates its children for, also for a single system, and none where
-the parent evaluates its children for no system; nothing is refused.
+the parent evaluates its children for no system. A configuration
+declared under the `configurations` option of its integration is not
+refused there. One declared under the option of another integration
+is refused whatever systems are in force
+([`typeOfConfiguration`](#typeofconfiguration)).
 Each evaluation result is a manifest as described above. It is named
 by its attribute name, such as `hostname2` for
 `caisson.nixos.configurations.hostname2`, and carries its system as
@@ -3765,11 +3787,19 @@ mkIntegration :
 declaration. The result has the attribute `namespace`.
 
 `namespace` is the value to publish as `lib.caisson.<name>`. It holds
-`mkConfiguration`, `mkConfigurationWithEcosystemArgs`, `mkModule`,
-`types`, and `configurationsModule`. It also holds
-`mkTopConfiguration` when the declaration gives `top`, and each
-attribute of `extra`.
+`class`, `mkConfiguration`, `mkConfigurationWithEcosystemArgs`,
+`mkModule`, `types`, and `configurationsModule`. It also holds
+`mkConfigurations` when `mkConfiguration` takes `configModule` as
+optional, `mkTopConfiguration` when the declaration gives `top`, and
+each attribute of `extra`.
 
+- `class` is the `class` of the declaration, which the registry of
+  configurations states as the `_class` of each configuration
+  registered for the integration.
+- `mkConfigurations` takes the arguments of `mkConfiguration` without
+  `configModule`, and returns a configuration for every configuration
+  registered for the integration (`lib.caisson.configs.<name>`), by
+  its name, each with the module registered under that name.
 - `types` holds `module`, the option type of a module of `class`, and
   `configuration`, the option type of a configuration of `name`. They
   come from `lib.caisson.integrations.typesOf`, described under
@@ -3794,7 +3824,8 @@ attribute of `extra`.
 
 `configurationsModule` is the module that lets a configuration declare
 child configurations of this integration. It declares
-`caisson.<name>.configurations` and `caisson.<name>.exported`. An
+`caisson.<name>.configurations`, `caisson.<name>.exported`, and
+`caisson.<name>.exportNote`. An
 integration written outside caisson registers a module that imports
 it where its configurations may be declared. The caisson integrations
 have their options declared by the `core` module, through
@@ -3849,8 +3880,8 @@ mkAltIntegration :
 another integration owns. `over` is that owning integration, read
 through the lib. The result is the value to publish as
 `lib.caisson.<name>`. It holds the entry points from the declaration,
-which are pattern functions as for an owner, and the `types` from the
-owner.
+which are pattern functions as for an owner, and the `class` and the
+`types` from the owner.
 It also holds `mkTopConfiguration` when the declaration gives `top`,
 and `extra`. It has no `mkModule`, because modules of the class are
 registered through the owner. It has no `configurationsModule`,

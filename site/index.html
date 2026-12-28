@@ -237,15 +237,16 @@
       <div class="feature-text">
         <h2>Integrations behave alike</h2>
         <p>
-          A configuration of any integration is read from
-          <code>configs/&lt;integration&gt;/&lt;name&gt;</code>, selects
-          modules from <code>modules/&lt;class&gt;/&lt;name&gt;</code>
-          with <code>moduleImports</code>, and declares checks that the
-          caisson top gathers under <code>checks.&lt;system&gt;</code>.
-          A terranix or hjem configuration is declared, nested, and
-          checked the way a NixOS configuration is. topside lists the
-          configurations of every integration, shows where their
-          modules came from, and builds their checks.
+          A configuration of any integration takes its module from
+          <code>configs/&lt;integration&gt;/&lt;name&gt;</code> when it
+          is given none. It selects modules from
+          <code>modules/&lt;class&gt;/&lt;name&gt;</code> with
+          <code>moduleImports</code>. The caisson top gathers the checks
+          it declares under <code>checks.&lt;system&gt;</code>. A
+          terranix or hjem configuration is declared, nested, and
+          checked the way a NixOS configuration is. topside lists every
+          integration's configurations and shows where their modules
+          came from. It also builds their checks.
         </p>
       </div>
 <pre><code><span class="c"># configs/flake-parts/homelab/default.nix</span>

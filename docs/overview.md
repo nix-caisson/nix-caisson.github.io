@@ -23,22 +23,22 @@ These rules give a user the following:
   `core` in its class, and the modules named `default` unless it
   passes `moduleImports`.
 - Any configuration that evaluates modules can hold configurations of
-  every integration, and declares each of them the same way. It
-  declares them under `caisson.<integration>.configurations`.
-  `caisson.forChildren` adds modules to the default selection of
-  nested configurations of any class.
+  every integration. It declares each of them the same way, under
+  `caisson.<integration>.configurations`. `caisson.forChildren` adds
+  modules to what nested configurations of any class select by
+  default.
 - Moving NixOS configurations from colmena to NixOps4 keeps their
   files, their modules, and the checks they declare. A NixOS
   configuration reads its file from `configs/nixos/<name>` and its
   modules from `modules/nixos/` whether a colmena configuration or a
   NixOps4 resource declares it. The move replaces the colmena
   configuration with NixOps4 configurations. It also replaces the
-  `deployment` options that colmena reads with each resource's
-  settings.
-- topside's commands work for the configurations of every
-  integration. `lib.caisson-core.mkConfiguration` records a manifest
-  for each configuration, and `topside tree`, `topside selections`,
-  and `topside checks` read that manifest.
+  `deployment` options that colmena reads with each NixOps4
+  resource's settings.
+- topside's commands work for every integration's configurations.
+  `lib.caisson-core.mkConfiguration` records a manifest for each
+  configuration. `topside tree`, `topside selections`, and
+  `topside checks` read that manifest.
 - When a nested configuration has a misspelled option or a failed
   assertion, only the outputs built from that configuration fail.
   This holds for the integrations that caisson provides.

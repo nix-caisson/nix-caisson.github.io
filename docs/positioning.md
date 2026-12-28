@@ -158,9 +158,9 @@ in conventions above:
     refuses two configurations whose paths give the same name.
 
   An integration written by following the guide follows the same
-  rules. The [Overview](overview.md) lists what a user gets from them,
-  such as moving NixOS configurations from colmena to NixOps4 without
-  moving their files or their modules.
+  rules. The [Overview](overview.md) lists what a user gets from these
+  rules, such as moving NixOS configurations from colmena to NixOps4
+  without moving their files or their modules.
 - **Evaluation-weight gates** ([guide](eval-weight.md)): CI measures
   the evaluation cost that caisson adds and fails when it exceeds the
   committed limits.

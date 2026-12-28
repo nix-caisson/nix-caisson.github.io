@@ -117,8 +117,7 @@ each of the `systems` and applies the package overlays named
 `default`. A configuration uses the `default` package set unless it
 selects another. A project declares its package configs with the
 `pkgSets` argument to `mkLib`, which `conventions` also gives, as
-[Using another caisson project and declaring package configs](guides/package-sets-and-projects.md)
-shows.
+[Package configs](guides/package-configs.md) shows.
 
 The last line of `flake.nix`,
 `lib.caisson.flake-parts.mkTopConfiguration { }`, evaluates
@@ -379,8 +378,10 @@ the `default.nix` then build from the same pinned trees.
   that NixOS configuration in a colmena configuration.
 - [Modules and default selections](guides/modules.md) registers modules
   and selects them.
-- [Using another caisson project and declaring package configs](guides/package-sets-and-projects.md)
-  declares package configs and uses another caisson project.
+- [Package configs](guides/package-configs.md) declares package
+  configs and the overlays they apply.
+- [Using another caisson project](guides/other-projects.md) uses the
+  library, packages, and modules of another caisson project.
 - [Hardware and disks](guides/hardware-and-disks.md) declares a computer,
   its disk layout, and its NixOS configuration.
 - [Checks, upgrades, and topside](guides/checks-and-topside.md) inspects

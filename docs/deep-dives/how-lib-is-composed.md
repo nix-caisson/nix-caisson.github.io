@@ -39,12 +39,14 @@ arguments:
   upstream projects by name. The overlays and modules that a
   project exports are registered as `<project>/<name>`.
 
-The registry also holds the `caisson-core` and `nixpkgs-lib` entries,
-which caisson publishes, beside the registered integrations and
-tooling. A registration under either name replaces the entry
-for each overlay that imports it. So a polyfill over the nixpkgs
-library, or a replacement of caisson-core, is an ordinary
-registration.
+The registry also holds the caisson-core entries, keyed
+`caisson-core/<name>`, such as `caisson-core/strings`, and the entry
+of caisson that composes the nixpkgs library, keyed
+`caisson/nixpkgs-lib` in a composition that lists caisson in
+`projects`. These sit beside the registered integrations and tooling.
+A registration under one of those keys replaces that entry for each
+overlay that imports it. So a polyfill over the nixpkgs library, or a
+replacement of a part of caisson-core, is an ordinary registration.
 
 Registering an overlay and applying it are separate steps.
 `libOverlayImports` selects which of the registered overlays apply to
@@ -88,7 +90,7 @@ caisson adds itself:
 
 ```
 { }
-  -> caisson-core namespace injection (the `caisson-core` entry)
+  -> caisson-core namespace injection (the `caisson-core/<name>` entries)
   -> selected overlays (flattened, imports first; the `nixpkgs-lib`
      entry wherever an overlay imports it)
   -> consumed projects' modules
@@ -201,9 +203,10 @@ registry. Each entry is keyed by its name in that registry, such as
 `home-manager`, `colmena`, `terranix`, or `system-manager`. Each is an
 `{ key, imports, overlay }` entry. The integrations and tooling import
 the `nixpkgs-lib` entry by key, and that entry composes the nixpkgs
-library into the composition. `caisson-core` is registered under the
-`caisson-core` key. An overlay outside caisson that calls nixpkgs
-library functions imports the `nixpkgs-lib` entry by its registry name,
+library into the composition. The caisson-core entries are registered
+under the `caisson-core/<name>` keys. An overlay outside caisson that
+calls nixpkgs library functions imports the `nixpkgs-lib` entry by its
+registry name,
 `imports = [ "caisson/nixpkgs-lib" ];`, when `projects` lists caisson.
 
 ## Where the composed `lib` goes

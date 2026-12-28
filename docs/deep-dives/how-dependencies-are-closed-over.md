@@ -30,10 +30,8 @@ The flake defines the closure by calling `mkLib`:
 
 ```nix
 lib = caisson.lib.caisson.mkLib {
-  inherit (caisson.lib.caisson.pins.flake inputs)
-    dependencies
-    root
-    ;
+  dependencies = caisson.lib.caisson.pins.flake inputs;
+  root = caisson.lib.caisson.roots.flake self ./.;
   libOverlays = lib: { ... };
   modules = lib: { ... };
 };
@@ -56,7 +54,7 @@ to `mkLib`, and no others. They do not include `self`. The manifest
 records them as `lib.caisson-core.libManifest.dependencies`. A
 registration reads them as `closure-lib.caisson.dependencies`, which
 is read from that field. A registration reads the flake root from
-`closure-lib.caisson.libManifest.root`, and finds another module from
+`closure-lib.caisson.root`, and finds another module from
 the same flake in `closure-lib.caisson.modules`.
 
 ## When the closure is applied

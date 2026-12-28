@@ -11,13 +11,16 @@
   };
 
   outputs =
-    inputs@{ caisson, acme, ... }:
+    inputs@{
+      self,
+      caisson,
+      acme,
+      ...
+    }:
     let
       lib = caisson.lib.caisson.mkLib {
-        inherit (caisson.lib.caisson.pins.flake inputs)
-          dependencies
-          root
-          ;
+        dependencies = caisson.lib.caisson.pins.flake inputs;
+        root = caisson.lib.caisson.roots.flake self ./.;
         name = "homelab";
         systems = [ "x86_64-linux" ];
 
@@ -26,13 +29,10 @@
         projects = dependencies: { inherit (dependencies) caisson acme; };
 
         defaultEcosystemSrc = dependencies: { nixos = dependencies.nixpkgs; };
-        # `pkgSets` declares a package config for each configuration
-        # registered in configs/nixpkgs, here `default`.
-        inherit (caisson.lib.caisson.conventions ./.)
-          configs
-          pkgOverlays
-          pkgSets
-          ;
+        # The `pkgSets` of `conventions` declares a package config for
+        # each configuration registered in configs/nixpkgs, here
+        # `default`.
+        conventions = caisson.lib.caisson.conventions;
       };
     in
     lib.caisson.flake-parts.mkTopConfiguration { };

@@ -14,7 +14,7 @@ in
   # holds them, so flake.lock does not.
   caisson.flake-parts.configurations = {
     checks = lib.caisson.flake-parts.mkConfiguration {
-      inherit (lib.caisson.pins.flake-compat dev-dependencies) dependencies;
+      dependencies = lib.caisson.pins.flake-compat dev-dependencies;
     };
   };
 }

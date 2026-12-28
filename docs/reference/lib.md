@@ -62,8 +62,12 @@ Terms used below:
 mkLib :
     # the tree's pinned trees, as a pin reader returns them
   { dependencies      : attrs
-    # the tree's identity; null for a composition that is not a caisson top
+    # the tree's identity and location; null for a composition that is
+    # not a caisson top
   , root              ? null : root
+    # the registry arguments the call leaves out, as a function of
+    # root.path
+  , conventions       ? null : path -> attrs
     # the project's name, also the namespace it contributes
   , name              ? null : str
     # class -> name -> module
@@ -165,10 +169,12 @@ module imports another module of the same project by name. A
 registration under a `caisson-core/<name>` key replaces that entry from
 the bootstrap lib on, and the core lib keeps the original.
 
-`dependencies` and `root` come from a pin reader (see `pins` below).
-In a flake, write
-`inherit (caisson.lib.caisson.pins.flake inputs) dependencies root;`.
-The manifest records `dependencies` as
+`dependencies` come from a pin reader (see `pins` below), and `root`
+from a root reader (see `roots` below). In a flake, write
+`dependencies = caisson.lib.caisson.pins.flake inputs;` and
+`root = caisson.lib.caisson.roots.flake self ./.;`. The manifest
+records `root` as `lib.caisson-core.libManifest.root`, which
+`lib.caisson.root` reads. The manifest records `dependencies` as
 `lib.caisson-core.libManifest.dependencies`. The registered overlays
 and modules read them as `closure-lib.caisson.dependencies`, so a
 registered file sees the pinned sources under their input names, and
@@ -266,13 +272,28 @@ unexpected argument is a Nix error at the call site, which names
   registry, the `<kind>.<name>` key, and what was found.
   [`conventions`](#conventions) gives the six functions for the
   conventional layout.
+- `conventions` is a function of the root's path that returns
+  registry arguments by name, such as `lib.caisson.conventions`. Each
+  of `modules`, `configs`, `libOverlays`, `pkgOverlays`,
+  `evalDataDirs`, `sourceDirs`, and `pkgSets` that the call leaves out
+  or passes as null takes the field of the same name from
+  `conventions root.path`. An argument that the call gives wins. A
+  field that the result does not give is no registration, and a field
+  that names no registry argument is ignored, so a `conventions`
+  written for another version of caisson keeps working. `mkLib`
+  refuses `conventions` with no `root`, or with a root whose `path` is
+  null, and names the root readers. It refuses a `conventions` that is
+  not a function, or that returns something other than an attribute
+  set, and names what it found.
 - `pkgSets` receives the registered lib and returns the package
   configs by name. Each is a configuration that an integration
-  constructor built.
+  constructor built. A `conventions` that gives no `pkgSets` gives no
+  package configs.
   `pkgSets = lib: lib.caisson.nixpkgs.mkConfigurations { };` declares
   a package config for each configuration in `configs/nixpkgs`
   (see `caisson.nixpkgs` below), and `conventions` gives that
-  function. `mkLib` finalizes each package config. A package config
+  function for a library that composes the nixpkgs integration.
+  `mkLib` finalizes each package config. A package config
   is named by its attribute name in `pkgSets`, such as `stable` for
   `pkgSets.stable`. Its parent is the registered manifest. `mkLib`
   records the package configs in the manifest under `pkgSets`, and
@@ -461,11 +482,11 @@ flake, a directory that git does not track is not in the flake source,
 so it registers nothing too. A flake with another layout writes the
 registration by hand.
 
-`defaultDirs root` gives `modules`, `configs`, `libOverlays`,
+`defaultDirs path` gives `modules`, `configs`, `libOverlays`,
 `pkgOverlays`, `evalDataDirs`, and `sourceDirs` as above, for the
-directories under `root`. A caisson top calls
-[`lib.caisson.conventions`](#conventions), which gives the same
-functions and `pkgSets` beside them.
+directories under `path`. It is a `conventions` for `mkLib`. A caisson
+top passes [`lib.caisson.conventions`](#conventions), which gives the
+same functions and `pkgSets` beside them.
 
 ### `evalDataDirs`, `sourceDirs`, `mkEvalDataDir`, `mkSourceDir`
 
@@ -760,11 +781,9 @@ The manifest is an attribute set that describes the composition.
 - `dependencies`, `root`, `defaultEcosystemSrc`, `systems`,
   `projects`, and `configs` are the `mkLib` arguments as given, with
   these changes. `projects` is what the `projects` function returned.
-  When a directory pin reader reads a directory inside the root, its
-  pin files are written relative to the root. The same holds for a
-  directory inside `root.workingTree`, which `pins.gitRoot` sets to
-  the directory of the root in the working tree it was fetched from.
-  Otherwise `pin.dir` is kept. Each dependency with a `pin` also
+  When a directory pin reader reads a directory inside `root.path`, or
+  inside `root.outPath` where the root has no `path`, its pin files
+  are written relative to the root. Otherwise `pin.dir` is kept. Each dependency with a `pin` also
   carries `upgrade`, described below.
 - `libOverlays`, `modules`, `pkgOverlays`, `evalDataDirs`, and
   `sourceDirs` are the registries.
@@ -1605,33 +1624,30 @@ This section also lists the flake modules that caisson registers.
 
 ```nix
 lib = caisson.lib.caisson.mkLib {
-  inherit (caisson.lib.caisson.pins.flake inputs)
-    dependencies
-    root
-    ;
+  dependencies = caisson.lib.caisson.pins.flake inputs;
+  root = caisson.lib.caisson.roots.flake self ./.;
+  conventions = caisson.lib.caisson.conventions;
   projects = dependencies: { inherit (dependencies) caisson; };
-  inherit (caisson.lib.caisson.conventions ./.)
-    modules
-    configs
-    libOverlays
-    ;
 };
 ```
 
 | Group | Names under `lib.caisson` |
 | --- | --- |
-| composing | `mkLib`, `pins`, `conventions`, `callFlake`, `callConsumerFlake`, `realizeInputs` |
+| composing | `mkLib`, `pins`, `roots`, `conventions`, `callFlake`, `callConsumerFlake`, `realizeInputs` |
 | making and reading entries | `mkModule`, `mkModules`, `mkLibOverlay`, `mkLibOverlays`, `mkPkgOverlay`, `mkPkgOverlays`, `mkEvalDataDir`, `mkEvalDataDirs`, `mkSourceDir`, `mkSourceDirs`, `importApply` |
 | registries | `modules`, `configs`, `libOverlays`, `pkgOverlays`, `evalDataDirs`, `sourceDirs`, `pkgOverlaysFor` |
-| manifests | `libManifest`, `pkgsManifest`, `evalManifest`, `manifestOf` |
+| manifests | `libManifest`, `pkgsManifest`, `evalManifest`, `manifestOf`, `root` |
 | for an integration written outside caisson | `finalizeTop`, `elide`, `ecosystemSrc` |
 
-- `pins`, `conventions`, `callFlake`, `callConsumerFlake`, and
-  `realizeInputs` are defined in caisson and documented below.
+- `pins`, `roots`, `conventions`, `callFlake`, `callConsumerFlake`,
+  and `realizeInputs` are defined in caisson and documented below.
 - `modules`, `configs`, `libOverlays`, `pkgOverlays`, `evalDataDirs`,
   and `sourceDirs` are read from the library manifest
   (`lib.caisson-core.libManifest`). They are empty in a library that
   no `mkLib` built.
+- `root` is the `root` that the library manifest records,
+  `lib.caisson-core.libManifest.root`. It is null in a library that no
+  `mkLib` built and in one built with no `root`.
 - Every other name holds the same value as that name under
   `lib.caisson-core` in the same library, documented in
   [The caisson-core namespace](#the-caisson-core-namespace).
@@ -1662,14 +1678,14 @@ names or as entries, and the registries treat them the same way.
 ### `pins`
 
 ```
-lib.caisson.pins.flake        : inputs -> { dependencies; root; }
-lib.caisson.pins.flake-compat : path -> { dependencies; }
-lib.caisson.pins.npins        : path -> { dependencies; }
-lib.caisson.pins.gitRoot      : path -> root
+lib.caisson.pins.flake        : inputs -> dependencies
+lib.caisson.pins.flake-compat : path -> dependencies
+lib.caisson.pins.npins        : path -> dependencies
 ```
 
 `pins` holds a reader for each pin system. Each reader reads the pin
-files into `dependencies`. Each dependency is a pinned
+files and returns the dependencies by name, the `dependencies`
+argument of `mkLib`. Each dependency is a pinned
 source tree, in the form its pin system gives it, so a flake input
 keeps its outputs. Each also has `pin`, the record of how it is
 pinned.
@@ -1732,15 +1748,16 @@ pinned.
 
 `pins.flake inputs` reads the inputs that the Nix flake evaluator
 resolved for the flake being evaluated. These are the `inputs` that
-its `outputs` function receives. It returns the `root` from `self`.
+its `outputs` function receives. It reads the lock from `self`, so
+`inputs` holds `self`.
 
 `pins.flake-compat ./dir` resolves the `flake.lock` beside a
 `flake.nix` in that directory, as flake-compat does. As in Nix, a
 relative path input has the source information of the flake that
 declares it. It carries the `narHash`, `lastModified`, and `rev` of that
-flake where that flake has them. The reader has no root. For an
-input of the flake itself, the source information is therefore the
-directory alone, `{ outPath = ./dir; }`. The reader evaluates the
+flake where that flake has them. For an input of the flake itself,
+the reader has no source information beyond the directory, so that
+input is the directory alone, `{ outPath = ./dir; }`. The reader evaluates the
 flake `outputs` only for an input that follows the flake itself. That
 input is the flake, with its `outputs`, as in flake-compat.
 `pins.flake` and `pins.flake-compat` resolve follows paths in a lock
@@ -1748,8 +1765,7 @@ the same way. A follows path that steps into an input that does not
 exist throws an error, and so do follows paths that form a cycle.
 Each error names the input and the lock file. The Nix flake evaluator
 does not see that `flake.nix` and `flake.lock`, so no
-`--override-input` applies to them, and the reader returns no root.
-The reader works under read-only evaluation, such as
+`--override-input` applies to them. The reader works under read-only evaluation, such as
 `nix flake check --no-build`. A flake-parts partition takes its
 subflake inputs from this reader, when the subflake has a separate
 lock file.
@@ -1777,50 +1793,84 @@ keeps `url` and `hash` from `sources.json`, and has no `rev` or
 override takes an impure evaluation, such as `nix-build` or
 `nix eval --impure`.
 
-A root is
-`{ outPath; dirty; workingTree; rev; shortRev; dirtyRev; dirtyShortRev; lastModified; lastModifiedDate; narHash; }`.
-It identifies the source tree being built, with the source-info
-fields that `self` has in a flake. `workingTree` is the directory in
-the git working tree that the root was fetched from. `pins.gitRoot`
-sets it. Each field is null where the reader has no value for it. The
-names are fixed and the values are lazy.
-Within the `outputs` function, asking which attributes `self` has
-forces the outputs being computed. For the same reason, the `pin`
-that `pins.flake` gives a flake input has the fixed names `system`,
-`files`, `overridden`, `url`, and `follows`. `pin.url` and
-`pin.follows` are null where they do not apply. `rev`, `narHash`, and
-`lastModified` appear in the `pin` when the input has them.
-
-A caisson top without a flake, in a git working tree, reads its root
-with `pins.gitRoot ./.` under an impure evaluation. The result has the
-revision of a clean working tree, or `dirty = true` with `dirtyRev`
-for a dirty working tree. Its `outPath` is the directory in the copy
-of the working tree that Nix fetches. Its `workingTree` is the
-directory in the working tree, as a path. When a directory pin reader
-reads a directory under `outPath` or under `workingTree`, `mkLib`
-writes its pin files relative to the root. `pins.npins ./npins` below
-is such a reader. For a directory outside any git working tree,
-`pins.gitRoot` gives the directory as the root. That root has no
-revision, and its `workingTree` is null.
+The `pin` that `pins.flake` gives a flake input has the fixed names
+`system`, `files`, `overridden`, `url`, and `follows`, since within
+the `outputs` function, asking which attributes `self` has forces the
+outputs being computed. `pin.url` and `pin.follows` are null where
+they do not apply. `rev`, `narHash`, and `lastModified` appear in the
+`pin` when the input has them.
 
 ```nix
 # flake.nix outputs
-inherit (caisson.lib.caisson.pins.flake inputs)
-  dependencies
-  root
-  ;
+dependencies = caisson.lib.caisson.pins.flake inputs;
 
 # test-only pins beside the pins of the flake
-inherit
-  (lib.caisson.pins.flake-compat
-    lib.caisson.evalDataDirs.flake-pins.dev-dependencies
-  )
-  dependencies
-  ;
+dependencies =
+  lib.caisson.pins.flake-compat
+    lib.caisson.evalDataDirs.flake-pins.dev-dependencies;
 
 # a flakeless caisson top pinned with npins
-inherit (lib.caisson.pins.npins ./npins) dependencies;
-root = lib.caisson.pins.gitRoot ./.;
+dependencies = caisson.lib.caisson.pins.npins ./npins;
+```
+
+### `roots`
+
+```
+lib.caisson.roots.flake  : self -> path -> root
+lib.caisson.roots.git    : path -> root
+lib.caisson.roots.mkRoot : attrs -> path -> root
+```
+
+`roots` holds the readers of the `root` argument of `mkLib`. A root
+is
+`{ path; outPath; dirty; rev; shortRev; dirtyRev; dirtyShortRev; lastModified; lastModifiedDate; narHash; }`.
+It names the source tree being built and where it is.
+
+- `path` is the location of the tree, as a path value, such as `./.`
+  written in the file that calls `mkLib`. `conventions` reads the
+  registrations under it, and `mkLib` writes the pin files of a
+  directory pin reader that reads a directory under it relative to
+  the root.
+- `outPath` is the store path of the source tree.
+- `dirty` is true for a tree with changes that git does not hold.
+- The other fields are the source-info fields that `self` has in a
+  flake.
+
+Each field is null where the reader has no value for it, and `dirty`
+is false. The names are fixed and the values are lazy, so reading a
+name forces nothing.
+
+`roots.flake self ./.` is the root of a flake, from the `outputs`
+function of the `flake.nix` in the directory `./.`. `path` is the
+path given. The other fields are read from `self` when they are read.
+The location comes from `./.`, not from `self`. In a flake, `self` is
+the outputs with the source information beside them, and a Nix
+attribute set is strict in its names, so reading any attribute of
+`self` needs the names of the outputs. The output names of a caisson
+top come from its registries, so registries read through
+`self.outPath` would make the outputs depend on themselves, and the
+evaluation fails with infinite recursion.
+
+`roots.git ./.` is the root of a caisson top without a flake, in a
+git working tree, under an impure evaluation. It has the revision of
+a clean working tree, or `dirty = true` with `dirtyRev` for a dirty
+working tree. Its `outPath` is the directory in the copy of the
+working tree that Nix fetches, and its `path` is the directory in the
+working tree. A file that git does not track is not in the copy, and
+`roots.git` refuses a directory that holds no file git tracks and
+asks for `git add`. For a directory outside any git working tree, `roots.git`
+gives the directory as both `path` and `outPath`, with no revision.
+
+`roots.mkRoot info path` builds a root by hand, with `path` and the
+fields that `info` gives. A root reader that `mkLib` does not ship
+uses it.
+
+```nix
+# flake.nix outputs
+root = caisson.lib.caisson.roots.flake self ./.;
+
+# a flakeless caisson top in a git working tree
+root = caisson.lib.caisson.roots.git ./.;
 ```
 
 ### `conventions`
@@ -1830,93 +1880,73 @@ conventions : path -> { modules; configs; libOverlays; pkgOverlays;
                         evalDataDirs; sourceDirs; pkgSets; }
 ```
 
-`conventions root` returns the `mkLib` arguments that the layout
-settles for the tree under `root`. Each value is the function that a
+`conventions path` returns the `mkLib` arguments that the layout
+settles for the tree under `path`. Each value is the function that a
 `mkLib` call site would otherwise write by hand:
 
 | Name | Value |
 | --- | --- |
-| `modules` | `lib: lib.caisson-core.mkModules (root + "/modules")` |
-| `configs` | `lib: lib.caisson-core.mkModules (root + "/configs")` |
-| `libOverlays` | `lib: lib.caisson-core.mkLibOverlays (root + "/lib-overlays")` |
-| `pkgOverlays` | `lib: lib.caisson-core.mkPkgOverlays (root + "/pkg-overlays")` |
-| `evalDataDirs` | `lib: lib.caisson-core.mkEvalDataDirs (root + "/eval-data-dirs")` |
-| `sourceDirs` | `lib: lib.caisson-core.mkSourceDirs (root + "/source-dirs")` |
+| `modules` | `lib: lib.caisson-core.mkModules (path + "/modules")` |
+| `configs` | `lib: lib.caisson-core.mkModules (path + "/configs")` |
+| `libOverlays` | `lib: lib.caisson-core.mkLibOverlays (path + "/lib-overlays")` |
+| `pkgOverlays` | `lib: lib.caisson-core.mkPkgOverlays (path + "/pkg-overlays")` |
+| `evalDataDirs` | `lib: lib.caisson-core.mkEvalDataDirs (path + "/eval-data-dirs")` |
+| `sourceDirs` | `lib: lib.caisson-core.mkSourceDirs (path + "/source-dirs")` |
 | `pkgSets` | `lib: lib.caisson.nixpkgs.mkConfigurations { }` |
 
 `pkgSets` declares a package config for each configuration registered
 in `configs/nixpkgs`. Where that directory registers nothing, it
 returns the empty set, and `mkLib` declares the package config
-`default`, `lib.caisson.nixpkgs.mkConfiguration { }`.
+`default`, `lib.caisson.nixpkgs.mkConfiguration { }`. In a library
+that does not compose the nixpkgs integration, it returns the empty
+set.
 
-The root is any directory, whatever pins it: a flake, a `default.nix`
-reading `pins.npins`, or a plain path. `conventions` takes no lib, so
-it is called at the `mkLib` call site, before any library exists,
-from the library `mkLib` is called from. The `mkLib` call inherits
-the ones it uses; in a flake:
+A `mkLib` call passes `conventions` itself, with a `root`, and
+`mkLib` applies it to `root.path`. The root is any directory, whatever
+pins it: a flake, a `default.nix` reading `pins.npins`, or a plain
+path. In a flake:
 
 ```nix
 lib = caisson.lib.caisson.mkLib {
-  inherit (caisson.lib.caisson.pins.flake inputs)
-    dependencies
-    root
-    ;
+  dependencies = caisson.lib.caisson.pins.flake inputs;
+  root = caisson.lib.caisson.roots.flake self ./.;
+  conventions = caisson.lib.caisson.conventions;
   name = "my-flake";
   projects = dependencies: { inherit (dependencies) caisson; };
-  inherit (caisson.lib.caisson.conventions ./.)
-    modules
-    configs
-    libOverlays
-    pkgSets
-    ;
 };
 ```
 
-The whole set can be passed at once, with the other arguments merged
-over it:
-
-```nix
-lib = caisson.lib.caisson.mkLib (
-  caisson.lib.caisson.conventions ./.
-  // {
-    inherit (caisson.lib.caisson.pins.flake inputs)
-      dependencies
-      root
-      ;
-    name = "my-flake";
-    projects = dependencies: { inherit (dependencies) caisson; };
-  }
-);
-```
-
 The arguments that the layout does not settle stay in the `mkLib`
-call: `dependencies` and `root` from a pin reader, and `name`,
-`systems`, `defaultEcosystemSrc`, `upgrades`, and the selections.
-`projects` selects the dependencies that are caisson projects, which
-only evaluating each dependency would show.
+call: `dependencies` from a pin reader, `root` from a root reader, and
+`name`, `systems`, `defaultEcosystemSrc`, `upgrades`, and the
+selections. `projects` selects the dependencies that are caisson
+projects, which only evaluating each dependency would show.
 
 Each function takes its reader from the lib `mkLib` hands it, as the
 hand-written form does. Every name is present whatever the root
-holds, and one whose directory does not exist registers nothing. To
-register more, bind the result in a `let` and append to the function
-it gives:
+holds, and one whose directory does not exist registers nothing. A
+registry argument that the call gives replaces the one from
+`conventions`. To register more in one registry, give that argument
+and read the directory under the root from the library it receives,
+as `lib.caisson.root.path`:
 
 ```nix
-let
-  conventions = caisson.lib.caisson.conventions ./.;
-in
 caisson.lib.caisson.mkLib {
   # …
-  inherit (conventions)
-    modules
-    configs
-    pkgSets
-    ;
-  libOverlays = lib: conventions.libOverlays lib // {
-    extra = lib.caisson.mkLibOverlay ./some/path;
-  };
+  root = caisson.lib.caisson.roots.flake self ./.;
+  conventions = caisson.lib.caisson.conventions;
+  libOverlays =
+    lib:
+    lib.caisson.mkLibOverlays (lib.caisson.root.path + "/lib-overlays")
+    // {
+      extra = lib.caisson.mkLibOverlay ./some/path;
+    };
 }
 ```
+
+`lib.caisson.root` is in every library that a `mkLib` argument
+receives, the core lib that `libOverlays` receives as well as the
+bootstrap lib that `modules` receives.
 
 ### `callFlake`, `callConsumerFlake`
 
@@ -4301,7 +4331,7 @@ mkConfiguration :
 
   `dependencies` adds pins to those of the parent, as a pin reader
   returns them, such as
-  `(lib.caisson.pins.flake-compat lib.caisson.evalDataDirs.flake-pins.dev-dependencies).dependencies`.
+  `lib.caisson.pins.flake-compat lib.caisson.evalDataDirs.flake-pins.dev-dependencies`.
   The flake-parts `inputs` hold both. So do the dependencies that the
   configurations nested in it resolve their ecosystem sources from. A
   name that the parent already pins keeps the parent's pin, and the
@@ -6115,10 +6145,12 @@ record:
   in that form.
 - The library root is named by its store path and by its source
   information. That information includes every field of the root,
-  null or not. `pins.gitRoot` sets `root.workingTree` to the working
-  tree that the root was fetched from. A file in `root.workingTree` is
-  named at the same position in the store path of the root. `mkLib`
-  writes the pin files of a directory in that tree in the same way.
+  null or not. A file under `root.path` is named at the same position
+  in the store path of the root, and `root.path` in the sandbox is the
+  same position in the store path. For a root that `roots.git` reads,
+  `root.path` is the directory in the working tree that the root was
+  fetched from. `mkLib` writes the pin files of a directory under
+  `root.path` in the same way.
 - Each registry entry in the library is named by the file it was
   registered from, and registered again from that file. An eval data
   directory registered as a path is a path in the sandbox. An eval
@@ -6160,8 +6192,8 @@ that names it:
   copies the files of a flake to the store. Evaluate the caisson top
   as a flake, or move the file into a source that the caisson top
   pins.
-- A file in `root.workingTree` that the store path of the root does
-  not hold, such as a file that git does not track. Git copies only
+- A file under `root.path` that the store path of the root does not
+  hold, such as a file that git does not track. Git copies only
   the files it tracks. Track the file in git.
 - A source directory that a derivation built. No copy of a directory
   gives its store path. The sandbox therefore cannot register it

@@ -52,10 +52,19 @@ explains how a configuration and a module differ.
 `caisson.lib.caisson.mkLib` builds the library. The rest of
 `flake.nix` reads from that library.
 
-- `dependencies` and `root` come from `pins.flake`, which reads the
-  flake inputs. Each input becomes a dependency under its input name,
-  and `self` becomes `root`. A file in the project reads a dependency
-  as `closure-lib.caisson.dependencies.<name>`.
+- `dependencies` comes from `pins.flake`, which reads the flake
+  inputs. Each input but `self` becomes a dependency under its input
+  name. A file in the project reads a dependency as
+  `closure-lib.caisson.dependencies.<name>`.
+- `root` comes from `roots.flake self ./.`. It is the identity of the
+  project and its location: `root.path` is `./.`, the directory of
+  `flake.nix`, and the revision fields and `outPath` come from `self`.
+  The location comes from the path and not from `self`. In a flake,
+  `self` is the outputs with the source information beside them. Nix
+  attribute sets are strict in their names, so reading any attribute
+  of `self` needs the names of the outputs. The output names of a
+  caisson top come from its registries, so registries read through
+  `self` would depend on themselves.
 - `name` is the project name, `my-project`. The library overlays add
   their functions under `lib.my-project`. The outermost configuration
   is `configs/flake-parts/my-project/default.nix`, the flake-parts
@@ -73,17 +82,19 @@ explains how a configuration and a module differ.
   the flake input itself. Listing caisson adds its integrations to
   the library, as `lib.caisson.<integration>`, and its modules to the
   module registry, as `caisson/<name>`.
-- `modules`, `configs`, `libOverlays`, and `pkgOverlays` read the
-  directories above. `caisson.lib.caisson.conventions ./.` returns the
-  arguments to `mkLib` that the layout decides, so `flake.nix` does not
-  write them by hand: `modules`, `configs`, `libOverlays`,
-  `pkgOverlays`, `evalDataDirs`, `sourceDirs`, and `pkgSets`. The
-  `mkLib` call inherits the ones it uses. Each of them is a function
+- `conventions` gives the arguments to `mkLib` that the layout
+  decides, so `flake.nix` does not write them by hand: `modules`,
+  `configs`, `libOverlays`, `pkgOverlays`, `evalDataDirs`,
+  `sourceDirs`, and `pkgSets`. `mkLib` calls it with `root.path`, and
+  each of those arguments that the call leaves out comes from the
+  result. An argument the call gives wins. Each of them is a function
   that takes the library being built. Each but `pkgSets` reads the
-  directory named after it, such as `eval-data-dirs` for
-  `evalDataDirs`. The library does not exist yet when `flake.nix`
-  calls `conventions`, so `flake.nix` reads `conventions` from
-  `caisson.lib`, as it reads `mkLib`.
+  directory named after it under `root.path`, such as
+  `eval-data-dirs` for `evalDataDirs`, so `modules`, `configs`,
+  `libOverlays`, and `pkgOverlays` read the directories above. The
+  library does not exist yet when `mkLib` calls `conventions`, so
+  `flake.nix` reads `conventions` from `caisson.lib`, as it reads
+  `mkLib`.
 
 An ecosystem is an upstream project that caisson evaluates code from,
 such as nixpkgs or flake-parts. caisson takes each ecosystem source
@@ -98,13 +109,13 @@ sets. See [Ecosystem sources](concepts/ecosystem-sources.md).
 
 A package config describes how nixpkgs is instantiated for each
 system: the nixpkgs source, the overlays, and the nixpkgs settings.
-The call above declares no package configs, so `mkLib` declares a
-package config named `default`. It builds a package set from the
-`nixpkgs` source for each of the `systems` and applies the package
-overlays named `default`. A configuration uses the `default` package
-set unless it selects another. A project declares its package configs
-with the `pkgSets` argument to `mkLib`, which `conventions` also
-returns, as
+The project registers nothing in `configs/nixpkgs`, so it declares no
+package configs, and `mkLib` declares a package config named
+`default`. It builds a package set from the `nixpkgs` source for each
+of the `systems` and applies the package overlays named `default`. A
+configuration uses the `default` package set unless it selects
+another. A project declares its package configs with the `pkgSets`
+argument to `mkLib`, which `conventions` also gives, as
 [Package sets and projects](guides/package-sets-and-projects.md)
 shows.
 
@@ -305,9 +316,11 @@ npins add github nix-caisson caisson -b main
   exports in it. The `projects` function imports the tree, and the
   project is what that `default.nix` evaluates to.
 - npins records no revision for the repository that holds the pins,
-  so `pins.gitRoot ./.` reads `root` from the git working tree. That
-  read needs an impure evaluation, and `--file` evaluations are impure
-  by default.
+  so `roots.git ./.` reads `root` from the git working tree, with
+  `root.path` the directory of `default.nix`. That read needs an
+  impure evaluation, and `--file` evaluations are impure by default.
+- `conventions` registers the directories under `root.path`, as in the
+  flake above. This project has only `configs`.
 - npins has nothing like `follows` on a flake input, so
   `defaultEcosystemSrc` names the `nixpkgs` pin under the `nixpkgs-lib`
   key, and under the `nixos` key for the NixOS module collection.

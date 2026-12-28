@@ -42,7 +42,7 @@ A registered file reads them as `closure-lib.caisson.dependencies.<name>`:
 
 The dependencies are the pinned trees that a flake passes to `mkLib`,
 under their input names and without `self`. The line
-`inherit (caisson.lib.caisson.pins.flake inputs) dependencies root;`
+`dependencies = caisson.lib.caisson.pins.flake inputs;`
 in the `mkLib` call passes them. `closure-lib` is part of the closure,
 the first argument set that `mkLibOverlay` and `mkModule` pass to each
 registered file. caisson-core records the arguments given to `mkLib`,

@@ -19,7 +19,7 @@ in
 
   # ANCHOR: checks
   partitions.checks = {
-    extraInputs = (lib.caisson.pins.flake-compat dev-dependencies).dependencies;
+    extraInputs = lib.caisson.pins.flake-compat dev-dependencies;
     module =
       { inputs, self, ... }:
       let

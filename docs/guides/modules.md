@@ -26,8 +26,9 @@ explains how a module differs from a configuration.
 ## Registering modules with caisson
 
 In the `flake.nix` at the project root,
-`caisson.lib.caisson.conventions ./.` collects the files in `modules/`
-and `configs/`, and `mkLib` takes them as `modules` and `configs`:
+`conventions = caisson.lib.caisson.conventions;` collects the files in
+`modules/` and `configs/` under the root, and `mkLib` takes them as
+`modules` and `configs`:
 
 ```nix
 {{#include ../../examples/modules/flake.nix}}

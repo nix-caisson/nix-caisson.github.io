@@ -9,11 +9,11 @@ let
 
   lib = caisson.lib.caisson.mkLib {
     # The pinned dependencies, read from npins/sources.json.
-    inherit (caisson.lib.caisson.pins.npins ./npins) dependencies;
+    dependencies = caisson.lib.caisson.pins.npins ./npins;
 
     # npins does not record the revision of this repository, so the root
     # is read from the git working tree.
-    root = caisson.lib.caisson.pins.gitRoot ./.;
+    root = caisson.lib.caisson.roots.git ./.;
 
     name = "my-project";
     systems = [ "x86_64-linux" ];
@@ -26,7 +26,7 @@ let
       nixos = dependencies.nixpkgs;
     };
 
-    inherit (caisson.lib.caisson.conventions ./.) configs;
+    conventions = caisson.lib.caisson.conventions;
   };
 in
 # The structural configuration registered under the name of the

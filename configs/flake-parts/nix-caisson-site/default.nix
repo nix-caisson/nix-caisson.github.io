@@ -34,9 +34,7 @@ in
   partitionedAttrs.formatter = "formatter";
 
   partitions.formatter = {
-    extraInputs =
-      (lib.caisson.pins.flake-compat lib.caisson.evalDataDirs.flake-pins.dev-dependencies)
-      .dependencies;
+    extraInputs = lib.caisson.pins.flake-compat lib.caisson.evalDataDirs.flake-pins.dev-dependencies;
     module =
       { inputs, ... }:
       {
@@ -46,9 +44,7 @@ in
   };
 
   partitions.checks = {
-    extraInputs =
-      (lib.caisson.pins.flake-compat lib.caisson.evalDataDirs.flake-pins.dev-dependencies)
-      .dependencies;
+    extraInputs = lib.caisson.pins.flake-compat lib.caisson.evalDataDirs.flake-pins.dev-dependencies;
     module =
       { inputs, self, ... }:
       {

@@ -137,9 +137,9 @@ registries   eval                        every registry entry can be read, and e
 toplevel     build                       the system closure of the NixOS configuration builds
 
 declared
-  evaluation   caisson-facter box-1                                       lib-overlays/integrations/default.nix:1958, configs/flake-parts/homelab/default.nix:7
+  evaluation   caisson-facter box-1                                       lib-overlays/integrations/default.nix:1949, configs/flake-parts/homelab/default.nix:7
   format       caisson-facter box-1 / caisson-disko box-1                 lib-overlays/caisson-disko/default.nix:375, configs/caisson-facter/box-1/default.nix:9
-  registries   the caisson top                                            lib-overlays/integrations/default.nix:4820
+  registries   the caisson top                                            lib-overlays/integrations/default.nix:4811
   toplevel     caisson-facter box-1 / caisson-disko box-1 / nixos box-1   lib-overlays/nixos/default.nix:219, configs/caisson-disko/box-1/default.nix:34
 ```
 
@@ -181,7 +181,7 @@ updater for a dependency. The flake in
 [Hardware and disks](hardware-and-disks.md) does that for disko:
 
 ```nix
-{{#include ../../examples/hardware-disks/flake.nix:25:29}}
+{{#include ../../examples/hardware-disks/flake.nix:23:27}}
 ```
 
 `topside dependencies` prints the updater for each dependency:

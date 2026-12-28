@@ -69,6 +69,13 @@ in
                 bash ${../../../tests/code-width.sh} ${../../../.}
                 touch $out
               '';
+              # Every line-range include in docs/ shows lines whose
+              # braces and brackets balance, so no range cuts the
+              # snippet it means.
+              include-ranges = pkgs.runCommand "include-ranges" { } ''
+                bash ${../../../tests/include-ranges.sh} ${../../../.}
+                touch $out
+              '';
               # Every module of caisson that the docs name, by path or
               # by registry entry, exists in the caisson of the checks.
               module-names =

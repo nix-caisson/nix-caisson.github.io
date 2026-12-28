@@ -325,8 +325,9 @@ unexpected argument is a Nix error at the call site, which names
   An entry leaves `args` out where the updater takes none. `mkLib`
   records each entry on its dependency in the manifest, as
   `dependencies.<name>.upgrade` (see `manifest` below). A dependency
-  that `upgrades` does not name is moved by the updater of its pin
-  system, such as `nix flake update <name>` or `npins update <name>`.
+  that has a `pin` and that `upgrades` does not name is moved by the
+  updater of its pin system, such as `nix flake update <name>` or
+  `npins update <name>`.
   The updater name is a string and not a registry key, because the
   updater is a program installed on the workstation and not part of
   the composition.
@@ -337,8 +338,10 @@ unexpected argument is a Nix error at the call site, which names
   - an entry with fields other than `updater` and `args`;
   - an updater that is not a non-empty string;
   - an argument that is not a string, a number, or a boolean;
-  - an entry for a dependency given as a bare path or string, which
-    has no pin system to move it.
+  - an entry for a dependency without a `pin`, which has no pin
+    system to move it. A bare path or string has no `pin`. An
+    attribute set may have none, such as a flake input passed to
+    `mkLib` as it is.
 
   A function, a path, a derivation, a list, or a string with a store
   path in it could hold code for the workstation to run, and the
@@ -752,8 +755,8 @@ The manifest is an attribute set that describes the composition.
   pin files are written relative to the root. The same holds for a
   directory inside `root.workingTree`, which `pins.gitRoot` sets to
   the directory of the root in the working tree it was fetched from.
-  Otherwise `pin.dir` is kept. Each dependency also carries
-  `upgrade`, described below.
+  Otherwise `pin.dir` is kept. Each dependency with a `pin` also
+  carries `upgrade`, described below.
 - `libOverlays`, `modules`, `pkgOverlays`, `evalDataDirs`, and
   `sourceDirs` are the registries.
   Entries from listed projects appear as `<project>/<name>` beside the
@@ -791,9 +794,9 @@ output from it. So an `exported` selection can export an entry from a
 project in the same way as an entry registered by hand. A project that
 publishes a manifest checks it in its CI.
 
-Each dependency that is an attribute set, as every pin reader returns
-it, carries `upgrade`, its default updater as `upgrades` declares it
-in the `mkLib` call:
+Each dependency with a `pin`, as every pin reader returns it, carries
+`upgrade`, its default updater as `upgrades` declares it in the
+`mkLib` call:
 
 ```
 upgrade : { updater : str;
@@ -821,15 +824,15 @@ takes the position of the `upgrades` attribute. A file inside a source
 in the Nix store is written relative to that source, so the
 `flake.nix` at the root of a flake is written `flake.nix`.
 
-A dependency that `upgrades` does not name carries
-`{ updater = "native"; args = { }; position = null; }`. The null
-`position` tells that default apart from a declared `native`. A
+A dependency that has a `pin` and that `upgrades` does not name
+carries `{ updater = "native"; args = { }; position = null; }`. The
+null `position` tells that default apart from a declared `native`. A
 flake-parts configuration nested in the caisson top can add
-dependencies with its `dependencies` argument, and such a dependency
-carries the same default. A dependency given as a bare path or string
-is recorded as it is, without `upgrade`. It has no `pin`, so there is
-no pin system to move it, and `mkLib` refuses an `upgrades` entry that
-names it.
+dependencies with its `dependencies` argument. Such a dependency with
+a `pin` carries the same default. A dependency given as a bare path
+or string, or as an attribute set with no `pin`, is recorded as it
+is, without `upgrade`. There is no pin system to move it. `mkLib`
+refuses an `upgrades` entry that names it.
 
 `_type = "caisson-manifest"` marks the attribute set as a manifest.
 `manifestOf` recognizes a manifest by it.
@@ -6078,13 +6081,22 @@ the sandbox. So the check composes the library again there, from its
 record:
 
 - Each source that the library and the configuration use is named by
-  its store path, and evaluated again with `lib.caisson.callFlake`
-  over its inputs.
+  its store path and its source information. A source that is a flake
+  is evaluated again with `lib.caisson.callFlake` over its inputs. A
+  source that is not a flake is its source information, with
+  `sourceInfo` and `outPath`. Nix gives an input with `flake = false`
+  in that form.
 - The library root is named by its store path and by its source
   information. That information includes every field of the root,
-  null or not.
+  null or not. `pins.gitRoot` sets `root.workingTree` to the working
+  tree that the root was fetched from. A file in `root.workingTree` is
+  named at the same position in the store path of the root. `mkLib`
+  writes the pin files of a directory in that tree in the same way.
 - Each registry entry in the library is named by the file it was
-  registered from, and registered again from that file.
+  registered from, and registered again from that file. An eval data
+  directory registered as a path is a path in the sandbox. An eval
+  data directory registered as a string with a store path in it is
+  the same string in the sandbox.
 - The applied lib overlays are named by registry name, in the order
   that the library applied them.
 - The default updaters that `upgrades` declares are recorded and
@@ -6111,7 +6123,7 @@ that names it:
   it, and those nested in it. A test of what that evaluation holds is
   a check on the declaring configuration.
 
-The check refuses five things during evaluation, each with a message
+The check refuses six things during evaluation, each with a message
 that names it:
 
 - A registry entry that was given as a value, with no file. The
@@ -6121,6 +6133,9 @@ that names it:
   copies the files of a flake to the store. Evaluate the caisson top
   as a flake, or move the file into a source that the caisson top
   pins.
+- A file in `root.workingTree` that the store path of the root does
+  not hold, such as a file that git does not track. Git copies only
+  the files it tracks. Track the file in git.
 - A source directory that a derivation built. No copy of a directory
   gives its store path. The sandbox therefore cannot register it
   again. Register the directory with `lib.caisson-core.mkSourceDir`.

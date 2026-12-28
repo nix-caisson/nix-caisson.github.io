@@ -14,13 +14,11 @@
   };
 
   outputs =
-    inputs@{ caisson, ... }:
+    inputs@{ self, caisson, ... }:
     let
       lib = caisson.lib.caisson.mkLib {
-        inherit (caisson.lib.caisson.pins.flake inputs)
-          dependencies
-          root
-          ;
+        dependencies = caisson.lib.caisson.pins.flake inputs;
+        root = caisson.lib.caisson.roots.flake self ./.;
         name = "nix-caisson-site";
         systems = [
           "x86_64-linux"
@@ -31,12 +29,7 @@
           inherit (dependencies) caisson;
         };
 
-        inherit (caisson.lib.caisson.conventions ./.)
-          configs
-          pkgOverlays
-          evalDataDirs
-          pkgSets
-          ;
+        conventions = caisson.lib.caisson.conventions;
       };
     in
     lib.caisson.flake-parts.mkTopConfiguration { };

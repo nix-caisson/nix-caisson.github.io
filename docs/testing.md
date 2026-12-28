@@ -62,7 +62,7 @@ directory (see [the layout](./layout.md#eval-data-dirs-and-source-dirs)),
 which the library holds as
 `lib.caisson.evalDataDirs.flake-pins.dev-dependencies`. The checks
 live in a flake-parts partition. The partition takes its inputs as
-`(lib.caisson.pins.flake-compat lib.caisson.evalDataDirs.flake-pins.dev-dependencies).dependencies`.
+`lib.caisson.pins.flake-compat lib.caisson.evalDataDirs.flake-pins.dev-dependencies`.
 `pins.flake-compat` reads the lock file without evaluating the flake.
 
 ## Evaluating the nested flakes

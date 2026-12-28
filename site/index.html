@@ -250,21 +250,15 @@
     <span class="a">flake-parts.url</span> = <span class="s">"github:hercules-ci/flake-parts"</span>;
   };
 
-  <span class="a">outputs</span> = inputs@{ caisson, ... }:
+  <span class="a">outputs</span> = inputs@{ self, caisson, ... }:
     <span class="k">let</span>
       <span class="a">lib</span> = caisson.lib.caisson.mkLib {
-        <span class="k">inherit</span> (caisson.lib.caisson.pins.flake inputs)
-          dependencies
-          root
-          ;
+        <span class="a">dependencies</span> = caisson.lib.caisson.pins.flake inputs;
+        <span class="a">root</span> = caisson.lib.caisson.roots.flake self <span class="p">./.</span>;
+        <span class="a">conventions</span> = caisson.lib.caisson.conventions;
         <span class="a">name</span> = <span class="s">"my-flake"</span>;
         <span class="a">systems</span> = [ <span class="s">"x86_64-linux"</span> ];
         <span class="a">projects</span> = { <span class="k">inherit</span> caisson; };
-        <span class="k">inherit</span> (caisson.lib.caisson.conventions <span class="p">./.</span>)
-          modules
-          configs
-          libOverlays
-          ;
       };
     <span class="k">in</span> lib.caisson.flake-parts.mkTopConfiguration { };
 }</code></pre>

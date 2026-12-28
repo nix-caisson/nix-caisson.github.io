@@ -9,10 +9,11 @@
   };
 
   outputs =
-    inputs@{ caisson, ... }:
+    inputs@{ self, caisson, ... }:
     let
       lib = caisson.lib.caisson.mkLib {
-        inherit (caisson.lib.caisson.pins.flake inputs) dependencies root;
+        dependencies = caisson.lib.caisson.pins.flake inputs;
+        root = caisson.lib.caisson.roots.flake self ./.;
         name = "homelab";
         systems = [ "x86_64-linux" ];
         projects = dependencies: { inherit (dependencies) caisson; };

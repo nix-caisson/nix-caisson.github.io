@@ -12,15 +12,16 @@
   };
 
   outputs =
-    inputs@{ caisson, ... }:
+    inputs@{ self, caisson, ... }:
     let
       lib = caisson.lib.caisson.mkLib {
-        # The pinned dependencies of the project and its identity, read
-        # from the inputs of the flake.
-        inherit (caisson.lib.caisson.pins.flake inputs)
-          dependencies
-          root
-          ;
+        # The pinned dependencies of the project, read from the inputs
+        # of the flake.
+        dependencies = caisson.lib.caisson.pins.flake inputs;
+
+        # The identity of the project, read from `self`, and its
+        # location, the directory of this file.
+        root = caisson.lib.caisson.roots.flake self ./.;
 
         # The name of the project: the namespace its lib overlays
         # contribute to (`lib.my-project`) and the name of the
@@ -35,13 +36,8 @@
         # `caisson/<name>`.
         projects = dependencies: { inherit (dependencies) caisson; };
 
-        # The registrations, read from the directories.
-        inherit (caisson.lib.caisson.conventions ./.)
-          modules
-          configs
-          libOverlays
-          pkgOverlays
-          ;
+        # The registrations, read from the directories under the root.
+        conventions = caisson.lib.caisson.conventions;
       };
     in
     lib.caisson.flake-parts.mkTopConfiguration { };

@@ -68,27 +68,29 @@ package of the `packages` output, named after the package:
 such a name is refused, and so is an entry of `caisson.checks` with a
 `derivation`. An entry of `caisson.checks` without a `derivation`
 annotates the check of the package. The caisson top declares
-`registries`. The check reads each entry of the
-[registries](../getting-started.md#the-files) of the project. It
-fails on an entry that throws when it is read, such as a stray file
-in a directory that a reader reads. It evaluates each module of the
-registries that a configuration selects, in that configuration. It
-evaluates each module that the project itself registers and no
-configuration selects. It evaluates such a module alone, in a module
-evaluation that holds the module and the modules it imports. A module
-that sets an option under `caisson` passes when it imports the module
-that declares the option. It needs the import because a configuration
-evaluated outside caisson, such as one built with
-`nixpkgs.lib.nixosSystem`, declares no option under `caisson`. The
-evaluation of a module alone gives the module each argument that it
-or a module it imports asks for, such as `modulesPath`, `osClass`, or
-`inputs`, beyond the arguments of the module system. Each of those
-arguments is a value that throws when it is read. The check skips an
-unselected module whose evaluation alone throws. Such an evaluation
-throws when, for example, the module imports another module through
-`modulesPath`, or when its definitions depend on `osClass`. The
-[integrations table](integrations.md) lists the check of each
-integration.
+`registries` for each system in force. The check reads each entry of
+the [registries](../getting-started.md#the-files) of the project. It
+fails on an entry that throws when it is read, such as a stray file in
+a directory that a reader reads. Another such entry is a module that
+the project itself registers whose file throws when it is imported.
+It evaluates each module of the registries that a configuration
+selects, in that configuration. It evaluates each module that the
+project itself registers and no configuration selects. It evaluates
+such a module alone, in a module evaluation that holds the module and
+the modules it imports. A module that sets an option under `caisson`
+passes when it imports the module that declares the option. It needs
+the import because a configuration evaluated outside caisson, such as
+one built with `nixpkgs.lib.nixosSystem`, declares no option under
+`caisson`. The evaluation of a module alone gives the module each
+argument that it or a module it imports asks for, such as `modulesPath`,
+`osClass`, or `inputs`, beyond the arguments of the module system.
+Each of those arguments is a value that throws when it is read. The
+check skips an unselected module whose evaluation alone throws. Such
+an evaluation throws when, for example, the module imports another
+module through `modulesPath`, when its definitions depend on `osClass`,
+or when its body throws whatever its arguments. The check skips no
+module whose file throws when it is imported. The [integrations
+table](integrations.md) lists the check of each integration.
 
 A configuration that has no check enabled for a system declares the
 check `evaluation` for that system. Such a configuration declares no
@@ -99,21 +101,27 @@ configuration is declared. A structural configuration also declares it
 for each system that its `caisson.forChildren.systems` leaves out,
 among the systems in force where the configuration is declared. A
 flake-parts configuration declares it for each such system that its
-`systems` leaves out. The check is of the category `eval` and builds
-nothing. It fails when the configuration defines an option that does
-not exist, when an assertion of the configuration fails, or when
-caisson refuses an argument of the configuration. Every check of a
-configuration fails in those cases, so each configuration has a check
-that fails with its error. An entry `caisson.checks.evaluation` with
-`enable = false` turns the check off, and a configuration with that
-entry and no other enabled check has no check that fails with its
-error. In a structural or flake-parts configuration, the entry is
-declared under `perSystem` and turns the check off only for the systems
-`perSystem` is evaluated for. A structural configuration that declares
-no check under `perSystem` has the check `evaluation`, and so does a
-flake-parts configuration without packages or checks. A misspelled
-option in such a configuration fails its check `evaluation`, and no
-check of the configurations beside it or nested in it.
+`systems` leaves out. A caisson top has the check `registries` on each
+of those systems instead. The check `evaluation` is of the category
+`eval` and builds nothing. It fails when the configuration defines an
+option that does not exist, when an assertion of the configuration
+fails, or when caisson refuses an argument of the configuration. Every
+check of a configuration fails in those cases, so each configuration
+has a check that fails with its error. An entry
+`caisson.checks.evaluation` with `enable = false` turns the check off,
+and a configuration with that entry and no other enabled check has no
+check that fails with its error. In a structural or flake-parts
+configuration, the entry is declared under `perSystem` and turns the
+check off only for the systems `perSystem` is evaluated for. In a
+configuration evaluated for no system, such as a colmena configuration
+constructed without a `system`, the entry turns the check off for each
+system in force. An entry of its `caisson.checks` with a `derivation`
+or a `top` is listed under its name and fails with an error that says
+so. A structural configuration that declares no check under `perSystem`
+has the check `evaluation`, and so does a flake-parts configuration
+without packages or checks. A misspelled option in such a configuration
+fails its check `evaluation`, and no check of the configurations beside
+it or nested in it.
 
 The checks are published under `checks.<system>`, so `nix flake
 check` builds them. The manifest says what each check checks:
@@ -129,9 +137,9 @@ registries   eval                        every registry entry can be read, and e
 toplevel     build                       the system closure of the NixOS configuration builds
 
 declared
-  evaluation   caisson-facter box-1                                       lib-overlays/integrations/default.nix:1820, configs/flake-parts/homelab/default.nix:7
+  evaluation   caisson-facter box-1                                       lib-overlays/integrations/default.nix:1920, configs/flake-parts/homelab/default.nix:7
   format       caisson-facter box-1 / caisson-disko box-1                 lib-overlays/caisson-disko/default.nix:375, configs/caisson-facter/box-1/default.nix:9
-  registries   the caisson top                                            lib-overlays/integrations/default.nix:4354
+  registries   the caisson top                                            lib-overlays/integrations/default.nix:4770
   toplevel     caisson-facter box-1 / caisson-disko box-1 / nixos box-1   lib-overlays/nixos/default.nix:219, configs/caisson-disko/box-1/default.nix:34
 ```
 

@@ -635,9 +635,10 @@ is exported only when a selector names it.
 Some entries throw when they are read, such as a stray entry of a
 directory that a reader reads, or a file that throws. Such an entry
 fails only what reads it: its selection, an export that holds it, and
-the check `registries`. A flake that lists the project builds every
-output that reads no such entry. The error of such an entry names the
-entry and the project that registers it.
+the check `registries` of the flake that registers it. A flake that
+lists the project builds every output that reads no such entry. The
+error of such an entry names the entry and the project that registers
+it.
 
 Each composition made by `mkLib` carries its manifest, so the composed
 library of a consumer carries the manifest of that consumer. The
@@ -4006,7 +4007,8 @@ mkConfiguration :
   manifest. The integration builds `self` as Nix does for a flake. It
   is the outputs of the evaluation, with the source info of the root
   (out path, revision, and last-modified) beside them, and with the
-  dependencies as `self.inputs`. So flake-parts modules receive
+  dependencies as `self.inputs`. The `inputs` of flake-parts hold
+  `self`, and `self.inputs` does not. So flake-parts modules receive
   `self`, `self'`, and `inputs` as they would under the flake
   evaluation of Nix.
 

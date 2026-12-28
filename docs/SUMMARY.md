@@ -3,6 +3,7 @@
 [Overview](overview.md)
 [Getting started](getting-started.md)
 [FAQ](faq.md)
+[Compared with flake tools](positioning.md)
 
 # Reference
 

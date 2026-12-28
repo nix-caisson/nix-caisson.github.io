@@ -232,6 +232,36 @@
 <span class="c"># exportable to consumers,</span>
 <span class="c"># closed over the flake's dependencies</span></code></pre>
     </article>
+
+    <article class="feature">
+      <div class="feature-text">
+        <h2>Integrations behave alike</h2>
+        <p>
+          A configuration of any integration takes its module from
+          <code>configs/&lt;integration&gt;/&lt;name&gt;</code> when it
+          is given none. It selects modules from
+          <code>modules/&lt;class&gt;/&lt;name&gt;</code> with
+          <code>moduleImports</code>. The caisson top gathers the checks
+          it declares under <code>checks.&lt;system&gt;</code>. A
+          terranix or hjem configuration is declared, nested, and
+          checked the way a NixOS configuration is. topside lists every
+          integration's configurations and shows where their modules
+          came from. It also builds their checks.
+        </p>
+      </div>
+<pre><code><span class="c"># configs/flake-parts/homelab/default.nix</span>
+{ ... }:
+{ lib, ... }:
+{
+  <span class="a">caisson.nixos.configurations.laptop</span> =
+    lib.caisson.nixos.mkConfiguration { };
+  <span class="c"># reads configs/nixos/laptop</span>
+
+  <span class="a">caisson.terranix.configurations.dns</span> =
+    lib.caisson.terranix.mkConfiguration { };
+  <span class="c"># reads configs/terranix/dns</span>
+}</code></pre>
+    </article>
   </section>
 
   <section class="get-started" id="get-started">

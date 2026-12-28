@@ -13,8 +13,39 @@ evaluates it or an integration written by following
 [Writing an integration](guides/writing-an-integration.md) does. It
 takes its module from `configs/<integration>/<name>` when it is given
 none, selects modules from `modules/<class>/<name>`, and declares
-checks that the caisson top gathers under `checks.<system>`. A user
-learns the layout and the checks once.
+checks that the caisson top gathers under `checks.<system>`.
+
+These rules give a user the following:
+
+- Selecting modules works the same way in every integration. Each
+  integration's `mkConfiguration` takes `moduleImports` and
+  `extraModuleImports`. A configuration imports the modules named
+  `core` in its class, and the modules named `default` unless it
+  passes `moduleImports`.
+- Any configuration that evaluates modules can hold configurations of
+  every integration. It declares each of them the same way, under
+  `caisson.<integration>.configurations`. `caisson.forChildren` adds
+  modules to what nested configurations of any class select by
+  default.
+- Moving NixOS configurations from colmena to NixOps4 keeps their
+  files, their modules, and the checks they declare. A NixOS
+  configuration reads its file from `configs/nixos/<name>` and its
+  modules from `modules/nixos/` whether a colmena configuration or a
+  NixOps4 resource declares it. The move replaces the colmena
+  configuration with NixOps4 configurations. It also replaces the
+  `deployment` options that colmena reads with each NixOps4
+  resource's settings.
+- topside's commands work for every integration's configurations.
+  `lib.caisson-core.mkConfiguration` records a manifest for each
+  configuration. `topside tree`, `topside selections`, and
+  `topside checks` read that manifest.
+- When a nested configuration has a misspelled option or a failed
+  assertion, only the outputs built from that configuration fail.
+  This holds for the integrations that caisson provides.
+
+[Compared with flake tools](positioning.md) compares these
+conventions with those of plain flake-parts, flakelight,
+snowfall-lib, and the dendritic pattern.
 
 To set up a first project, start with
 [Getting started](getting-started.md). The [FAQ](faq.md) answers

@@ -27,10 +27,8 @@ so a change in caisson that affects the documented behaviour needs a
 matching change here.
 
 `docs/positioning.md` is a comparison of caisson with plain
-flake-parts, flakelight, snowfall-lib, and the dendritic pattern. It is
-not part of the book's table of contents and is linked only here, as a
-reference for someone comparing tools rather than for a user of
-caisson.
+flake-parts, flakelight, snowfall-lib, and the dendritic pattern. The
+book lists it after the FAQ, and the overview links to it.
 
 ## Building locally
 

@@ -1704,7 +1704,7 @@ pinned.
   even when an `--override-input` replaced it. It is also false for a
   relative path input when the narHash of the tree of the flake that
   declares it is unknown: `self` has no `narHash`, or the lock records
-  no narHash for the input that declares it.
+  no narHash for that tree.
 
 `pins.flake inputs` reads the inputs that the Nix flake evaluator
 resolved for the flake being evaluated. These are the `inputs` that

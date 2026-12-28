@@ -147,9 +147,9 @@ the empty attribute set, with a manifest in
   `sourceDirProjects`, or `pkgSets`.
 - The **registered lib** is the bootstrap lib with the module
   registrations, the configurations, the package overlay registry, and
-  the two registries of directories added. `pkgSets` receives it, because a package config selects from
-  those registries. Its manifest has no `pkgSets`. It is built only
-  when a package config is read.
+  the two registries of directories added. `pkgSets` receives it,
+  because a package config selects from those registries. Its manifest
+  has no `pkgSets`. It is built only when a package config is read.
 - The **full lib** adds `pkgSets`. `mkLib` returns it.
 
 The core, bootstrap, and registered libs have manifests with
@@ -426,18 +426,18 @@ its name, and caisson keeps no list of kinds either. They apply
 
 An entry is a directory that holds a `default.nix`, or a symlink to
 such a directory. An entry of `mkEvalDataDirs` or `mkSourceDirs` is
-any directory, or a symlink to one, whatever it holds. A reader reads a symlink as what it points to. Any
-other entry in a directory being read is listed under its name, and
-reading it throws an error. Such an entry may be a `README.md`, a
-directory without a `default.nix`, a symlink to a file, or a symlink
-that points to nothing. The error names the entry and says what the
-directory may hold. `mkModules` lists a stray entry at the first
-level as a class that holds one entry under the same name, and
-`mkEvalDataDirs` and `mkSourceDirs` list it as a kind that holds one
-entry under the same name. Listing
-the directory does not throw. An output that reads no such entry
-therefore builds. The `registries` check reads every registry entry
-and lists each entry that throws. `nix flake check`
+any directory, or a symlink to one, whatever it holds. A reader reads
+a symlink as what it points to. Any other entry in a directory being
+read is listed under its name, and reading it throws an error. Such an
+entry may be a `README.md`, a directory without a `default.nix` where
+an entry needs one, a symlink to a file, or a symlink that points to
+nothing. The error names the entry and says what the directory may
+hold. `mkModules` lists a stray entry at the first level as a class
+that holds one entry under the same name, and `mkEvalDataDirs` and
+`mkSourceDirs` list it as a kind that holds one entry under the same
+name. Listing the directory does not throw. An output that reads no
+such entry therefore builds. The `registries` check reads every
+registry entry and lists each entry that throws. `nix flake check`
 fails while a directory holds such an entry. A stray file cannot
 silently vanish from a registry. A directory that does not exist
 registers nothing, and the reader gives the empty set. In a flake, a
@@ -447,9 +447,9 @@ registration by hand.
 
 `defaultDirs root` gives `modules`, `configs`, `libOverlays`,
 `pkgOverlays`, `evalDataDirs`, and `sourceDirs` as above, for the
-directories under `root`. A caisson
-top calls [`lib.caisson.conventions`](#conventions), which gives the
-same functions and `pkgSets` beside them.
+directories under `root`. A caisson top calls
+[`lib.caisson.conventions`](#conventions), which gives the same
+functions and `pkgSets` beside them.
 
 ### `evalDataDirs`, `sourceDirs`, `mkEvalDataDir`, `mkSourceDir`
 
@@ -512,12 +512,11 @@ packages.app = pkgs.rustPlatform.buildRustPackage {
 ```
 
 Both constructors take a path and refuse any other value. Neither
-constructor filters files. Nothing in either registry is for
-secrets: both are copied into the store, as the tree that holds them
-is.
+constructor filters files. Nothing in either registry is for secrets:
+an entry of `sourceDirs` is copied into the store, and an entry of
+`evalDataDirs` is in the store whenever the tree that holds it is.
 
-A kind names what reads its entries. A kind of `evalDataDirs` that
-holds pins is named after the pin reader that reads them, such as
+A kind of `evalDataDirs` that holds pins is named after the pin reader that reads them, such as
 `flake-pins` for `pins.flake-compat` and `npins-pins` for
 `pins.npins`. Other kinds are named after what they hold, such as
 `ssh-keys`, and kinds of `sourceDirs` after the packages they hold,
@@ -529,11 +528,11 @@ A repository whose crate sits at its root registers it by hand:
 sourceDirs = lib: { rust-crates.app = lib.caisson.mkSourceDir ./.; };
 ```
 
-A configuration exports the entries that `caisson.evalDataDirs.exported`
-and `caisson.sourceDirs.exported` select, by default the entries its
-composition registers itself (see
-[options](options.md)). A flake that lists the project reads them
-from its manifest.
+A project exports the entries that `caisson.evalDataDirs.exported` and
+`caisson.sourceDirs.exported` select in its caisson top, by default
+the entries its composition registers itself (see
+[options](options.md)). A composition that lists the project in
+`projects` reads them from its manifest.
 
 ### `pkgOverlays`, `mkPkgOverlay`, `pkgOverlaysFor`
 
@@ -749,9 +748,8 @@ and `pkgOverlayProjects.<name>` hold it for the lib overlays and the
 package overlays, beside their registries.
 `evalDataDirProjects.<kind>.<name>` and
 `sourceDirProjects.<kind>.<name>` hold it for the two registries of
-directories. The export selectors
-default to the entries whose project is null, which are the local
-registrations. They read the project from these tables, so they read
+directories. The export selectors default to the entries whose
+project is null, which are the local registrations. They read the project from these tables, so they read
 no entry. An entry from a project, or an entry that caisson-core adds,
 is exported only when a selector names it.
 

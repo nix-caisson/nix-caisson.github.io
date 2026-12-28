@@ -51,9 +51,10 @@ to the book by relative path.
 
 `nix flake check` builds the website and checks how the Nix files are
 formatted and how wide the code lines are. Against the caisson that
-`eval-data-dirs/flake-pins/dev-dependencies/flake.lock` pins, it checks that every caisson
-module the docs name exists, and that the constructors for every
-integration take the arguments `docs/reference/lib.md` gives them.
+`eval-data-dirs/flake-pins/dev-dependencies/flake.lock` pins, it
+checks that every caisson module the docs name exists, and that the
+constructors for every integration take the arguments
+`docs/reference/lib.md` gives them.
 `nix fmt` formats the Nix files.
 
 ## Publishing

@@ -135,8 +135,10 @@ a wallpaper, or a web root, go in `source-dirs/`, under kinds such as
 copied to a separate store path, so a derivation that takes it as
 `src` depends on that directory alone and not on the whole project.
 
-Nothing in either directory is for secrets: both are copied into the
-store. [`evalDataDirs`, `sourceDirs`](reference/lib.md#evaldatadirs-sourcedirs-mkevaldatadir-mksourcedir)
+Nothing in either directory is for secrets: an entry of `source-dirs/`
+is copied into the store, and an entry of `eval-data-dirs/` is in the
+store whenever the tree that holds it is.
+[`evalDataDirs`, `sourceDirs`](reference/lib.md#evaldatadirs-sourcedirs-mkevaldatadir-mksourcedir)
 describes both registries.
 
 ## tests/

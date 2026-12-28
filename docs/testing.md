@@ -59,8 +59,9 @@ behaves as documented. They are written as ordinary flakes:
 `flake.lock`. It pins the inputs that the tests and the formatter need,
 so the main `flake.lock` has no test-only pins. It is an eval data
 directory (see [the layout](./layout.md#eval-data-dirs-and-source-dirs)),
-which the library holds as `lib.caisson.evalDataDirs.flake-pins.dev-dependencies`. The checks live
-in a flake-parts partition, and the partition takes its inputs as
+which the library holds as
+`lib.caisson.evalDataDirs.flake-pins.dev-dependencies`. The checks
+live in a flake-parts partition, and the partition takes its inputs as
 `(lib.caisson.pins.flake-compat lib.caisson.evalDataDirs.flake-pins.dev-dependencies).dependencies`.
 `pins.flake-compat` reads the lock file without evaluating the flake.
 

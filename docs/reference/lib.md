@@ -1832,7 +1832,9 @@ It names the source tree being built and where it is.
   registrations under it, and `mkLib` writes the pin files of a
   directory pin reader that reads a directory under it relative to
   the root.
-- `outPath` is the store path of the source tree.
+- `outPath` is the store path of the source tree, or the directory
+  itself when `roots.git` reads a directory outside any git working
+  tree.
 - `dirty` is true for a tree with changes that git does not hold.
 - The other fields are the source-info fields that `self` has in a
   flake.

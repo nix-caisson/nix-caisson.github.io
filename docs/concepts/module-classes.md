@@ -30,9 +30,10 @@ configs = lib: lib.caisson.mkModules ./configs;
 conventional directories under a root (see
 [`conventions`](../reference/lib.md#conventions)).
 
-The first directory level is the class, whatever its name. Each entry
-is registered with `lib.caisson.mkModule`, with the directory name as
-the class. The integration that evaluates a class names the class in
+The first directory level of `modules` is the class, whatever its
+name. Each entry is registered with `lib.caisson.mkModule`, with the
+directory name as the registry key, which under `modules` is the
+class and under `configs` is the integration. The integration that evaluates a class names the class in
 its declaration, in the `class` argument to `mkIntegration`. caisson
 keeps no other list of classes. When the integration evaluates a
 configuration, it gives the modules that class as the `_class`
@@ -73,7 +74,7 @@ In each integration, `mkModule` is `lib.caisson.mkModule` with the
 class that the integration evaluates filled in:
 
 ```nix
-mkModule = class: freeformModule: ...
+mkModule = registryKey: freeformModule: ...
 ```
 
 For a class that no integration evaluates, such as `hardware` above,
@@ -104,11 +105,11 @@ So every evaluation of the class has the core module, whatever the
 configuration selects. `modules/flake/core` also adds the flake
 mechanics.
 
-`mkModule` for a class passes the closure
+`mkModule` for a registry key passes the closure
 (`{ closure-lib, mkModule, ... }`) as the first argument to the
-module file. The `mkModule` in the closure belongs to the same class,
-so a module that registers further modules registers them in that
-class.
+module file. The `mkModule` in the closure is bound to the same
+registry key, so a module that registers further modules registers
+them under that key.
 
 ## Registration APIs
 

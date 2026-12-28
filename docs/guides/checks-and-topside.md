@@ -139,7 +139,7 @@ toplevel     build                       the system closure of the NixOS configu
 declared
   evaluation   caisson-facter box-1                                       lib-overlays/integrations/default.nix:1958, configs/flake-parts/homelab/default.nix:7
   format       caisson-facter box-1 / caisson-disko box-1                 lib-overlays/caisson-disko/default.nix:375, configs/caisson-facter/box-1/default.nix:9
-  registries   the caisson top                                            lib-overlays/integrations/default.nix:4803
+  registries   the caisson top                                            lib-overlays/integrations/default.nix:4820
   toplevel     caisson-facter box-1 / caisson-disko box-1 / nixos box-1   lib-overlays/nixos/default.nix:219, configs/caisson-disko/box-1/default.nix:34
 ```
 

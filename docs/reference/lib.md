@@ -396,7 +396,7 @@ unexpected argument is a Nix error at the call site, which names
 ### `mkModules`, `mkLibOverlays`, `mkPkgOverlays`, `mkEvalDataDirs`, `mkSourceDirs`
 
 ```
-# <dir>/<class>/<name>/default.nix
+# <dir>/<key>/<name>/default.nix
 mkModules      : path -> attrsOf (attrsOf module)
 # <dir>/<name>/default.nix
 mkLibOverlays  : path -> attrsOf libOverlay
@@ -428,11 +428,12 @@ are the registered entry `caisson-core/readers`, so a composition that
 registers another entry under that name reads its directories with
 that entry.
 
-`mkModules` reads the first directory level as the class, whatever
-its name. It registers each entry directory through the `mkModule` in
-that lib, with the name of that directory as the class. caisson keeps
-no list of classes: the integration that evaluates a class names it
-in its declaration. `mkLibOverlays` applies `mkLibOverlay`, and
+`mkModules` reads the first directory level as the registry key,
+whatever its name. It registers each entry directory through the
+`mkModule` in that lib, with the name of that directory as the
+registry key. In `modules` the key is the class, and in `configs` it
+is the integration. caisson keeps no list of classes: the integration
+that evaluates a class names it in its declaration. `mkLibOverlays` applies `mkLibOverlay`, and
 `mkPkgOverlays` applies `mkPkgOverlay`. `mkEvalDataDirs` and
 `mkSourceDirs` read the first directory level as the kind, whatever
 its name, and caisson keeps no list of kinds either. They apply
@@ -654,11 +655,18 @@ mkModule : string -> freeformModule -> module
 
 freeformModule = path | (closure -> module)
 closure = { closure-lib : lib  # the defining flake's composed lib
-          ; mkModule    : freeformModule -> module  # bound to the class
+          ; mkModule    : freeformModule -> module  # bound to the registry key
           }
 ```
 
-Takes a class name and returns a `mkModule` bound to that class. The
+Takes a registry key and returns a `mkModule` bound to that key. The
+registry key is the name of the first directory level that
+[`mkModules`](#mkmodules-mkliboverlays-mkpkgoverlays-mkevaldatadirs-mksourcedirs)
+reads. In `modules` it is the class of the module. In `configs` it is
+the integration the configuration belongs to, which need not be the
+class: `configs/flake-parts/<name>` holds modules of the class
+`flake`. The key names the registry in the messages about the module.
+The `mkModule` of an integration is bound to its class. The
 returned function applies the closure to a module given as a function,
 or as a path to a file that holds the function. The module takes the
 closure as its first argument set, and writes `{ ... }:` when it uses
@@ -678,8 +686,9 @@ entry in `imports`. Such a module gets the closure applied to the
 module in `imports` and keeps its other attributes, as with
 [`importApply`](#importapply).
 
-The `mkModule` in the closure belongs to the same class, so a module
-that registers further modules registers them in that class. A module
+The `mkModule` in the closure is bound to the same registry key, so a
+module that registers further modules registers them under that key.
+A module
 imports another module of the same project by name through
 `closure-lib.caisson.modules.<class>.<name>`, the registry of the
 project that registered it. It reads a pinned source of that project
@@ -1089,41 +1098,23 @@ lib.caisson-core.finalizeChild :
 
 A configuration gets its name and its parent from the place where it
 is declared. So the `mkConfiguration` in an integration returns a
-function `{ name, parent }: manifest`. `finalizeChild` calls that
-function and requires a manifest back:
+configuration that is called as a function `{ name, parent }:
+manifest`. `finalizeChild` calls it and requires a manifest back:
 
 - `name` is the attribute name under which the parent option holds
   the configuration: `laptop` for
   `caisson.nixos.configurations.laptop`.
 - `parent` is the parent's childless manifest.
 
-`finalizeChild` first reads the function pattern with
-`builtins.functionArgs` and requires exactly `name` and `parent`. Any
-other value declared where a configuration belongs is refused there,
-with a message saying what a configuration is. `what`
-names the declaration in those messages. `mkLib` finalizes each
-`pkgSets` entry this way, and the `caisson.<integration>.configurations`
-options finalize each entry this way. They hold a deferred
-configuration as an entry instead
+`finalizeChild` first reads the pattern of the function and requires
+exactly `name` and `parent`. It takes a plain function of
+`{ name, parent }` too. Any other value declared where a
+configuration belongs is refused there, with a message saying what a
+configuration is. `what` names the declaration in those messages.
+`mkLib` finalizes each `pkgSets` entry this way, and the
+`caisson.<integration>.configurations` options finalize each entry
+this way. They hold a deferred configuration as an entry instead
 ([Deferred configurations](#deferred-configurations)).
-
-### `typeOfConfiguration`
-
-```
-lib.caisson-core.typeOfConfiguration :
-  { name : str; parent : manifest; } -> configuration -> nullOr str
-```
-
-Returns the integration of a configuration declared as `name` beneath
-`parent`: the `type` of the manifest, or of the evaluation results by
-system, that the configuration returns. Nothing of the configuration
-is evaluated. A configuration evaluated per system returns no
-evaluation result where no system is in force, so its type is read
-from the configuration declared beneath `parent` with one system in
-force, whose evaluation is not read. The result is null for a
-function that returns neither a manifest nor evaluation results. The
-`caisson.<integration>.configurations` options read the integration of
-each entry this way, and refuse an entry of another integration.
 
 ### `mkConfiguration`
 
@@ -1138,11 +1129,14 @@ lib.caisson-core.mkConfiguration :
   } -> configuration
 ```
 
-Builds the configuration of a module evaluation: the function of
-`{ name, parent }` that `finalizeChild` calls. It is what an
-integration's `mkConfiguration` is written with. Nothing is evaluated
-when it is called; the manifest the configuration returns reads
-`value`, `outputs`, and `children` from `evaluate` when they are read.
+Builds the configuration of a module evaluation, which
+`finalizeChild` calls with `{ name, parent }`. It is what an
+integration's `mkConfiguration` is written with. The configuration
+is an attribute set that holds the integration as `type`, and it is
+called through `__functor`. Reading `type` evaluates nothing of the
+configuration. Nothing is evaluated when it is called; the manifest
+the configuration returns reads `value`, `outputs`, and `children`
+from `evaluate` when they are read.
 
 `evaluate` calls the evaluator on `lib` and returns these attributes:
 
@@ -1235,8 +1229,8 @@ evaluates its children for, also for a single system, and none where
 the parent evaluates its children for no system. A configuration
 declared under the `configurations` option of its integration is not
 refused there. One declared under the option of another integration
-is refused whatever systems are in force
-([`typeOfConfiguration`](#typeofconfiguration)).
+is refused whatever systems are in force, since the option reads
+`type` of the configuration ([`mkConfiguration`](#mkconfiguration)).
 Each evaluation result is a manifest as described above. It is named
 by its attribute name, such as `hostname2` for
 `caisson.nixos.configurations.hostname2`, and carries its system as
@@ -4205,7 +4199,7 @@ mkConfiguration :
   } -> configuration
 ```
 
-Returns a configuration, a function of `{ name, parent }`, built with
+Returns a configuration, called with `{ name, parent }`, built with
 `lib.caisson-core.mkConfiguration`. The parent that declares it under
 `caisson.structural.configurations.<name>` finalizes it, and
 `mkTopConfiguration` finalizes it in a caisson top. Nothing is
@@ -4277,7 +4271,7 @@ mkConfiguration :
   } -> configuration
 ```
 
-  Returns a configuration, a function of `{ name, parent }`, built
+  Returns a configuration, called with `{ name, parent }`, built
   with `lib.caisson-core.mkConfiguration`. A parent that declares it
   under `caisson.flake-parts.configurations.<name>` finalizes it, and
   `mkTopConfiguration` finalizes it in a caisson top. The evaluator
@@ -4382,7 +4376,7 @@ mkConfiguration :
   } -> configuration
 ```
 
-  Returns a configuration, a function of `{ name, parent }`, built
+  Returns a configuration, called with `{ name, parent }`, built
   with `lib.caisson-core.mkConfiguration`. A parent that declares it
   under `caisson.nixos.configurations.<name>` finalizes it, and
   `mkTopConfiguration` finalizes it in a caisson top. `ecosystemSrc`
@@ -4921,8 +4915,8 @@ When `ecosystemSrc` is absent, the source tree resolves from what the
 composition declares (see
 [Ecosystem sources](../concepts/ecosystem-sources.md)).
 
-It returns a configuration, a function `{ name, parent }: manifest`
-that `mkLib` calls. The manifest has these attributes:
+It returns a configuration, called as a function
+`{ name, parent }: manifest` that `mkLib` calls. The manifest has these attributes:
 
 - `type = "nixpkgs"`;
 - `name`, the package config name;
@@ -5206,7 +5200,7 @@ refused there. Its nodes are also published as
 - `mkModule : freeformModule -> module` is `mkModule` bound to the
   `caisson-colmena` class.
 - `mkConfiguration : { configModule?, system?, defaultPkgs?, ecosystemSrc?, moduleImports?, extraModuleImports? }`
-  builds a colmena configuration, a function of `{ name, parent }`.
+  builds a colmena configuration, called with `{ name, parent }`.
   The configuration that declares it under
   `caisson.caisson-colmena.configurations.<name>` finalizes it.
   `system` is the system that the colmena configuration is evaluated
@@ -5301,7 +5295,7 @@ up, as caisson-colmena does, and is published as `colmenaHive`.
 - `mkModule : freeformModule -> module` is `mkModule` bound to the
   `colmena` class.
 - `mkConfiguration : { hive, system?, defaultPkgs?, ecosystemSrc?, moduleImports?, extraModuleImports? }`
-  builds a colmena configuration, a function of `{ name, parent }`.
+  builds a colmena configuration, called with `{ name, parent }`.
   The configuration that declares it under
   `caisson.colmena.configurations.<name>` finalizes it. `hive` is an
   attribute set, or a function that returns one, as colmena accepts.
@@ -5777,7 +5771,7 @@ layout describes.
 - `mkModule : freeformModule -> module` is `mkModule` bound to the
   `caisson-disko` class.
 - `mkConfiguration : { configModule?, defaultPkgs?, ecosystemSrc?, moduleImports?, extraModuleImports?, rootMountPoint?, checked? }`
-  builds a disko configuration, a function of `{ name, parent }`. The
+  builds a disko configuration, called with `{ name, parent }`. The
   configuration that declares it under
   `caisson.caisson-disko.configurations.<name>` finalizes it.
   `configModule` defaults to the configuration registered under its
@@ -5863,7 +5857,7 @@ the disko module and the same modules.
 - `mkModule : freeformModule -> module` is `mkModule` bound to the
   `disko` class.
 - `mkConfiguration : { configModule?, defaultPkgs?, ecosystemSrc?, moduleImports?, extraModuleImports?, rootMountPoint?, checked? }`
-  builds a disko configuration, a function of `{ name, parent }`. The
+  builds a disko configuration, called with `{ name, parent }`. The
   configuration that declares it under
   `caisson.disko.configurations.<name>` finalizes it. `configModule`
   defaults to the configuration registered under its name in

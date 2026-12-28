@@ -33,11 +33,11 @@ None of these compose well when modules are re-exported for downstream consumpti
 A flake registers a module with the `mkModule` from the integration that
 evaluates its class, such as `lib.caisson.nixos.mkModule` or
 `lib.caisson.flake-parts.mkModule`. In each integration, `mkModule` is
-`lib.caisson.mkModule`, a function of the class, applied to the class
-that the integration evaluates:
+`lib.caisson.mkModule`, a function of the registry key, applied to
+the class that the integration evaluates:
 
 ```nix
-mkModule = class: freeformModule: ...
+mkModule = registryKey: freeformModule: ...
 lib.caisson.flake-parts.mkModule = mkModule "flake"
 ```
 
@@ -60,7 +60,7 @@ The closure contains these attributes:
 | Key | Value |
 |---|---|
 | `closure-lib` | The composed `lib` of the project that registered the file. It is a different value from the `lib` module argument. A module imports another module from the same project by name from `closure-lib.caisson.modules.<class>`. A module reads a dependency that project pins from `closure-lib.caisson.dependencies.<name>`. |
-| `mkModule` | The `mkModule` function for the same class, for a module that registers further modules |
+| `mkModule` | The `mkModule` function bound to the same registry key, for a module that registers further modules |
 
 `closure-lib.caisson.dependencies` is read from `closure-lib.caisson-core.libManifest.dependencies`. It holds the registering project's pinned sources under their names, without `self`. The flake-parts `inputs` module argument is a different value: it holds the consuming flake's inputs. A module reads a dependency in its body:
 
@@ -105,9 +105,9 @@ The string in `imports` names a registry entry. `some-flake/default` is the `def
 
 | Function | Purpose |
 |---|---|
-| `mkModule` | Creates `mkModule` for a class, which applies the registering project's closure to a module file |
+| `mkModule` | Creates `mkModule` for a registry key, which applies the registering project's closure to a module file |
 | `mkLibOverlay` | Applies the closure to registered library overlays |
-| `mkModules`, `mkLibOverlays` | Derive the registrations from `modules/<class>/<name>` (also `configs/`) and `lib-overlays/<name>`, applying `mkModule` and `mkLibOverlay` |
+| `mkModules`, `mkLibOverlays` | Derive the registrations from `modules/<class>/<name>` (also `configs/<integration>/<name>`) and `lib-overlays/<name>`, applying `mkModule` and `mkLibOverlay` |
 | `conventions` | Gives those registrations for the conventional directories under a root, and a package config for each configuration in `configs/nixpkgs` |
 | `importApply` | Applies static arguments to a module through the import chain |
 | `mkLib` | Composes a library from the overlays a project registers |

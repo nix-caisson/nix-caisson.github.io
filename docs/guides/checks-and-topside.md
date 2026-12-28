@@ -116,10 +116,9 @@ error. In a structural or flake-parts configuration, the entry is
 declared under `perSystem` and turns the check off only for the systems
 `perSystem` is evaluated for. In a configuration evaluated for no
 system, such as a colmena configuration constructed without a `system`,
-the entry turns the check off for each system in force. Such a
-configuration declares no other check. An entry of its `caisson.checks`
-with a `derivation` or a `top` is listed under its name and fails with
-an error that says so. A structural configuration that declares
+the entry turns the check off for each system in force. An entry of
+its `caisson.checks` with a `derivation` or a `top` is listed under its
+name and fails with an error that says so. A structural configuration that declares
 no check under `perSystem` has the check `evaluation`, and so does a
 flake-parts configuration without packages or checks. A misspelled
 option in such a configuration fails its check `evaluation`, and no
@@ -139,9 +138,9 @@ registries   eval                        every registry entry can be read, and e
 toplevel     build                       the system closure of the NixOS configuration builds
 
 declared
-  evaluation   caisson-facter box-1                                       lib-overlays/integrations/default.nix:1820, configs/flake-parts/homelab/default.nix:7
+  evaluation   caisson-facter box-1                                       lib-overlays/integrations/default.nix:1920, configs/flake-parts/homelab/default.nix:7
   format       caisson-facter box-1 / caisson-disko box-1                 lib-overlays/caisson-disko/default.nix:375, configs/caisson-facter/box-1/default.nix:9
-  registries   the caisson top                                            lib-overlays/integrations/default.nix:4354
+  registries   the caisson top                                            lib-overlays/integrations/default.nix:4770
   toplevel     caisson-facter box-1 / caisson-disko box-1 / nixos box-1   lib-overlays/nixos/default.nix:219, configs/caisson-disko/box-1/default.nix:34
 ```
 

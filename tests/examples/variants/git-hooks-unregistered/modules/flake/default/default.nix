@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 #
-# A git-hooks configuration of the caisson top, `other`, that has no
-# file under configs/git-hooks/, so caisson refuses it.
+# The caisson top declares the git-hooks configuration `other`, which
+# has no file under configs/git-hooks/, so caisson refuses it.
 { ... }:
 { lib, ... }:
 {

@@ -108,20 +108,21 @@ module argument `pkgs` and the options `tools` and `rootSrc`.
 `rootSrc` is the tree the hooks run over, and it defaults to the root
 of the project, from the manifest.
 
-`deferOptionCheck` keeps a failure of one configuration out of the
-outputs of the others. The module system checks the option
-definitions of an evaluation each time its `config` or `options` is
-read. caisson reads the options under `caisson` of every nested
-configuration to find the outputs of the caisson top. Read with the
-check on, one misspelled option, or one refusal such as a
-configuration with no file under `configs/git-hooks/`, fails every
-output of the caisson top. For a nested configuration,
-`deferOptionCheck` evaluates the modules a second time with the check
-off, for caisson to read. At a caisson top it uses the evaluation as
-it is, with the check on. It returns
-`value`, the evaluation, each attribute of which is read after the
-check passes, and `confirm`, a function that returns its argument
-after the check passes and the assertions hold.
+With `deferOptionCheck`, a configuration that fails does not fail the
+outputs of other configurations. The module system checks the option
+definitions each time `config` or `options` is read from an
+evaluation. To find the outputs of the caisson top, caisson reads the
+options under `caisson` in every nested configuration. If caisson
+reads them with the check on, a misspelled option or a refusal in a
+single configuration fails every output of the caisson top. A
+git-hooks configuration with no file under `configs/git-hooks/` is
+such a refusal. For a nested configuration, `deferOptionCheck`
+evaluates the modules a second time with the check off, for caisson
+to read. At a caisson top it uses the evaluation as it is, with the
+check on. It returns `value` and `confirm`. `value` is the
+evaluation, and each of its attributes is read after the check
+passes. `confirm` is a function that returns its argument after the
+check passes and the assertions hold.
 
 `evaluate` returns these attributes:
 

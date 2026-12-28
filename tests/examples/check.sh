@@ -48,11 +48,11 @@ pin() {
 declare -A nested
 nested[projects]="acme=provider"
 
-# A variant of an example, by the name of the variant. It is evaluated
-# in a temporary copy of the example with the files of
+# The example each variant starts from, by variant name. A variant is
+# evaluated in a temporary copy of its example, with the files of
 # tests/examples/variants/<variant>/ copied over it. A variant checks a
-# case the guide describes, and the example the guide includes stays
-# without it.
+# case the guide describes, while the example the guide includes stays
+# without that case.
 declare -A variants
 variants[git-hooks-unregistered]="git-hooks"
 

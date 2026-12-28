@@ -81,9 +81,9 @@
             // integrations.ecosystemArgsBeside { } args
           );
 
-          # The evaluation with its check of option definitions
-          # deferred: caisson reads the options under `caisson` with
-          # the check off, and every value read from `value` runs it.
+          # Defer the check of option definitions. caisson reads the
+          # options under `caisson` with the check off, and every
+          # value read from `value` runs the check.
           deferred = integrations.deferOptionCheck manifest evaluation;
           inherit (deferred) value confirm;
         in

@@ -363,9 +363,11 @@ unexpected argument is a Nix error at the call site, which names
   - Under `pins.flake`, a dependency is the flake input as Nix
     resolved it, outputs included. The dependency is the project.
   - Under `pins.flake-compat`, a flake input is the flake as
-    flake-compat evaluates it. It has the shape that `pins.flake`
-    gives, so the selection is the same. An input with
-    `flake = false` is its source tree.
+    flake-compat evaluates it. It has the outputs and manifest that
+    `pins.flake` gives, so the selection is the same. A relative path
+    input of the flake itself differs in its source information,
+    as the `pins.flake-compat` entry under [`pins`](#pins) describes.
+    An input with `flake = false` is its source tree.
   - Under `pins.npins`, a dependency is the source tree that npins
     fetched. The tree carries no manifest. The project is what the
     `default.nix` at its root evaluates to. For a caisson project, that

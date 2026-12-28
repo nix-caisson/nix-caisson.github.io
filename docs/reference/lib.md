@@ -3051,7 +3051,7 @@ deferred = { value; config; options; graph; confirm; }
 checkDeclarationsOf :
   { option; value; readsDerivation ? false; } -> attrsOf declaration
 declaration = { derivation; category; description; enable; top; code;
-                unreadable ? true; }
+                unreadable ?; }
 ```
 
 `deferOptionCheck` takes the manifest of a configuration and the
@@ -3062,7 +3062,8 @@ and `confirm`, and the module graph of the evaluation as `graph`.
 with the check of option definitions turned off, so caisson reads
 the names of the checks, the nested configurations, and the exports
 of a configuration that misspells an option. Each attribute of
-`value` other than `_type`, `class`, `extendModules`, and `type` is
+`value` other than `_type`, `class`, `extendModules`, `graph`, and
+`type` is
 read after the check passes in the evaluation. `confirm` returns its
 argument when the check passes and the assertions of the evaluation
 hold, and fails with the error otherwise. At a caisson top,

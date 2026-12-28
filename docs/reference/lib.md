@@ -1106,9 +1106,10 @@ manifest`. `finalizeChild` calls it and requires a manifest back:
   `caisson.nixos.configurations.laptop`.
 - `parent` is the parent's childless manifest.
 
-`finalizeChild` first reads the pattern of the function and requires
-exactly `name` and `parent`. It takes a plain function of
-`{ name, parent }` too. Any other value declared where a
+A configuration is an attribute set called through `__functor`, as
+[`mkConfiguration`](#mkconfiguration) builds it, or a plain function
+of `{ name, parent }`. `finalizeChild` first reads the pattern of
+either and requires exactly `name` and `parent`. Any other value declared where a
 configuration belongs is refused there, with a message saying what a
 configuration is. `what` names the declaration in those messages.
 `mkLib` finalizes each `pkgSets` entry this way, and the
@@ -1227,10 +1228,9 @@ flake
 There are as many evaluation results as there are systems its parent
 evaluates its children for, also for a single system, and none where
 the parent evaluates its children for no system. A configuration
-declared under the `configurations` option of its integration is not
-refused there. One declared under the option of another integration
-is refused whatever systems are in force, since the option reads
-`type` of the configuration ([`mkConfiguration`](#mkconfiguration)).
+declared under the `configurations` option of another integration is
+refused also there, since the option reads `type` of the
+configuration ([`mkConfiguration`](#mkconfiguration)).
 Each evaluation result is a manifest as described above. It is named
 by its attribute name, such as `hostname2` for
 `caisson.nixos.configurations.hostname2`, and carries its system as

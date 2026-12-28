@@ -279,7 +279,7 @@ See [drift detection](./lib.md#drift-detection-caissonactivation-marker-modulesh
 - **Default:** `{ }`
 - **Source:** `modules/generic/caisson/forChildren.nix`
 
-Additions to the default selection of a class for the configurations nested in this configuration, at any depth. Each addition is a function that takes the lib of the nested configuration and returns registered modules. A module listed here is registered in the composition, on `mkLib` or by a project. caisson refuses a module with no registry key, such as a module written inline. It does so when a nested configuration that keeps its default is evaluated, and the message names the class, this configuration, the option, and the files that define it. caisson also refuses a module registered in another class than the one the addition is for, such as a NixOS module added for the class `homeManager`. The message names the registry key of the module, its class, and the class of the addition. A module of the class `generic` states no class, and every class takes it. For each integration of the library or of caisson, the option takes the class of its configurations as a key. It also takes a class other than `generic` with a registered module. This configuration refuses any other key, such as `homeManagr`. The message names the option, the key, the files that set it, the closest class, and the classes there are. For a key set in an inline module, which has no file, the message names the configuration and its path. No configuration is of the class `generic`, so the key `generic` is refused with that reason and with no closest class. A module of the class `generic` is added under the class of the configurations it is for. The refusal fails the outputs of this configuration alone. The same holds for `caisson.forNearestChildren.extraDefaultModuleImports` and `caisson.forDirectChildren.extraDefaultModuleImports`, and for the keys of the `unsafeCrossChildReferences` options below.
+Additions to the default selection of a class for the configurations nested in this configuration, at any depth. Each addition is a function that takes the lib of the nested configuration and returns registered modules. A module listed here is registered in the composition, on `mkLib` or by a project. caisson refuses a module with no registry key, such as a module written inline. It does so when a nested configuration that keeps its default is evaluated, and the message names the class, this configuration, the option, and the files that define it. caisson also refuses a module registered in another class than the one the addition is for, such as a NixOS module added for the class `homeManager`. The message names the registry key of the module, its class, and the class of the addition. A module of the class `generic` states no class, and every class takes it. For each integration of the library or of caisson, the option takes the class of its configurations as a key. It also takes a class other than `generic` with a registered module. This configuration refuses any other key, such as `homeManagr`. The message names the option, the key, the files that set it, the closest class, and the classes there are. The inline module of a configuration is its `configModule` written inline. For a key set there, the message names that module as the inline module of the configuration, with its path, as the errors of the module system do. No configuration is of the class `generic`, so the key `generic` is refused with that reason and with no closest class. A module of the class `generic` is added under the class of the configurations it is for. The refusal fails the outputs of this configuration alone. The same holds for `caisson.forNearestChildren.extraDefaultModuleImports` and `caisson.forDirectChildren.extraDefaultModuleImports`, and for the keys of the `unsafeCrossChildReferences` options below.
 
 ```nix
 { ... }:
@@ -435,13 +435,13 @@ The settings of every class are held in a single option, `caisson.modules`, an a
 
 ### `caisson.flakeOutputs.modules`
 
-- **Type:** `function -> attrsOf (attrsOf deferredModule)`
+- **Type:** `function -> attrsOf (lazyAttrsOf deferredModule)`
 - **Default:** `modules: modules`
 - **Source:** `modules/flake/core/caisson/exports.nix`
 
 Function that selects which exported modules are also published in the `modules` output. It receives the exported modules, as an attribute set of classes that each hold modules by name, and returns the modules to publish in the same shape. The option exists in a flake-parts configuration.
 
-The exported modules are the modules that the `caisson.modules.<class>.exported` selectors chose. They are in the manifest, and `mkLib` reads them from there for each entry of `projects`. `mkLib` reads every exported module, whatever this function returns.
+The exported modules are the modules that the `caisson.modules.<class>.exported` selectors chose. They are in the manifest, and `mkLib` reads them from there for each entry of `projects`. `mkLib` takes every exported module from the manifest, whatever this function returns, and reads a module when a selection includes it.
 
 The `modules` output is for an import by hand, as `inputs.<input>.modules.<class>.<name>`. Leave a module out of the output when it only works inside an evaluation that caisson makes. Such a module reads the options under `caisson`, the library under `lib.caisson`, or a function that a library overlay adds to `lib`. A module reads the library of the project that registers it from `closure-lib`. A module has `closure-lib` wherever it is imported.
 
@@ -479,7 +479,7 @@ Whether to enable package overlay registry export. When enabled, the package ove
 
 ### `caisson.pkgOverlays.exported`
 
-- **Type:** `function -> attrsOf raw`
+- **Type:** `function -> lazyAttrsOf raw`
 - **Default:** the package overlays that the composition registers itself
 - **Source:** `modules/generic/caisson/pkgOverlays.nix`
 

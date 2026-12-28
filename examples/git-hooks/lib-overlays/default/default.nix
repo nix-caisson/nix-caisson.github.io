@@ -67,7 +67,7 @@
           special = integrations.ecosystemSpecialArgsOf {
             context = "${messages.context}WithEcosystemArgs";
           } { inherit lib; } args;
-          value = lib.evalModules (
+          evaluation = lib.evalModules (
             {
               class = "gitHooks";
               specialArgs = special.value;
@@ -80,16 +80,31 @@
             }
             // integrations.ecosystemArgsBeside { } args
           );
+
+          # Defer the check of option definitions. caisson reads the
+          # options under `caisson` with the check off, and every
+          # value read from `value` runs the check.
+          deferred = integrations.deferOptionCheck manifest evaluation;
+          inherit (deferred) value confirm;
         in
         {
-          inherit value modules;
+          inherit (deferred)
+            value
+            config
+            options
+            graph
+            confirm
+            ;
+          inherit modules;
           # Where the source came from, and its refusal, which fails
           # this configuration alone.
           ecosystems.git-hooks = integrations.ecosystemAccountOf ecosystem {
             explicit = args.ecosystemSrc or null;
             inherit manifest;
           };
-          outputs = {
+          # Each output is read after the check, so a misspelled
+          # option or a refusal fails it.
+          outputs = builtins.mapAttrs (_: confirm) {
             inherit (value.config) run shellHook enabledPackages;
           };
         };

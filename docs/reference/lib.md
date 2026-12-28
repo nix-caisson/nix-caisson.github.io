@@ -2905,9 +2905,13 @@ other checks is enabled. A misspelled option, a failed assertion, or
 a refused argument then fails each check of the configuration. The
 names of the checks are read without the check. An integration that
 reads `config` from an evaluation with the check turned off returns
-`confirm`. One whose `value` is the result of `lib.evalModules`,
-read with the check on, can leave it out. The check of `value` and
-the entries of its option `assertions` then decide.
+`confirm`, as `deferOptionCheck` returns it. An integration whose
+`value` is the result of `lib.evalModules`, read with the check on,
+can leave `confirm` out. The check on `value` and the entries of its
+`assertions` option then decide. caisson reads the options under
+`caisson` in each configuration of that integration with the check
+on. A refusal or a misspelled option in any such configuration fails
+every output of the caisson top it is nested in.
 
 `checks` returns the default checks of the integration, by name, for
 an evaluation result that has a system. caisson calls it with these
@@ -2982,10 +2986,13 @@ configuration and its published name agree.
 key `packages` and `formatter`. Each configuration is published under
 the system it is evaluated for, as `<attrset>.<system>.<name>`. The
 name follows the usual rules over its path, without the systems on
-the path. With `single` too, the output holds the configuration named
-for it for each system, as `formatter.<system>` holds the
-configuration named `formatter`. A configuration with no system, one
-that is not evaluated per system, is refused in such an output.
+the path. When caisson refuses two configurations that would share a
+name, it prints each path with its systems. With `single` too, the
+output holds the configuration named for it for each system, as
+`formatter.<system>` holds the configuration named `formatter`. When
+caisson refuses a second configuration for a system, it prints the
+paths with their systems as well. A configuration with no system,
+one that is not evaluated per system, is refused in such an output.
 
 `name` is for an integration whose configurations are published under
 a name other than their attribute name. It takes the attribute name

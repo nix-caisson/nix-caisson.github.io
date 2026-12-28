@@ -108,14 +108,32 @@ module argument `pkgs` and the options `tools` and `rootSrc`.
 `rootSrc` is the tree the hooks run over, and it defaults to the root
 of the project, from the manifest.
 
-`evaluate` returns three attributes:
+With `deferOptionCheck`, a configuration that fails does not fail the
+outputs of other configurations. The module system checks the option
+definitions each time `config` or `options` is read from an
+evaluation. To find the outputs of the caisson top, caisson reads the
+options under `caisson` in every nested configuration. If caisson
+reads them with the check on, a misspelled option or a refusal in a
+single configuration fails every output of the caisson top. A
+git-hooks configuration with no file under `configs/git-hooks/` is
+such a refusal. For a nested configuration, `deferOptionCheck`
+evaluates the modules a second time with the check off, for caisson
+to read. At a caisson top it uses the evaluation as it is, with the
+check on. It returns `value` and `confirm`. `value` is the
+evaluation, and each of its attributes is read after the check
+passes. `confirm` is a function that returns its argument after the
+check passes and the assertions hold.
 
-- `value`, the result of `lib.evalModules`;
+`evaluate` returns these attributes:
+
+- `value`, `config`, `options`, `graph`, and `confirm`, from
+  `deferOptionCheck`;
 - `modules`, the module list;
 - `outputs`, the options of git-hooks.nix that the caisson top uses:
   `run`, the derivation that runs the hooks, `shellHook`, which
   installs them, and `enabledPackages`, the packages of the enabled
-  hooks.
+  hooks. Each is read through `confirm`, so a misspelled option or a
+  refusal fails it.
 
 ## Describing a configuration with `mkModuleConfiguration`
 

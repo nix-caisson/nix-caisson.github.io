@@ -3041,6 +3041,60 @@ the registry. The core module declares `caisson.manifest`,
 Structural, flake-parts, nixos, and nixos-minimal configurations are
 built with `frameworkModules` and `mkModuleConfiguration`.
 
+#### `deferOptionCheck`, `deferOptionCheckFollowing`, `checkDeclarationsOf`
+
+```
+deferOptionCheck          : manifest -> evaluation -> deferred
+deferOptionCheckFollowing :
+  manifest -> (config -> listOf config) -> evaluation -> deferred
+deferred = { value; config; options; graph; confirm; }
+checkDeclarationsOf :
+  { option; value; readsDerivation ? false; } -> attrsOf declaration
+declaration = { derivation; category; description; enable; top; code;
+                unreadable ? true; }
+```
+
+`deferOptionCheck` takes the manifest of a configuration and the
+result of `lib.evalModules` for it, and returns what the `evaluate`
+of `mkModuleConfiguration` returns as `value`, `config`, `options`,
+and `confirm`, and the module graph of the evaluation as `graph`.
+`config`, `options`, and `graph` are read from the evaluation
+with the check of option definitions turned off, so caisson reads
+the names of the checks, the nested configurations, and the exports
+of a configuration that misspells an option. Each attribute of
+`value` other than `_type`, `class`, `extendModules`, and `type` is
+read after the check passes in the evaluation. `confirm` returns its
+argument when the check passes and the assertions of the evaluation
+hold, and fails with the error otherwise. At a caisson top,
+`deferOptionCheck` returns the evaluation with the check on.
+
+`deferOptionCheckFollowing` is `deferOptionCheck` for an evaluation
+that holds separate module evaluations whose `_module.check` follows
+that of the evaluation, as `perSystem` of a flake-parts or structural
+configuration does. Its second argument takes the `config` of the
+evaluation and returns the `config` of each of those module
+evaluations. With the check off, they are read without their check
+too. Each attribute of `value`, and the argument of `confirm`, is
+read after the check of each of them passes in the evaluation.
+`deferOptionCheck manifest` is `deferOptionCheckFollowing manifest (_: [ ])`.
+
+`checkDeclarationsOf` reads the checks that `caisson.checks` declares,
+by name, from its option, `option`, and its value, `value`. Each
+declaration holds the `derivation`, `category`, `description`,
+`enable`, and `top` of the entry, and `code`, the positions of the
+definitions of the entry. It reads the `top`, `category`,
+`description`, and `enable` of each entry, and its `derivation` when
+`enable` is false. A reader that lists the checks from whether the
+`derivation` of every entry is null passes `readsDerivation = true`,
+and the `derivation` of every entry is read as well. The core module
+of the flake class does so for `perSystem`. An entry that throws when
+one of these is read, such as an entry that sets a field that does
+not exist or a value of the wrong type, has `unreadable` set. Its
+`derivation` and its `category` fail with the error, its `enable` is
+true, and its `top` and its `description` are null. The checks of
+the configuration fail with that error, and the checks of the other
+entries are still listed.
+
 #### `moduleImportsOf`
 
 ```

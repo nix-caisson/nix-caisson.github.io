@@ -102,7 +102,8 @@ when an assertion of the configuration fails, or when caisson refuses
 an argument of the configuration. Every check of a configuration fails
 in those cases, so each configuration has a check that fails with its
 error. An entry `caisson.checks.evaluation` with `enable = false` turns
-the check off. A structural configuration that declares no check under
+the check off, and a configuration with that entry and no other
+enabled check has no check that fails with its error. A structural configuration that declares no check under
 `perSystem` has the check `evaluation`, and so does a flake-parts
 configuration without packages or checks. A misspelled option in such
 a configuration fails its check `evaluation`, and no check of the

@@ -2899,8 +2899,8 @@ the configuration's checks through it. These are the default checks
 of the integration, the checks of `caisson.checks`, the checks under
 `perSystem`, the check `registries` of a caisson top, the checks of a
 test caisson top, and the check `evaluation`. A configuration
-declares the check `evaluation` for each system where it declares no
-other check. A misspelled option, a failed assertion, or a refused
+declares the check `evaluation` for each system where none of its
+other checks is enabled. A misspelled option, a failed assertion, or a refused
 argument then fails each check of the configuration. The names of
 the checks are read without the check. An integration that reads
 `config` from an evaluation with the check turned off returns

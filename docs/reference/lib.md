@@ -1513,15 +1513,15 @@ pinned.
   memory with `--no-write-lock-file`. An input declared without a
   `url` or ref attributes is an indirect ref to its name, such as
   `flake:nixpkgs`. `pin.url` is null for a flake input that follows
-  the flake itself, since the lock records no ref for that flake. It
-  is also null for an input whose declared `follows` path steps into
+  the flake itself, since neither the lock nor `flake.nix` records a
+  ref for the flake. It is also null for an input whose declared `follows` path steps into
   the inputs of another input, when the lock does not name it.
 - `pin.rev`, `pin.narHash`, and `pin.lastModified` identify the source
   tree, where the pin system records them.
 - `pin.follows` is set for a flake input declared as a `follows`. It
   is the path of input names that the input follows, read from the
-  lock, or from `flake.nix` when the lock does not name the input. Its source tree
-  is that of the input at the end of the path. The empty path,
+  lock, or from `flake.nix` when the lock does not name the input.
+  Its source tree is that of the input at the end of the path. The empty path,
   `follows = ""`, is the flake itself, and a path that starts with an
   input declared that way steps into the flake inputs.
 - `pin.overridden` is set by `pins.flake` and `pins.npins`. It is true
@@ -1580,8 +1580,8 @@ fields that `self` has in a flake. Each field is null where the reader
 has no value for it. The names are fixed and the values are lazy.
 Within the `outputs` function, asking which attributes `self` has
 forces the outputs being computed. For the same reason, the `pin`
-that `pins.flake` gives a flake input has the fixed names `system`, `files`, `overridden`,
-`url`, and `follows`. `pin.url` and `pin.follows` are null where they
+that `pins.flake` gives a flake input has the fixed names `system`,
+`files`, `overridden`, `url`, and `follows`. `pin.url` and `pin.follows` are null where they
 do not apply. `rev`, `narHash`, and `lastModified` appear in the `pin`
 when the input has them.
 

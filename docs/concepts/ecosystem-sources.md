@@ -77,13 +77,15 @@ it takes:
 - `caisson.nix-topology` takes the nix-topology flake or source tree
   under the `nix-topology` key. It evaluates the topology modules
   under its `topology` and extends the package set with the overlay in
-  its `pkgs/default.nix`. The NixOS configurations nested in a
-  nix-topology configuration import the NixOS module in its
+  its `pkgs/default.nix`. The nearest NixOS configurations nested in
+  a nix-topology configuration import the NixOS module in its
   `nixos/module.nix`.
 - `caisson.kubenix` takes the kubenix flake or source tree under the
-  `kubenix` key. It builds kubenix's library from its `lib` and
-  `lib/upstreamables.nix`, and evaluates its modules under `modules`
-  with `lib/eval-modules.nix`.
+  `kubenix` key. It evaluates the configuration on the composed
+  library extended with kubenix's `lib/upstreamables.nix`. The special
+  argument `kubenix` holds kubenix's library from its `lib`, the
+  `evalModules` of its `lib/eval-modules.nix`, and its modules from
+  `modules`.
 - `caisson.nixidy` takes the nixidy flake under the `nixidy` key and
   evaluates the configuration with the `lib.mkEnv` it publishes.
 - `caisson.nemacs`, `caisson.nix-unit`, `caisson.caisson-facter`, and

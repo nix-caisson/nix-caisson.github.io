@@ -68,10 +68,12 @@ package of the `packages` output, named after the package:
 such a name is refused, and so is an entry of `caisson.checks` with a
 `derivation`. An entry of `caisson.checks` without a `derivation`
 annotates the check of the package. The caisson top declares
-`registries`. The check reads each entry of the
+`registries` for each system in force. The check reads each entry of the
 [registries](../getting-started.md#the-files) of the project. It
 fails on an entry that throws when it is read, such as a stray file
-in a directory that a reader reads. It evaluates each module of the
+in a directory that a reader reads, or a module that the project
+itself registers whose file throws when it is imported. It evaluates
+each module of the
 registries that a configuration selects, in that configuration. It
 evaluates each module that the project itself registers and no
 configuration selects. It evaluates such a module alone, in a module
@@ -84,9 +86,11 @@ evaluation of a module alone gives the module each argument that it
 or a module it imports asks for, such as `modulesPath`, `osClass`, or
 `inputs`, beyond the arguments of the module system. Each of those
 arguments is a value that throws when it is read. The check skips an
-unselected module whose evaluation alone throws. Such an evaluation
+unselected module whose evaluation alone throws, and it skips no
+module whose file throws when it is imported. Such an evaluation
 throws when, for example, the module imports another module through
-`modulesPath`, or when its definitions depend on `osClass`. The
+`modulesPath`, when its definitions depend on `osClass`, or when its
+body throws whatever its arguments. The
 [integrations table](integrations.md) lists the check of each
 integration.
 
@@ -99,7 +103,8 @@ configuration is declared. A structural configuration also declares it
 for each system that its `caisson.forChildren.systems` leaves out,
 among the systems in force where the configuration is declared. A
 flake-parts configuration declares it for each such system that its
-`systems` leaves out. The check is of the category `eval` and builds
+`systems` leaves out. A caisson top has the check `registries` on each
+of those systems instead. The check is of the category `eval` and builds
 nothing. It fails when the configuration defines an option that does
 not exist, when an assertion of the configuration fails, or when
 caisson refuses an argument of the configuration. Every check of a
@@ -109,7 +114,12 @@ that fails with its error. An entry `caisson.checks.evaluation` with
 entry and no other enabled check has no check that fails with its
 error. In a structural or flake-parts configuration, the entry is
 declared under `perSystem` and turns the check off only for the systems
-`perSystem` is evaluated for. A structural configuration that declares
+`perSystem` is evaluated for. In a configuration evaluated for no
+system, such as a colmena configuration constructed without a `system`,
+the entry turns the check off for each system in force. Such a
+configuration declares no other check. An entry of its `caisson.checks`
+with a `derivation` or a `top` is listed under its name and fails with
+an error that says so. A structural configuration that declares
 no check under `perSystem` has the check `evaluation`, and so does a
 flake-parts configuration without packages or checks. A misspelled
 option in such a configuration fails its check `evaluation`, and no

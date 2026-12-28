@@ -4006,7 +4006,8 @@ mkConfiguration :
   manifest. The integration builds `self` as Nix does for a flake. It
   is the outputs of the evaluation, with the source info of the root
   (out path, revision, and last-modified) beside them, and with the
-  dependencies as `self.inputs`. So flake-parts modules receive
+  dependencies as `self.inputs`. The `inputs` of flake-parts hold
+  `self`, and `self.inputs` does not. So flake-parts modules receive
   `self`, `self'`, and `inputs` as they would under the flake
   evaluation of Nix.
 

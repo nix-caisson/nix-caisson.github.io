@@ -95,8 +95,12 @@ check `evaluation` for that system. Such a configuration declares no
 other check, or turns off each check it has, as a NixOS configuration
 with `caisson.checks.toplevel.enable = false;` does. A configuration
 evaluated for no system declares it for each system in force where the
-configuration is declared. The check is of the category `eval` and
-builds nothing. It fails when the configuration defines an option that
+configuration is declared. A structural configuration also declares it
+for each system in force where it is declared that its
+`caisson.forChildren.systems` leaves out, and a flake-parts
+configuration for each such system that its `systems` leaves out. The
+check is of the category `eval` and builds nothing. It fails when the
+configuration defines an option that
 does not exist, when an assertion of the configuration fails, or when
 caisson refuses an argument of the configuration. Every check of a
 configuration fails in those cases, so each configuration has a check

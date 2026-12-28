@@ -7,6 +7,9 @@
     flake-parts.url = "github:hercules-ci/flake-parts";
     # The source of NixOps4's component modules.
     nixops4.url = "github:nixops4/nixops4";
+    # The source of the `apply` NixOS module, which builds the script
+    # that a resource runs on its machine to switch to its configuration.
+    nixops4-nixos.url = "github:nixops4/nixops4-nixos";
   };
 
   outputs =

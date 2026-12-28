@@ -42,9 +42,9 @@ lists the integrations.
 | `caisson-facter` | `caisson-facter` | | the manifest | |
 | `caisson-microvm` | `caisson-microvm` | `microvm` | no output; its guests are published as `nixosConfigurations.<guest>` | |
 | `microvm` | `nixos` | `microvm`, `nixos` | `nixosConfigurations.<name>` | `runner` |
-| `caisson-nixops4-composite` | `caisson-nixops4-composite` | `nixops4` | `nixops4` | |
-| `caisson-nixops4-resource` | `caisson-nixops4-resource` | `nixops4` | deployed by its composite | |
-| `nixops4` | `nixops4Component` | `nixops4` | `nixops4` | |
+| `caisson-nixops4-composite` | `caisson-nixops4-composite` | `nixops4`, `nixops4-nixos` | `nixops4` | |
+| `caisson-nixops4-resource` | `caisson-nixops4-resource` | `nixops4`, `nixops4-nixos` | deployed by its composite | |
+| `nixops4` | `nixops4Component` | `nixops4`, `nixops4-nixos` | `nixops4` | |
 | `terranix` | `terranix` | `terranix` | `terranixConfigurations.<name>` | `json` |
 | `treefmt-nix` | `treefmt` | `treefmt-nix` | `formatter.<system>` | `treefmt` |
 | `nvf` | `nvf` | `nvf` | `nvfConfigurations.<system>.<name>` | `activation` |

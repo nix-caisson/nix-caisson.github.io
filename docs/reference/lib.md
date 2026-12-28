@@ -1201,7 +1201,13 @@ The other arguments:
   known before anything evaluates. caisson's integrations record the
   checks of a configuration and the account of how it selected its
   modules this way.
-- `perSystem` and `system` are described below.
+- `perSystem` is described below.
+- `system` is the system that a configuration evaluated once is
+  evaluated for, null for none. The manifest holds it as `system`.
+  The configurations nested in it are evaluated for that system only,
+  unless it returns `forChildren.systems`. It has to be among the
+  systems in force where the configuration is declared. A per-system
+  configuration takes its system from there and states none.
 
 A name in `record` or in `recordFromEvaluation` that names a field
 `mkConfiguration` writes is refused.
@@ -1287,8 +1293,7 @@ attributes:
 - `inputs`;
 - the `dependencies`, `root`, `systems`, `projects`,
   `defaultEcosystemSrc`, `pkgSets`, and registries, taken from the
-  parent. A `record` that names a field `mkConfiguration` writes is
-  refused.
+  parent.
 
 An integration that evaluates a configuration per system passes
 `perSystem = true`. caisson then evaluates a declared configuration
@@ -1313,8 +1318,8 @@ evaluates nothing and returns
 `lib.caisson-core.isNoEvaluations` recognizes. `finalizeChild` gives
 `{ }` for it, so the configuration adds no outputs and no children to
 its parent. A configuration declared under the `configurations`
-option of another integration is refused there too, because the
-option reads `type` from the configuration
+option of another integration is refused whatever systems are in
+force, none included, because the option reads `type` from the configuration
 ([`mkConfiguration`](#mkconfiguration)). A plain function of
 `{ name, parent }` holds no `type`, so the option reads the
 integration from what calling it returns, which holds `type` whatever

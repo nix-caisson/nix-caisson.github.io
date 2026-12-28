@@ -68,7 +68,7 @@ add_overrides() {
   local prefix=$1 dir=$2 name
   overrides+=(--override-input "${prefix}caisson" "$caisson_ref")
   for name in nixpkgs nixpkgs-lib flake-parts home-manager colmena disko git-hooks \
-    nixops4; do
+    nixops4 nixops4-nixos; do
     if grep -qE "(^|[^a-z-])$name\.url" "$dir/flake.nix"; then
       overrides+=(--override-input "$prefix$name" "$(pin "$name")")
     fi
@@ -202,10 +202,12 @@ attrs[testing]="
 verbs[testing]="tree"
 # NixOps4 evaluates the root when it deploys, so nothing in the
 # deployment is evaluated at flake time. The expressions call the root
-# as NixOps4 does.
+# as NixOps4 does. The last reads the toplevel that the resource nas-1
+# deploys, which holds the `apply` module of nixops4-nixos.
 attrs[nixops4]="
   nixops4._type==\"nixops4Component\"
   nixops4|r: builtins.attrNames (r.rootFunction { outputValues = { nas-1 = { }; }; resourceProviderSystem = \"x86_64-linux\"; }).members==[\"nas-1\"]
+  nixops4|r: builtins.elemAt (r.rootFunction { outputValues = { nas-1 = { }; }; resourceProviderSystem = \"x86_64-linux\"; }).members.nas-1.resource.inputs.args 3
 "
 verbs[nixops4]="tree"
 

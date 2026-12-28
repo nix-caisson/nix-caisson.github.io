@@ -26,6 +26,7 @@
         inherit (caisson.lib.caisson.conventions ./.)
           modules
           configs
+          evalDataDirs
           pkgSets
           ;
       };

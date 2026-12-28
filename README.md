@@ -17,8 +17,9 @@ and reads them with topside. `.github/workflows/examples.yml` runs it
 on pull requests, on pushes to `main`, and daily.
 
 `flake.nix`, `configs/`, and `pkg-overlays/` make up the caisson flake
-that builds the website as its `site` package. `tests/dependencies/`
-pins the inputs that the checks and the formatter use.
+that builds the website as its `site` package.
+`eval-data-dirs/flake-pins/dev-dependencies/` pins the inputs that the
+checks and the formatter use.
 
 The documentation describes the caisson revision it was last checked
 against. The caisson repository does not contain the documentation,
@@ -50,7 +51,7 @@ to the book by relative path.
 
 `nix flake check` builds the website and checks how the Nix files are
 formatted and how wide the code lines are. Against the caisson that
-`tests/dependencies/flake.lock` pins, it checks that every caisson
+`eval-data-dirs/flake-pins/dev-dependencies/flake.lock` pins, it checks that every caisson
 module the docs name exists, and that the constructors for every
 integration take the arguments `docs/reference/lib.md` gives them.
 `nix fmt` formats the Nix files.

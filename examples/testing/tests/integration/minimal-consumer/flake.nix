@@ -5,7 +5,7 @@
     #   flake-parts.url = "github:hercules-ci/flake-parts";
     #   parent.url = "github:example/my-flake";
 
-    deps.url = "path:../../dependencies";
+    deps.url = "path:../../../eval-data-dirs/flake-pins/dev-dependencies";
     parent.url = "path:../../..";
 
     nixpkgs.follows = "deps/nixpkgs";

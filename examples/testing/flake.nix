@@ -22,6 +22,7 @@
         projects = dependencies: { inherit (dependencies) caisson; };
         inherit (caisson.lib.caisson.conventions ./.)
           configs
+          evalDataDirs
           ;
       };
     in

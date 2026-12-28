@@ -339,9 +339,9 @@ unexpected argument is a Nix error at the call site, which names
   - an updater that is not a non-empty string;
   - an argument that is not a string, a number, or a boolean;
   - an entry for a dependency without a `pin`, which has no pin
-    system to move it. A bare path or string has no `pin`, and neither
-    has an attribute set that no pin reader returned, such as a flake
-    input passed to `mkLib` as it is.
+    system to move it. A bare path or string has no `pin`, and an
+    attribute set may have none, such as a flake input passed to
+    `mkLib` as it is.
 
   A function, a path, a derivation, a list, or a string with a store
   path in it could hold code for the workstation to run, and the

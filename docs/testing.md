@@ -1,10 +1,10 @@
 # Testing
 
-A caisson project can run unit tests of its library with nix-unit,
-test itself from the point of view of another flake with nested
-flakes, and keep its test-only pins out of its `flake.lock`. The test
-suite of the caisson repository, in its `tests/`, does each of these with the
-conventions and tools below.
+A caisson project can unit-test its library with nix-unit, test
+itself from the point of view of another flake with nested flakes,
+and keep its test-only pins out of its `flake.lock`. The test suite
+in the caisson repository, under `tests/`, does each of these with
+the conventions and tools below.
 
 ## Unit tests
 
@@ -13,8 +13,8 @@ caisson repository runs them with nix-unit. Anything that can be tested by
 evaluating `lib` belongs here.
 
 When nix-unit runs as a flake check, it runs inside a Nix build. The
-check is a derivation. The builder of that derivation runs nix-unit,
-and nix-unit evaluates the flake that holds the tests.
+check is a derivation. Its builder runs nix-unit, and nix-unit
+evaluates the flake that holds the tests.
 
 Nix runs each builder in a sandbox. Inside the sandbox, the builder
 can see a path in the Nix store only when the derivation names that
@@ -23,7 +23,7 @@ cannot find a flake input that the tests need, and it cannot download
 the input either. The check fails with the message `unable to
 download`.
 
-The option `nix-unit.inputs` prevents that. It is an attribute set of
+The `nix-unit.inputs` option prevents that. It is an attribute set of
 input names and store paths. nix-unit reads each input it lists from
 the store path given, and the builder can see those store paths. Each
 flake input that the tests read has to be in the set.
@@ -31,7 +31,7 @@ flake input that the tests read has to be in the set.
 A flake that the tests use as a caisson project has inputs too. Those
 inputs also have to be in the set, under names such as
 `caisson/caisson-core`. `lib.caisson.realizeInputs` builds the whole
-set from the inputs of the test flake:
+set from the inputs to the test flake:
 
 ```nix
 perSystem.nix-unit.inputs = lib.caisson.realizeInputs inputs;
@@ -65,7 +65,7 @@ partition, and the partition takes its inputs as
 ## Evaluating the nested flakes
 
 To evaluate a nested flake from a check, the check has to call the
-outputs function of the nested flake with `self`, which refers back
+`outputs` function in the nested flake with `self`, which refers back
 to those outputs, and with each of its inputs resolved. Doing that by
 hand is the hard part, and `callConsumerFlake` does it. In
 `examples/testing`, the flake under test declares its checks in a
@@ -84,30 +84,30 @@ partition pins. In the partition, `self` is the flake under test.
 by name: from `overrides` first, then through `follows`, then from the
 pool. An input that it cannot resolve throws an error that names the
 input and says what to do. Nothing is fetched and no lock file is
-read, so the test sees exactly the inputs you pass. The outputs of a
-nested flake can be passed in the `overrides` of another, so a test
-can chain them: a flake that uses a flake that uses the flake under
+read, so the test sees exactly the inputs you pass. The outputs from
+a nested flake can be passed in the `overrides` for another, so a
+test can chain them: a flake that uses a flake that uses the flake under
 test.
 
 See [`callConsumerFlake`](reference/lib.md#callconsumerflake) for the
 full signature.
 
-## The checks of a caisson top
+## Checks in a caisson top
 
-The caisson top, the outermost configuration of a project, collects
-the checks of the configurations nested in it. It publishes them as
-its `checks` output, keyed by system and then by name. Each check has
-a category and a sentence saying what it checks. The categories are
+The caisson top, the outermost configuration, collects the checks
+from the configurations nested in it. It publishes them as its
+`checks` output, keyed by system and then by name. Each check has a
+category and a sentence saying what it checks. The categories are
 `build`, `eval`, `unit`, `vm`, `qemu`, `format`, and any category that
 a configuration declares in `caisson.checkCategories`.
 
 - A NixOS configuration declares its `toplevel` check by default.
-- A `nixos-test` configuration declares its `test` check, of category
-  `vm`.
-- A `nix-unit` configuration declares its `unit` check, of category
-  `unit`.
+- A `nixos-test` configuration declares its `test` check, in the `vm`
+  category.
+- A `nix-unit` configuration declares its `unit` check, in the `unit`
+  category.
 
-`caisson.checks` declares or annotates the checks of a configuration.
+`caisson.checks` declares or annotates the checks on a configuration.
 `caisson.exportedChecks` selects which of the collected checks the
 caisson top publishes. `caisson.checkStages` selects the checks that a
 stage builds. The [options reference](reference/options.md) describes

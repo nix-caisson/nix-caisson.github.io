@@ -10,9 +10,9 @@ docs come from it.
 ## How it measures
 
 A scenario is an evaluation to measure. The check runs a pinned Nix
-evaluator on each scenario inside the sandbox of a derivation, with
-the inputs passed in explicitly, and records the statistics of the
-evaluator. Some counters are deterministic: thunks, values,
+evaluator on each scenario in a sandboxed derivation, with the inputs
+passed in explicitly, and records the statistics the evaluator
+reports. Some counters are deterministic: thunks, values,
 environments, function and primop calls, and total allocations. They
 are the same for a fixed set of locks and a fixed Nix version, so the
 check can fail on them. CPU and wall-clock time depend on the machine,
@@ -22,19 +22,20 @@ The same run also counts how often some known pieces of code are
 evaluated. The check finds those pieces by stable markers in the
 evaluated source, not by line numbers:
 
-- `nixpkgsEvals`: full nixpkgs instantiations, counted as the stdenv
-  bootstraps of `pkgs/stdenv/booter.nix`. `import nixpkgs` and a
-  package set of a caisson package config each boot the stdenv once.
+- `nixpkgsEvals`: full nixpkgs instantiations, counted as stdenv
+  bootstraps in `pkgs/stdenv/booter.nix`. `import nixpkgs` and a
+  package set built from a caisson package config each boot the
+  stdenv once.
 - `nixpkgsLibEvals`: how many times the nixpkgs library is built from
   `lib/default.nix`. Nix imports a file from the same source only
-  once, so this counts the different sources of the library that the
+  once, so this counts the different library sources that the
   evaluation uses.
 - `moduleSystemEvals`: `evalModules` runs, including submodules
 
-These counts may not rise above the baseline. An extra
-instantiation of nixpkgs is the regression the check is there to
-catch. A count below the baseline passes, and the check prints a note
-suggesting a tighter baseline.
+These counts may not rise above the baseline. An extra nixpkgs
+instantiation is the regression the check is there to catch. A count
+below the baseline passes, and the check prints a note suggesting a
+tighter baseline.
 
 ## mkCheck
 
@@ -90,8 +91,8 @@ checks.eval-weight = lib.caisson.eval-weight.mkCheck {
   baseline (the caisson repository keeps it in
   `tests/eval-weight/baseline.json`), and later runs compare against
   it. A deterministic metric may increase by up to `maxGrowth`, 10% by
-  default. The counts of nixpkgs, nixpkgs-lib, and module-system
-  evaluations may not increase. When a metric drops by a clear margin,
+  default. The nixpkgs, nixpkgs-lib, and module-system evaluation
+  counts may not increase. When a metric drops by a clear margin,
   the check prints a note suggesting a tighter baseline.
 
 ## The workflow

@@ -6,9 +6,9 @@ tool for a caisson project.
 shows how to run it and how it finds a project. What it prints comes
 from the manifest that the caisson top publishes. The manifest is the
 data caisson records about each configuration. The caisson top is the
-outermost configuration of a project, as
+outermost configuration, as
 [Getting started](../getting-started.md#the-caisson-top-configsflake-partsmy-project)
-describes. The commands below run topside on the examples of the
+describes. The commands below run topside on the examples from the
 other guides. CI checks those examples with topside too.
 
 ## Naming a configuration
@@ -18,7 +18,7 @@ flake output that the caisson top publishes is such a path:
 `nixosConfigurations.box-1`. Attribute names after a published name
 step into the child configurations, so
 `nixosConfigurations.laptop.alice` is the home-manager configuration
-`alice` nested in the NixOS configuration `laptop`. The full path of a
+`alice` nested in the NixOS configuration `laptop`. The full path to a
 manifest, as `tree` and `ancestors` print it, works as well.
 
 ## Inspecting
@@ -26,19 +26,19 @@ manifest, as `tree` and `ancestors` print it, works as well.
 | Verb | Prints |
 | --- | --- |
 | `tree` | the configurations, the configurations nested in each, and the names they are published under |
-| `record <path>` | the fields of a manifest, each with the verb that prints it in full |
+| `record <path>` | the manifest fields, each with the verb that prints it in full |
 | `ancestors <path>` | the configurations above a configuration, and the nearest of each integration |
 | `selections <path>` | the modules a configuration imports and where each selection comes from |
 | `pkgsets` | the package configs, their systems, and their overlays |
 | `dependencies` | the pinned dependencies, with their revisions and updaters |
-| `ecosystems <path>` | the source of each ecosystem a configuration uses, such as nixpkgs, NixOS, and home-manager, with its revision and how the source was chosen |
+| `ecosystems <path>` | each ecosystem a configuration uses, such as nixpkgs, NixOS, and home-manager, with its source and revision and how the source was chosen |
 | `exports <path>` | each published name, the configuration it came from, and the code that named it |
 | `history <path>` | the events that built a configuration |
-| `namespace <path>` | the names of `lib.caisson` and `lib.caisson-core` in the library of a configuration |
-| `options <path> <substring>`, `option <path> <option>` | the options whose path contains the substring, and the declarations, definitions, and value of an option |
-| `value <path> <value path>` | a value under the evaluation result of a configuration, as JSON |
-| `package <package set path> <package>` | the overrides and the `callPackage` that made a package of a set |
-| `profiles <path>` | the Nix profiles of a configuration |
+| `namespace <path>` | the names under `lib.caisson` and `lib.caisson-core` in the library a configuration is evaluated with |
+| `options <path> <substring>`, `option <path> <option>` | the options whose path contains the substring, and the declarations, definitions, and value for the named option |
+| `value <path> <value path>` | a value under the evaluation result for a configuration, as JSON |
+| `package <package set path> <package>` | the overrides and the `callPackage` that made a package in a set |
+| `profiles <path>` | the Nix profiles for a configuration |
 
 `--json` prints what a verb read as JSON.
 
@@ -61,39 +61,39 @@ nixos box-1 (x86_64-linux) in caisson-disko box-1
 
 An integration declares checks for its configurations. The NixOS
 integration declares `toplevel`, which builds the system closure, and
-caisson-disko declares `format`, which builds the format script of the
-disk layout. The flake-parts integration declares a check for each
-package of the `packages` output, named after the package:
-`hello-package` builds the package `hello`. An entry of `checks` under
-such a name is refused, and so is an entry of `caisson.checks` with a
-`derivation`. An entry of `caisson.checks` without a `derivation`
-annotates the check of the package. The caisson top declares
-`registries` for each system in force. The check reads each entry of
-the [registries](../getting-started.md#the-files) of the project. It
-fails on an entry that throws when it is read, such as a stray file in
-a directory that a reader reads. Another such entry is a module that
+caisson-disko declares `format`, which builds the format script for
+the disk layout. The flake-parts integration declares a check for
+each package in the `packages` output, named after the package:
+`hello-package` builds the `hello` package. A `checks` entry under
+such a name is refused, and so is a `caisson.checks` entry with a
+`derivation`. A `caisson.checks` entry without a `derivation`
+annotates the check for that package. The caisson top declares
+`registries` for each system in force. The check reads each
+[registry](../getting-started.md#the-files) entry. It fails on an
+entry that throws when it is read, such as a stray file in a
+directory that a reader reads. Another such entry is a module that
 the project itself registers whose file throws when it is imported.
-It evaluates each module of the registries that a configuration
-selects, in that configuration. It evaluates each module that the
-project itself registers and no configuration selects. It evaluates
-such a module alone, in a module evaluation that holds the module and
-the modules it imports. A module that sets an option under `caisson`
-passes when it imports the module that declares the option. It needs
-the import because a configuration evaluated outside caisson, such as
-one built with `nixpkgs.lib.nixosSystem`, declares no option under
-`caisson`. The evaluation of a module alone gives the module each
-argument that it or a module it imports asks for, such as `modulesPath`,
-`osClass`, or `inputs`, beyond the arguments of the module system.
-Each of those arguments is a value that throws when it is read. The
-check skips an unselected module whose evaluation alone throws. Such
-an evaluation throws when, for example, the module imports another
-module through `modulesPath`, when its definitions depend on `osClass`,
-or when its body throws whatever its arguments. The check skips no
-module whose file throws when it is imported. The [integrations
-table](integrations.md) lists the check of each integration.
+It evaluates each registry module that a configuration selects, in
+that configuration. It evaluates each module that the project itself
+registers and no configuration selects. It evaluates such a module
+alone, in a module evaluation that holds the module and the modules
+it imports. A module that sets an option under `caisson` passes when
+it imports the module that declares the option. It needs the import
+because a configuration evaluated outside caisson, such as one built
+with `nixpkgs.lib.nixosSystem`, declares no option under `caisson`.
+Evaluating a module alone gives it each argument that it or a module
+it imports asks for, such as `modulesPath`, `osClass`, or `inputs`,
+beyond the arguments the module system gives. Each of those arguments
+is a value that throws when it is read. The check skips an unselected
+module whose evaluation alone throws. Such an evaluation throws when,
+for example, the module imports another module through `modulesPath`,
+when its definitions depend on `osClass`, or when its body throws
+whatever its arguments. The check skips no module whose file throws
+when it is imported. The [integrations table](integrations.md) lists
+the check for each integration.
 
 A configuration that has no check enabled for a system declares the
-check `evaluation` for that system. Such a configuration declares no
+`evaluation` check for that system. Such a configuration declares no
 other check, or turns off each check it has, as a NixOS configuration
 with `caisson.checks.toplevel.enable = false;` does. A configuration
 evaluated for no system declares it for each system in force where the
@@ -101,27 +101,27 @@ configuration is declared. A structural configuration also declares it
 for each system that its `caisson.forChildren.systems` leaves out,
 among the systems in force where the configuration is declared. A
 flake-parts configuration declares it for each such system that its
-`systems` leaves out. A caisson top has the check `registries` on each
-of those systems instead. The check `evaluation` is of the category
-`eval` and builds nothing. It fails when the configuration defines an
-option that does not exist, when an assertion of the configuration
-fails, or when caisson refuses an argument of the configuration. Every
-check of a configuration fails in those cases, so each configuration
-has a check that fails with its error. An entry
-`caisson.checks.evaluation` with `enable = false` turns the check off,
-and a configuration with that entry and no other enabled check has no
-check that fails with its error. In a structural or flake-parts
-configuration, the entry is declared under `perSystem` and turns the
-check off only for the systems `perSystem` is evaluated for. In a
-configuration evaluated for no system, such as a colmena configuration
-constructed without a `system`, the entry turns the check off for each
-system in force. An entry of its `caisson.checks` with a `derivation`
-or a `top` is listed under its name and fails with an error that says
-so. A structural configuration that declares no check under `perSystem`
-has the check `evaluation`, and so does a flake-parts configuration
-without packages or checks. A misspelled option in such a configuration
-fails its check `evaluation`, and no check of the configurations beside
-it or nested in it.
+`systems` leaves out. A caisson top has the `registries` check on each
+of those systems instead. The `evaluation` check is in the `eval`
+category and builds nothing. It fails when the configuration defines
+an option that does not exist, when one of its assertions fails, or
+when caisson refuses one of its arguments. Every check on the
+configuration fails in those cases, so each configuration has a
+check that fails with its error. A `caisson.checks.evaluation` entry
+with `enable = false` turns the check off, and a configuration with
+that entry and no other enabled check has no check that fails with
+its error. In a structural or flake-parts configuration, the entry is
+declared under `perSystem` and turns the check off only for the
+systems `perSystem` is evaluated for. In a configuration evaluated for
+no system, such as a colmena configuration constructed without a
+`system`, the entry turns the check off for each system in force. An
+entry in its `caisson.checks` with a `derivation` or a `top` is listed
+under its name and fails with an error that says so. A structural
+configuration that declares no check under `perSystem` has the
+`evaluation` check, and so does a flake-parts configuration without
+packages or checks. A misspelled option in such a configuration fails
+its `evaluation` check, and no check on the configurations beside it
+or nested in it.
 
 The checks are published under `checks.<system>`, so `nix flake
 check` builds them. The manifest says what each check checks:
@@ -145,7 +145,7 @@ declared
 
 `topside check` builds the checks you select by name, with
 `--category`, or with `--stage`. With no selector, it builds all of
-them. It evaluates the derivations of the selected checks and no
+them. It evaluates the derivations for the selected checks and no
 others:
 
 ```console
@@ -167,24 +167,24 @@ in the local store or in a cache. A configuration turns a check off
 with `caisson.checks.<name>.enable = false` and declares more checks
 under `caisson.checks`. In a flake-parts configuration, these are
 under `perSystem`, beside flake-parts' `checks`, whose entries are
-checks of the category `build`. The [Options](../reference/options.md)
+`build` checks. The [Options](../reference/options.md)
 reference describes `caisson.checks`, the categories, and the stages.
 
 ## Upgrades
 
-`topside upgrade` moves the pinned dependencies with the tool of the
-pin system: `nix flake update` for a flake, `npins` for npins. An
-updater decides which revision a dependency moves to. The default
-updater is `native`, which moves the dependency along the branch or
-ref its pin tracks. `upgrades` on `mkLib` sets another updater for a
-dependency. The flake of [Hardware and disks](hardware-and-disks.md)
-does that for disko:
+`topside upgrade` moves the pinned dependencies with the tool that
+belongs to the pin system: `nix flake update` for a flake, `npins`
+for npins. An updater decides which revision a dependency moves to.
+The default updater is `native`, which moves the dependency along the
+branch or ref its pin tracks. `upgrades` on `mkLib` sets another
+updater for a dependency. The flake in
+[Hardware and disks](hardware-and-disks.md) does that for disko:
 
 ```nix
 {{#include ../../examples/hardware-disks/flake.nix:27:31}}
 ```
 
-`topside dependencies` prints the updater of each dependency:
+`topside dependencies` prints the updater for each dependency:
 
 ```console
 $ topside dependencies
@@ -198,7 +198,7 @@ root   homelab   ...   no revision
 
 topside comes with these updaters besides `native`:
 
-- `tag` picks the greatest tag that matches the argument `pattern`.
+- `tag` picks the greatest tag that matches the `pattern` argument.
 - `release` picks the newest release of a GitHub, GitLab, or
   SourceHut repository that is not marked as a preview.
 
@@ -208,7 +208,7 @@ topside upgrade disko
 topside upgrade nixpkgs --updater native
 ```
 
-`--dry-run` prints the current revision of each dependency, the
+`--dry-run` prints the current revision for each dependency, the
 revision it would move to, and the command that would move it. It
 writes nothing. Without `--dry-run`, topside writes the pin files and
 prints each change and the command that made it.

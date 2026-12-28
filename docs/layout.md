@@ -3,7 +3,7 @@
 With this layout, a project registers all of its files with the
 expression `caisson.lib.caisson.conventions ./.` in `flake.nix`, which
 returns the `modules`, `configs`, `libOverlays`, and `pkgOverlays`
-arguments of `mkLib`. Each of them reads the directory of that name.
+arguments to `mkLib`. Each of them reads the directory with that name.
 It also returns `pkgSets`, which declares a package config for each
 configuration in `configs/nixpkgs`. A directory that does not exist
 registers nothing (see [`conventions`](reference/lib.md#conventions)).
@@ -11,16 +11,17 @@ registers nothing (see [`conventions`](reference/lib.md#conventions)).
 caisson accepts any layout, because each registration is a path. A
 project with another layout writes its registrations by hand. We
 recommend this layout because someone who knows it finds things in a
-new repository where they expect them. caisson, the other repositories
-of nix-caisson, and the examples in this documentation use it.
+new repository where they expect them. caisson, the other nix-caisson
+repositories, and the examples in this documentation use it.
 
 ## flake.nix and default.nix
 
 A project that is a flake has a `flake.nix`, and a project without a
-flake has a `default.nix`. A project can have a `flake.nix` and a `default.nix`. The file calls
-`mkLib`, and its last expression is a `mkTopConfiguration` call that
-evaluates the caisson top, the outermost configuration of the project.
-The rest of the project lives in the directories below.
+flake has a `default.nix`. A project can have a `flake.nix` and a
+`default.nix`. The file calls `mkLib`, and its last expression is a
+`mkTopConfiguration` call that evaluates the caisson top, the
+outermost configuration. The rest of the project lives in the
+directories below.
 
 ## configs/
 
@@ -40,15 +41,15 @@ read it.
 The caisson top is named after the project: in caisson it is
 `configs/flake-parts/caisson/`. Other configurations are named for the
 thing they describe, such as the `networking.hostName` of a NixOS
-configuration, the user of a home-manager configuration, or a
+configuration, the user a home-manager configuration is for, or a
 deployment.
 
 A configuration nested in another configuration is also a directory
-of `configs/<integration>/`: the directories stay flat, and the nesting
+in `configs/<integration>/`: the directories stay flat, and the nesting
 is written in the declarations. A NixOS configuration nests alice's
 home-manager configuration by declaring
-`caisson.home-manager.configurations.alice`, and the file of that
-configuration is `configs/home-manager/alice/default.nix`.
+`caisson.home-manager.configurations.alice`, and its file is
+`configs/home-manager/alice/default.nix`.
 
 ## lib-overlays/
 
@@ -57,7 +58,7 @@ lib-overlays/<overlay>/default.nix
 ```
 
 Library overlays, by overlay name. We recommend starting with an
-overlay named `default`. The file of an overlay is a function that
+overlay named `default`. An overlay file is a function that
 takes the arguments caisson passes, `{ closure-lib, ... }:`, and returns
 `{ imports ? [ ], overlay }`. [Library Overlays](concepts/library-overlays.md)
 describes the fields. A library overlay holds functions. A module that
@@ -71,8 +72,8 @@ pkg-overlays/<overlay>/default.nix
 ```
 
 Package overlays, by overlay name, read into the `pkgOverlays`
-argument of `mkLib`. The file of an overlay is a function that takes
-the arguments caisson passes, `{ closure-lib, ... }:`, and returns
+argument to `mkLib`. An overlay file is a function that takes the
+arguments caisson passes, `{ closure-lib, ... }:`, and returns
 `{ imports ? [ ], overlay }`, where `overlay` is a nixpkgs overlay. A
 package config that selects no overlays applies the overlays named
 `default`. The package definitions that an overlay calls go beside it,
@@ -89,16 +90,17 @@ Modules, by module class and then by module name. The class
 directories are named after the classes: `flake`, `nixos`,
 `homeManager`, and `generic` for a module that any class can import.
 The names `core` and `default` mean something in each class. A `core`
-module is imported into each evaluation of its class, and the
+module is imported into each evaluation for its class, and the
 `default` modules are imported when a configuration selects no others
 (see [Module classes](concepts/module-classes.md)).
 
-`default.nix` is the entry point of the module, and at first it holds
-the whole definition. An attribute of the definition can move to a
-file named for its attribute path: in caisson,
+`default.nix` is the entry point, and at first it holds the whole
+definition. An attribute in the definition can move to a file named
+for its attribute path: in caisson,
 `modules/nixos/default/caisson/forChildren.nix` defines
-`caisson.forChildren` for the NixOS module `default`. When such a file is split again, it
-becomes a directory with a `default.nix`, split by the same rule.
+`caisson.forChildren` for the NixOS module `default`. When such a
+file is split again, it becomes a directory with a `default.nix`,
+split by the same rule.
 
 ## tests/
 
@@ -112,8 +114,8 @@ Unit tests are pure Nix expressions, evaluated as a check. Integration
 tests are nested flakes that take the project as an input and test
 that it behaves as documented when another flake uses it.
 `tests/dependencies/` holds a `flake.nix` and a `flake.lock` that pin
-the inputs that the tests and the formatter use, so the `flake.lock`
-of the project has no test-only pins. The checks read those pins with
+the inputs that the tests and the formatter use, so the main
+`flake.lock` has no test-only pins. The checks read those pins with
 `pins.flake-compat`. The [Testing](./testing.md) page covers how the
 nested flakes are evaluated.
 

@@ -52,7 +52,7 @@ exports its modules, so a project that lists it in `projects` on
 `mkLib` can import them too, under the project's name:
 `lib.caisson.modules.nixos."acme/motd"` is the `motd` module from the
 `acme` project
-([Package sets and other projects](../guides/package-sets-and-projects.md)).
+([Using another caisson project and declaring package configs](../guides/package-sets-and-projects.md)).
 
 ## A configuration exists when a module declares it
 

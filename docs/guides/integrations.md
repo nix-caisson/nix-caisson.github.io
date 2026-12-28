@@ -78,7 +78,7 @@ it.
 | NixOps4 | `caisson-nixops4-composite` and `caisson-nixops4-resource`: composites and resources with caisson configurations nested in them | `nixops4`: the root modules in the form that `mkRoot` takes |
 
 The guides use the native integrations:
-[NixOS, home-manager, and colmena](nixos-home-manager-colmena.md)
+[colmena, NixOS, and home-manager](nixos-home-manager-colmena.md)
 declares a caisson-colmena configuration, and
 [Hardware and disks](hardware-and-disks.md) declares a caisson-facter
 configuration and a caisson-disko configuration.

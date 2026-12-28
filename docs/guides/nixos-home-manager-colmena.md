@@ -1,4 +1,4 @@
-# NixOS, home-manager, and colmena
+# colmena, NixOS, and home-manager
 
 The examples below build a small homelab flake step by step:
 

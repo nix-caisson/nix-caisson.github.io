@@ -129,7 +129,7 @@ caisson:
 - [Package configs](guides/package-configs.md): package configs, the
   overlays they apply, and the package set a configuration runs on.
 - [Using another caisson project](guides/other-projects.md): using
-  another caisson project, and what a project exports.
+  another caisson project and what a project exports.
 - [Hardware and disks](guides/hardware-and-disks.md): a nixos-facter
   report, a disko layout, and the NixOS configuration installed onto
   the disks.

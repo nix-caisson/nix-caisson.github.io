@@ -2,7 +2,7 @@
 
 In this example, a homelab flake declares the package config that its
 package sets are built from. The package config applies two homelab
-package overlays and sets an option of nixpkgs. The homelab publishes a
+package overlays and sets a nixpkgs option. The homelab publishes a
 package from each overlay:
 
 ```console
@@ -16,35 +16,35 @@ and CI evaluates it against caisson's main branch.
 
 ## What a package config is
 
-A package config describes how caisson imports nixpkgs: the overlays
-it applies and the `config` it passes. caisson builds a package set
-from the package config for each system.
+A package config describes how caisson imports nixpkgs. It names the
+overlays that caisson applies and the `config` that caisson passes.
+For each system, caisson builds a package set from the package config.
 
-A project that leaves `pkgSets` out of its `mkLib` call still gets a
-package config named `default`, provided the call declares `systems`
-and a `nixpkgs` source resolves. `mkLib` then behaves as if the call
-declared this:
+A project can leave `pkgSets` out of its `mkLib` call. If the call
+declares `systems` and a `nixpkgs` source resolves, the project still
+gets a package config named `default`. `mkLib` then behaves as if the
+call declared this:
 
 ```nix
 pkgSets = lib: { default = lib.caisson.nixpkgs.mkConfiguration { }; };
 ```
 
 `mkLib` also declares that package config when `pkgSets` declares no
-package config. The `pkgSets` of `conventions` declares none for a
-project that registers nothing in `configs/nixpkgs`.
+package config. The `pkgSets` that `conventions` gives declares none
+for a project that registers nothing in `configs/nixpkgs`.
 
 ## Declaring package configs
 
-The homelab's `flake.nix`:
+The homelab's `flake.nix` calls `mkLib`:
 
 ```nix
 {{#include ../../examples/package-configs/flake.nix}}
 ```
 
-The homelab passes `lib.caisson.conventions` to `mkLib`, and `pkgSets`
-comes from it as `lib: lib.caisson.nixpkgs.mkConfigurations { }`. That
-function declares a package config for each configuration registered
-in `configs/nixpkgs`.
+The homelab passes `lib.caisson.conventions` to `mkLib`. `conventions`
+gives `pkgSets` as `lib: lib.caisson.nixpkgs.mkConfigurations { }`.
+`mkConfigurations` declares a package config for each configuration
+registered in `configs/nixpkgs`.
 
 `configs/nixpkgs/default/default.nix` is a module whose options are
 the options that `import nixpkgs { config = …; }` takes. caisson's
@@ -75,8 +75,8 @@ options are under `caisson.nixpkgs`:
 - `caisson.nixpkgs.systems` defaults to the `systems` argument to
   `mkLib`.
 
-nixpkgs keeps a name its `config` does not declare as a free-form
-value. caisson refuses a name under `caisson` that it does not
+nixpkgs keeps a name that its `config` does not declare as a
+free-form value. caisson refuses a name under `caisson` that it does not
 declare. A misspelled `caisson.nixpkgs.extraOverlay` is an error that
 suggests `caisson.nixpkgs.extraOverlays`.
 
@@ -84,8 +84,8 @@ suggests `caisson.nixpkgs.extraOverlays`.
 
 The homelab's caisson top, `configs/flake-parts/homelab/default.nix`,
 publishes a package from each overlay. Its `perSystem` module receives
-`pkgs`, the package set for each system from the package config named
-`default`:
+`pkgs`. For each system, `pkgs` is the package set from the package
+config named `default`:
 
 ```nix
 {{#include ../../examples/package-configs/configs/flake-parts/homelab/default.nix}}
@@ -94,9 +94,9 @@ publishes a package from each overlay. Its `perSystem` module receives
 ## Selecting another package set
 
 By default, a configuration runs on the package set from the package
-config named `default`. To run on another package set, a configuration passes
-`defaultPkgs` to its `mkConfiguration`. A parent configuration sets
-the default for its child configurations with
+config named `default`. To run on another package set, a
+configuration passes `defaultPkgs` to its `mkConfiguration`. A parent
+configuration sets the default for its child configurations with
 `caisson.forChildren.defaultPkgs`:
 
 ```nix
@@ -122,7 +122,7 @@ pkgSets =
 
 `configModule = { };` declares the package config with no config
 module. Without it, `mkConfiguration` takes the configuration
-registered as `configs/nixpkgs/stable`. When none is registered, the
+registered as `configs/nixpkgs/stable`. If none is registered, the
 package config is refused when its modules are evaluated.
 The [Library](../reference/lib.md) reference describes the functions
 in caisson's nixpkgs support.

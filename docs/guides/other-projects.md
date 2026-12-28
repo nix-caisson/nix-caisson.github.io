@@ -125,8 +125,8 @@ adds acme's entries to the homelab's registries, each named
 `libOverlayImports` on `mkLib` selects which library overlays apply.
 Each configuration selects its modules from the registry.
 
-The homelab's package config `default`, which `mkLib` declares, applies
-the `acme/default` package overlay by default.
+`mkLib` declares the homelab's package config `default`. By default,
+that package config applies the `acme/default` package overlay.
 [Package configs](package-configs.md) shows how a package config
 selects its overlays.
 

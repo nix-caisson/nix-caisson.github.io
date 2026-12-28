@@ -380,8 +380,8 @@ the `default.nix` then build from the same pinned trees.
   and selects them.
 - [Package configs](guides/package-configs.md) declares package
   configs and the overlays they apply.
-- [Using another caisson project](guides/other-projects.md) uses the
-  library, packages, and modules of another caisson project.
+- [Using another caisson project](guides/other-projects.md) uses
+  another caisson project's library, packages, and modules.
 - [Hardware and disks](guides/hardware-and-disks.md) declares a computer,
   its disk layout, and its NixOS configuration.
 - [Checks, upgrades, and topside](guides/checks-and-topside.md) inspects

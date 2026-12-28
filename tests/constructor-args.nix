@@ -24,6 +24,7 @@ lib.genAttrs integrations (
       mkConfiguration = null;
       mkConfigurationWithEcosystemArgs = null;
       mkTopConfiguration = null;
+      mkConfigurations = null;
     } caisson.${name}
   )
 )

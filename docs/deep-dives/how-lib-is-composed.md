@@ -13,7 +13,7 @@ arguments:
 - `defaultEcosystemSrc` is a function that takes the `dependencies`
   and returns the default source for each ecosystem key (see
   [Ecosystem sources](../concepts/ecosystem-sources.md)). An attribute
-  set given in place of the function is refused. A flake supplies the
+  set given in place of the function is refused. A flake can supply the
   nixpkgs library through an input named `nixpkgs-lib`, which resolves
   under the `nixpkgs-lib` key by its name with no entry here. That
   input is the nixpkgs.lib mirror (`nix-community/nixpkgs.lib`), or an

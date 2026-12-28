@@ -90,7 +90,8 @@ what it was evaluated with. Each call under
   class from each project. `moduleImportsOf` gives the modules the
   configuration selects, the modules named `default` unless it passes
   `moduleImports`. `configModuleOf` gives the configuration file,
-  `configs/git-hooks/<name>/default.nix`.
+  `configs/git-hooks/<name>/default.nix`, when the configuration
+  passes no `configModule`.
 - `ecosystemSpecialArgsOf` and `ecosystemArgsBeside` merge the
   `ecosystemArgs` into the call. `ecosystemArgs` is an attribute set
   of arguments to `lib.evalModules`, such as `specialArgs`. A
@@ -152,9 +153,9 @@ caisson evaluates where a module declares it:
 - `selection` names the class the configuration selects modules
   from, and `defaultPkgs` selects its package set.
 - `checkCategories` declares the `hooks` category, and `checks`
-  declares the `git-hooks` check, the `run` derivation. The caisson
-  top publishes the checks from every configuration in its `checks`
-  output, so `nix flake check` builds it.
+  declares the `git-hooks` check, the `run` derivation. By default,
+  the caisson top publishes the checks from every configuration in its
+  `checks` output, so `nix flake check` builds it.
 
 ## Declaring the integration with `mkIntegration`
 

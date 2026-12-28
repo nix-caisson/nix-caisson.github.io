@@ -60,11 +60,12 @@ module:
 
 ## What acme exports
 
-A project exports the library overlays, package overlays, and modules
-it registers. The exports are recorded in the manifest that the
-caisson top publishes. The manifest is the data caisson keeps about a
-configuration, and the caisson top is the outermost configuration,
-here `provider/configs/flake-parts/acme/default.nix`. In a project
+By default, a project exports the library overlays, package overlays,
+and modules it registers. The exports are recorded in the manifest
+that the caisson top publishes. The manifest is the data caisson
+keeps about a configuration, and the caisson top is the outermost
+configuration, here `provider/configs/flake-parts/acme/default.nix`.
+In a project
 that uses acme, `mkLib` reads the exports from that manifest.
 caisson's flake-parts support also publishes the exports as flake
 outputs:
@@ -187,10 +188,10 @@ value. caisson refuses a name under `caisson` that it does not
 declare. A misspelled `caisson.nixpkgs.extraOverlay` is an error that
 suggests `caisson.nixpkgs.extraOverlays`.
 
-A configuration runs on the package set from the package config named
-`default`. To run on another package set, a configuration passes
-`defaultPkgs` to its `mkConfiguration`. A parent configuration sets
-the default for its child configurations with
+By default, a configuration runs on the package set from the package
+config named `default`. To run on another package set, a
+configuration passes `defaultPkgs` to its `mkConfiguration`. A parent
+configuration sets the default for its child configurations with
 `caisson.forChildren.defaultPkgs`:
 
 ```nix

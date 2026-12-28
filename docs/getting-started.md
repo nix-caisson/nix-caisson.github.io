@@ -97,9 +97,10 @@ explains how a configuration and a module differ.
   `caisson.lib`, as it reads `mkLib`.
 
 An ecosystem is an upstream project that caisson evaluates code from,
-such as nixpkgs or flake-parts. caisson takes each ecosystem source
-from the dependency with the same name: flake-parts from the
-`flake-parts` input, and the package sets from the `nixpkgs` input.
+such as nixpkgs or flake-parts. By default, caisson takes each
+ecosystem source from the dependency with the same name: flake-parts
+from the `flake-parts` input, and the package sets from the `nixpkgs`
+input.
 The nixpkgs library, with the module system, `lib.types`, and the
 rest, is the `nixpkgs-lib` ecosystem. The line
 `nixpkgs-lib.follows = "nixpkgs";` in the inputs declares an input

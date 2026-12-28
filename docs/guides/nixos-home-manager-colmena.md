@@ -85,7 +85,7 @@ nixos-rebuild build --flake .#laptop
 ## Step 2: deploy a home-manager configuration to the laptop
 
 Add a `home-manager` input to the flake. caisson's home-manager support
-finds home-manager through the input with that name:
+by default finds home-manager through the input with that name:
 
 ```nix
 {{#include ../../examples/nixos-home-manager/flake.nix:2:9}}
@@ -172,8 +172,8 @@ declares the NixOS configurations colmena deploys, its nodes:
 {{#include ../../examples/colmena/configs/caisson-colmena/colmenaHive/default.nix}}
 ```
 
-Every NixOS configuration nested in the hive gets colmena's
-`deployment.*` options. The laptop is the configuration from step 2,
+By default, every node of the hive gets colmena's `deployment.*`
+options. The laptop is the configuration from step 2,
 with alice's home-manager configuration still nested in it, plus a
 deployment option:
 

@@ -29,15 +29,16 @@ The configuration and the module are NixOS modules. Each takes an
 argument set from caisson, then the argument set the NixOS module
 system passes to any module. The argument set from caisson
 is what caisson calls the closure: the attribute set caisson passes to
-each file a project registers, holding that project's library and
-pins. The word is caisson's term for this argument set, not a Nix
-store closure.
+each file a project registers with a constructor such as `mkModule`,
+holding that project's library and pins. The word is caisson's term
+for this argument set, not a Nix store closure.
 [Closed-over dependencies](closed-over-dependencies.md) describes it.
 
-`mkLib` collects the files in `configs/` and `modules/` into
-registries. A registry is an attribute set of the files a project
-registered, taken from the directory of the same name: `lib.caisson.modules` holds the modules,
-and `lib.caisson.configs` holds the configurations.
+In this example, `mkLib` collects the files in `configs/` and
+`modules/` into registries. A registry is an attribute set of the
+files a project registered, taken from the directory of the same
+name: `lib.caisson.modules` holds the modules, and
+`lib.caisson.configs` holds the configurations.
 
 ## A module is registered by class and imported by configurations
 
@@ -46,10 +47,10 @@ class is the module system the module is written for: `nixos` for
 NixOS, `homeManager` for home-manager, and `flake` for flake-parts. The
 desktop module above is `lib.caisson.modules.nixos.desktop`.
 
-A module configures nothing by itself. A configuration imports it, and
-any number of configurations can import the same module. A project
-exports its modules, so a project that lists it in `projects` on
-`mkLib` can import them too, under the project's name:
+A module configures nothing by itself. A configuration can import it,
+and any number of configurations can import the same module. By
+default, a project exports its modules, so a project that lists it in
+`projects` on `mkLib` can import them too, under the project's name:
 `lib.caisson.modules.nixos."acme/motd"` is the `motd` module from the
 `acme` project
 ([Using another caisson project and declaring package configs](../guides/package-sets-and-projects.md)).
@@ -92,10 +93,10 @@ as `configModule`. `lib.caisson.nixos.mkConfigurations { }` declares a
 configuration for each file registered for the integration, each under
 its file name.
 
-Configurations stay in the project that registers them. A project
-exports its modules, library overlays, and package overlays, and a
-project that lists it in `projects` gets those. The project that lists
-it gets none of its configurations.
+Configurations stay in the project that registers them. By default, a
+project exports its modules, library overlays, and package overlays,
+and a project that lists it in `projects` gets those. The project that
+lists it gets none of its configurations.
 
 ## Which modules a configuration evaluates, in order
 
@@ -194,10 +195,10 @@ any other name is imported by the configurations that select it.
 
 The [caisson top](../getting-started.md#the-caisson-top-configsflake-partsmy-project)
 is the outermost configuration in a project. `mkTopConfiguration` in
-`flake.nix` evaluates it, and finds its file under the name the project
-gives `mkLib`: `configs/flake-parts/homelab/default.nix` for the
-`homelab` project. It is a configuration like the others, and its
-modules declare configurations. A configuration it declares can
+`flake.nix` evaluates it, and by default finds its file under the name
+the project gives `mkLib`: `configs/flake-parts/homelab/default.nix`
+for the `homelab` project. It is a configuration like the others, and
+its modules can declare configurations. A configuration it declares can
 declare more configurations in turn: the laptop above declares an
 installer and a home-manager configuration.
 [Nested configurations](nested-configurations.md) describes what a

@@ -2,15 +2,17 @@
 
 An integration is the part of caisson that evaluates a kind of
 configuration, such as NixOS or home-manager. A configuration for the
-`nixos` integration is registered in `configs/nixos/<name>/` and
-declared with `lib.caisson.nixos.mkConfiguration`. The other
-integrations follow the same pattern with their names. The table below
-lists the integrations.
+`nixos` integration is registered in `configs/nixos/<name>/` in the
+conventional layout and declared with
+`lib.caisson.nixos.mkConfiguration`. The other integrations follow
+the same pattern with their names. The table below lists the
+integrations.
 
 - **Module class** is the class the configurations import modules
   from, as in `modules/<class>/<name>/`.
 - **Ecosystem key** is the name the integration looks up the source it
-  evaluates by, such as `nix-darwin` for `darwin`. The source is the
+  evaluates by, such as `nix-darwin` for `darwin`. Without an
+  `ecosystemSrc` argument, the source is the
   `defaultEcosystemSrc` entry with that name, or else the dependency
   with that name. [Ecosystem sources](../concepts/ecosystem-sources.md)
   describes the keys.

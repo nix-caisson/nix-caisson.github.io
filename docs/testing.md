@@ -98,9 +98,9 @@ for the full signature.
 ## Checks in a caisson top
 
 The caisson top, the outermost configuration, collects the checks
-from the configurations nested in it. It publishes them as its
-`checks` output, keyed by system and then by name. Each check has a
-category and a sentence saying what it checks. The categories are
+from the configurations nested in it. By default, it publishes them
+as its `checks` output, keyed by system and then by name. Each check
+has a category and a sentence saying what it checks. The categories are
 `build`, `eval`, `unit`, `vm`, `qemu`, `format`, and any category that
 a configuration declares in `caisson.checkCategories`.
 

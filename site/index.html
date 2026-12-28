@@ -190,7 +190,7 @@
       <div class="feature-text">
         <h2>Library overlays</h2>
         <p>
-          A flake exports its functions under
+          By convention, a flake exports its functions under
           <code>lib.&lt;name of the project&gt;</code>, so functions of
           different projects do not overwrite each other in
           <code>lib</code>. An overlay lists the overlays it depends on,
@@ -317,7 +317,7 @@
       Each integration is a library overlay that caisson exports. A
       project can also apply the overlays with
       <a href="https://github.com/nix-caisson/caisson-core">caisson-core</a>
-      directly. An integration takes the source for its tool as an
+      directly. An integration can take the source for its tool as an
       <code>ecosystemSrc</code> argument and pins no version of it.
     </p>
   </section>

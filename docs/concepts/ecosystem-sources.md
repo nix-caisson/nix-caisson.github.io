@@ -77,9 +77,9 @@ it takes:
 - `caisson.nix-topology` takes the nix-topology flake or source tree
   under the `nix-topology` key. It evaluates the topology modules
   under its `topology`. It extends the package set with the overlay in
-  its `pkgs/default.nix`. The nearest NixOS configurations nested in
-  a nix-topology configuration import the NixOS module in the
-  nix-topology `nixos/module.nix`.
+  its `pkgs/default.nix`. By default, the nearest NixOS configurations
+  nested in a nix-topology configuration import the NixOS module in
+  the nix-topology `nixos/module.nix`.
 - `caisson.kubenix` takes the kubenix flake or source tree under the
   `kubenix` key. It evaluates the configuration on the composed
   library extended with kubenix's `lib/upstreamables.nix`. The
@@ -117,8 +117,8 @@ configurations also uses `nixos`. The keys may name different sources
 on purpose: the nixpkgs.lib mirror can supply the library, and the
 NixOS modules from one revision can run on the library from another.
 
-A flake with a single nixpkgs checkout pins it under the input name
-`nixpkgs`, and declares a second input, `nixpkgs-lib`, that follows
+A flake with a single nixpkgs checkout can pin it under the input name
+`nixpkgs`, and declare a second input, `nixpkgs-lib`, that follows
 it:
 
 ```nix
@@ -133,7 +133,7 @@ dependency, with the `nixpkgs` source tree and
 `pin.follows = [ "nixpkgs" ]`. The `nixpkgs-lib` key then resolves to
 the nixpkgs checkout through the exact-name fallback below. The
 `nixpkgs` key resolves to the `nixpkgs` input the same way. A flake
-with NixOS configurations names the checkout under the `nixos` key
+with NixOS configurations can name the checkout under the `nixos` key
 with `defaultEcosystemSrc`:
 
 ```nix

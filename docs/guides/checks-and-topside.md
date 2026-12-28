@@ -59,7 +59,7 @@ nixos box-1 (x86_64-linux) in caisson-disko box-1
 
 ## Checks
 
-An integration declares checks for its configurations. The NixOS
+An integration can declare checks for its configurations. The NixOS
 integration declares `toplevel`, which builds the system closure, and
 caisson-disko declares `format`, which builds the format script for
 the disk layout. The flake-parts integration declares a check for
@@ -123,8 +123,8 @@ packages or checks. A misspelled option in such a configuration fails
 its `evaluation` check, and no check on the configurations beside it
 or nested in it.
 
-The checks are published under `checks.<system>`, so `nix flake
-check` builds them. The manifest says what each check checks:
+By default, the checks are published under `checks.<system>`, so
+`nix flake check` builds them. The manifest says what each check checks:
 
 ```console
 $ topside checks

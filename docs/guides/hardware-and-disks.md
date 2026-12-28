@@ -63,8 +63,8 @@ value, such as `facter.report.uefi.supported = true;`, replaces that
 value and keeps the rest of the report. A list definition replaces
 the whole list.
 
-caisson-facter passes the report on to the configurations nested in
-the hardware configuration:
+By default, caisson-facter passes the report on to the configurations
+nested in the hardware configuration:
 
 - The nearest NixOS configurations nested in the hardware
   configuration get the `caisson-facter-hardware` NixOS module. The
@@ -89,9 +89,9 @@ the disk layout registered as `configs/caisson-disko/box-1`.
 {{#include ../../examples/hardware-disks/configs/caisson-disko/box-1/default.nix}}
 ```
 
-`disko.devices` uses the disko format for describing disks. The NixOS
-configurations nested in the disk layout get the
-`caisson-disko-layout` module, which defines `fileSystems`, `boot`,
+`disko.devices` uses the disko format for describing disks. By
+default, the nearest NixOS configurations nested in the disk layout get
+the `caisson-disko-layout` module, which defines `fileSystems`, `boot`,
 and `swapDevices` from the disk layout. The flake publishes the disk
 layout as `diskoConfigurations.box-1`, and the disko command formats
 and mounts it:
@@ -165,11 +165,11 @@ children.caisson-facter.box-1.children.caisson-disko.box-1.children.system.x86_6
 ## Deploying with colmena
 
 To deploy `box-1` with colmena, nest the hardware configuration in a
-colmena configuration instead of declaring it in the caisson top. The
-nearest NixOS configurations nested in a colmena configuration are its
-nodes. The NixOS configuration `box-1` is nested in the disk layout,
-the disk layout is nested in the hardware configuration, and the NixOS
-configuration is still a node.
+colmena configuration instead of declaring it in the caisson top. By
+default, the nearest NixOS configurations nested in a colmena
+configuration are its nodes. The NixOS configuration `box-1` is
+nested in the disk layout, the disk layout is nested in the hardware
+configuration, and the NixOS configuration is still a node.
 
 The example
 [`examples/hardware-disks-colmena`](https://github.com/nix-caisson/nix-caisson.github.io/tree/main/examples/hardware-disks-colmena)

@@ -32,10 +32,11 @@ conventional directories under a root (see
 
 The first directory level of `modules` is the class, whatever its
 name. Each entry is registered with `lib.caisson.mkModule`, with the
-directory name as the registry key, which under `modules` is the
-class and under `configs` is the integration. The integration that evaluates a class names the class in
-its declaration, in the `class` argument to `mkIntegration`. caisson
-keeps no other list of classes. When the integration evaluates a
+directory name as the registry key. Under `modules` the key is the
+class, and under `configs` it is the integration. The integration
+that evaluates a class names the class in its declaration, in the
+`class` argument to `mkIntegration`. caisson keeps no other list of
+classes. When the integration evaluates a
 configuration, it gives the modules that class as the `_class`
 argument. The `generic` directory holds modules that any class may
 import. The name comes from flake-parts, which publishes those modules

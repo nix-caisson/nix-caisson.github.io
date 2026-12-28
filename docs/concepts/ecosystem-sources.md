@@ -7,7 +7,7 @@ each integration uses. The NixOS integration, for example, evaluates
 caisson revision therefore works with any nixpkgs, home-manager, or
 colmena revision with a compatible evaluation contract, and
 projects that use the same caisson revision can pin different
-revisions of nixpkgs.
+nixpkgs revisions.
 
 ## What a source is
 
@@ -15,24 +15,24 @@ An ecosystem is a project outside caisson whose modules or functions
 a caisson integration evaluates, such as NixOS, home-manager, or
 colmena. Most ecosystems are built on the NixOS module system. Some
 use other abstractions, such as a package set or a `lib`. The
-ecosystem source is the source tree or flake of that project, in the
-shape that its evaluator expects. Each integration documents the shape
+ecosystem source is that project's source tree or flake, in the shape
+that its evaluator expects. Each integration documents the shape
 it takes:
 
 - `caisson.nixos` takes the NixOS module collection under the `nixos`
   key (it evaluates `nixos/lib/eval-config.nix` from it);
   `caisson.nixos-minimal` takes the same key and evaluates
   `nixos/lib`'s `evalModules` from it; `caisson.nixos-test` takes the
-  same key and evaluates the test modules of the NixOS test framework
-  with `evalTest` from `nixos/lib`.
+  same key and evaluates the NixOS test framework modules with
+  `evalTest` from `nixos/lib`.
 - `caisson.nixpkgs` takes a nixpkgs source tree under the `nixpkgs`
   key, for the package set and its configuration.
 - `caisson.caisson-microvm` and `caisson.microvm` take the microvm.nix
   flake or source tree under the `microvm` key: a microvm.nix flake or
   source tree holds the guest module at `nixos-modules/microvm` and the
   host module at `nixos-modules/host`. `caisson.microvm` evaluates its
-  guest with `nixos/lib/eval-config.nix` of the source under the `nixos`
-  key, as `caisson.nixos` does.
+  guest with `nixos/lib/eval-config.nix` from the source under the
+  `nixos` key, as `caisson.nixos` does.
 - `caisson.nix-darwin` takes the nix-darwin flake or source tree under the
   `nix-darwin` key (it evaluates `eval-config.nix` from it), and the
   nixpkgs source tree under the `nixpkgs` key, which it defines as
@@ -73,8 +73,8 @@ it takes:
 
 ## The library, the package set, and NixOS from a nixpkgs checkout
 
-caisson reads the library, the package set, and the NixOS modules of
-nixpkgs from separate keys. A key does not fall back to another key:
+caisson reads the nixpkgs library, package set, and NixOS modules from
+separate keys. A key does not fall back to another key:
 
 - `nixpkgs-lib`: the library (`lib/`: the module system
   `lib.evalModules`, `lib.types`, `lib.mkOption`, and the rest), which
@@ -93,9 +93,8 @@ library and NixOS from the same checkout names that checkout under
 the `nixpkgs-lib` and `nixos` keys. A flake that uses caisson uses `nixpkgs-lib`. A flake with
 package sets also uses `nixpkgs`. A flake with NixOS or system-manager
 configurations also uses `nixos`. The keys may name different sources
-on purpose: the nixpkgs.lib mirror can supply the library, and a
-revision of the NixOS modules can run on the library of another
-revision.
+on purpose: the nixpkgs.lib mirror can supply the library, and the
+NixOS modules from one revision can run on the library from another.
 
 A flake with a single nixpkgs checkout pins it under the input name
 `nixpkgs`, and declares a second input, `nixpkgs-lib`, that follows
@@ -108,11 +107,11 @@ inputs.nixpkgs-lib.follows = "nixpkgs";
 
 An input declared with `follows` is another input under a second
 name: Nix resolves it to the input it names, and the lock records no
-separate revision for it. `pins.flake` reads it as the dependency
-`nixpkgs-lib`, with the source tree of `nixpkgs` and
+separate revision for it. `pins.flake` reads it as the `nixpkgs-lib`
+dependency, with the `nixpkgs` source tree and
 `pin.follows = [ "nixpkgs" ]`. The `nixpkgs-lib` key then resolves to
 the nixpkgs checkout through the exact-name fallback below. The
-`nixpkgs` key resolves to the input `nixpkgs` the same way. A flake
+`nixpkgs` key resolves to the `nixpkgs` input the same way. A flake
 with NixOS configurations names the checkout under the `nixos` key
 with `defaultEcosystemSrc`:
 
@@ -131,30 +130,30 @@ well.
 
 We recommend that a project other flakes list in `projects` take its
 library from the nixpkgs.lib mirror, a repository that holds only the
-`lib/` directory of nixpkgs:
+nixpkgs `lib/` directory:
 
 ```nix
 inputs.nixpkgs-lib.url = "github:nix-community/nixpkgs.lib";
 ```
 
-A flake that lists a project reads the outputs of that project, and
-reading them builds the lib of the project. Building that lib fetches
-the library source the project pins. The nixpkgs.lib mirror is about 1.4 MB in the
-store, and a nixpkgs checkout is about 210 MB. A flake that lists
-projects fetches the library source of each project, once for
-each distinct revision.
+A flake that lists a project reads that project's outputs, and reading
+them builds its lib. Building that lib fetches the library source the
+project pins. The nixpkgs.lib mirror is about 1.4 MB in the store, and
+a nixpkgs checkout is about 210 MB. A flake that lists projects
+fetches each project's library source, once for each distinct
+revision.
 
-The nixpkgs.lib mirror follows the `master` branch of nixpkgs and is updated about
-once a week. Its revision is therefore rarely the revision of the
+The nixpkgs.lib mirror follows the nixpkgs `master` branch and is
+updated about once a week. Its revision therefore rarely matches the
 nixpkgs a package set comes from. A project that only publishes
 modules and overlays runs its registrations and its caisson top on
 that library, and nothing else. The flakes that list the project
-evaluate its modules and overlays on the lib of the listing flake, so
-the difference does not affect them. A project that also builds packages or configurations runs
-them on general utilities and a module system of the revision of the
-nixpkgs.lib mirror.
+evaluate its modules and overlays on the listing flake's lib, so the
+difference does not affect them. A project that also builds packages
+or configurations runs them on general utilities and a module system
+from the nixpkgs.lib mirror's revision.
 
-In the library of nixpkgs, the general utilities
+In the nixpkgs library, the general utilities
 (`strings`, `lists`, `attrsets`, and the rest) and the module system
 (`modules`, `options`, `types`) are used by each evaluation, and a flake
 supplies them from its `nixpkgs-lib` key. The package-set libraries
@@ -167,19 +166,20 @@ describe and build packages:
 - `derivations`, `fetchers`, and `versions`.
 
 Inside a package set, the nixpkgs integration takes the package-set
-libraries from the source of that package set, together with the
-names nixpkgs publishes from them at the top level of its library,
-such as `lib.getExe` and `lib.callPackageWith`. The packages of a set
-are written against the package-set libraries of the same revision. The
-general utilities still come from the nixpkgs.lib mirror, which follows the
-unstable branch. So the packages of a package set from a stable release
-call the general utilities of a later revision. nixpkgs reads `maintainers` and `teams`
-from its `maintainers` directory beside `lib/`, so a package set
-needs them from the source of the package set in any case.
+libraries from that package set's source, together with the names
+nixpkgs publishes from them at the top level of its library, such as
+`lib.getExe` and `lib.callPackageWith`. The packages in a set are
+written against the package-set libraries from the same revision. The
+general utilities still come from the nixpkgs.lib mirror, which
+follows the unstable branch. So the packages in a package set from a
+stable release call general utilities from a later revision. nixpkgs
+reads `maintainers` and `teams` from its `maintainers` directory
+beside `lib/`, so a package set needs them from the package set's
+source in any case.
 
 The module system still comes from `nixpkgs-lib`. A NixOS
 configuration whose `nixos` key names a stable release runs that
-module collection on the module system of the nixpkgs.lib mirror.
+module collection on the module system from the nixpkgs.lib mirror.
 
 ## Which integration uses which ecosystem
 
@@ -206,41 +206,42 @@ in the next section.
 | `caisson.caisson-disko` | `disko` | disko flake or source tree |
 | `caisson.disko` | `disko` | disko flake or source tree |
 | `caisson.caisson-microvm` | `microvm` | microvm.nix flake or source tree |
-| `caisson.microvm` | `microvm`, and `nixos` for the NixOS module collection of the guest | microvm.nix flake or source tree; nixpkgs source tree |
+| `caisson.microvm` | `microvm`, and `nixos` for the guest's NixOS module collection | microvm.nix flake or source tree; nixpkgs source tree |
 | `caisson.terranix` | `terranix` | terranix flake or source tree |
 | `caisson.system-manager` | `system-manager`, and `nixos` for its NixOS modules | system-manager flake |
 | `caisson.treefmt-nix` | `treefmt-nix` | treefmt-nix flake or source tree |
 | `caisson.nvf` | `nvf` | nvf flake |
 | `caisson.nixvim` | `nixvim` | nixvim flake or source tree |
-| `caisson.nemacs` | none | no source: the core module of nemacs is the module the nemacs flake registers for the class, which it registers when the nemacs project is listed in `projects` |
+| `caisson.nemacs` | none | no source: the nemacs core module is the module the nemacs flake registers for the class, which it registers when the nemacs project is listed in `projects` |
 | `caisson.caisson-facter` | none | no source: the evaluator is the module system on the composed library |
 | `caisson.nix-topology` | `nix-topology` | nix-topology flake or source tree |
 | `caisson.kubenix` | `kubenix` | kubenix flake or source tree |
 | `caisson.nixidy` | `nixidy` | nixidy flake |
 | `caisson.structural` | none | no source: the empty integration evaluates caisson's core module alone |
 
-The nixpkgs library that the integrations call is loaded by the
-`nixpkgs-lib` integration of caisson, from the source resolved under
-the `nixpkgs-lib` key.
+The nixpkgs library that the integrations call is loaded by caisson's
+`nixpkgs-lib` integration, from the source resolved under the
+`nixpkgs-lib` key.
 
 ## Where caisson finds an ecosystem source
 
 caisson looks for a source in these places, in priority order:
 
-1. **Explicit argument.** The `ecosystemSrc` argument of a
+1. **Explicit argument.** The `ecosystemSrc` argument to a
    `mkConfiguration` call wins over the other places. It is a function
-   that takes the `dependencies` of the flake and returns the source for
+   that takes the flake's `dependencies` and returns the source for
    that call. A value given in place of the function is refused.
-   `ecosystemSrc = dependencies: dependencies.nixpkgs;` names the input
-   `nixpkgs` explicitly. It replaces the source for that evaluation and
-   nothing else. A NixOS configuration that sets `ecosystemSrc` does not
-   change the source of the home-manager configurations nested in it. A
+   `ecosystemSrc = dependencies: dependencies.nixpkgs;` names the
+   `nixpkgs` input explicitly. It replaces the source for that
+   evaluation and nothing else. A NixOS configuration that sets
+   `ecosystemSrc` does not change the source for the home-manager
+   configurations nested in it. A
    package config on a different nixpkgs revision writes
    `ecosystemSrc = dependencies: dependencies.nixpkgs-stable;`. It adds
    `configModule = { };` when no configuration is registered under its
    name.
 2. **Composition default.** `defaultEcosystemSrc` on `mkLib` is a
-   function of `dependencies`, returning the source of each ecosystem by
+   function of `dependencies`, returning a source for each ecosystem by
    its exact key:
    `defaultEcosystemSrc = dependencies: { nixos = dependencies.nixpkgs; };`.
    An attribute set given in place of the function is refused.
@@ -260,7 +261,7 @@ A nested configuration with no `nixpkgs` source for its package set
 fails only the outputs built from that configuration.
 
 A NixOS configuration that selects another module collection with
-`ecosystemSrc` is still evaluated on the library of the flake;
+`ecosystemSrc` is still evaluated on the flake's library;
 only the source under the `nixos` key changes.
 
 ### A source of the wrong kind
@@ -268,8 +269,8 @@ only the source under the `nixos` key changes.
 Each integration checks the source it resolves before its evaluator
 reads it. The source must hold the files, and publish the attributes,
 that the integration reads from it. caisson refuses any other source,
-such as the home-manager source returned by the `ecosystemSrc` of a
-NixOS configuration:
+such as the home-manager source returned by a NixOS configuration's
+`ecosystemSrc`:
 
 ```console
 error: caisson.nixos: the `nixos` ecosystem source of the nixos configuration `host` for x86_64-linux does not hold `nixos/lib/default.nix`, `nixos/lib/eval-config.nix`, and `nixos/modules/module-list.nix`.
@@ -295,7 +296,7 @@ other than the one the composition declares fails the same way. A
 home-manager evaluation runs on the library that holds `lib.hm` from
 the declared home-manager. A refused `nixpkgs-lib` source fails every
 output, since every configuration runs on that library. A refused
-`nixpkgs` source of a package config fails the package sets built from
+`nixpkgs` source for a package config fails the package sets built from
 it, wherever they are read.
 These are the files and attributes each integration checks:
 
@@ -311,29 +312,29 @@ These are the files and attributes each integration checks:
 | `home-manager` | `caisson.home-manager`, `caisson.home-manager-minimal` | `modules/lib/default.nix`, `modules/modules.nix` |
 | `nix-darwin` | `caisson.nix-darwin` | `eval-config.nix` |
 | `hjem` | `caisson.hjem` | `modules/common/user.nix`, `lib.nix` |
-| `colmena` | `caisson.caisson-colmena`, `caisson.colmena` | the attributes `lib.makeHive` and `nixosModules` |
-| `colmena` | the `colmena-deployment` NixOS module | the attributes `nixosModules.deploymentOptions`, `nixosModules.assertionModule`, `nixosModules.keyChownModule`, `nixosModules.keyServiceModule` |
-| `nixops4` | `caisson.caisson-nixops4-composite`, `caisson.caisson-nixops4-resource`, `caisson.nixops4` | `nix/component/base-modules.nix`, `nix/component/resource.nix`, `nix/component/provider-values.nix`, `nix/component/provider-declarations.nix`, and the attribute `modules.nixops4Provider` |
-| `nixops4-nixos` | the `nixops4-apply` NixOS module | the attribute `modules.nixos.apply` |
+| `colmena` | `caisson.caisson-colmena`, `caisson.colmena` | the `lib.makeHive` and `nixosModules` attributes |
+| `colmena` | the `colmena-deployment` NixOS module | the `nixosModules.deploymentOptions`, `nixosModules.assertionModule`, `nixosModules.keyChownModule`, and `nixosModules.keyServiceModule` attributes |
+| `nixops4` | `caisson.caisson-nixops4-composite`, `caisson.caisson-nixops4-resource`, `caisson.nixops4` | `nix/component/base-modules.nix`, `nix/component/resource.nix`, `nix/component/provider-values.nix`, `nix/component/provider-declarations.nix`, and the `modules.nixops4Provider` attribute |
+| `nixops4-nixos` | the `nixops4-apply` NixOS module | the `modules.nixos.apply` attribute |
 | `disko` | `caisson.caisson-disko`, `caisson.disko` | `lib/default.nix` and `lib/types/disk.nix` |
 | `disko` | the `disko` NixOS module | `module.nix` |
 | `microvm` | `caisson.caisson-microvm`, `caisson.microvm` | `nixos-modules/microvm/default.nix`, `nixos-modules/host/default.nix` |
 | `microvm` | the `microvm-host` NixOS module | `nixos-modules/host/default.nix` |
 | `terranix` | `caisson.terranix` | `core/default.nix` |
 | `nixvim` | `caisson.nixvim` | `lib/overlay.nix`, `modules/top-level/default.nix` |
-| `nvf` | `caisson.nvf` | `modules/modules.nix`, `lib/default.nix`, and the attribute `inputs` |
-| `system-manager` | `caisson.system-manager` | `nix/lib.nix`, and the attribute `inputs.userborn` |
+| `nvf` | `caisson.nvf` | `modules/modules.nix`, `lib/default.nix`, and the `inputs` attribute |
+| `system-manager` | `caisson.system-manager` | `nix/lib.nix`, and the `inputs.userborn` attribute |
 | `treefmt-nix` | `caisson.treefmt-nix` | `default.nix` and `module-options.nix` |
 | `nix-topology` | `caisson.nix-topology` | `topology/default.nix`, `nixos/module.nix`, `pkgs/default.nix` |
 | `kubenix` | `caisson.kubenix` | `lib/default.nix`, `lib/upstreamables.nix`, `lib/eval-modules.nix`, `modules/default.nix` |
-| `nixidy` | `caisson.nixidy` | the attribute `lib.mkEnv` |
+| `nixidy` | `caisson.nixidy` | the `lib.mkEnv` attribute |
 
 An attribute is read from a flake. A source given as a path publishes
 no attribute, so a key that requires one takes the flake.
 
 ### Where each source came from
 
-The manifest of each configuration has an attribute `ecosystems`. For
+Each configuration's manifest has an `ecosystems` attribute. For
 each ecosystem that the configuration used, it records which of the
 places above supplied the source, and which pinned source it is.
 
@@ -345,11 +346,11 @@ places above supplied the source, and which pinned source it is.
 ```
 
 `from` is `ecosystemSrc`, `defaultEcosystemSrc`, or `dependencies`, in the
-order above. `source` is the name of the source among the pinned
-dependencies, where the manifest records its revision under
-`dependencies.<name>.pin`. It is null when a selection builds the value in
-another way, such as a directory inside a source. A package config
-also lists, under `nixpkgs.libraries`, the names its sets take from
-the source of the package set
+order above. `source` names the source among the pinned dependencies,
+where the manifest records its revision under
+`dependencies.<name>.pin`. It is null when a selection builds the
+value in another way, such as a directory inside a source. A package
+config also lists, under `nixpkgs.libraries`, the names its sets take
+from the package set's source
 ([`ecosystemAccountOf`](../reference/lib.md#ecosystemaccountof) has the
 details).

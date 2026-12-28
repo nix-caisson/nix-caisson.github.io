@@ -10,7 +10,7 @@ caisson fixes those problems for library overlays. Flakes can then add functions
 
 ## What Makes Overlays Safe
 
-Applied together, namespacing, merging with `prev`, closed-over dependencies, and declared dependencies address the collision and ordering risks of overlays.
+Applied together, namespacing, merging with `prev`, closed-over dependencies, and declared dependencies address the collision and ordering risks.
 
 ### Namespacing
 
@@ -24,15 +24,15 @@ overlay = final: prev: {
 };
 ```
 
-Two independent projects collide only when their names do: `lib.projectA.helper` and `lib.projectB.helper` exist side by side. A project declares its name as the `name` argument of `mkLib`, and its library overlays add functions under `lib.<name>`. Choose a distinctive name for a flake. Generic names like `utils` or `helpers` invite collisions, and project-specific names like `caisson` or `acme-infra` make them rare. caisson does not enforce the convention: if upstream flakes choose the same `name`, their functions are merged into the same attribute set.
+Two independent projects collide only when their names do: `lib.projectA.helper` and `lib.projectB.helper` exist side by side. A project declares its name as the `mkLib` `name` argument, and its library overlays add functions under `lib.<name>`. Choose a distinctive name for a flake. Generic names like `utils` or `helpers` invite collisions, and project-specific names like `caisson` or `acme-infra` make them rare. caisson does not enforce the convention: if upstream flakes choose the same `name`, their functions are merged into the same attribute set.
 
 ### prev-Based Merging
 
-With the `(prev.myProject or {}) // { ... }` pattern, overlays can add functions to `lib.myProject`, such as a base overlay and an extension overlay of the same project. The functions of each overlay are merged with those of the overlays before it, and none replaces another. This is the standard contract of Nix overlays.
+With the `(prev.myProject or {}) // { ... }` pattern, overlays can add functions to `lib.myProject`, such as a base overlay and an extension overlay from the same project. Each overlay's functions are merged with the functions that the earlier overlays added, and none replaces another. This is the standard Nix overlay contract.
 
 ### Dependency Closure
 
-`mkLibOverlay` passes the dependencies of the registering flake to the overlay when it registers the overlay, through an argument set called the closure. Each overlay reads the pinned sources it was written against, whichever flake composes the final `lib`. Overlays from different upstream flakes each read the dependencies of their flake, even when they are composed into the same `lib`.
+`mkLibOverlay` passes the registering flake's dependencies to the overlay when it registers the overlay, through an argument set called the closure. Each overlay reads the pinned sources it was written against, whichever flake composes the final `lib`. Overlays from different upstream flakes each read the dependencies that their flake pins, even when they are composed into the same `lib`.
 
 See [Closed-over Dependencies](./closed-over-dependencies.md) for the full mechanism.
 
@@ -40,7 +40,7 @@ See [Closed-over Dependencies](./closed-over-dependencies.md) for the full mecha
 
 A library overlay sometimes calls functions that another library overlay defines. Without declared dependencies, the overlays have to be listed in the right order by hand, and the order breaks when overlays are reorganized or added.
 
-A registered overlay returns an attribute set `{ imports ? [ ], overlay }`, and `imports` lists the overlays it depends on. An entry of `imports` is the name of a registered overlay, such as `"base"` or `"caisson/nixpkgs-lib"`, or a built overlay. A name is looked up in the registry of the flake that registers the importer. The closure has `mkLibOverlay` so that a dependency can also be built in place:
+A registered overlay returns an attribute set `{ imports ? [ ], overlay }`, and `imports` lists the overlays it depends on. An `imports` entry is the name of a registered overlay, such as `"base"` or `"caisson/nixpkgs-lib"`, or a built overlay. A name is looked up in the registry of the flake that registers the importer. The closure has `mkLibOverlay` so that a dependency can also be built in place:
 
 ```nix
 { mkLibOverlay, ... }:
@@ -54,7 +54,7 @@ A registered overlay returns an attribute set `{ imports ? [ ], overlay }`, and 
 }
 ```
 
-`mkLib` applies the overlays in `imports` before it applies `overlay`. So `prev.myProject.greet` exists when `fullName` is evaluated, whatever the order of the overlays in `libOverlays`.
+`mkLib` applies the overlays in `imports` before it applies `overlay`. So `prev.myProject.greet` exists when `fullName` is evaluated, whatever order the overlays have in `libOverlays`.
 
 An imported overlay can declare further imports, and `mkLib` applies the whole dependency graph in order.
 
@@ -62,13 +62,13 @@ An imported overlay can declare further imports, and `mkLib` applies the whole d
 
 Namespacing, the closure, and declared dependencies apply to package overlays as well as library overlays. Each is a `final: prev:` function that extends an attribute set.
 
-For package overlays, the `pkgOverlays` registry of `mkLib` declares the imports of each entry, and a package config selects entries from the registry. See the [library reference](../reference/lib.md) for `pkgOverlays` and `mkPkgOverlay`.
+For package overlays, the `mkLib` `pkgOverlays` registry declares each entry's imports, and a package config selects entries from the registry. See the [library reference](../reference/lib.md) for `pkgOverlays` and `mkPkgOverlay`.
 
 ## Tradeoffs
 
-These conventions cost evaluation time. caisson-core walks the import chains depth-first, and applies the imports of an overlay before the overlay. A registered overlay has a key, its registry name, and is applied once, where its key first occurs, however many overlays import it. An overlay built in place in `imports` gets a key made from its importer and its position, so it is applied once for each overlay that imports it. caisson-core then folds the ordered overlays into the library. The evaluation cost rises with the number of overlays and the depth of the dependency graph.
+These conventions cost evaluation time. caisson-core walks the import chains depth-first, and applies an overlay's imports before the overlay. A registered overlay has a key, its registry name, and is applied once, where its key first occurs, however many overlays import it. An overlay built in place in `imports` gets a key made from its importer and its position, so it is applied once for each overlay that imports it. caisson-core then folds the ordered overlays into the library. The evaluation cost rises with the number of overlays and the depth of the dependency graph.
 
-The base library is added to the composition as an opaque attribute set. An overlay that overrides an attribute of the base library changes what readers of the composed library see. The functions inside the base library keep calling the original attribute.
+The base library is added to the composition as an opaque attribute set. An overlay that overrides a base library attribute changes what readers of the composed library see. The functions inside the base library keep calling the original attribute.
 
 For most flakes the overhead is small. It is larger when a flake composes many upstream library overlays. The [eval-weight harness](../eval-weight.md) measures the cost and holds it to a ceiling.
 
@@ -100,7 +100,7 @@ this flake pins, whichever downstream flake composes the overlay. An
 overlay that needs nothing from the closure still takes the argument
 set, as `{ ... }:`.
 
-Register it in the `mkLib` call of the flake:
+Register it in the `mkLib` call:
 
 ```nix
 libOverlays = lib: {
@@ -137,7 +137,7 @@ libOverlays = lib: {
 ```
 
 An entry named `default` composes when the `mkLib` call gives no
-`libOverlayImports`. The entry `extended` composes when the `mkLib`
+`libOverlayImports`. The `extended` entry composes when the `mkLib`
 call names it in `libOverlayImports` or `extraLibOverlayImports`:
 
 ```nix

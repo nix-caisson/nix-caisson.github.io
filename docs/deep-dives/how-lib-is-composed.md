@@ -1,46 +1,45 @@
 # How `lib` is composed
 
-The `lib` of a caisson flake is the result of a call to
-`lib.caisson.mkLib`, which composes the library with the functions of
-caisson-core.
+A caisson flake's `lib` is the result of a call to
+`lib.caisson.mkLib`, which composes the library with the caisson-core
+functions.
 
 ## What goes in
 
-`mkLib` starts from the empty attribute set. The library of nixpkgs is
+`mkLib` starts from the empty attribute set. The nixpkgs library is
 composed as an entry, like the other overlays. `mkLib` takes these
 arguments:
 
-- `defaultEcosystemSrc` is a function that takes the `dependencies` of
-  the flake and returns the default source for each ecosystem key (see
-  [Ecosystem sources](../concepts/ecosystem-sources.md)). An attribute
-  set given in place of the function is refused. A flake supplies the
-  library of nixpkgs through an input named `nixpkgs-lib`, which
-  resolves under the `nixpkgs-lib` key by its name with no entry here.
-  That input is the nixpkgs.lib mirror (`nix-community/nixpkgs.lib`),
-  or an input that follows the nixpkgs input of the flake
-  (`inputs.nixpkgs-lib.follows = "nixpkgs";`).
-  The `nixpkgs-lib` integration of caisson, in `lib-overlays/nixpkgs-lib`
-  of the caisson source tree, is the entry that imports the `lib`
-  directory of the source resolved under the `nixpkgs-lib` key, with
+- `defaultEcosystemSrc` is a function that takes the flake's
+  `dependencies` and returns the default source for each ecosystem key
+  (see [Ecosystem sources](../concepts/ecosystem-sources.md)). An
+  attribute set given in place of the function is refused. A flake
+  supplies the nixpkgs library through an input named `nixpkgs-lib`,
+  which resolves under the `nixpkgs-lib` key by its name with no entry
+  here. That input is the nixpkgs.lib mirror
+  (`nix-community/nixpkgs.lib`), or an input that follows the flake's
+  nixpkgs input (`inputs.nixpkgs-lib.follows = "nixpkgs";`).
+  caisson's `nixpkgs-lib` integration, in `lib-overlays/nixpkgs-lib` in
+  the caisson source tree, is the entry that imports the `lib`
+  directory from the source resolved under the `nixpkgs-lib` key, with
   the fixed point that nixpkgs computes. It loads the source that the
   flake calling `mkLib` declares, also when that flake lists caisson as
   a project. The caisson integrations import the entry. An overlay
-  outside caisson that calls the functions of the nixpkgs library
-  imports the entry by its registry name,
-  `imports = [ "caisson/nixpkgs-lib" ];`, when `projects` lists
-  caisson. When a flake declares no source, the evaluation fails where
-  the entry is composed, with a message that names the declaration.
-- `libOverlays` holds the overlay registrations of the flake. Each is
-  built with the `lib.caisson.mkLibOverlay` of the core lib that the
-  function receives, or registered directly when it is already built,
-  such as the export of another flake.
-- `modules` holds the module registrations of the flake, keyed by
-  class.
+  outside caisson that calls nixpkgs library functions imports the
+  entry by its registry name, `imports = [ "caisson/nixpkgs-lib" ];`,
+  when `projects` lists caisson. When a flake declares no source, the
+  evaluation fails where the entry is composed, with a message that
+  names the declaration.
+- `libOverlays` holds the flake's overlay registrations. Each is built
+  with `lib.caisson.mkLibOverlay` from the core lib that the function
+  receives, or registered directly when it is already built, such as
+  another flake's export.
+- `modules` holds the flake's module registrations, keyed by class.
 - `projects` is a function of the `dependencies` that returns the
   upstream projects by name. The overlays and modules that a
   project exports are registered as `<project>/<name>`.
 
-The registry also holds the entries `caisson-core` and `nixpkgs-lib`,
+The registry also holds the `caisson-core` and `nixpkgs-lib` entries,
 which caisson publishes, beside the registered integrations and
 tooling. A registration under either name replaces the entry
 for each overlay that imports it. So a polyfill over the nixpkgs
@@ -49,7 +48,7 @@ registration.
 
 Registering an overlay and applying it are separate steps.
 `libOverlayImports` selects which of the registered overlays apply to
-the `lib` of this flake. By default it selects the entries named
+this flake's `lib`. By default it selects the entries named
 `default`, and the entries named `core` apply whatever it selects. A
 registered overlay can also be exported, so a flake can register
 overlays for downstream consumers without applying them to its `lib`.
@@ -57,8 +56,8 @@ overlays for downstream consumers without applying them to its `lib`.
 ## The stages
 
 `mkLib` builds the library in stages. Each stage is a new fixed point
-over the empty attribute set. Some arguments of `mkLib` are functions
-of a library, and such a function can see only what was built before
+over the empty attribute set. Some `mkLib` arguments are functions of
+a library, and such a function can see only what was built before
 it:
 
 - The core lib is the `caisson-core` entries with the lib overlay
@@ -66,8 +65,8 @@ it:
   and picks entries from that registry.
 - The bootstrap lib is the `caisson-core` entries plus the selected
   overlays: the sequence below without the module registrations.
-  `modules` and `configs` receive it, so they can use the constructors
-  of each integration. Its manifest lacks what they register.
+  `modules` and `configs` receive it, so they can use each
+  integration's constructors. Its manifest lacks what they register.
 - The registered lib is the whole sequence below, with the module,
   configuration, and package overlay registries on its manifest.
   `pkgSets` receives it, because a package config selects from those
@@ -75,12 +74,12 @@ it:
 - The full lib adds the package configs to the manifest, and `mkLib`
   returns it.
 
-Each stage records a manifest at
-`lib.caisson-core.libManifest`, and the history in each manifest
-begins with the history of the stage before it. The `closure-lib` of an entry registered in an earlier stage is still
-the full lib. So a module reads the other modules of its flake from
-`closure-lib.caisson.modules`, which reads the registry from the
-manifest of the full lib.
+Each stage records a manifest at `lib.caisson-core.libManifest`, and
+the history in each manifest begins with the history of the stage
+before it. For an entry registered in an earlier stage, `closure-lib`
+is still the full lib. So a module reads the other modules in its
+flake from `closure-lib.caisson.modules`, which reads the registry
+from the full lib's manifest.
 
 ## The sequence
 
@@ -97,7 +96,7 @@ caisson adds itself:
   -> the manifest
 ```
 
-The first overlay that caisson adds puts the functions of caisson-core
+The first overlay that caisson adds puts the caisson-core functions
 and the empty module registry under `caisson-core`. The last records
 the manifest in `lib.caisson-core.libManifest`. The manifest is an
 attribute set that describes the composition. Beside it are
@@ -107,11 +106,11 @@ the selected overlays, so a local name beats an entry of the same name
 from an overlay or a listed project.
 
 Before the overlays apply, the selected overlays are put in order. A
-built overlay is an `{ imports, overlay }` value. An entry of
-`imports` is the name of a registered overlay or a built overlay. The
-walk is depth-first, with the imports before the overlay. So the
-overlays that an overlay depends on have applied when its `overlay`
-function runs, whatever the order of registration.
+built overlay is an `{ imports, overlay }` value. An `imports` entry
+is the name of a registered overlay or a built overlay. The walk is
+depth-first, with the imports before the overlay. So the overlays that
+an overlay depends on have applied when its `overlay` function runs,
+whatever the registration order.
 
 Each registered overlay has a key, its name in the registry, and a
 key is applied once. It takes the position where the key first
@@ -138,8 +137,8 @@ The fixed point has these consequences:
 - The attribute *names* that an overlay returns must not depend on
   `final`. A fixed point whose shape depends on itself diverges.
 - The base library is added as an opaque value. An overlay that
-  overrides an attribute of the base library changes what readers of
-  the composed library see. The functions inside the base library keep
+  overrides a base library attribute changes what readers of the
+  composed library see. The functions inside the base library keep
   calling the original attribute. To change a function for the base
   library too, patch the base source that you pass in.
 
@@ -159,17 +158,17 @@ The fixed point has these consequences:
 Keys change the rules:
 
 - An entry with a key applies once, however many entries import it.
-- The first occurrence of a key fixes the position of the entry. The
-  last occurrence supplies its value. So an entry that repeats a key
+- The first occurrence of a key fixes where the entry goes. The last
+  occurrence supplies its value. So an entry that repeats a key
   replaces the earlier entry with that key. Replacement is the only
   way to override an entry.
 - An entry with `key = null` cannot be imported. It applies after all
   entries with a key, in list order. No other entry can replace it,
   because replacement works by key. Entries without a key are a
   place for a consumer to patch the composition.
-- An import cycle ends: a key that is already on the path of the walk
-  is skipped. The entries of a cycle get no order relative to each
-  other.
+- An import cycle ends: a key that is already on the walk's current
+  path is skipped. The entries in a cycle get no order relative to
+  each other.
 
 Keys make patching a dependency reliable. A polyfill imports the entry
 it patches, so the patched entry is present and has applied when the
@@ -196,16 +195,15 @@ specified in
 [caisson-core](https://github.com/nix-caisson/caisson-core), where
 the code lives.
 
-caisson exports its library overlays as entries in the `libOverlays`
-registry of its composition. The key of each entry is its name in that
-registry, such as `flake-parts`, `tooling`, `nixpkgs`, `nixos`,
-`nixos-minimal`, `home-manager`, `colmena`, `terranix`, or
-`system-manager`. Each is an `{ key, imports, overlay }` entry. The
-integrations and tooling import the `nixpkgs-lib` entry by key, and
-that entry composes the nixpkgs library into the composition.
-`caisson-core` is registered under the key `caisson-core`. An overlay
-outside caisson that calls the functions of the nixpkgs library
-imports the `nixpkgs-lib` entry by its registry name,
+caisson exports its library overlays as entries in its composition's
+`libOverlays` registry. Each entry's key is its name in that registry,
+such as `flake-parts`, `tooling`, `nixpkgs`, `nixos`, `nixos-minimal`,
+`home-manager`, `colmena`, `terranix`, or `system-manager`. Each is an
+`{ key, imports, overlay }` entry. The integrations and tooling import
+the `nixpkgs-lib` entry by key, and that entry composes the nixpkgs
+library into the composition. `caisson-core` is registered under the
+`caisson-core` key. An overlay outside caisson that calls nixpkgs
+library functions imports the `nixpkgs-lib` entry by its registry name,
 `imports = [ "caisson/nixpkgs-lib" ];`, when `projects` lists caisson.
 
 ## Where the composed `lib` goes
@@ -214,42 +212,41 @@ imports the `nixpkgs-lib` entry by its registry name,
 `specialArgs.lib`, so modules receive it as their ordinary `lib`
 argument.
 
-The `lib` output of the flake is the composed library. By convention,
-the lib overlays of a flake named `my-flake` define their values under
-`my-flake`, and the lib overlays of other flakes do not define values
+The flake's `lib` output is the composed library. By convention, the
+lib overlays from a flake named `my-flake` define their values under
+`my-flake`, and lib overlays from other flakes do not define values
 there (see [Library overlays](../concepts/library-overlays.md)).
-The values of `my-flake` are in the output at `lib.my-flake`.
+The `my-flake` values are in the output at `lib.my-flake`.
 
-The manifest of the flake is in the output too, at
+The flake's manifest is in the output too, at
 `lib.caisson-core.evalManifest`. The manifest is published in `lib`
 because the other flake outputs each have a fixed shape. The manifest
 holds what the flake exports, as `outputs.exports`: the lib overlays,
-package overlays, and modules that the `exported` selectors of the
-flake chose.
+package overlays, and modules that the flake's `exported` selectors
+chose.
 
 `producer` is a flake that exports a lib overlay. `consumer` is a
 flake that lists `producer` in `projects`.
 
-`consumer` reads what `producer` exports from the manifest of
-`producer`, and ignores the flake outputs of `producer`. `consumer`
-adds the lib overlay to the library that `consumer` composes.
+`consumer` reads what `producer` exports from the `producer` manifest,
+and ignores the `producer` flake outputs. `consumer` adds the lib
+overlay to the library that `consumer` composes.
 
 The lib overlay was built with `mkLibOverlay`, in the flake whose
 source holds the overlay. `mkLibOverlay` gave the overlay
 `closure-lib`: the composed library of the flake that called
-`mkLibOverlay`. Its `caisson.dependencies` are the pinned sources of
-that flake. The overlay keeps it in the library of `consumer`.
+`mkLibOverlay`. Its `caisson.dependencies` are that flake's pinned
+sources. The overlay keeps it in the `consumer` library.
 
 By default, `producer` exports the lib overlays that `producer`
 registers itself. For those, the flake that called `mkLibOverlay` is
 `producer`.
 
-`producer` can also list a flake `upstream` in `projects`, and name a
-lib overlay of `upstream` in the `exported` selector of `producer`.
-For that lib overlay, the flake that called `mkLibOverlay` is
-`upstream`. In the library of `consumer`, the overlay keeps the
-composed library of `upstream`, and with it the pinned sources of
-`upstream`.
+`producer` can also list a flake `upstream` in `projects`, and name an
+`upstream` lib overlay in its `exported` selector. For that lib
+overlay, the flake that called `mkLibOverlay` is `upstream`. In the
+`consumer` library, the overlay keeps the composed `upstream` library,
+and with it the pinned `upstream` sources.
 
 ## Inspecting the result
 

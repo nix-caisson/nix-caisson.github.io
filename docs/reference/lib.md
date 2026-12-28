@@ -507,15 +507,15 @@ the directory to a separate store path. A derivation that takes it as
 `src` therefore depends on that directory alone and not on the whole
 tree it is in. The store path is named `<name>-source` after the
 directory. In that name, each byte that a store path name may not
-hold is replaced with `-`, so a non-ASCII character gives one `-` per
-byte. A name that would begin with `.-` or `..-` has its leading dots
-replaced with `-` too, since a store path name may not begin that
-way. A directory name longer than 204 bytes is cut to 204 bytes, so
-that the store path name fits in the 211 bytes a store path name may
-have. The entry keeps the directory name.
-The copy only flows into derivations, so it evaluates under
-`nix flake check --no-build` too. A read of a file through it during
-evaluation fails there, as any read through a copy does.
+hold is replaced with `-`. A non-ASCII character therefore gives one
+`-` per byte. A store path name may not begin with `.-` or `..-`. In
+a name that would begin that way, the leading dots are replaced with
+`-` too. A store path name may have at most 211 bytes. A directory
+name longer than 204 bytes is therefore cut to 204 bytes. The entry
+keeps the directory name. The copy only flows into derivations, so it
+evaluates under `nix flake check --no-build` too. A read of a file
+through it during evaluation fails there, as any read through a copy
+does.
 
 ```nix
 packages.app = pkgs.rustPlatform.buildRustPackage {
@@ -1741,9 +1741,9 @@ A root is
 `{ outPath; dirty; workingTree; rev; shortRev; dirtyRev; dirtyShortRev; lastModified; lastModifiedDate; narHash; }`.
 It identifies the source tree being built, with the source-info
 fields that `self` has in a flake. `workingTree` is the directory in
-the git working tree that the root was fetched from, which
-`pins.gitRoot` sets. Each field is null where the reader has no value
-for it. The names are fixed and the values are lazy.
+the git working tree that the root was fetched from. `pins.gitRoot`
+sets it. Each field is null where the reader has no value for it. The
+names are fixed and the values are lazy.
 Within the `outputs` function, asking which attributes `self` has
 forces the outputs being computed. For the same reason, the `pin`
 that `pins.flake` gives a flake input has the fixed names `system`,
@@ -1759,8 +1759,9 @@ of the working tree that Nix fetches. Its `workingTree` is the
 directory in the working tree, as a path. When a directory pin reader
 reads a directory under `outPath` or under `workingTree`, `mkLib`
 writes its pin files relative to the root. `pins.npins ./npins` below
-is such a reader. For a directory in no git working tree, the root is
-the directory, with no revision and a null `workingTree`.
+is such a reader. For a directory outside any git working tree,
+`pins.gitRoot` gives the directory as the root. That root has no
+revision, and its `workingTree` is null.
 
 ```nix
 # flake.nix outputs
@@ -1896,14 +1897,14 @@ instantiates flake-parts with it.
 
 `callConsumerFlake` evaluates a flake from its source, with inputs
 given by hand. A flake checks the flakes under its `tests/` this way.
-The inputs of the flake are those that `inputs` declares and each
-formal argument of `outputs` other than `self`, as Nix takes them.
-They resolve by name. `overrides` comes
-first, then `follows` chains through the other resolved inputs, then
-`pool`. An input declared with `follows = ""` is the flake itself, as
-in Nix. An input that does not resolve throws an error that names it.
-So does an input whose `follows` is not a string, and so do inputs
-whose follows paths form a cycle.
+As in Nix, the flake has an input for each name that `inputs` declares
+and for each formal argument of `outputs` other than `self`. They
+resolve by name. `overrides` comes first, then `follows` chains
+through the other resolved inputs, then `pool`. An input declared
+with `follows = ""` is the flake itself, as in Nix. An input that
+does not resolve throws an error that names it. So does an input
+whose `follows` is not a string, and so do inputs whose follows
+paths form a cycle.
 `callConsumerFlake` then passes the resolved inputs to `callFlake`,
 which builds `self` as a fixed point and adds the attributes
 `inputs`, `outputs`, `outPath`, and `_type`. Nothing is fetched.
@@ -3392,8 +3393,8 @@ its modules. Each configuration manifest records it as
   `caisson.forDirectChildren.extraDefaultModuleImports` for its direct
   children of the class. Each of these entries has the name path and
   the file as well, and `direct = true`. Only the entries from
-  `caisson.forNearestChildren` have `nearest`, and only the entries
-  from `caisson.forDirectChildren` have `direct`.
+  `caisson.forNearestChildren` have `nearest`. Only the entries from
+  `caisson.forDirectChildren` have `direct`.
 - `selected` holds the registry keys of the selected modules, and null
   for a module that is not from the registry. A home-manager
   configuration nested in the NixOS configuration `laptop` records:

@@ -844,14 +844,15 @@ Each dependency with a `pin`, as every pin reader returns it, carries
 ```
 upgrade : { updater : str;
             args : attrsOf (str | number | bool);
-            position : nullOr { file : str; line : int; }; }
+            position : nullOr { project : nullOr str; file : str;
+                                line : int; }; }
 ```
 
 ```nix
 dependencies.colmena.upgrade = {
   updater = "tag";
   args = { pattern = "^v[0-9.]+$"; };
-  position = { file = "flake.nix"; line = 42; };
+  position = { project = "my-project"; file = "flake.nix"; line = 42; };
 };
 dependencies.nixpkgs.upgrade = {
   updater = "native";
@@ -865,7 +866,10 @@ and line number where the entry sits in `upgrades`. An entry with no
 position, such as an entry in an attribute set that a function built,
 takes the position of the `upgrades` attribute. A file inside a source
 in the Nix store is written relative to that source, so the
-`flake.nix` at the root of a flake is written `flake.nix`.
+`flake.nix` at the root of a flake is written `flake.nix`. `project`
+names the project whose source holds the file
+([`projectOfFile`](#projectoffile)), and is null where no source that
+the manifest knows holds it.
 
 A dependency that has a `pin` and that `upgrades` does not name
 carries `{ updater = "native"; args = { }; position = null; }`. The
@@ -1057,6 +1061,41 @@ A value carrying none of these returns null.
 manifestOf (import ./.)   # the manifest of a flakeless caisson top
 manifestOf lib            # lib.caisson-core.libManifest
 ```
+
+### `projectOfFile`
+
+```
+projectOfFile : libManifest -> (path | str) -> nullOr str
+```
+
+Names the project whose source holds a file, as the library manifest
+knows the sources. A project is named as the module keys and the
+`origin` of a history event name it:
+
+- A file under the directory of the `root` is in the project `name`.
+  Where the manifest declares no `name`, the file is in no named
+  project, and the result is null.
+- A file under the `root` of the manifest of a project in `projects`,
+  or under the `outPath` of that project, is in the project of the
+  name that its manifest declares. Where it declares none, the project
+  is the name it is listed under. A project that a listed project
+  lists is named the same way, at any depth.
+- A file under the `outPath` of a dependency is in the project of the
+  name of the dependency.
+
+The longest directory that holds the file decides. The directory of
+the root is its `path`, and its `outPath` only where the `path` is
+null. A file that no source holds gives null. Bound to a manifest,
+`projectOfFile` lists the sources once, so a caller binds it once and
+calls it for every file:
+
+```nix
+projectOf = lib.caisson-core.projectOfFile lib.caisson-core.libManifest;
+projectOf ./configs/nixos/laptop/default.nix   # "my-project"
+```
+
+caisson writes this project in every position that it records in a
+manifest, beside `file` and `line`.
 
 ### `libOverlays`, `pkgOverlays`
 
@@ -3512,7 +3551,7 @@ is.
 ```
 selectionAccountOf : { class : str; args } -> { lib, manifest } -> account
 account = { act : "default" | "appended" | "reset";
-            position : nullOr { file; line; };
+            position : nullOr { project; file; line; };
             default : listOf { key : nullOr str; level : nullOr namePath;
                                file : nullOr str; nearest ? true;
                                direct ? true; };
@@ -3527,8 +3566,10 @@ its modules. Each configuration manifest records it as
 - `act` is `default` when the configuration took its class default,
   `appended` when it gave `extraModuleImports` alone, and `reset` when
   it gave `moduleImports`.
-- `position` is the file and line number where the configuration gave
-  the argument, and null for `default`.
+- `position` is the project, the file, and the line number where the
+  configuration gave the argument, and null for `default`. A position
+  has the shape that [`recordOf`](#entriesof-publish-recordof-displayname-topvalue)
+  describes.
 - `default` is the default that applies, whatever the act. It lists
   the registry entries named `default`, with a null `level` and
   `file`. Then it lists each entry that a configuration above added
@@ -3773,7 +3814,7 @@ entry       = { path; namePath; notes; code; manifest; attrset; value;
                 description ?; }
 level       = { notes : listOf str; code : listOf position; }
 recordEntry = { from.namePath; notes; code; }
-position    = { file; line : int | null; }
+position    = { project : str | null; file; line : int | null; }
 displayName : listOf str -> str
 topValue    : attrsOf manifest -> value | attrsOf value
 ```
@@ -3826,9 +3867,20 @@ these fields:
   gives its `exportsTo`. The order is the same, from the configuration
   up to the caisson top.
 
-A position is `{ file; line; }`, with the line number in `line`. A
-file inside a source in the Nix store is written relative to that
-source, such as `configs/flake-parts/proj/default.nix`. For an
+A position is `{ project; file; line; }`, with the line number in
+`line`. A file inside a source in the Nix store is written relative to
+that source, such as `configs/flake-parts/proj/default.nix`. `project`
+names the project whose source holds the file, as
+[`projectOfFile`](#projectoffile) names it from the library manifest:
+`caisson` for a file of caisson that the library lists under that
+name, and the `name` of the library for a file under its `root`.
+`project` is null for a file that no source the library knows holds,
+and the file is then written as above. Every position that caisson
+records in a manifest has this shape: the `code` of an export record
+entry, of a check, of a check category, and of a check stage, the
+positions in `childrenCode`, `exportsToPosition`, the `position` in
+`moduleImports` and in `evaluatorArgs`, and the `position` of an
+`upgrade`. For an
 `exported`, the position names the file that holds its definition.
 The module system records a module imported from a directory under
 the directory, and the position names the `default.nix` in that

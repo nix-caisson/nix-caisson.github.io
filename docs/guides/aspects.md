@@ -95,7 +95,7 @@ among them:
 ```console
 $ topside selections nixosConfigurations.laptop
 children.system.x86_64-linux.children.nixos.laptop  (nixos)
-  moduleImports   appended   modules.nixos."caisson/default" modules.generic.gaming   configs/flake-parts/homelab/default.nix:6
+  moduleImports   appended   modules.nixos."caisson/default" modules.generic.gaming   homelab: configs/flake-parts/homelab/default.nix:6
   ...
   added to the defaults of the configurations declared inside it
     hjem          modules/nixos/default/caisson

@@ -91,19 +91,19 @@ throws when, for example, the module imports another module through
 integration.
 
 A configuration that has no check enabled for a system declares the
-check `evaluation` for that system. Such a configuration
-declares no other check, or turns off each check it has, as a NixOS
-configuration with `caisson.checks.toplevel.enable = false;` does. A
-configuration evaluated for no
-system declares it for each system in force where the configuration is
-declared. The check is of the category `eval` and builds nothing. It
-fails when the configuration defines an option that does not exist,
-when an assertion of the configuration fails, or when caisson refuses
-an argument of the configuration. Every check of a configuration fails
-in those cases, so each configuration has a check that fails with its
-error. An entry `caisson.checks.evaluation` with `enable = false` turns
-the check off, and a configuration with that entry and no other
-enabled check has no check that fails with its error. A structural configuration that declares no check under
+check `evaluation` for that system. Such a configuration declares no
+other check, or turns off each check it has, as a NixOS configuration
+with `caisson.checks.toplevel.enable = false;` does. A configuration
+evaluated for no system declares it for each system in force where the
+configuration is declared. The check is of the category `eval` and
+builds nothing. It fails when the configuration defines an option that
+does not exist, when an assertion of the configuration fails, or when
+caisson refuses an argument of the configuration. Every check of a
+configuration fails in those cases, so each configuration has a check
+that fails with its error. An entry `caisson.checks.evaluation` with
+`enable = false` turns the check off, and a configuration with that
+entry and no other enabled check has no check that fails with its
+error. A structural configuration that declares no check under
 `perSystem` has the check `evaluation`, and so does a flake-parts
 configuration without packages or checks. A misspelled option in such
 a configuration fails its check `evaluation`, and no check of the

@@ -2900,10 +2900,10 @@ of the integration, the checks of `caisson.checks`, the checks under
 `perSystem`, the check `registries` of a caisson top, the checks of a
 test caisson top, and the check `evaluation`. A configuration
 declares the check `evaluation` for each system where none of its
-other checks is enabled. A misspelled option, a failed assertion, or a refused
-argument then fails each check of the configuration. The names of
-the checks are read without the check. An integration that reads
-`config` from an evaluation with the check turned off returns
+other checks is enabled. A misspelled option, a failed assertion, or
+a refused argument then fails each check of the configuration. The
+names of the checks are read without the check. An integration that
+reads `config` from an evaluation with the check turned off returns
 `confirm`. One whose `value` is the result of `lib.evalModules`,
 read with the check on, can leave it out. The check of `value` and
 the entries of its option `assertions` then decide.
@@ -3094,12 +3094,12 @@ wrong type. The `derivation` and the `category` of such an entry fail
 with the error, its `enable` is true, and its `top` and its
 `description` are null. The checks of the configuration fail with
 that error, and the checks of the other entries are still listed.
-Nix catches a throw and no other error of evaluation, so an entry
-whose `top` or `enable` fails with another error, such as an
-attribute that is missing, fails the listing. The `derivation`, the
-`category`, and the `description` of each entry are read when a
-check of the configuration is built, and an error there fails each
-check of the configuration.
+Nix catches a throw and no other error of evaluation. An entry whose
+`top` or `enable` fails with another error, such as an attribute that
+is missing, fails the listing. The `derivation`, the `category`, and
+the `description` of each entry are read when a check of the
+configuration is built, and an error there fails each check of the
+configuration.
 
 #### `moduleImportsOf`
 
@@ -4547,7 +4547,8 @@ holds `programs/autojump.nix`, which defines `programs.fish`, and
 leaves out `programs/fish.nix`, which declares that option. A
 configuration evaluated with that list fails until it imports
 `programs/fish.nix`. That module reads `programs.man`, which
-`programs/man` declares, so the configuration imports both:
+`programs/man` declares. The configuration therefore imports
+`programs/fish.nix` and `programs/man`:
 
 ```nix
 { modulesPath, ... }:
@@ -4560,10 +4561,10 @@ configuration evaluated with that list fails until it imports
 ```
 
 The minimal module list leaves out `programs/home-manager.nix`, which
-declares home-manager's command-line program. In a configuration that imports it, caisson sets
-`programs.home-manager.path` to the home-manager source the
-configuration is evaluated with, as it does for every configuration of
-`caisson.home-manager`.
+declares home-manager's command-line program. In a configuration
+that imports it, caisson sets `programs.home-manager.path` to the
+home-manager source the configuration is evaluated with, as it does
+for every configuration of `caisson.home-manager`.
 
 It holds constructors alone. The class, its `mkModule`
 (`caisson.home-manager.mkModule`), its framework module, and its

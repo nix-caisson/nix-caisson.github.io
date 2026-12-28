@@ -147,9 +147,10 @@ the empty attribute set, with a manifest in
   `sourceDirProjects`, or `pkgSets`.
 - The **registered lib** is the bootstrap lib with the module
   registrations, the configurations, the package overlay registry, and
-  the two registries of directories added. `pkgSets` receives it,
-  because a package config selects from those registries. Its manifest
-  has no `pkgSets`. It is built only when a package config is read.
+  the `evalDataDirs` and `sourceDirs` registries added. `pkgSets`
+  receives it, because a package config selects from those registries.
+  Its manifest has no `pkgSets`. It is built only when a package config
+  is read.
 - The **full lib** adds `pkgSets`. `mkLib` returns it.
 
 The core, bootstrap, and registered libs have manifests with
@@ -425,24 +426,24 @@ its name, and caisson keeps no list of kinds either. They apply
 `mkEvalDataDir` and `mkSourceDir` to each entry directory.
 
 An entry is a directory that holds a `default.nix`, or a symlink to
-such a directory. An entry of `mkEvalDataDirs` or `mkSourceDirs` is
-any directory, or a symlink to one, whatever it holds. A reader reads
-a symlink as what it points to. Any other entry in a directory being
-read is listed under its name, and reading it throws an error. Such an
-entry may be a `README.md`, a directory without a `default.nix` where
-an entry needs one, a symlink to a file, or a symlink that points to
-nothing. The error names the entry and says what the directory may
-hold. `mkModules` lists a stray entry at the first level as a class
-that holds one entry under the same name, and `mkEvalDataDirs` and
-`mkSourceDirs` list it as a kind that holds one entry under the same
-name. Listing the directory does not throw. An output that reads no
-such entry therefore builds. The `registries` check reads every
-registry entry and lists each entry that throws. `nix flake check`
-fails while a directory holds such an entry. A stray file cannot
-silently vanish from a registry. A directory that does not exist
-registers nothing, and the reader gives the empty set. In a flake, a
-directory that git does not track is not in the flake source, so it
-registers nothing too. A flake with another layout writes the
+such a directory. An entry that `mkEvalDataDirs` or `mkSourceDirs`
+reads is any directory, or a symlink to one, whatever it holds. A
+reader reads a symlink as what it points to. Any other entry in a
+directory being read is listed under its name, and reading it throws
+an error. Such an entry may be a `README.md`, a directory without a
+`default.nix` where an entry needs one, a symlink to a file, or a
+symlink that points to nothing. The error names the entry and says
+what the directory may hold. `mkModules` lists a stray entry at the
+first level as a class that holds one entry under the same name.
+`mkEvalDataDirs` and `mkSourceDirs` list it as a kind that holds one
+entry under the same name. Listing the directory does not throw. An
+output that reads no such entry therefore builds. The `registries`
+check reads every registry entry and lists each entry that throws.
+`nix flake check` fails while a directory holds such an entry. A stray
+file cannot silently vanish from a registry. A directory that does not
+exist registers nothing, and the reader gives the empty set. In a
+flake, a directory that git does not track is not in the flake source,
+so it registers nothing too. A flake with another layout writes the
 registration by hand.
 
 `defaultDirs root` gives `modules`, `configs`, `libOverlays`,
@@ -463,23 +464,23 @@ lib.caisson.sourceDirs   : attrsOf (attrsOf str)
 `evalDataDirs` and `sourceDirs` are registries of directories of
 files, keyed by kind and then name, which a configuration reads by
 name: `lib.caisson.evalDataDirs.<kind>.<name>` and
-`lib.caisson.sourceDirs.<kind>.<name>`. A file of the configuration
-reaches an entry the same way wherever the file sits. The views read
-the registries from the library manifest
+`lib.caisson.sourceDirs.<kind>.<name>`. A configuration file reaches
+an entry the same way wherever the file sits. The views read the
+registries from the library manifest
 (`caisson-core.libManifest.evalDataDirs` and
-`caisson-core.libManifest.sourceDirs`), and they are empty in a
-library that no `mkLib` call built. Entries from listed projects
-appear as `<kind>.<project>/<name>`, as module entries do, and a
-local entry wins over a project entry of the same name.
+`caisson-core.libManifest.sourceDirs`). They are empty in a library
+that no `mkLib` call built. Entries from listed projects appear as
+`<kind>.<project>/<name>`, as module entries do. A local entry wins
+over a project entry of the same name.
 
-The entries of `evalDataDirs` are read during evaluation: a
-`flake.nix` and a `flake.lock` that a pin reader reads, or a key file
-that a NixOS configuration reads. `mkEvalDataDir` returns the path
-itself, a part of the tree it is in, and does not copy it to the
-store. `nix flake check --no-build` evaluates in read-only mode, where
-a copy to the store is computed and never made, and a read through
-such a copy fails with "path '…' is not valid". A read through the
-path itself succeeds.
+`evalDataDirs` entries are read during evaluation. Such an entry holds
+a `flake.nix` and a `flake.lock` that a pin reader reads, or a key
+file that a NixOS configuration reads. `mkEvalDataDir` returns the
+path itself, a part of the tree it is in. It does not copy the path to
+the store. `nix flake check --no-build` evaluates in read-only mode,
+where a copy to the store is computed and never made. A read through
+such a copy fails there with "path '…' is not valid". A read through
+the path itself succeeds.
 
 ```nix
 caisson.flake-parts.configurations.checks =
@@ -496,9 +497,9 @@ caisson.flake-parts.configurations.checks =
 Files meant to end up in the store, such as the source of a package,
 a wallpaper, or a web root, go in `sourceDirs`. `mkSourceDir` copies
 the directory to a separate store path, named `<name>-source` after
-the directory, so a derivation that takes it as `src` depends on that
-directory alone and not on the whole tree it is in. The copy only
-flows into derivations, so it evaluates under
+the directory. A derivation that takes it as `src` therefore depends
+on that directory alone and not on the whole tree it is in. The copy
+only flows into derivations, so it evaluates under
 `nix flake check --no-build` too. A read of a file through it during
 evaluation fails there, as any read through a copy does.
 
@@ -516,11 +517,12 @@ constructor filters files. Nothing in either registry is for secrets:
 an entry of `sourceDirs` is copied into the store, and an entry of
 `evalDataDirs` is in the store whenever the tree that holds it is.
 
-A kind of `evalDataDirs` that holds pins is named after the pin reader that reads them, such as
-`flake-pins` for `pins.flake-compat` and `npins-pins` for
-`pins.npins`. Other kinds are named after what they hold, such as
-`ssh-keys`, and kinds of `sourceDirs` after the packages they hold,
-such as `rust-crates`, `go-modules`, or `python-packages`.
+An `evalDataDirs` kind that holds pins is named after the pin reader
+that reads them, such as `flake-pins` for `pins.flake-compat` and
+`npins-pins` for `pins.npins`. Other `evalDataDirs` kinds are named
+after what they hold, such as `ssh-keys`. `sourceDirs` kinds are named
+after the packages they hold, such as `rust-crates`, `go-modules`, or
+`python-packages`.
 
 A repository whose crate sits at its root registers it by hand:
 
@@ -529,8 +531,8 @@ sourceDirs = lib: { rust-crates.app = lib.caisson.mkSourceDir ./.; };
 ```
 
 A project exports the entries that `caisson.evalDataDirs.exported` and
-`caisson.sourceDirs.exported` select in its caisson top, by default
-the entries its composition registers itself (see
+`caisson.sourceDirs.exported` select in its caisson top. By default
+they select the entries that its composition registers itself (see
 [options](options.md)). A composition that lists the project in
 `projects` reads them from its manifest.
 
@@ -747,9 +749,10 @@ for modules, beside the module registry. `libOverlayProjects.<name>`
 and `pkgOverlayProjects.<name>` hold it for the lib overlays and the
 package overlays, beside their registries.
 `evalDataDirProjects.<kind>.<name>` and
-`sourceDirProjects.<kind>.<name>` hold it for the two registries of
-directories. The export selectors default to the entries whose
-project is null, which are the local registrations. They read the project from these tables, so they read
+`sourceDirProjects.<kind>.<name>` hold it for the eval data
+directories and the source directories. The export selectors default
+to the entries whose project is null, which are the local
+registrations. They read the project from these tables, so they read
 no entry. An entry from a project, or an entry that caisson-core adds,
 is exported only when a selector names it.
 
@@ -1519,9 +1522,9 @@ integration, beside the manifests they describe.
   Options that hold overlays use them, such as
   `caisson.exports.libOverlays`.
 - `types.dataDirs` is the registered directories by kind and then
-  name, as a configuration exports them, each a path or a string that
-  names a store path. The definitions are joined kind by kind with
-  `//`, and an entry is checked when it is read.
+  name, as a configuration exports them. Each entry is a path or a
+  string that names a store path. The definitions are joined kind by
+  kind with `//`, and an entry is checked when it is read.
   `caisson.exports.evalDataDirs` and `caisson.exports.sourceDirs` use
   it.
 - `types.manifest` is a structural type for the lib manifest that
@@ -1586,8 +1589,8 @@ lib = caisson.lib.caisson.mkLib {
   `realizeInputs` are defined in caisson and documented below.
 - `modules`, `configs`, `libOverlays`, `pkgOverlays`, `evalDataDirs`,
   and `sourceDirs` are read from the library manifest
-  (`lib.caisson-core.libManifest`). They are
-  empty in a library that no `mkLib` built.
+  (`lib.caisson-core.libManifest`). They are empty in a library that
+  no `mkLib` built.
 - Every other name holds the same value as that name under
   `lib.caisson-core` in the same library, documented in
   [The caisson-core namespace](#the-caisson-core-namespace).

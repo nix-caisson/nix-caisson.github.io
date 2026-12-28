@@ -518,7 +518,7 @@ Function that selects which registered package overlays to export. Receives the 
 - **Default:** `true`
 - **Source:** `modules/generic/caisson/evalDataDirs.nix`, `modules/generic/caisson/sourceDirs.nix`
 
-Whether to enable the export of the eval data directories or the source directories. When enabled, the entries selected by `caisson.evalDataDirs.exported` or `caisson.sourceDirs.exported` are exported. They are in the manifest. `mkLib` reads them from there for each entry of `projects`, and registers each as `<kind>.<project>/<name>`. There is no flake output for them.
+Whether to export the eval data directories or the source directories. When enabled, the entries selected by `caisson.evalDataDirs.exported` or `caisson.sourceDirs.exported` are exported. They are in the manifest. `mkLib` reads them from there for each entry of `projects`, and registers each as `<kind>.<project>/<name>`. There is no flake output for them.
 
 ### `caisson.evalDataDirs.exported`, `caisson.sourceDirs.exported`
 

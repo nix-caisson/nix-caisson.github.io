@@ -13,7 +13,7 @@ in
     };
 
   # The checks come from the partition `checks`, so a flake that uses
-  # this project locks none of the pins of the eval data directory
+  # this project locks none of the pins in the eval data directory
   # eval-data-dirs/flake-pins/dev-dependencies.
   partitionedAttrs.checks = "checks";
 
@@ -23,7 +23,7 @@ in
     module =
       { inputs, self, ... }:
       let
-        # The flake of those pins, evaluated from its source over
+        # The dev-dependencies flake, evaluated from its source over
         # the inputs of the partition. A nested flake follows its
         # inputs as `deps/<name>`.
         deps = lib.caisson.callConsumerFlake {

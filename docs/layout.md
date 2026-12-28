@@ -115,14 +115,14 @@ Directories of files, by kind and then by name, read into the
 `evalDataDirs` and `sourceDirs` arguments to `mkLib`. A configuration
 reaches an entry by name, as `lib.caisson.evalDataDirs.<kind>.<name>`
 or `lib.caisson.sourceDirs.<kind>.<name>`, so the path does not depend
-on where the file of the configuration sits. The first level is a
-kind, and caisson keeps no list of kinds. Each entry is a directory,
-whatever it holds.
+on where the configuration file sits. The first level is a kind, and
+caisson keeps no list of kinds. Each entry is a directory, whatever it
+holds.
 
-The entries of `eval-data-dirs/` are read during evaluation. A kind
-that holds pins is named after the pin reader that reads them:
+`eval-data-dirs/` entries are read during evaluation. A kind that
+holds pins is named after the pin reader that reads them.
 `eval-data-dirs/flake-pins/<name>/` holds a `flake.nix` and a
-`flake.lock` that `lib.caisson.pins.flake-compat` reads, and
+`flake.lock` that `lib.caisson.pins.flake-compat` reads.
 `eval-data-dirs/npins-pins/<name>/` holds the files that
 `lib.caisson.pins.npins` reads. Other kinds hold other files that a
 configuration reads, such as public keys in
@@ -132,8 +132,9 @@ not a copy in the store, so `nix flake check --no-build` reads it too.
 Files meant to end up in the store, such as the source of a package,
 a wallpaper, or a web root, go in `source-dirs/`, under kinds such as
 `rust-crates`, `go-modules`, and `python-packages`. Each entry is
-copied to a separate store path, so a derivation that takes it as
-`src` depends on that directory alone and not on the whole project.
+copied to a separate store path. A derivation that takes it as `src`
+therefore depends on that directory alone and not on the whole
+project.
 
 Nothing in either directory is for secrets: an entry of `source-dirs/`
 is copied into the store, and an entry of `eval-data-dirs/` is in the
@@ -151,10 +152,11 @@ tests/integration/    # nested flakes that use this flake as an input
 Unit tests are pure Nix expressions, evaluated as a check. Integration
 tests are nested flakes that take the project as an input and test
 that it behaves as documented when another flake uses it.
-The inputs that the tests and the formatter use are pinned in an eval
-data directory, `eval-data-dirs/flake-pins/dev-dependencies/`, which
-holds a `flake.nix` and a `flake.lock`, so the main `flake.lock` has
-no test-only pins. The checks read those pins with `pins.flake-compat`.
+The inputs that the tests and the formatter use are pinned in the eval
+data directory `eval-data-dirs/flake-pins/dev-dependencies/`, so the
+main `flake.lock` has no test-only pins. That directory holds a
+`flake.nix` and a `flake.lock`. The checks read its pins with
+`pins.flake-compat`.
 The [Testing](./testing.md) page covers how the nested flakes are
 evaluated.
 

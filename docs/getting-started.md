@@ -79,7 +79,7 @@ explains how a configuration and a module differ.
   write them by hand: `modules`, `configs`, `libOverlays`,
   `pkgOverlays`, `evalDataDirs`, `sourceDirs`, and `pkgSets`. The
   `mkLib` call inherits the ones it uses. Each of them is a function
-  that takes the library being built, and each but `pkgSets` reads the
+  that takes the library being built. Each but `pkgSets` reads the
   directory named after it, such as `eval-data-dirs` for
   `evalDataDirs`. The library does not exist yet when `flake.nix`
   calls `conventions`, so `flake.nix` reads `conventions` from

@@ -256,9 +256,16 @@ unexpected argument is a Nix error at the call site, which names
   `modules`, `configs`, `libOverlays`, `pkgOverlays`, `evalDataDirs`,
   and `sourceDirs` take exactly the function shape shown, and any
   other value is an error. `evalDataDirs` and `sourceDirs` also return
-  an attribute set.
-  [`conventions`](#conventions) gives them for the conventional
-  layout.
+  an attribute set of kinds, each an attribute set of entries. When
+  caisson-core reads `evalDataDirs` or `sourceDirs`, it checks every
+  entry, local or from a listed project. Each must be a path or a
+  string with store-path context, as `mkEvalDataDir` and `mkSourceDir`
+  return. A local kind that is not an attribute set is refused with an
+  error that names the registry, the kind, and what was found. An
+  entry of another shape is refused with an error that names the
+  registry, the `<kind>.<name>` key, and what was found.
+  [`conventions`](#conventions) gives the six functions for the
+  conventional layout.
 - `pkgSets` receives the registered lib and returns the package
   configs by name. Each is a configuration that an integration
   constructor built.
@@ -496,10 +503,12 @@ caisson.flake-parts.configurations.checks =
 
 Files meant to end up in the store, such as the source of a package,
 a wallpaper, or a web root, go in `sourceDirs`. `mkSourceDir` copies
-the directory to a separate store path, named `<name>-source` after
-the directory. A derivation that takes it as `src` therefore depends
-on that directory alone and not on the whole tree it is in. The copy
-only flows into derivations, so it evaluates under
+the directory to a separate store path. A derivation that takes it as
+`src` therefore depends on that directory alone and not on the whole
+tree it is in. The store path is named `<name>-source` after the
+directory. In that name, each character that a store path name may
+not hold is replaced with `-`. The entry keeps the directory name.
+The copy only flows into derivations, so it evaluates under
 `nix flake check --no-build` too. A read of a file through it during
 evaluation fails there, as any read through a copy does.
 
@@ -732,8 +741,11 @@ The manifest is an attribute set that describes the composition.
   `projects`, and `configs` are the `mkLib` arguments as given, with
   these changes. `projects` is what the `projects` function returned.
   When a directory pin reader reads a directory inside the root, its
-  pin files are written relative to the root, and `pin.dir` is kept
-  otherwise. Each dependency also carries `upgrade`, described below.
+  pin files are written relative to the root. The same holds for a
+  directory inside `root.workingTree`, which `pins.gitRoot` sets to
+  the directory of the root in the working tree it was fetched from.
+  Otherwise `pin.dir` is kept. Each dependency also carries
+  `upgrade`, described below.
 - `libOverlays`, `modules`, `pkgOverlays`, `evalDataDirs`, and
   `sourceDirs` are the registries.
   Entries from listed projects appear as `<project>/<name>` beside the
@@ -1735,7 +1747,12 @@ that `pins.flake` gives a flake input has the fixed names `system`,
 A caisson top without a flake, in a git working tree, reads its root
 with `pins.gitRoot ./.` under an impure evaluation. The result has the
 revision of a clean working tree, or `dirty = true` with `dirtyRev`
-for a dirty working tree.
+for a dirty working tree. Its `outPath` is the directory in the copy
+of the working tree that Nix fetches. Its `workingTree` is the
+directory in the working tree, as a path. When a directory pin reader
+reads a directory under `outPath` or under `workingTree`, `mkLib`
+writes its pin files relative to the root. `pins.npins ./npins` below
+is such a reader.
 
 ```nix
 # flake.nix outputs
@@ -3335,7 +3352,7 @@ selectionAccountOf : { class : str; args } -> { lib, manifest } -> account
 account = { act : "default" | "appended" | "reset";
             position : nullOr { file; line; };
             default : listOf { key : nullOr str; level : nullOr namePath;
-                               file : nullOr str; };
+                               file : nullOr str; nearest ? true; };
             selected : listOf (nullOr str); }
 ```
 
@@ -3351,9 +3368,15 @@ its modules. Each configuration manifest records it as
   the argument, and null for `default`.
 - `default` is the default that applies, whatever the act. It lists
   the registry entries named `default`, with a null `level` and
-  `file`. Then it lists each entry that a configuration above added,
-  with the name path to that configuration and the file that defines
-  the entry.
+  `file`. Then it lists each entry that a configuration above added
+  through `caisson.forChildren.extraDefaultModuleImports` for every
+  configuration of the class nested in it. Each of these entries has
+  the name path to that configuration and the file that defines the
+  entry. Last, it lists each entry that a configuration above added
+  through `caisson.forNearestChildren.extraDefaultModuleImports` for
+  the nearest configurations of the class, when this configuration is
+  one of them. Each of these entries has the name path and the file
+  as well, and `nearest = true`. Only these entries have `nearest`.
 - `selected` holds the registry keys of the selected modules, and null
   for a module that is not from the registry. A home-manager
   configuration nested in the NixOS configuration `laptop` records:

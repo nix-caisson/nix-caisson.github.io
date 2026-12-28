@@ -67,6 +67,25 @@ it takes:
   module collection it mixes into the evaluation.
 - `caisson.flake-parts` takes a flake-parts source tree and calls its
   `flake.nix` with the composed library as `nixpkgs-lib`.
+- `caisson.treefmt-nix` takes the treefmt-nix flake or source tree
+  under the `treefmt-nix` key and imports its library from its
+  `default.nix`, which reads the options of `module-options.nix`.
+- `caisson.nvf` takes the nvf flake under the `nvf` key. It imports
+  nvf's library from its `lib` and its modules from
+  `modules/modules.nix`, and passes them the `inputs` of the flake,
+  which nvf's modules read.
+- `caisson.nix-topology` takes the nix-topology flake or source tree
+  under the `nix-topology` key. It evaluates the topology modules
+  under its `topology` and extends the package set with the overlay in
+  its `pkgs/default.nix`. The NixOS configurations nested in a
+  nix-topology configuration import the NixOS module in its
+  `nixos/module.nix`.
+- `caisson.kubenix` takes the kubenix flake or source tree under the
+  `kubenix` key. It builds kubenix's library from its `lib` and
+  `lib/upstreamables.nix`, and evaluates its modules under `modules`
+  with `lib/eval-modules.nix`.
+- `caisson.nixidy` takes the nixidy flake under the `nixidy` key and
+  evaluates the configuration with the `lib.mkEnv` it publishes.
 - `caisson.nemacs`, `caisson.nix-unit`, `caisson.caisson-facter`, and
   `caisson.structural` resolve no ecosystem source. They evaluate on
   the composed library alone.

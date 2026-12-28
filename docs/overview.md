@@ -6,7 +6,14 @@ nix-darwin, Home Manager, hjem, colmena, disko, terranix,
 system-manager, microvm.nix, NixOps4, flake-parts, and other tools. A
 project can be a flake, or a plain `default.nix` with its
 dependencies pinned by another tool, such as npins. The library functions, the module registry, and the configuration
-files work the same way with each tool.
+files work the same way with each tool. A configuration nested in the
+caisson top, whether an integration that caisson provides evaluates it
+or one written by following
+[Writing an integration](guides/writing-an-integration.md), is read
+from `configs/<integration>/<name>`, selects modules from
+`modules/<class>/<name>`, and declares checks that the caisson top
+publishes under `checks.<system>`, so a user learns the layout and the
+checks once.
 
 To set up a first project, start with
 [Getting started](getting-started.md). The [FAQ](faq.md) answers

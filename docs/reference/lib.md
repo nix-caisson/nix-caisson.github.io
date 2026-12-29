@@ -1986,19 +1986,20 @@ recursion.
 
 `roots.git ./.` is the root of a caisson top without a flake that
 sits in a git working tree. It needs an impure evaluation. It has the
-revision of a clean working tree, or `dirty = true` with `dirtyRev`
-and no `rev`, `shortRev`, or `revCount` for a dirty working tree, as
-the `self` of a dirty git flake has them. Its `outPath` is the directory in the copy
-of the working tree that Nix fetches. Its `path` is the directory in
-the working tree. A file that git does not track is not in the copy.
+revision of a clean working tree. For a dirty working tree it has
+`dirty = true` and `dirtyRev`, and its `rev`, `shortRev`, and
+`revCount` are null, since the `self` of a dirty git flake has none
+of those three. Its `outPath` is the directory in the copy of the
+working tree that Nix fetches. Its `path` is the directory in the
+working tree. A file that git does not track is not in the copy.
 `roots.git` refuses a directory that holds no file git tracks, and
 asks for `git add`. For a directory outside any git working tree,
 `roots.git` gives the directory as both `path` and `outPath`, with no
 revision.
 
 `roots.mkRoot info path` builds a root by hand, with `path` and the
-fields that `info` gives. `info` must hold `outPath`. A root reader that caisson does not ship
-can use it.
+fields that `info` gives. `info` must hold `outPath`. A root reader
+that caisson does not ship can use it.
 
 ```nix
 # flake.nix outputs
@@ -4494,11 +4495,12 @@ mkConfiguration :
   them, and with the dependencies as `self.inputs`. The source info is
   the fields of the root less `path` and `dirty`, and less every field
   that is null, so `self` and `self.sourceInfo` hold the source-info
-  names that Nix gives the `self` of the same flake. The `self` of a
-  composition with no root has no `outPath`, and reading it is
-  refused. The flake-parts `inputs` hold `self`,
-  and `self.inputs` does not. So flake-parts modules receive `self`,
-  `self'`, and `inputs` as they would under Nix flake evaluation.
+  names that Nix gives the `self` of the same flake. A composition
+  with no root names no source tree, so its `self` holds no source
+  info, and reading `self.outPath` is refused. The flake-parts
+  `inputs` hold `self`, and `self.inputs` does not. So flake-parts
+  modules receive `self`, `self'`, and `inputs` as they would under
+  Nix flake evaluation.
 
   `dependencies` adds pins to those of the parent, as a pin reader
   returns them, such as

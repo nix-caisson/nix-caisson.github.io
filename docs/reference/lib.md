@@ -1097,14 +1097,24 @@ that the setting applies to then get the result of the full
 evaluation of the configuration that sets it, beside the childless
 result that their `parent`, `nearest`, and `ancestors` hold. They can
 refer to settings in any configuration nested in the configuration
-that sets it. Such a nested configuration records in its manifest the
-full manifest from the configuration that sets it, as
+that sets it. Such a nested configuration records in its full
+manifest the full manifest from the configuration that sets it, as
 `crossChildLevel`, and the name path to that configuration, as
-`crossChildLevelPath`. On any other configuration manifest, these
-fields are null. No other field of a manifest holds the full
-manifest. A configuration of a class the setting does not name can
-read the full manifest only as the `crossChildLevel` of an ancestor
-that the setting applies to. caisson-core carries the full manifest
+`crossChildLevelPath`. Its full evaluation reads them as
+`lib.caisson-core.evalManifest.crossChildLevel` and
+`lib.caisson-core.evalManifest.crossChildLevelPath`. Its childless
+manifest holds null in both fields, and so does every manifest of a
+configuration with a class that the setting does not apply to. A
+configuration with no class, such as a structural one, has neither
+field. No other field of a manifest holds the full manifest. The
+childless manifest is what the children of the configuration get as
+`parent`, what their descendants find in `ancestors` and `nearest`,
+and the `evalManifest` of the lib in its value. So a configuration of
+a class the setting does not name finds the full manifest neither on
+the manifest of an ancestor nor in the lib that its value carries. The childless evaluation of a configuration the
+setting applies to reads null as its `crossChildLevel`, and what its
+children read of its result is built without the full manifest.
+caisson-core carries the full manifest
 in the closures of `finalizeChild` and `deferChild` in the full
 evaluation's lib. They hand it to the configurations they finalize.
 An integration's `evaluate` that names `crossChildFull` in its

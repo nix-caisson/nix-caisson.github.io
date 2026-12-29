@@ -478,8 +478,20 @@ class wins. A false setting wins the same way a true one does. The
 child's `crossChildLevel` is the chosen configuration's full
 manifest. The child's `crossChildLevelPath` is the chosen
 configuration's name path. A configuration of a class that no
-setting names gets null for both. It can still read the full manifest
-as the `crossChildLevel` of an ancestor that a setting applies to.
+setting names gets null for both. A configuration with no class has
+neither field.
+
+`view` sets both fields to null in the childless manifest. Only the
+full manifest of the child, and the lib of its full evaluation, hold
+the chosen configuration. The configurations nested in the child get
+the childless manifest as `parent`, and their descendants find it in
+`ancestors` and `nearest`. The lib of the childless evaluation, which
+a reader reaches through the value of the childless manifest, has
+that manifest as `evalManifest`. A configuration of a class that no
+setting names therefore finds the full manifest neither on the
+manifest of an ancestor nor in the lib that its value carries. The childless evaluation of the child reads null as its
+`crossChildLevel`, so what the configurations nested in the child
+read of its result is built without the full manifest.
 
 The setting does not change `parent` or `nearest`. `osConfig` and
 `nearestOf` read the childless manifest. A child that the setting

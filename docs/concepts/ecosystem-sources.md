@@ -286,7 +286,7 @@ configuration are read from its evaluation. A nested configuration
 with no source for the ecosystem its evaluator comes from, such as a
 NixOS configuration with no `nixos` source, therefore fails every
 output of the caisson top, `lib` and `packages` included
-([`caisson.<integration>.exported`](../reference/options.md#caissonintegrationexported)).
+([Which outputs an error fails](../reference/options.md#which-outputs-an-error-fails)).
 A nested configuration with no `nixpkgs` source for its package set
 fails only the outputs built from that configuration.
 

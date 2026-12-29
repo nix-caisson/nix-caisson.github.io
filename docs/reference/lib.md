@@ -326,6 +326,15 @@ unexpected argument is a Nix error at the call site, which names
   error that names the registry, the kind, and what was found. An
   entry of another shape is refused with an error that names the
   registry, the `<kind>.<name>` key, and what was found.
+  `modules` and `configs` return an attribute set keyed by class or
+  integration, each an attribute set of modules by name.
+  `libOverlays` and `pkgOverlays` return an attribute set of entries
+  by name, each an attribute set with `overlay`, as `mkLibOverlay`
+  and `mkPkgOverlay` return. A return value of another shape is
+  refused with an error that names the registry and what it returned.
+  A class, an integration, or an entry of another shape is refused
+  where it is read, with an error that names the registry, the key,
+  and what was found.
   [`conventions`](#conventions) gives the six functions for the
   conventional layout.
 - `conventions`, such as `lib.caisson.conventions`, is a function of
@@ -1862,6 +1871,20 @@ the closure.
 [How `lib` is composed](../deep-dives/how-lib-is-composed.md) and
 the caisson-core documentation.
 
+### `mkExtendedLib`
+
+`mkExtendedLib` composes a list of library overlay entries into a
+library, with no `mkLib` call around them.
+
+```
+mkExtendedLib : listOf libOverlay -> lib
+```
+
+The entries are composed over the empty attribute set, so the library
+holds only what they add. Each entry is applied after the entries it
+imports, and each key once, as in a selection. No registry backs the
+composition, so a name given in place of an entry is refused.
+
 ### `types`
 
 - **Source:** `modules/generic/caisson/types.nix` in caisson, published
@@ -2082,8 +2105,9 @@ relative path input has the source information of the flake that
 declares it. It carries the `narHash`, `lastModified`, and `rev` of
 that flake where that flake has them. For a relative path input that
 the flake in `./dir` declares, the reader has no source information
-beyond the directory,
-so that input is the directory alone, `{ outPath = ./dir; }`. The
+beyond the directory, so that input's `sourceInfo` is the directory
+alone, `{ outPath = ./dir; }`. Its `outPath` is the input's path under
+that directory, such as `./dir/sub`. The
 reader evaluates the flake `outputs` only for an input that follows
 the flake in `./dir`. That input is the flake, with its `outputs`, as
 in flake-compat. `pins.flake` and `pins.flake-compat` resolve follows

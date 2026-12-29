@@ -166,10 +166,11 @@
         <h2>Closed-over dependencies</h2>
         <p>
           A module or an overlay uses the dependencies pinned by the
-          flake that defines it, through <code>closure-lib</code>. A
-          flake that imports the module does not have to declare those
-          dependencies, and can still override an input with the
-          usual flake options.
+          flake that defines it. caisson passes the module
+          <code>closure-lib</code>, the library of that flake, which
+          holds those dependencies. A flake that imports the module
+          does not have to declare them, and can still override an
+          input with the usual flake options.
         </p>
       </div>
 <pre><code><span class="c"># a module, closed over the dependencies</span>
@@ -217,10 +218,11 @@
         <p>
           A module is registered under the module system it belongs
           to, its class: <code>flake</code> for flake-parts modules,
-          <code>nixos</code> for NixOS modules, and so on. Each
-          integration declares the class it evaluates. The class keeps a
-          NixOS module out of a home-manager configuration, which could
-          not evaluate it.
+          <code>nixos</code> for NixOS modules, and so on. caisson
+          supports each tool through an integration, which knows the
+          class of modules that tool evaluates. The class keeps a NixOS
+          module out of a Home Manager configuration, which could not
+          evaluate it.
         </p>
       </div>
 <pre><code><span class="a">modules</span> = lib: {
@@ -237,16 +239,18 @@
       <div class="feature-text">
         <h2>Frameworks behave uniformly</h2>
         <p>
-          A configuration of any integration takes its module from
-          <code>configs/&lt;integration&gt;/&lt;name&gt;</code> when it
-          is given none. It selects modules from
-          <code>modules/&lt;class&gt;/&lt;name&gt;</code> with
-          <code>moduleImports</code>. The caisson top gathers the checks
-          it declares under <code>checks.&lt;system&gt;</code>. A
-          terranix or hjem configuration is declared, nested, and
-          checked the way a NixOS configuration is. topside lists every
-          integration's configurations and shows where their modules
-          came from. It also builds their checks.
+          NixOS, Home Manager, terranix, hjem, and the other tools each
+          have a different way to declare a configuration, find its
+          modules, and test it. With caisson, a configuration for any
+          of them is declared with a <code>mkConfiguration</code>
+          function that takes the same arguments. Given no module, it
+          reads one from a directory named after the tool and the
+          configuration, such as <code>configs/nixos/laptop</code>. It
+          picks the modules it imports by name from the project's
+          <code>modules</code> directory. One configuration can be
+          declared inside another, such as a Home Manager configuration
+          inside a NixOS one. The checks that each configuration
+          declares are published together as the project's checks.
         </p>
       </div>
 <pre><code><span class="c"># configs/flake-parts/homelab/default.nix</span>

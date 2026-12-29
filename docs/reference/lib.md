@@ -1109,11 +1109,17 @@ configuration with no class, such as a structural one, has neither
 field. No other field of a manifest holds the full manifest. The
 childless manifest is what the children of the configuration get as
 `parent`, what their descendants find in `ancestors` and `nearest`,
-and the `evalManifest` of the lib in its value. So a configuration of
-a class the setting does not name finds the full manifest neither on
-the manifest of an ancestor nor in the lib that its value carries. The childless evaluation of a configuration the
+and the `evalManifest` of the lib in its value. Only the
+configurations of the classes the setting names get the full manifest
+from caisson. A configuration of another class finds it neither on
+the manifest of an ancestor nor in the lib that the value of that
+manifest carries. The childless evaluation of a configuration the
 setting applies to reads null as its `crossChildLevel`, and what its
-children read of its result is built without the full manifest.
+children read of its result is built without the full manifest. An
+integration that passes the evaluated value of a configuration to
+other configurations, as colmena's `nodes` and NixOps4's `members`
+do, passes what that value holds. A reader of that value can read the
+`crossChildLevel` of that configuration.
 caisson-core carries the full manifest
 in the closures of `finalizeChild` and `deferChild` in the full
 evaluation's lib. They hand it to the configurations they finalize.

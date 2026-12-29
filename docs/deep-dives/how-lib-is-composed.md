@@ -34,9 +34,9 @@ arguments:
   entry by its registry name, `imports = [ "caisson/nixpkgs-lib" ];`,
   when `projects` lists caisson. When a flake declares no source, or a
   source that holds no library, the evaluation fails where the entry is
-  composed, with a message that names the two declarations that supply
-  the source: the `nixpkgs-lib` that the `defaultEcosystemSrc` function
-  of the `mkLib` call returns, and the dependency named `nixpkgs-lib`.
+  composed. The message names the two declarations that supply the
+  source: the `nixpkgs-lib` that the `defaultEcosystemSrc` function of
+  the `mkLib` call returns, and the dependency named `nixpkgs-lib`.
 - `libOverlays` holds the overlay registrations. The function
   receives the core lib, the first of the stages that
   [The stages](#the-stages) describes. Each registration is built with
@@ -179,9 +179,9 @@ Keys change the rules:
   place for a consumer to patch the composition.
 - An import cycle ends: a key that is already on the path being
   walked is skipped. The members of a cycle are placed in the same
-  post-order as other entries: a member follows the members the walk
-  reaches through its imports, so the member reached first comes
-  last.
+  post-order as other entries. A member follows the members that the
+  walk visits through its imports, so the member the walk visits first
+  comes last.
 
 Keys make patching a dependency reliable. A polyfill imports the entry
 it patches, so the patched entry is present and has applied when the

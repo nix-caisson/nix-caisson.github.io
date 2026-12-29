@@ -198,9 +198,9 @@ The source is the dependency `home-manager`, which `ecosystemSrc` selects (`/nix
 The `nixos` key takes a source that holds `nixos/lib/default.nix`, `nixos/lib/eval-config.nix`, and `nixos/modules/module-list.nix`.
 Select such a source with `ecosystemSrc = dependencies: dependencies.<name>;` on the
 configuration. Where the configuration sets no `ecosystemSrc`, returning the source as
-`nixos` from the `defaultEcosystemSrc` function of the mkLib call selects it too, and
-where that function returns no `nixos`, so does pinning it under the name `nixos` in
-the `dependencies` passed to mkLib.
+`nixos` from the `defaultEcosystemSrc` function of the mkLib call also selects it.
+Where that function returns no `nixos`, pinning the source under the name `nixos` in
+the `dependencies` passed to mkLib selects it.
 ```
 
 The message names the configuration, the key, the source, the place

@@ -1,13 +1,22 @@
 # Nested configurations
 
-A configuration can declare other configurations in its modules. The
-caisson top declares the laptop's NixOS configuration, and the laptop's
-NixOS configuration declares alice's home-manager configuration. The
-configuration that declares another is its parent, and the declared
-configuration is a child of that parent. A child is evaluated with what
-its parent gives it: the project's library and pins, the systems, the
-package set, and modules added to its defaults. Its modules can use
-its parent's settings, and by default its parent publishes it.
+Without caisson, each tool nests one evaluation in another
+differently. A home-manager configuration inside a NixOS system goes
+through home-manager's NixOS module and gets extra arguments from
+`home-manager.extraSpecialArgs`. A NixOS system deployed by colmena
+goes through colmena's hive. Each tool has different options for
+arguments, package sets, and shared modules. In a caisson project,
+every configuration nests in any other configuration the same way.
+
+A nested configuration is a configuration that another configuration
+declares in its modules. The caisson top declares the laptop's NixOS
+configuration, and the laptop's NixOS configuration declares alice's
+home-manager configuration. The configuration that declares another is
+its parent, and the declared configuration is a child of that parent.
+A child is evaluated with what its parent gives it: the project's
+library and pins, the systems, the package set, and modules added to
+its defaults. The child's modules can use the parent's settings, and
+by default the parent publishes the child.
 
 The files below are
 [`examples/nested`](https://github.com/nix-caisson/nix-caisson.github.io/tree/main/examples/nested)
@@ -59,24 +68,26 @@ configurations
 ## Any configuration can contain configurations of any caisson integration
 
 A configuration of any caisson integration can declare configurations
-of every caisson integration. The
-`caisson.<integration>.configurations` option exists in an evaluation
-when a module in that evaluation declares it. caisson's options module,
-`lib.caisson.modules.generic."caisson/caisson"`, imports a module that
-declares the option for every integration in `lib.caisson`, the
-project's library. Every configuration of a caisson integration
-imports that options module. The `core` module for its class
-imports it, and a class that has no `core` module in caisson gets it
-from `frameworkModules`. So a NixOS
-configuration can declare home-manager configurations, and a
-home-manager configuration can declare configurations of
-[nvf](https://github.com/NotAShelf/nvf), a Neovim distribution built
-from modules. A structural configuration evaluates no tool's modules:
-it groups the configurations declared in it, and it can declare
-configurations of any caisson integration. An integration that a
-project adds from a library overlay is in `lib.caisson` too, so its
-configurations can be declared in the same places, as
+of every caisson integration. A NixOS configuration can declare
+home-manager configurations. A home-manager configuration can declare
+configurations of [nvf](https://github.com/NotAShelf/nvf), a Neovim
+distribution built from modules. A structural configuration can
+declare configurations of any caisson integration too. An integration
+that a project adds from a library overlay is in `lib.caisson` too, so
+its configurations can be declared in the same places, as
 [Writing an integration](../guides/writing-an-integration.md) shows.
+
+The `caisson.<integration>.configurations` option exists in an
+evaluation when a module in that evaluation declares it. caisson's
+options module, `lib.caisson.modules.generic."caisson/caisson"`,
+imports a module that declares the option for every integration in
+`lib.caisson`. The `generic` class holds modules that any class may
+import. Every configuration of a caisson integration imports the
+options module. The integration adds caisson's `core` module for the
+class to each evaluation, and that `core` module imports the options
+module. For a class that has no `core` module in caisson, the
+integration adds the options module directly, through
+`frameworkModules`.
 
 ## What a nested configuration gets from its parent
 
@@ -84,20 +95,20 @@ configurations can be declared in the same places, as
 
 A child is evaluated on the project's composed library, the same
 library as the caisson top. In that library, `lib.caisson.evalManifest`
-is the manifest of the evaluation in progress. A manifest is an attribute
-set that describes an evaluation: the integration that made it as `type`, its `name`,
-its `parent`, and its `ancestors` from the caisson top down. A module
-learns where its configuration sits from it. caisson's default NixOS
-module sets `networking.hostName` to `name` from the manifest, which
-is why the laptop's host name is `laptop`.
+is the manifest of the evaluation in progress. The manifest records
+the integration that made the evaluation as `type`. It also records
+the evaluation's `name`, its `parent`, and its `ancestors` from the
+caisson top down. A module learns from the manifest where its
+configuration sits. caisson's default NixOS module sets
+`networking.hostName` to `name` from the manifest, so the laptop's
+host name is `laptop`.
 
-Each file a project registers with a constructor such as `mkModule`
-takes a first argument set from caisson, before the arguments the
-module system passes. In it, `closure-lib` is the library of the
-project that registered the file. It stays that
-library wherever the configuration that imports the file is declared,
-so a module from another project keeps using the library and pins of
-the project that registered it ([Closed-over dependencies](closed-over-dependencies.md)).
+`closure-lib` in a file's closure is the library of the project that
+registered the file. It stays that library wherever the configuration
+that imports the file is declared. A module from another project
+therefore keeps using the library and pins of the project that
+registered it
+([Closed-over dependencies](closed-over-dependencies.md)).
 
 ### Which pins a nested configuration uses, and how to add pins for one
 
@@ -109,8 +120,10 @@ in its manifest.
 A flake-parts configuration can add pins for itself and the
 configurations nested in it, with the `dependencies` argument. The
 `checks` configuration that the caisson top above declares does that
-with the pins in `eval-data-dirs/flake-pins/dev-dependencies`, an eval
-data directory holding a `flake.nix` and a `flake.lock`. The caisson
+with the pins in `eval-data-dirs/flake-pins/dev-dependencies`. That is
+an eval data directory, a directory of files that evaluation reads
+([Repository layout](../layout.md#eval-data-dirs)). It holds a
+`flake.nix` and a `flake.lock`. The caisson
 top reads it as `lib.caisson.evalDataDirs.flake-pins.dev-dependencies`,
 and `lib.caisson.pins.flake-compat` loads it:
 

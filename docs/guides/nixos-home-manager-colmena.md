@@ -25,7 +25,7 @@ describes configurations. caisson expects you to keep each
 configuration in a separate file, named
 `configs/<integration>/<name>/default.nix`. The integration is the
 part of caisson that evaluates that kind of configuration, such as
-`nixos`. [Choosing an integration](integrations.md) lists the
+`nixos`. [Integrations](../reference/integrations.md) lists the
 integrations. The laptop's NixOS configuration is
 `configs/nixos/laptop/default.nix`. The home-manager configuration
 for alice is `configs/home-manager/alice/default.nix`.
@@ -263,6 +263,6 @@ The `caisson-colmena` integration, used above, declares each node as
 a NixOS configuration. To bring over a hive written for colmena's
 `makeHive`, with `meta` and `defaults`, use the `colmena` integration
 instead.
-[Choosing an integration](integrations.md) lists the other tools that
+[Integrations](../reference/integrations.md) lists the other tools that
 have a caisson-native integration and an integration compatible with
 the upstream interface.

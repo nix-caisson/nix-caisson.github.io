@@ -51,7 +51,7 @@ Terms used below:
   [Configurations and modules](../concepts/configurations-and-modules.md).
 - An **integration** connects one tool's module system to caisson.
   It evaluates that tool's configurations and names their module
-  class. See [Choosing an integration](../guides/integrations.md).
+  class. See [Integrations](integrations.md).
 - The **caisson top** is the outermost configuration of a project. It
   is the flake-parts or structural configuration registered under the
   project name, such as `configs/flake-parts/my-project/default.nix`.
@@ -4462,7 +4462,7 @@ An integration connects one tool's module system, such as NixOS or
 home-manager, to caisson. It declares that tool's configurations and
 evaluates them. This part documents what each integration puts under
 `lib.caisson.<name>`. To pick one, see
-[Choosing an integration](../guides/integrations.md).
+[Integrations](integrations.md).
 
 Each integration is a library overlay that the caisson flake exports,
 as `libOverlays.<ecosystem>`. Composing an integration adds its
@@ -5661,7 +5661,7 @@ through the registry and through structural groups, and they take
 their package sets from caisson's package configs. The integration
 named `colmena`, below, exists for porting a hive written for colmena
 as it is.
-[Native and upstream-compatible integrations](../guides/integrations.md#native-and-upstream-compatible-integrations)
+[Native and upstream-compatible integrations](integrations.md#native-and-upstream-compatible-integrations)
 describes the difference.
 
 - **Source:** `lib-overlays/caisson-colmena/default.nix`

@@ -771,9 +771,9 @@ A pin overridden for this evaluation carries a note that says what
 replaced it. For a flake input, such as one that `--override-input`
 replaced, the note reads `overridden for this evaluation: the source
 differs from the lock`. For an npins pin, it reads `overridden for
-this evaluation: NPINS_OVERRIDE_<name> replaced the pin`, with each
-byte of the name that is not an ASCII letter or digit written as `_`,
-as npins reads the variable.
+this evaluation: NPINS_OVERRIDE_<name> replaced the pin`. In the
+variable's name, each byte of the pin's name that is not an ASCII
+letter or digit is written as `_`, as npins reads the variable.
 
 ```console
 $ topside dependency list
@@ -782,9 +782,9 @@ $ topside dependency list
 
 With `--json`, it prints the `name` of the project, the `root`, and
 `dependencies`, each dependency by name with `pin` and `upgrade`. The
-`root` holds the fields the root reader records, with `path`, the
-location of the tree, as a string or `null`, and `storePath`, the
-store path of the tree. The `pin` holds the pin system and its
+`root` holds the fields the root reader records. Its `path` is the
+location of the tree, as a string or `null`, and its `storePath` is
+the store path of the tree. The `pin` holds the pin system and its
 files, the url, the revision, the narHash, and what the dependency
 follows. The `upgrade` holds the default updater, its arguments, and
 the position that declared it.
@@ -846,9 +846,9 @@ pin files only when the flake is a directory on this machine. A pin
 whose files lie outside the root, or that belongs to a caisson top
 with no root, records the directory that holds its files, and topside
 writes them there. Otherwise it writes the pin files of a caisson top
-read with `--file` under the location its root records, or under the
-file's directory when the root records no location or one in the Nix
-store.
+read with `--file` under the location its root records. When the root
+records no location, or a location in the Nix store, topside writes
+them under the file's directory.
 
 A caisson top read with `--file` can pin flake inputs, such as a
 `default.nix` that reads a flake.lock with `pins.flake-compat`. The

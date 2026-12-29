@@ -1,4 +1,4 @@
-# How `lib` is composed
+# Composing `lib`
 
 In a caisson flake, `lib` is the result of a call to
 `lib.caisson.mkLib`, which composes the library with the functions
@@ -9,7 +9,7 @@ overlays it applies, and
 [Closed-over Dependencies](../concepts/closed-over-dependencies.md)
 describes the closure each registered file receives.
 
-## What goes in
+## Arguments
 
 `mkLib` starts from the empty attribute set. The nixpkgs library is
 composed as an entry, like the other overlays. `mkLib` takes these
@@ -216,7 +216,7 @@ calls nixpkgs library functions imports the `nixpkgs-lib` entry by its
 registry name,
 `imports = [ "caisson/nixpkgs-lib" ];`, when `projects` lists caisson.
 
-## Where the composed `lib` goes
+## Using the composed `lib`
 
 `lib.caisson.flake-parts.mkTopConfiguration` passes the composed
 library to flake-parts as `specialArgs.lib`, so modules receive it as

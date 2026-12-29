@@ -21,10 +21,10 @@ describes.
 topside prints what it reads from the manifest, the data caisson
 records about each configuration. The caisson top, the outermost
 configuration, publishes the manifest with the flake outputs.
-The [Overview](../overview.md#the-terms-these-pages-use) defines
+The [Overview](../overview.md#terms) defines
 both.
 
-[Getting started](../getting-started.md#running-topside-on-the-project)
+[Getting started](../getting-started.md#running-topside)
 shows how to run topside and how it finds a project. The commands
 below run topside on the examples from the other guides. CI checks
 those examples with topside too.
@@ -132,9 +132,9 @@ under `perSystem`, beside flake-parts' `checks`, whose entries are
 `build` checks. The [Options](../reference/options.md)
 reference describes `caisson.checks`, the categories, and the stages.
 
-### The checks each integration declares
+### Integration checks
 
-The [integrations table](../reference/integrations.md) lists the
+Each integration declares checks. The [integrations table](../reference/integrations.md) lists the
 check that each integration declares. The flake-parts integration
 declares a check for each package in the `packages` output, named
 after the package.

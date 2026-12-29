@@ -107,7 +107,7 @@ to structure the configurations in a flake by aspect with almost no
 machinery. Use caisson when the unit of reuse is a repository and
 the conventions need to hold across repositories.
 
-## What is caisson-specific
+## caisson-specific features
 
 These features are distinctive to caisson, apart from the trade-offs
 in conventions above:

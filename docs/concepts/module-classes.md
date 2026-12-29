@@ -214,7 +214,7 @@ their class and source location. A module system can use them for
 diagnostics and class checks, such as refusing a `nixos` module
 imported into a `homeManager` evaluation.
 
-## How registry entries are keyed
+## Registry keys
 
 The registry, keyed by class, is in the library manifest, and
 `lib.caisson.modules` reads it from there. Each `lib.caisson.modules`
@@ -275,7 +275,7 @@ that a selector exports under another name, as in
 `{ motd = modules."acme/motd"; }`, therefore keeps acme's inner key
 too.
 
-## Entries that are not modules
+## Non-module entries
 
 An entry is a directory that holds a `default.nix`, or a symlink to
 such a directory. caisson reads a symlink as what it points to. Any
@@ -291,7 +291,7 @@ entry and lists each entry that throws. `nix flake check` fails while
 a directory holds such an entry. A stray file cannot silently vanish
 from a registry.
 
-## The classes of caisson's integrations
+## Integration classes
 
 Use the `flake` class for flake-parts modules and other class keys
 for other module systems. Each caisson integration names its class in

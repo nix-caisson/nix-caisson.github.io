@@ -71,14 +71,14 @@ package set that comes from the configuration importing the module:
 {{#include ../../examples/projects/provider/modules/nixos/motd/default.nix}}
 ```
 
-## What acme exports
+## acme's exports
 
 By default, a project exports the library overlays, package overlays,
 and modules it registers. The exports are recorded in the manifest
 that the caisson top publishes. The caisson top is the outermost
 configuration, which caisson evaluates into the flake outputs. The
 manifest is the data caisson records about each configuration.
-The [Overview](../overview.md#the-terms-these-pages-use) defines
+The [Overview](../overview.md#terms) defines
 both. acme's caisson top is
 `provider/configs/flake-parts/acme/default.nix`. In a project that
 uses acme, `mkLib` reads the exports from that manifest.
@@ -119,9 +119,9 @@ selectors. It also describes `caisson.exported.<integration>`, which
 selects the nested configurations that a configuration passes up to
 its parent, for the caisson top to publish.
 
-## Using acme from the homelab
+## The homelab
 
-The homelab's `flake.nix`:
+The homelab uses acme. Its `flake.nix`:
 
 ```nix
 {{#include ../../examples/projects/flake.nix}}

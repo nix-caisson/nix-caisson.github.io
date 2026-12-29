@@ -1,4 +1,4 @@
-# How dependencies are closed over
+# Closing over dependencies
 
 A file registered through caisson is a function whose first argument
 set is the closure, such as `{ closure-lib, mkModule, ... }:` for a
@@ -29,7 +29,7 @@ A file that needs nothing from the closure still takes the argument
 set, as `{ ... }:`. So each registered file has the same shape, and a
 reader knows what the first line is.
 
-## Where the closure comes from
+## Defining the closure
 
 The flake defines the closure by calling `mkLib`:
 
@@ -46,7 +46,7 @@ lib = caisson.lib.caisson.mkLib {
 reader returns them. `mkLib` builds the registration helpers with
 these `dependencies` bound in. It builds the library in stages. Each
 stage is a library that a later argument of `mkLib` receives
-([How `lib` is composed](how-lib-is-composed.md#the-stages)). It
+([Composing `lib`](how-lib-is-composed.md#the-stages)). It
 passes each registration argument a lib that contains the helpers:
 
 - `libOverlays` receives the core lib, which contains
@@ -64,7 +64,7 @@ is read from that field. A registration reads the flake root from
 `closure-lib.caisson.root`, and finds another module from
 the same flake in `closure-lib.caisson.modules`.
 
-## When the closure is applied
+## Applying the closure
 
 caisson applies the closure when the file is registered, before any
 configuration is evaluated. `mkLibOverlay` and `mkModule` call the
@@ -80,7 +80,7 @@ The closure was applied when my-flake registered the file, so the
 module uses my-flake's dependencies. The consumer does not
 declare them, pin them with `follows`, or know about them.
 
-## What the closure contains
+## Closure contents
 
 The closure differs by kind of registration, because caisson evaluates
 the kinds at different times.
@@ -174,13 +174,13 @@ as its first argument set. A plain lambda around the module would also
 work, but the module system would see an anonymous function, and
 error messages would not point at the file.
 
-## Seeing it in the example
+## The example flake
 
 `examples/literate-flake/` is a working flake that uses this
 convention. Its `flake.nix` passes the dependencies to `mkLib`, and a
 comment there explains how a file reads them as
 `closure-lib.caisson.dependencies`. Its modules take the closure and
 the module arguments.
-[Using acme from the homelab](../guides/other-projects.md#using-acme-from-the-homelab)
+[The homelab](../guides/other-projects.md#the-homelab)
 shows the consuming side. There, a second flake lists the defining
 project in `projects` and uses the entries that project exports.

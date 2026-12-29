@@ -6,7 +6,7 @@ that tests the function, and a development shell. Each of these sits
 in a separate file, and caisson finds the file by its path.
 [Without flakes](#without-flakes) builds the same project without
 flakes, pinned with npins. The page uses the terms that the
-[Overview](overview.md#the-terms-these-pages-use) defines, such as
+[Overview](overview.md#terms) defines, such as
 configuration, integration, and module class.
 
 The files below are the
@@ -179,7 +179,7 @@ Its `lib` is the library that `mkLib` built, so
 `lib.my-project.greeting` is the function from the library overlay
 below.
 
-## Running topside on the project
+## Running topside
 
 [topside](https://github.com/nix-caisson/topside) lists the
 configurations, shows where each module in a configuration came from,
@@ -389,7 +389,7 @@ A project with a `flake.nix` and a `flake.lock` can keep a
 `pins.flake-compat ./.` in place of `pins.npins ./npins`. The flake and
 the `default.nix` then build from the same pinned trees.
 
-## Where next
+## Next steps
 
 The next page, [Repository layout](layout.md), lists the directories
 that caisson reads. The concept pages follow it.

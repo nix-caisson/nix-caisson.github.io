@@ -45,7 +45,7 @@ of its inputs back to inputs it already lists. The
 [reference entry](reference/lib.md#realizeinputs) says when to give
 the function fewer inputs.
 
-## Integration tests: using the project from another flake
+## Integration tests
 
 Integration tests check what a flake that uses the project sees. They
 are nested flakes in `tests/integration/`.

@@ -317,7 +317,7 @@ This option lets the configurations nested in this configuration, at any depth, 
 - **Default:** `{ }`
 - **Source:** `modules/generic/caisson/forChildren.nix`
 
-The option says, by class, whether the configurations of that class nested in this configuration, at any depth, get the result of this configuration's full evaluation, with its children, in place of the result of their parent's childless evaluation. A configuration it applies to can refer to settings in any configuration nested in this configuration, and a loop between them is a Nix infinite recursion, which the childless evaluation otherwise rules out. Each configuration it applies to records this configuration as `crossChildLevel` in its manifest.
+The option says, by class, whether the configurations of that class nested in this configuration, at any depth, get the result of this configuration's full evaluation, with its children, as `lib.caisson-core.evalManifest.crossChildLevel`. They get it beside the result of the childless evaluation. `osConfig`, `nearestOf`, `parent`, and the other readers of their ancestors give the childless result. The configurations of other classes do not get the full result. A configuration it applies to can refer to settings in any configuration nested in this configuration. A loop between them is a Nix infinite recursion, which the childless evaluation otherwise rules out.
 
 A setting through `caisson.forDirectChildren` beats a setting through `caisson.forNearestChildren`, which beats a setting through this option, and within a container the nearest parent that sets it wins. This option applies to the configurations nested in this configuration at any depth. We recommend `caisson.forNearestChildren.unsafeCrossChildReferences` or `caisson.forDirectChildren.unsafeCrossChildReferences` where they cover the configurations that need the full evaluation.
 
@@ -351,7 +351,7 @@ This option lets the nearest configurations of a class nested in this configurat
 - **Default:** `{ }`
 - **Source:** `modules/generic/caisson/forNearestChildren.nix`
 
-The option says, by class, whether the nearest configurations of that class nested in this configuration get the result of this configuration's full evaluation, with its children, in place of the result of their parent's childless evaluation. It passes through configurations of other classes, as the additions above do. A configuration it applies to can refer to settings in any configuration nested in this configuration, and a loop between them is a Nix infinite recursion.
+The option says, by class, whether the nearest configurations of that class nested in this configuration get the result of this configuration's full evaluation, with its children, as `lib.caisson-core.evalManifest.crossChildLevel`. They get it beside the result of the childless evaluation. `osConfig`, `nearestOf`, `parent`, and the other readers of their ancestors give the childless result. The configurations of other classes do not get the full result. The setting passes through configurations of other classes, as the additions above do. A configuration it applies to can refer to settings in any configuration nested in this configuration. A loop between them is a Nix infinite recursion.
 
 ```nix
 { ... }:
@@ -360,7 +360,7 @@ The option says, by class, whether the nearest configurations of that class nest
 }
 ```
 
-The upstream-compatible colmena integration sets this for `nixos`, which is how each node gets every node as colmena's `nodes` argument. A setting through `caisson.forDirectChildren` beats a setting through this option, which beats a setting through `caisson.forChildren`, and within a container the nearest parent that sets it wins. This setting goes no deeper than the nearest configurations of its class, and the configurations nested in those do not receive it. That holds even where a setting through `caisson.forDirectChildren` beats it in those nearest configurations.
+The upstream-compatible colmena integration builds colmena's `nodes` argument in the colmena configuration's full evaluation, from the NixOS configurations that the colmena configuration declares. It hands `nodes` to each node, so colmena nodes need no setting here. A setting through `caisson.forDirectChildren` beats a setting through this option, which beats a setting through `caisson.forChildren`. Within a container, the nearest parent that sets it wins. This setting goes no deeper than the nearest configurations of its class, and the configurations nested in those do not receive it. That holds even where a setting through `caisson.forDirectChildren` beats it in those nearest configurations.
 
 ### `caisson.forDirectChildren.extraDefaultModuleImports`
 
@@ -382,7 +382,7 @@ This option lets the child configurations that this configuration declares direc
 - **Default:** `{ }`
 - **Source:** `modules/generic/caisson/forDirectChildren.nix`
 
-The option says, by class, whether the child configurations of that class that this configuration declares directly get the result of this configuration's full evaluation, with its children, in place of the result of their parent's childless evaluation. A configuration it applies to can refer to settings in any configuration nested in this configuration, and a loop between them is a Nix infinite recursion. This setting beats one through `caisson.forNearestChildren` or `caisson.forChildren`.
+The option says, by class, whether the child configurations of that class that this configuration declares directly get the result of this configuration's full evaluation, with its children, as `lib.caisson-core.evalManifest.crossChildLevel`. They get it beside the result of the childless evaluation. `osConfig`, `nearestOf`, `parent`, and the other readers of their ancestors give the childless result. The configurations of other classes do not get the full result. A configuration it applies to can refer to settings in any configuration nested in this configuration. A loop between them is a Nix infinite recursion. This setting beats one through `caisson.forNearestChildren` or `caisson.forChildren`.
 
 ### `caisson.modules`
 

@@ -10,11 +10,14 @@
   };
 
   outputs =
-    inputs@{ self, caisson, ... }:
+    inputs@{ caisson, ... }:
     let
       lib = caisson.lib.caisson.mkLib {
         dependencies = caisson.lib.caisson.pins.flake inputs;
-        root = caisson.lib.caisson.roots.flake self ./.;
+        # The `pkgSets` that mkLib reads under the root declares a
+        # package config for each configuration registered in
+        # configs/nixpkgs, here `default`.
+        root = caisson.lib.caisson.roots.flake inputs ./.;
         name = "homelab";
         systems = [ "x86_64-linux" ];
         projects = dependencies: { inherit (dependencies) caisson; };

@@ -31,7 +31,7 @@ The flake defines the closure by calling `mkLib`:
 ```nix
 lib = caisson.lib.caisson.mkLib {
   dependencies = caisson.lib.caisson.pins.flake inputs;
-  root = caisson.lib.caisson.roots.flake self ./.;
+  root = caisson.lib.caisson.roots.flake inputs ./.;
   libOverlays = lib: { ... };
   modules = lib: { ... };
 };

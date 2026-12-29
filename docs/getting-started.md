@@ -56,9 +56,10 @@ explains how a configuration and a module differ.
   inputs. Each input but `self` becomes a dependency under its input
   name. A file in the project reads a dependency as
   `closure-lib.caisson.dependencies.<name>`.
-- `root` comes from `roots.flake self ./.`. It identifies the project
-  and says where it is. `root.path` is `./.`, the directory of
-  `flake.nix`. The revision fields and `outPath` come from `self`. The
+- `root` comes from `roots.flake inputs ./.`. It identifies the
+  project and says where it is. `root.path` is `./.`, the directory of
+  `flake.nix`. The revision fields and `outPath` come from
+  `inputs.self`, which Nix adds to the inputs of a flake. The
   location comes from the path and not from `self`. In a flake, `self`
   is the outputs with the source information beside them. Nix
   attribute sets are strict in their names, so reading any attribute

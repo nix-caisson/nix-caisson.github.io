@@ -172,7 +172,7 @@ the bootstrap lib on, and the core lib keeps the original.
 `dependencies` come from a pin reader (see `pins` below), and `root`
 comes from a root reader (see `roots` below). In a flake, write
 `dependencies = caisson.lib.caisson.pins.flake inputs;` and
-`root = caisson.lib.caisson.roots.flake self ./.;`. The manifest
+`root = caisson.lib.caisson.roots.flake inputs ./.;`. The manifest
 records `root` as `lib.caisson-core.libManifest.root`, which
 `lib.caisson.root` reads. The manifest records `dependencies` as
 `lib.caisson-core.libManifest.dependencies`. The registered overlays
@@ -1746,8 +1746,7 @@ This section also lists the flake modules that caisson registers.
 ```nix
 lib = caisson.lib.caisson.mkLib {
   dependencies = caisson.lib.caisson.pins.flake inputs;
-  root = caisson.lib.caisson.roots.flake self ./.;
-  conventions = caisson.lib.caisson.conventions;
+  root = caisson.lib.caisson.roots.flake inputs ./.;
   projects = dependencies: { inherit (dependencies) caisson; };
 };
 ```
@@ -1942,7 +1941,7 @@ dependencies = caisson.lib.caisson.pins.npins ./npins;
 ### `roots`
 
 ```
-lib.caisson.roots.flake  : self -> path -> root
+lib.caisson.roots.flake  : inputs -> path -> root
 lib.caisson.roots.git    : path -> root
 lib.caisson.roots.mkRoot : attrs -> path -> root
 ```
@@ -1975,9 +1974,12 @@ refuses a root whose `outPath` is null when it reads the out path. It
 checks no earlier because the root of a flake carries `self.outPath`.
 The outputs cannot read `self.outPath` while they are computed.
 
-`roots.flake self ./.` is the root of a flake, from the `outputs`
-function of the `flake.nix` in the directory `./.`. `path` is the
-path given. The other fields are read from `self` when they are read.
+`roots.flake inputs ./.` is the root of a flake, from the `outputs`
+function of the `flake.nix` in the directory `./.`. `inputs` is the
+set that `outputs` receives, as in `outputs = inputs@{ ... }: ...`,
+the set that `pins.flake` takes. `path` is the path given. The other
+fields are read from `inputs.self` when they are read. `roots.flake`
+refuses a set without `self`, and its message names `inputs.self`.
 The location comes from `./.`, not from `self`. In a flake, `self` is
 the outputs with the source information beside them. A Nix attribute
 set is strict in its names, so reading any attribute of `self` needs
@@ -2005,7 +2007,7 @@ that caisson does not ship can use `roots.mkRoot`.
 
 ```nix
 # flake.nix outputs
-root = caisson.lib.caisson.roots.flake self ./.;
+root = caisson.lib.caisson.roots.flake inputs ./.;
 
 # a flakeless caisson top in a git working tree
 root = caisson.lib.caisson.roots.git ./.;
@@ -2047,8 +2049,7 @@ plain path. A flake passes them like this:
 ```nix
 lib = caisson.lib.caisson.mkLib {
   dependencies = caisson.lib.caisson.pins.flake inputs;
-  root = caisson.lib.caisson.roots.flake self ./.;
-  conventions = caisson.lib.caisson.conventions;
+  root = caisson.lib.caisson.roots.flake inputs ./.;
   name = "my-flake";
   projects = dependencies: { inherit (dependencies) caisson; };
 };
@@ -2071,8 +2072,7 @@ It can read the root from the library it receives, as
 ```nix
 caisson.lib.caisson.mkLib {
   # …
-  root = caisson.lib.caisson.roots.flake self ./.;
-  conventions = caisson.lib.caisson.conventions;
+  root = caisson.lib.caisson.roots.flake inputs ./.;
   libOverlays =
     lib:
     lib.caisson.mkLibOverlays (lib.caisson.root.path + "/lib-overlays")

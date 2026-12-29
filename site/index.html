@@ -223,8 +223,8 @@
           such as Home Manager inside NixOS, means wiring the two
           together by hand, because each wraps module evaluation
           differently. caisson wraps the evaluation of every framework
-          the same way, so Home Manager nests inside NixOS, and any
-          framework inside any other, with no wiring.
+          in a uniform interface, so they can be nested without
+          irregular boilerplate.
         </p>
       </div>
 <pre><code><span class="c"># configs/flake-parts/homelab/default.nix</span>

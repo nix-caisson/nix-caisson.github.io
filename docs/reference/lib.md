@@ -2644,8 +2644,9 @@ nothing there.
 
 ### `modules.generic."caisson/home-manager-activation"`
 
-This NixOS module activates the home-manager configurations nested in
-a NixOS configuration when the NixOS system is activated.
+This module activates the home-manager configurations nested in a
+NixOS or system-manager configuration when that configuration is
+activated.
 
 - **Source:** `modules/generic/home-manager-activation/`
 
@@ -2751,8 +2752,8 @@ evaluation result, and a system built from it cannot run units.
 
 ### `modules.generic."caisson/hjem-activation"`
 
-This NixOS module activates the hjem configurations nested in a NixOS
-configuration when the NixOS system is activated.
+This module activates the hjem configurations nested in a NixOS or
+system-manager configuration when that configuration is activated.
 
 - **Source:** `modules/generic/hjem-activation/`
 
@@ -3026,8 +3027,8 @@ evaluation only when the NixOS configuration writes its marker.
 `caisson/default` is the `default` darwin module caisson registers. A
 nix-darwin configuration imports every registered module named `default`
 unless it passes `moduleImports`. It holds the modules a nix-darwin
-configuration needs for its nested home-manager and hjem
-configurations. It imports
+configuration needs for its nested home-manager, hjem, nvf, nixvim,
+and nemacs configurations. It imports
 [`caisson/home-manager-activation`](#modulesdarwincaissonhome-manager-activation)
 and [`caisson/hjem-activation`](#modulesdarwincaissonhjem-activation)
 in the `darwin` class, the darwin module `caisson/profile-activation`,
@@ -3309,7 +3310,8 @@ The modules `caisson/home-manager-activation`,
 `caisson/hjem-activation`, `caisson/profile-activation`, and
 `caisson/activation-marker` are registered in the `generic` class
 because they apply to a NixOS configuration and to a system-manager
-configuration alike. system-manager declares `users.users` and the
+configuration alike. The darwin `caisson/default` imports
+`caisson/activation-marker` too. system-manager declares `users.users` and the
 systemd options. It starts the units that ask for `multi-user.target`
 with `system-manager.target`. So `system-manager switch` applies the
 home-manager configurations and the hjem configurations.
@@ -5225,7 +5227,7 @@ or system-manager configuration that activates it.
   home-manager standalone activation prints a warning when it is
   activated on a system other than the system it was built for. The
   NixOS configuration activates the home-manager configuration with
-  the NixOS module `home-manager-activation`. See
+  the `generic` module `home-manager-activation`. See
   [`modules.nixos."caisson/default"`](#modulesnixoscaissondefault-moduleshomemanagercaissonnixos-parent).
 
   A home-manager configuration that passes `moduleImports` selects all

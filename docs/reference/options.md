@@ -141,7 +141,7 @@ This option lists the users whose account something other than `users.users` pro
 - **Type:** `listOf str`
 - **Default:** `[ ]`
 - **Source:** `modules/generic/home-manager-activation/`
-- **Declared in:** a NixOS configuration that imports `caisson/home-manager-activation`, which `caisson/default` for the `nixos` class does
+- **Declared in:** a NixOS or system-manager configuration that imports `caisson/home-manager-activation`, which `caisson/default` for the `nixos` and `systemManager` classes does
 
 A NixOS configuration activates the home-manager configurations nested in it under `caisson.children.home-manager`. It expects the user of each home-manager configuration to have an account in `users.users`, and it refuses a home-manager configuration whose user has no account there. Such a home-manager configuration is usually a mistake: a misspelled user name, or a home-manager configuration nested in the wrong NixOS configuration.
 

@@ -72,6 +72,15 @@ in
                 bash ${../../../tests/include-ranges.sh} ${../../../.}
                 touch $out
               '';
+              # The flake.nix of the Get started section of the
+              # landing page is examples/getting-started/flake.nix,
+              # which the examples check evaluates, less its comments.
+              landing-snippet =
+                pkgs.runCommand "landing-snippet" { nativeBuildInputs = [ pkgs.python3 ]; }
+                  ''
+                    python3 -I ${../../../tests/landing-snippet.py} ${../../../.}
+                    touch $out
+                  '';
               # The anchor of every relative link in docs/ is an id
               # that mdBook generates on the page the link names.
               doc-anchors =

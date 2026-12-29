@@ -173,6 +173,7 @@ error messages would not point at the file.
 convention. Its `flake.nix` passes the dependencies to `mkLib`, and a
 comment there explains how a file reads them as
 `closure-lib.caisson.dependencies`. Its modules take the closure and
-the module arguments. Step 5 of [Getting started](../getting-started.md)
-shows the consuming side: a second flake that imports the exports
-without declaring the defining flake's dependencies.
+the module arguments.
+[Using acme from the homelab](../guides/other-projects.md#using-acme-from-the-homelab)
+shows the consuming side: a second flake that lists the defining
+project in `projects` and uses the entries it exports.

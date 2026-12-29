@@ -283,7 +283,10 @@ unexpected argument is a Nix error at the call site, which names
   caisson keeps working. `mkLib` refuses `conventions` with no `root`,
   or with a root whose `path` is null, and names the root readers. It
   refuses a `conventions` that is not a function, or that returns
-  something other than an attribute set, and names what it found.
+  something other than an attribute set, and names what it found. A
+  field of `conventions` that the registry argument of its name
+  refuses is refused as "the `<name>` field that `conventions`
+  returns", so the error names `conventions` and the field.
 - `pkgSets` receives the registered lib and returns the package
   configs by name. Each is a configuration of the nixpkgs
   integration, as `lib.caisson.nixpkgs.mkConfiguration` builds it.
@@ -292,8 +295,10 @@ unexpected argument is a Nix error at the call site, which names
   that the entry holds. `mkLib` reads a configuration's integration from
   its `type` before finalizing it. A plain function of
   `{ name, parent }` holds no `type`, so `mkLib` reads its integration
-  from what calling it returns. A `conventions` that gives no `pkgSets`
-  gives no package configs.
+  from what calling it returns. With caisson-core's `mkLib`, a
+  `conventions` that gives no `pkgSets` gives no package configs.
+  `lib.caisson.mkLib` then declares the package config `default`, as
+  the last sentences of this item describe.
   `pkgSets = lib: lib.caisson.nixpkgs.mkConfigurations { };` declares
   a package config for each configuration in `configs/nixpkgs` (see
   `caisson.nixpkgs` below). `conventions` gives that function for a
@@ -1750,7 +1755,7 @@ lib = caisson.lib.caisson.mkLib {
 | composing | `mkLib`, `pins`, `roots`, `conventions`, `callFlake`, `callConsumerFlake`, `realizeInputs` |
 | making and reading entries | `mkModule`, `mkModules`, `mkLibOverlay`, `mkLibOverlays`, `mkPkgOverlay`, `mkPkgOverlays`, `mkEvalDataDir`, `mkEvalDataDirs`, `mkSourceDir`, `mkSourceDirs`, `importApply` |
 | registries | `modules`, `configs`, `libOverlays`, `pkgOverlays`, `evalDataDirs`, `sourceDirs`, `pkgOverlaysFor` |
-| manifests | `libManifest`, `pkgsManifest`, `evalManifest`, `manifestOf`, `root` |
+| manifests | `libManifest`, `pkgsManifest`, `evalManifest`, `manifestOf`, `dependencies`, `root` |
 | for an integration written outside caisson | `finalizeTop`, `elide`, `ecosystemSrc` |
 
 - `pins`, `roots`, `conventions`, `callFlake`, `callConsumerFlake`,
@@ -1762,6 +1767,11 @@ lib = caisson.lib.caisson.mkLib {
 - `root` is the `root` that the library manifest records,
   `lib.caisson-core.libManifest.root`. It is null in a library that no
   `mkLib` built and in a library built with no `root`.
+- `dependencies` is the pinned source trees the library was built
+  from, as the library manifest records them,
+  `lib.caisson-core.libManifest.dependencies`. A registered file reads
+  them through its `closure-lib`. It is null in a library that no
+  `mkLib` built.
 - Every other name holds the same value as that name under
   `lib.caisson-core` in the same library, documented in
   [The caisson-core namespace](#the-caisson-core-namespace).
@@ -1937,7 +1947,7 @@ lib.caisson.roots.mkRoot : attrs -> path -> root
 
 `roots` holds the root readers. Each returns a `root` argument for
 `mkLib`. A root is
-`{ path; outPath; dirty; rev; shortRev; dirtyRev; dirtyShortRev; lastModified; lastModifiedDate; narHash; }`.
+`{ path; outPath; dirty; rev; shortRev; revCount; dirtyRev; dirtyShortRev; lastModified; lastModifiedDate; narHash; submodules; }`.
 It names the source tree being built and where it is.
 
 - `path` is the location, as a path value, such as `./.` written in
@@ -1946,13 +1956,22 @@ It names the source tree being built and where it is.
   `mkLib` writes the pin files of that reader relative to the root.
 - `outPath` is the store path that holds the tree, or the directory
   when `roots.git` reads a directory outside any git working tree.
+  `outPath` is required and is never null.
 - `dirty` is true for a tree with changes that git does not hold.
 - The other fields are the source-info fields that `self` has in a
-  flake.
+  flake: `rev`, `shortRev`, and `revCount` for a clean git flake,
+  `dirtyRev` and `dirtyShortRev` for a dirty one, `submodules` for
+  both, and `lastModified`, `lastModifiedDate`, and `narHash` for
+  every kind of flake.
 
 Where the reader has no value for a field, the field is null, except
-`dirty`, which is false. The names are fixed and the values are lazy,
-so reading a name forces nothing.
+`dirty`, which is false, and `outPath`, which every reader gives. The
+names are fixed and the values are lazy, so reading a name forces
+nothing. `roots.mkRoot` refuses `info` that holds no `outPath`, and an
+`outPath` that is null when it is read. `mkLib` refuses a root whose
+`outPath` is null where it reads the out path. That check runs when
+the out path is read, since the root of a flake carries
+`self.outPath`, which the outputs cannot read while they are computed.
 
 `roots.flake self ./.` is the root of a flake, from the `outputs`
 function of the `flake.nix` in the directory `./.`. `path` is the
@@ -1968,7 +1987,8 @@ recursion.
 `roots.git ./.` is the root of a caisson top without a flake that
 sits in a git working tree. It needs an impure evaluation. It has the
 revision of a clean working tree, or `dirty = true` with `dirtyRev`
-for a dirty working tree. Its `outPath` is the directory in the copy
+and no `rev`, `shortRev`, or `revCount` for a dirty working tree, as
+the `self` of a dirty git flake has them. Its `outPath` is the directory in the copy
 of the working tree that Nix fetches. Its `path` is the directory in
 the working tree. A file that git does not track is not in the copy.
 `roots.git` refuses a directory that holds no file git tracks, and
@@ -1977,7 +1997,7 @@ asks for `git add`. For a directory outside any git working tree,
 revision.
 
 `roots.mkRoot info path` builds a root by hand, with `path` and the
-fields that `info` gives. A root reader that caisson does not ship
+fields that `info` gives. `info` must hold `outPath`. A root reader that caisson does not ship
 can use it.
 
 ```nix
@@ -3053,8 +3073,9 @@ configuration whose user is listed in
 refused.
 
 A home-manager configuration nested in a system-manager configuration
-is published as `homeConfigurations."<user>@<name>"`, where `<name>`
-is the system-manager configuration name. A home-manager
+is published as `homeConfigurations."<home>@<name>"`, where `<home>`
+is the home-manager configuration name and `<name>` is the
+system-manager configuration name. A home-manager
 configuration nested in a NixOS configuration is published the same
 way.
 
@@ -4469,9 +4490,13 @@ mkConfiguration :
 
   The flake-parts `inputs` are the pinned `dependencies` from the
   manifest. The integration builds `self` as Nix does for a flake. It
-  is the evaluation outputs, with the source info of the root (out
-  path, revision, and last-modified) beside them, and with the
-  dependencies as `self.inputs`. The flake-parts `inputs` hold `self`,
+  is the evaluation outputs, with the source info of the root beside
+  them, and with the dependencies as `self.inputs`. The source info is
+  the fields of the root less `path` and `dirty`, and less every field
+  that is null, so `self` and `self.sourceInfo` hold the source-info
+  names that Nix gives the `self` of the same flake. The `self` of a
+  composition with no root has no `outPath`, and reading it is
+  refused. The flake-parts `inputs` hold `self`,
   and `self.inputs` does not. So flake-parts modules receive `self`,
   `self'`, and `inputs` as they would under Nix flake evaluation.
 
@@ -4735,8 +4760,9 @@ By default, a nix-darwin configuration activates its nested
 home-manager and hjem configurations with the modules in
 [`modules.darwin."caisson/default"`](#modulesdarwincaissondefault).
 A home-manager configuration nested in a nix-darwin configuration is
-published as `<user>@<name>`, where `<name>` is the nix-darwin
-configuration name. A home-manager configuration nested in a NixOS
+published as `<home>@<name>`, where `<home>` is the home-manager
+configuration name and `<name>` is the nix-darwin configuration name.
+A home-manager configuration nested in a NixOS
 configuration is published the same way. The home-manager
 configuration gets `osClass = "darwin"`, and the nix-darwin
 configuration as `darwinConfig`, as the home-manager module for

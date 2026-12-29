@@ -232,15 +232,15 @@
 <span class="c"># nested in three frameworks</span>
 
 <span class="c"># in a NixOS configuration</span>
-<span class="a">caisson.nixvim.configurations.editor</span> =
+<span class="a">caisson.children.nixvim.editor</span> =
   lib.caisson.nixvim.mkConfiguration { };
 
 <span class="c"># in a Home Manager configuration</span>
-<span class="a">caisson.nixvim.configurations.editor</span> =
+<span class="a">caisson.children.nixvim.editor</span> =
   lib.caisson.nixvim.mkConfiguration { };
 
 <span class="c"># in a nix-darwin configuration</span>
-<span class="a">caisson.nixvim.configurations.editor</span> =
+<span class="a">caisson.children.nixvim.editor</span> =
   lib.caisson.nixvim.mkConfiguration { };</code></pre>
     </article>
   </section>

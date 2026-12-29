@@ -119,7 +119,7 @@ describes a command. A flag may come anywhere on the command line.
 | [`configuration tree [<path>]`](#configuration-tree) | the nested configurations, drawn as a tree |
 | [`manifest show [<path>]`](#manifest-show) | every field of a manifest's record, each cut short |
 | [`ancestor list [<path>]`](#ancestor-list) | the chain of manifests from the caisson top down, and the nearest of each integration |
-| [`dependency list [<path>]`](#dependency-list) | the pinned dependencies and the source tree |
+| [`dependency list [<path>]`](#dependency-list) | the dependencies, their pins, and the source tree |
 | [`dependency upgrade [<dependency>...]`](#dependency-upgrade) | the plan for moving pinned dependencies, and the changes to the pin files |
 | [`export list [<path>]`](#export-list) | the export record |
 | [`history show [<path>]`](#history-show) | the events of a manifest's history |
@@ -273,7 +273,8 @@ It exits with status 1 in these cases:
 - a check that failed under `check build`, or, under
   `check build --no-run`, a check that needs a build;
 - under `dependency upgrade`, a dependency the caisson top lacks, a
-  dependency that was refused, or a writer's tool that failed.
+  named dependency without a pin, a dependency that was refused, or a
+  writer's tool that failed.
 
 Every other error prints a message that topside writes.
 
@@ -753,11 +754,26 @@ its `outcome`. `stages` holds each stage given, with whether it is
 root, and each pinned dependency with its default updater, url,
 revision, and narHash. The root is the project's source tree, as one
 of caisson's root readers gives it, such as `roots.flake inputs ./.` in
-a flake. The project's call to `mkLib` declares the dependencies and
-the root, and its argument `upgrades.<name>` can name a default
-updater for a dependency. Such a default is followed by its arguments
-and the project, file, and line number that declared it. A dependency
-that `--override-input` replaced is marked as overridden.
+a flake. topside prints the root as the location its `path` records,
+or as its store path when the root records no location. The project's
+call to `mkLib` declares the dependencies and the root, and its
+argument `upgrades.<name>` can name a default updater for a
+dependency. Such a default is followed by its arguments and the
+project, file, and line number that declared it.
+
+A dependency without a pin, such as a path or a string that names a
+store path, prints as `(no pin)`, and the first line leaves it out of
+the pin systems and their files. No pin system moves it. A pin that
+records no revision prints `no revision`, and a pin that records no
+narHash prints `no narHash`.
+
+A pin overridden for this evaluation carries a note that says what
+replaced it. For a flake input, such as one that `--override-input`
+replaced, the note reads `overridden for this evaluation: the source
+differs from the lock`. For an npins pin, it reads `overridden for
+this evaluation: NPINS_OVERRIDE_<name> replaced the pin`, with each
+byte of the name that is not an ASCII letter or digit written as `_`,
+as npins reads the variable.
 
 ```console
 $ topside dependency list
@@ -766,23 +782,28 @@ $ topside dependency list
 
 With `--json`, it prints the `name` of the project, the `root`, and
 `dependencies`, each dependency by name with `pin` and `upgrade`. The
-`pin` holds the pin system and its files, the url, the revision, the
-narHash, and what the dependency follows. The `upgrade` holds the
-default updater, its arguments, and the position that declared it.
+`root` holds the fields the root reader records, with `path`, the
+location of the tree, as a string or `null`, and `storePath`, the
+store path of the tree. The `pin` holds the pin system and its
+files, the url, the revision, the narHash, and what the dependency
+follows. The `upgrade` holds the default updater, its arguments, and
+the position that declared it.
 
 ### dependency upgrade
 
 `dependency upgrade [<dependency>...] [--updater <name>] [--arg <key>
 <value>]... [--dry-run]` moves the named pinned dependencies of the
-caisson top, or every dependency when none is named. It reads each
-dependency's pin system and pin files from the record, as
-`dependency list` prints them, and prints the pin system with the
-file that holds the refs and the file that holds the revisions. Then
-it prints the plan, a row per dependency: the updater, where the pin
-stands, where it goes, and the route of the writer that moves it. Then
-the writers change the pin files and print each change and the
-command that made it. `--dry-run` stops after the plan and writes
-nothing.
+caisson top, or every pinned dependency when none is named. It leaves
+out a dependency without a pin, and refuses a run that names one with
+`topside: the dependency <name> has no pin, so no pin system moves
+it`. It reads each dependency's pin system and pin files from the
+record, as `dependency list` prints them, and prints the pin system
+with the file that holds the refs and the file that holds the
+revisions. Then it prints the plan, a row per dependency: the
+updater, where the pin stands, where it goes, and the route of the
+writer that moves it. Then the writers change the pin files and print
+each change and the command that made it. `--dry-run` stops after the
+plan and writes nothing.
 
 An updater decides where a dependency goes next. `--updater` names the
 updater of every dependency the command moves. `--arg` passes that
@@ -821,9 +842,20 @@ their output depends on the revisions upstream and on the local
 store.
 
 `dependency upgrade` refuses `--override-input`. It writes a flake's
-pin files only when the flake is a directory on this machine. It
-writes the pin files of a caisson top read with `--file` in its root,
-or in the file's directory when the root is in the Nix store.
+pin files only when the flake is a directory on this machine. A pin
+whose files lie outside the root, or that belongs to a caisson top
+with no root, records the directory that holds its files, and topside
+writes them there. Otherwise it writes the pin files of a caisson top
+read with `--file` under the location its root records, or under the
+file's directory when the root records no location or one in the Nix
+store.
+
+A caisson top read with `--file` can pin flake inputs, such as a
+`default.nix` that reads a flake.lock with `pins.flake-compat`. The
+flake writer moves those inputs in the directory that holds the lock,
+as a `path:` flake: it runs `nix flake update <name> --flake
+path:<directory>`, and `nix flake lock path:<directory>` for a move of
+the ref.
 
 With `--json`, it prints `top`, `dependencies`, and `written`. `top`
 is the caisson top as the text names it, `dependencies` holds the

@@ -1102,13 +1102,14 @@ full manifest from the configuration that sets it, as
 `crossChildLevel`, and the name path to that configuration, as
 `crossChildLevelPath`. On any other configuration manifest, these
 fields are null. Only a configuration that `mkConfiguration` or
-`mkDeferredConfiguration` returns gets them: a child declared as a
-plain function of `{ name, parent }` receives a parent without the
-full manifest, so a configuration that the function builds holds null
-in both fields, even when the setting names its class. No other field of a manifest holds the full
-manifest. A configuration of a class the setting does not name can
-read the full manifest only as the `crossChildLevel` of an ancestor
-that the setting applies to. caisson-core carries the full manifest
+`mkDeferredConfiguration` returns gets the full manifest in these
+fields. A child declared as a plain function of `{ name, parent }`
+receives a parent without the full manifest. A configuration that the
+function builds holds null in both fields, even when the setting names
+its class. No other field of a manifest holds the full manifest. A
+configuration of a class the setting does not name can read the full
+manifest only as the `crossChildLevel` of an ancestor that the setting
+applies to. caisson-core carries the full manifest
 in the closures of `finalizeChild` and `deferChild` in the full
 evaluation's lib. They hand it to the configurations they finalize.
 An integration's `evaluate` that names `crossChildFull` in its
@@ -4394,12 +4395,13 @@ which are pattern functions as for an owner, and the `class` and the
 `types` from the owner.
 It also holds `mkConfigurations` when `mkConfiguration` takes
 `configModule` as optional, `mkTopConfiguration` when the declaration
-gives `top`, and `extra`. `mkConfigurations` is the one `mkIntegration`
-gives, keyed by `name`: it returns a configuration for each
-configuration registered for the alt integration
-(`lib.caisson.configs.<name>`), such as `configs/nixos-minimal/<name>`
-for `caisson.nixos-minimal`. The result has no `mkModule`, because modules of the class are
-registered through the owner. It has no `configurationsModule`,
+gives `top`, and `extra`. `mkConfigurations` is built as
+`mkIntegration` builds it, keyed by `name`. It returns a configuration
+for each configuration registered for the integration that
+`mkAltIntegration` builds (`lib.caisson.configs.<name>`), such as
+`configs/nixos-minimal/<name>` for `caisson.nixos-minimal`. The result
+has no `mkModule`, because modules of the class are registered through
+the owner. It has no `configurationsModule`,
 because its configurations belong to the owner.
 
 The composition that its entry points evaluate over should build on
@@ -4429,9 +4431,8 @@ nothing else.
 #### `findsModuleByName`, `configurationsOf`
 
 `findsModuleByName` tells whether an integration's `mkConfiguration`
-finds its module under the configuration's name, and
-`configurationsOf` builds the `mkConfigurations` of such an
-integration.
+finds its module under the configuration's name. `configurationsOf`
+builds such an integration's `mkConfigurations`.
 
 ```
 findsModuleByName : (pattern -> configuration) -> bool
@@ -4444,8 +4445,8 @@ configurationsOf  : str                           # the integration's name
 `configModule` as optional, and false when it requires `configModule`
 or does not take it. It reads the argument pattern and calls nothing.
 
-`configurationsOf name mkConfiguration` returns a function with the
-argument pattern of `mkConfiguration` without `configModule`. Called
+`configurationsOf name mkConfiguration` returns a function with
+`mkConfiguration`'s argument pattern without `configModule`. Called
 with arguments, it returns, by name, a configuration for each
 configuration registered for the integration
 (`lib.caisson.configs.<name>`). It builds each as `mkConfiguration`
@@ -4453,12 +4454,12 @@ builds it from those arguments, so each configuration has the module
 registered under its name. It refuses a call that passes
 `configModule`.
 
-`mkIntegration` and `mkAltIntegration` use them. Each gives the
-integration it builds `mkConfigurations = configurationsOf name
+`mkIntegration` and `mkAltIntegration` use both functions. Each gives
+the integration it builds `mkConfigurations = configurationsOf name
 mkConfiguration` when `findsModuleByName mkConfiguration` holds, with
 the integration's name as `name`. An integration written without
-these constructors can give itself the same `mkConfigurations` with
-them.
+`mkIntegration` or `mkAltIntegration` can give itself the same
+`mkConfigurations` with `findsModuleByName` and `configurationsOf`.
 
 #### `typeOfFinalized`
 
@@ -5215,8 +5216,8 @@ or system-manager configuration that activates it.
   `mkConfigurationWithEcosystemArgs` also takes `ecosystemArgs`, which
   is how to pass the `lib` argument that home-manager takes. Its
   `extraSpecialArgs` join the special arguments that caisson supplies.
-  Those are `osConfig`, and `osClass` inside a NixOS, nix-darwin, or
-  system-manager configuration, with `darwinConfig` inside a nix-darwin
+  Those are `osConfig`; `osClass` inside a NixOS, nix-darwin, or
+  system-manager configuration; and `darwinConfig` inside a nix-darwin
   configuration.
 
   A home-manager configuration is evaluated per system, once for each
@@ -5256,10 +5257,10 @@ or system-manager configuration that activates it.
   system-manager configuration reads the childless evaluation result
   from the nearest such configuration above it. The integration passes
   `config` from that result to the home-manager configuration as the
-  module argument `osConfig`, and the class of that configuration as
-  `osClass`: `nixos`, `darwin`, or `system-manager`. These are the
-  arguments that the NixOS and nix-darwin modules from home-manager
-  pass to a home-manager configuration they embed. The childless
+  module argument `osConfig`, and that configuration's class as
+  `osClass`. That class is `nixos`, `darwin`, or `system-manager`.
+  These are the arguments that home-manager's NixOS and nix-darwin
+  modules pass to a home-manager configuration they embed. The childless
   evaluation leaves out the child configurations, because the
   home-manager configuration is one of them. A home-manager
   configuration with none of these configurations above it gets
@@ -5273,9 +5274,10 @@ or system-manager configuration that activates it.
   options that come from the NixOS configuration. A system-manager
   configuration adds `nixos-parent` as well, and a nix-darwin
   configuration adds `darwin-parent`. The home-manager `default`
-  module gives it `activation-drift`, which declares
-  `caisson.drift.warn`. The home-manager standalone activation prints a warning when it is
-  activated on a system other than the system it was built for. The
+  module gives the home-manager configuration `activation-drift`,
+  which declares `caisson.drift.warn`. The home-manager standalone
+  activation prints a warning when it is activated on a system other
+  than the system it was built for. The
   NixOS configuration activates the home-manager configuration with
   the NixOS module `home-manager-activation`. See
   [`modules.nixos."caisson/default"`](#modulesnixoscaissondefault-moduleshomemanagercaissonnixos-parent).

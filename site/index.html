@@ -296,15 +296,14 @@
   };
 
   <span class="a">outputs</span> =
-    inputs@{ self, caisson, ... }:
+    inputs@{ caisson, ... }:
     <span class="k">let</span>
       <span class="a">lib</span> = caisson.lib.caisson.mkLib {
         <span class="a">dependencies</span> = caisson.lib.caisson.pins.flake inputs;
-        <span class="a">root</span> = caisson.lib.caisson.roots.flake self <span class="p">./.</span>;
+        <span class="a">root</span> = caisson.lib.caisson.roots.flake inputs <span class="p">./.</span>;
         <span class="a">name</span> = <span class="s">"my-project"</span>;
         <span class="a">systems</span> = [ <span class="s">"x86_64-linux"</span> ];
         <span class="a">projects</span> = dependencies: { <span class="k">inherit</span> (dependencies) caisson; };
-        <span class="a">conventions</span> = caisson.lib.caisson.conventions;
       };
     <span class="k">in</span>
     lib.caisson.flake-parts.mkTopConfiguration { };

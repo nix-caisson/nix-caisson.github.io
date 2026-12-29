@@ -305,7 +305,7 @@ place of the childless one. They can then use each other's settings,
 and a loop between them is an infinite recursion that Nix reports at
 evaluation time. The `colmena` integration takes a colmena hive in the
 form colmena documents, which makes it an
-[upstream-compatible integration](../guides/integrations.md#native-and-upstream-compatible-integrations).
+[upstream-compatible integration](../reference/integrations.md#native-and-upstream-compatible-integrations).
 It sets `caisson.forNearestChildren.unsafeCrossChildReferences.nixos`,
 which is how each node in a hive refers to the other nodes' settings
 through colmena's `nodes` argument. The
@@ -346,3 +346,9 @@ nested in it, at any depth, into its `checks` output, whatever
 [options reference](../reference/options.md) describes `exported`, and
 `caisson.<integration>.exportNote`, a sentence that says what a
 selector does to the configurations it exports.
+
+[How nested configurations are evaluated](../deep-dives/how-nested-configurations-are-evaluated.md)
+follows this example through caisson's code, from a child's
+declaration to its published output. It covers a parent's two
+evaluations, the systems a child is evaluated for, which outputs an
+error in a child fails, and `unsafeCrossChildReferences`.

@@ -22,7 +22,6 @@
 - [Using another caisson project](guides/other-projects.md)
 - [Hardware and disks](guides/hardware-and-disks.md)
 - [Checks, upgrades, and topside](guides/checks-and-topside.md)
-- [Choosing an integration](guides/integrations.md)
 - [Writing an integration](guides/writing-an-integration.md)
 - [Testing](./testing.md)
 - [Evaluation weight](eval-weight.md)
@@ -31,9 +30,11 @@
 
 - [How `lib` is composed](deep-dives/how-lib-is-composed.md)
 - [How dependencies are closed over](deep-dives/how-dependencies-are-closed-over.md)
+- [How nested configurations are evaluated](deep-dives/how-nested-configurations-are-evaluated.md)
 
 # Reference
 
+- [Integrations](reference/integrations.md)
 - [Library](reference/lib.md)
 - [Options](reference/options.md)
 

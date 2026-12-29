@@ -78,7 +78,7 @@ nixos box-1 (x86_64-linux) in caisson-disko box-1
 ## Checks
 
 An integration is the part of caisson that evaluates one kind of
-configuration. [Choosing an integration](integrations.md) lists the
+configuration. [Integrations](../reference/integrations.md) lists the
 integrations. An integration can declare checks for its
 configurations. The NixOS integration declares `toplevel`, which
 builds the system closure. caisson-disko declares `format`, which
@@ -134,9 +134,10 @@ reference describes `caisson.checks`, the categories, and the stages.
 
 ### The checks each integration declares
 
-The [integrations table](integrations.md) lists the check that each
-integration declares. The flake-parts integration declares a check
-for each package in the `packages` output, named after the package.
+The [integrations table](../reference/integrations.md) lists the
+check that each integration declares. The flake-parts integration
+declares a check for each package in the `packages` output, named
+after the package.
 `hello-package` builds the `hello` package. A `checks` entry under
 such a name is refused, and so is a `caisson.checks` entry with a
 `derivation`. A `caisson.checks` entry without a `derivation`

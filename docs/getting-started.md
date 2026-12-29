@@ -416,5 +416,5 @@ the guides:
   its disk layout, and its NixOS configuration.
 - [Checks, upgrades, and topside](guides/checks-and-topside.md) inspects
   a project, builds its checks, and updates its pins.
-- [Choosing an integration](guides/integrations.md) lists the
+- [Integrations](reference/integrations.md) lists the
   integrations.

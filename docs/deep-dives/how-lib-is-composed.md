@@ -82,13 +82,13 @@ it:
   configuration, package overlay, `evalDataDirs`, and `sourceDirs`
   registries on its manifest.
   `pkgSets` receives it, because a package config selects from those
-  registries, and its manifest lacks `pkgSets`.
+  registries. Its manifest lacks `pkgSets`.
 - The full lib adds the package configs to the manifest, and `mkLib`
   returns it.
 
-Each stage records a manifest at `lib.caisson-core.libManifest`, and
-the history in each manifest begins with the history of the stage
-before it. For an entry registered in an earlier stage, `closure-lib`
+Each stage records a manifest in `lib.caisson-core.libManifest`. The
+history in each manifest begins with the history of the stage before
+it. For an entry registered in an earlier stage, `closure-lib`
 is still the full lib. So a module reads the other modules in its
 flake from `closure-lib.caisson.modules`, which reads the registry
 from the manifest in the full lib.

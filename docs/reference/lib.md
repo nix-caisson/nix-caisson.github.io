@@ -4426,6 +4426,40 @@ home-manager owns. Each overlay file holds the composition, the
 evaluator step, the patterns, and the extras for its integration, and
 nothing else.
 
+#### `findsModuleByName`, `configurationsOf`
+
+`findsModuleByName` tells whether an integration's `mkConfiguration`
+finds its module under the configuration's name, and
+`configurationsOf` builds the `mkConfigurations` of such an
+integration.
+
+```
+findsModuleByName : (pattern -> configuration) -> bool
+configurationsOf  : str                           # the integration's name
+                 -> (pattern -> configuration)    # its mkConfiguration
+                 -> (pattern -> attrsOf configuration)
+```
+
+`findsModuleByName` returns true when `mkConfiguration` takes
+`configModule` as optional, and false when it requires `configModule`
+or does not take it. It reads the argument pattern and calls nothing.
+
+`configurationsOf name mkConfiguration` returns a function with the
+argument pattern of `mkConfiguration` without `configModule`. Called
+with arguments, it returns, by name, a configuration for each
+configuration registered for the integration
+(`lib.caisson.configs.<name>`). It builds each as `mkConfiguration`
+builds it from those arguments, so each configuration has the module
+registered under its name. It refuses a call that passes
+`configModule`.
+
+`mkIntegration` and `mkAltIntegration` use them. Each gives the
+integration it builds `mkConfigurations = configurationsOf name
+mkConfiguration` when `findsModuleByName mkConfiguration` holds, with
+the integration's name as `name`. An integration written without
+these constructors can give itself the same `mkConfigurations` with
+them.
+
 #### `typeOfFinalized`
 
 `typeOfFinalized` tells which integration a configuration belongs to

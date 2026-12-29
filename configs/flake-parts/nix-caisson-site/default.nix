@@ -72,9 +72,9 @@ in
                 bash ${../../../tests/include-ranges.sh} ${../../../.}
                 touch $out
               '';
-              # The flake.nix of the Get started section of the
-              # landing page is examples/getting-started/flake.nix,
-              # which the examples check evaluates, less its comments.
+              # The flake.nix in the landing page's Get started
+              # section is examples/getting-started/flake.nix less its
+              # comments. The examples check evaluates that file.
               landing-snippet =
                 pkgs.runCommand "landing-snippet" { nativeBuildInputs = [ pkgs.python3 ]; }
                   ''

@@ -1,17 +1,17 @@
 # SPDX-License-Identifier: MIT
 #
-# Fails when the flake.nix of the Get started section of the landing
-# page differs from examples/getting-started/flake.nix, which
-# tests/examples/check.sh evaluates.
+# Fails when the flake.nix in the landing page's Get started section
+# differs from examples/getting-started/flake.nix. The script
+# tests/examples/check.sh evaluates that example.
 #
 #   python3 -I tests/landing-snippet.py <root>
 #
 # The landing page is written by hand, so its snippet cannot include
-# the example. The script reads the first code block of the section
-# with the id `get-started` in site/index.html, removes its markup and
-# its first line, the `# flake.nix` heading, and compares it with the
-# example with its comment lines removed. Runs of whitespace compare
-# equal, so the two may break lines differently.
+# the example. This script reads the first code block in the section
+# of site/index.html with the id `get-started`. It removes the
+# block's markup and its first line, the `# flake.nix` heading. It
+# compares the rest with the example less its comment lines. Runs of
+# whitespace compare equal, so the two may break lines differently.
 import html
 import re
 import sys

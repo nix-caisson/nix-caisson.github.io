@@ -175,5 +175,5 @@ comment there explains how a file reads them as
 `closure-lib.caisson.dependencies`. Its modules take the closure and
 the module arguments.
 [Using acme from the homelab](../guides/other-projects.md#using-acme-from-the-homelab)
-shows the consuming side: a second flake that lists the defining
-project in `projects` and uses the entries it exports.
+shows the consuming side. There, a second flake lists the defining
+project in `projects` and uses the entries that project exports.

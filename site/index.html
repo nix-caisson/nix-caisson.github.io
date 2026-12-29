@@ -219,10 +219,11 @@
       <div class="feature-text">
         <h2>Uniform integration interface</h2>
         <p>
-          Each framework wraps module evaluation differently, so
-          nesting one inside another means wiring the two together by
-          hand. In caisson, configurations of every framework are
-          declared, nested, and read the same way.
+          NixOS, Home Manager, and the other module-based frameworks
+          each wrap module evaluation differently, so nesting one
+          inside another, such as Home Manager inside NixOS, means
+          wiring the two together by hand. caisson declares, nests,
+          and reads configurations of every framework the same way.
         </p>
       </div>
 <pre><code><span class="c"># configs/flake-parts/homelab/default.nix</span>

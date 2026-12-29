@@ -239,11 +239,19 @@
       <div class="feature-text">
         <h2>Frameworks behave uniformly</h2>
         <p>
-          NixOS, Home Manager, terranix, hjem, and the other tools each
-          have a different way to declare a configuration, find its
-          modules, and test it. With caisson, a configuration for any
-          of them is declared with a <code>mkConfiguration</code>
-          function that takes the same arguments. Given no module, it
+          Each framework wraps module evaluation in whatever way its
+          authors chose. NixOS takes extra module arguments as
+          <code>specialArgs</code>. Standalone Home Manager takes them
+          as <code>extraSpecialArgs</code>, beside a <code>pkgs</code>
+          you build yourself. Home Manager inside NixOS takes them
+          through a NixOS option,
+          <code>home-manager.extraSpecialArgs</code>. Where modules
+          come from, how one configuration nests in another, and how
+          a configuration is tested differ in the same way, so what
+          you learn for one framework does not apply to the next.
+          With caisson, a configuration for any of them is declared
+          with a <code>mkConfiguration</code> function that takes the
+          same arguments. Given no module, it
           reads one from a directory named after the tool and the
           configuration, such as <code>configs/nixos/laptop</code>. It
           picks the modules it imports by name from the project's

@@ -191,11 +191,15 @@
       <div class="feature-text">
         <h2>Library overlays</h2>
         <p>
-          By convention, a flake exports its functions under
-          <code>lib.&lt;name of the project&gt;</code>, so functions of
-          different projects do not overwrite each other in
-          <code>lib</code>. An overlay lists the overlays it depends on,
-          and the overlays are applied in dependency order.
+          Library overlays extend <code>lib</code> the way package
+          overlays extend <code>pkgs</code>. Each project adds its
+          functions under its name, such as
+          <code>lib.my-flake.greet</code>, so the functions of every
+          project sit side by side in one <code>lib</code> without
+          overwriting each other. An overlay lists the overlays it
+          builds on, and caisson applies them in dependency order.
+          Modules and configurations that caisson evaluates get the
+          composed <code>lib</code>.
         </p>
       </div>
 <pre><code><span class="c"># lib-overlays/default/default.nix</span>

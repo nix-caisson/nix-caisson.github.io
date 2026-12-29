@@ -5,7 +5,5 @@
 { ... }:
 { lib, ... }:
 {
-  caisson.git-hooks.configurations.other =
-    lib.caisson.git-hooks.mkConfiguration
-      { };
+  caisson.children.git-hooks.other = lib.caisson.git-hooks.mkConfiguration { };
 }

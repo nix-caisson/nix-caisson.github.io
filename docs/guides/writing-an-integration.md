@@ -198,13 +198,13 @@ The overlay sets `lib.caisson.git-hooks` to the `namespace` that
   `configs/git-hooks/`, because `mkConfiguration` takes `configModule`
   as optional;
 - `configurationsModule`, the module that declares
-  `caisson.git-hooks.configurations`, `caisson.git-hooks.exported`,
-  and `caisson.git-hooks.exportNote`.
+  `caisson.children.git-hooks`, `caisson.exported.git-hooks`, and
+  `caisson.exportNote.git-hooks`.
 
 caisson declares those options for every `lib.caisson` attribute that
 holds a `configurationsModule`. So every homelab configuration has
-the `caisson.git-hooks.configurations` option, as it has
-`caisson.nixos.configurations`.
+the `caisson.children.git-hooks` option, as it has
+`caisson.children.nixos`.
 
 The overlay imports `caisson/integrations`, the caisson library
 overlay that defines `lib.caisson.integrations`, and sets nothing
@@ -243,14 +243,14 @@ the formatter in the project uses.
 {{#include ../../examples/git-hooks/configs/flake-parts/homelab/default.nix}}
 ```
 
-`caisson.git-hooks.configurations.default` declares the git-hooks
+`caisson.children.git-hooks.default` declares the git-hooks
 configuration `default`, and the integration finds its file,
 `configs/git-hooks/default/default.nix`, under that name.
 
 The development shell uses the configuration's `shellHook` and
 `enabledPackages` for the shell's system. The caisson top gets the
 manifest from
-`config.caisson.git-hooks.configurations.default.<system>`, and its
+`config.caisson.children.git-hooks.default.<system>`, and its
 `outputs` are the `outputs` that `evaluate` returned. When a
 configuration declares others, caisson evaluates it twice. In the
 first evaluation, the childless one, the git-hooks configuration does
@@ -299,7 +299,7 @@ A project that lists the homelab in `projects` on `mkLib`, beside
 caisson, applies the library overlays that the homelab exports. The
 homelab's `default` overlay is one of them. That project's library
 then has `lib.caisson.git-hooks`, and its configurations have the
-`caisson.git-hooks.configurations` option. Its git-hooks
+`caisson.children.git-hooks` option. Its git-hooks
 configurations can select the homelab's module, which is named
 `homelab/default` there. They read their files from
 `configs/git-hooks/` in that project.

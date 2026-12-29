@@ -63,7 +63,7 @@ configuration `server-1`:
 {{#include ../../examples/modules/configs/flake-parts/homelab/default.nix}}
 ```
 
-`caisson.nixos.configurations.server-1` gives the configuration its
+`caisson.children.nixos.server-1` gives the configuration its
 name, `server-1`. The NixOS integration then looks for
 `configs/nixos/server-1/default.nix`, the file registered for the
 `nixos` integration under that name. It evaluates that file as the
@@ -72,7 +72,7 @@ module for `server-1`.
 A configuration that the caisson top declares can declare more
 configurations in turn. The caisson top above also declares the
 configuration `workstations`, which declares the laptop's NixOS
-configuration as `caisson.nixos.configurations.laptop`
+configuration as `caisson.children.nixos.laptop`
 ([Which modules a configuration evaluates, in order](#which-modules-a-configuration-evaluates-in-order)
 shows that file). The NixOS integration finds the laptop's file,
 `configs/nixos/laptop/default.nix`, under the name `laptop`. The

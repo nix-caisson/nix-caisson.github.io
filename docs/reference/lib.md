@@ -615,7 +615,7 @@ such a copy fails there with "path '…' is not valid". A read through
 the path itself succeeds.
 
 ```nix
-caisson.flake-parts.configurations.checks =
+caisson.children.flake-parts.checks =
   lib.caisson.flake-parts.mkConfiguration {
     inherit
       (lib.caisson.pins.flake-compat
@@ -1322,8 +1322,8 @@ builds each evaluation's library with `withEvaluation`.
 
 `finalizeChild` turns a declared configuration into its manifest by
 giving it the name and the parent it was declared under. The
-`configurations` options and `mkLib` call it for each configuration
-they hold. See
+`caisson.children.<integration>` options and `mkLib` call it for each
+configuration they hold. See
 [Nested configurations](../concepts/nested-configurations.md).
 
 ```
@@ -1339,7 +1339,7 @@ manifest back:
 
 - `name` is the attribute name under which the parent option holds
   the configuration: `laptop` for
-  `caisson.nixos.configurations.laptop`.
+  `caisson.children.nixos.laptop`.
 - `parent` is the parent's childless manifest.
 
 A configuration is an attribute set called through `__functor`, as
@@ -1352,7 +1352,7 @@ in those messages. A per-system configuration returns its evaluation
 results by system. `finalizeChild` gives `{ }` for such a configuration
 called where no system is in force
 ([`mkConfiguration`](#mkconfiguration)). `mkLib` finalizes each
-`pkgSets` entry this way, and the `caisson.<integration>.configurations`
+`pkgSets` entry this way, and the `caisson.children.<integration>`
 options finalize each entry this way. They hold a deferred configuration
 as an entry instead
 ([Deferred configurations](#deferred-configurations)).
@@ -1535,8 +1535,8 @@ evaluates nothing. It returns
 `{ _type = "caisson-no-evaluations"; type = <integration>; }`, which
 `lib.caisson-core.isNoEvaluations` recognizes. `finalizeChild` gives
 `{ }` for it, so the configuration adds no outputs and no children to
-its parent. A configuration declared under another integration's
-`configurations` option is refused whatever systems are in force, none
+its parent. A configuration declared under the
+`caisson.children.<integration>` option of another integration is refused whatever systems are in force, none
 included. The option reads `type` from the configuration
 ([`mkConfiguration`](#mkconfiguration)). A plain function of
 `{ name, parent }` holds no `type`, so the option reads the
@@ -1544,7 +1544,7 @@ integration from what calling it returns. That result holds `type`
 whatever systems are in force.
 Each evaluation result is a manifest as described above. It is named
 by its attribute name, such as `hostname2` for
-`caisson.nixos.configurations.hostname2`, and carries its system as
+`caisson.children.nixos.hostname2`, and carries its system as
 `system`. Its parent is the system, a manifest of type `system`. The parent's full
 manifest holds each system under `children.system`, beside the
 configurations evaluated once for every system, which stay under
@@ -1771,7 +1771,7 @@ configuration can be finalized as the other.
 
 caisson cannot finalize a deferred configuration while it evaluates
 the parent, because the parent has no args to give. The
-`caisson.<integration>.configurations` options hold the entry that
+`caisson.children.<integration>` options hold the entry that
 `deferChild` makes in its place. The entry holds the `record`, the
 name, the type, and the class. It holds the parent's childless
 manifest as `parent`, and the function `finalize`.
@@ -2537,7 +2537,7 @@ configurations in a NixOS configuration. For each home-manager
 configuration, that module sets a few home-manager options from the
 NixOS configuration. caisson does not use that NixOS module. A
 home-manager configuration nested in a NixOS configuration under
-`caisson.home-manager.configurations` is a caisson configuration, and by
+`caisson.children.home-manager` is a caisson configuration, and by
 default it gets the same settings from the home-manager module
 `caisson/nixos-parent`.
 
@@ -2574,10 +2574,10 @@ NixOS configuration.
 `caisson/default` also defines `networking.hostName` as the attribute
 name under which the NixOS configuration is declared, at `mkDefault`
 priority. So the NixOS configuration declared as
-`caisson.nixos.configurations.nas-1` sets the host name `nas-1`, and
+`caisson.children.nixos.nas-1` sets the host name `nas-1`, and
 a host name that its modules set replaces it. A NixOS host name
 has no dots, so a name with dots is split at its first dot. The NixOS
-configuration `caisson.nixos.configurations."db.example.org"` gets the
+configuration `caisson.children.nixos."db.example.org"` gets the
 host name `db` and `networking.domain` `example.org`, also at
 `mkDefault` priority. A NixOS
 configuration with no name keeps NixOS's default. So does a NixOS
@@ -2666,7 +2666,7 @@ this.
 home-manager configurations that the NixOS configuration exports.
 Those are the home-manager configurations nested in the NixOS
 configuration, directly or through a structural configuration, that
-its `caisson.home-manager.exported` selector selects. The module
+its `caisson.exported.home-manager` selector selects. The module
 leaves out:
 
 - A home-manager configuration nested in a second NixOS configuration,
@@ -2739,7 +2739,7 @@ activate more than one home-manager configuration with the same
 `home.username` fails an assertion. The message names the user and
 the home-manager configurations. Give one of the home-manager
 configurations a different `home.username`, or leave one out with
-`caisson.home-manager.exported`.
+`caisson.exported.home-manager`.
 
 **Where the module defines nothing.** The module reads the
 home-manager configurations from the full evaluation of the NixOS
@@ -2941,8 +2941,8 @@ is published under a name itself, such as a NixOS or a hjem
 configuration, publishes none of the configurations nested in it.
 Those configurations are activated only by an activation that starts
 above them, so they check nothing. The configurations above them write
-no marker for them. The `exported` selectors of the configurations in between
-are not read, so a configuration that a selector leaves out counts as
+no marker for them. The `caisson.exported.<integration>` selectors of
+the configurations in between are not read, so a configuration that a selector leaves out counts as
 published.
 
 A per-user marker is named by `$HOME` and not by `$XDG_STATE_HOME`,
@@ -3527,7 +3527,7 @@ other than `generic` with a registered module (see the
 [options reference](options.md#caissonforchildrenextradefaultmoduleimports)).
 
 `integrationsDeclaringIn` lists the integrations from `integrationsIn`
-whose `caisson.<integration>.configurations` some module in the
+whose `caisson.children.<integration>` some module in the
 configuration defines. `childrenOf` and the export of child
 configurations read only those integrations. So caisson does not merge
 the options for an integration when the configuration declares no
@@ -3543,8 +3543,8 @@ configuration above a configuration with
 `integrationsIn` takes `options` from an evaluation result. It lists
 the integrations whose configurations the configuration can declare:
 those whose `configurationsModule` the configuration imports. That
-module declares `caisson.<integration>.configurations` and
-`caisson.<integration>.exported`.
+module declares `caisson.children.<integration>` and
+`caisson.exported.<integration>`.
 
 `configurationsModuleFor` takes a list of integration names and returns
 a single module that declares those options for each of them.
@@ -3730,7 +3730,7 @@ parent.
 
 The configuration can declare child configurations of any
 integration. The configurations that its modules declare under
-`caisson.<integration>.configurations` are its children. Its `exports`
+`caisson.children.<integration>` are its children. Its `exports`
 output is `caisson.exports`. That attribute set holds the registry
 entries that the selectors in the configuration choose. It holds the
 nested configurations that the configuration exports. It also holds the
@@ -3742,7 +3742,7 @@ from the configurations nested in it. What its modules define under
 An integration whose evaluation finalizes its children itself returns
 them from `evaluate` as `children`, by integration and then name. They
 are then the children of the configuration, in place of what
-`caisson.<integration>.configurations` holds. A deferred configuration
+`caisson.children.<integration>` holds. A deferred configuration
 finalizes its nested deferred configurations this way, each with its
 part of the args that the deferred configuration was given. `evaluate`
 can also return `argsNeeded` and `discoverArgs`, which the manifest
@@ -3754,8 +3754,8 @@ framework module of the class, which each evaluation of the class
 imports. The framework module is the caisson core module for the
 class, read from the caisson closure, followed by `coreModules` applied
 to the registry. The core module declares `caisson.manifest`,
-`caisson.<integration>.configurations`,
-`caisson.<integration>.exported`, and `caisson.exports`.
+`caisson.children.<integration>`,
+`caisson.exported.<integration>`, and `caisson.exports`.
 
 Structural, flake-parts, nixos, and nixos-minimal configurations are
 built with `frameworkModules` and `mkModuleConfiguration`.
@@ -4014,7 +4014,7 @@ system.
 
 ```nix
 # The NixOS configuration registered as `configs/nixos/laptop`.
-caisson.nixos.configurations.laptop = lib.caisson.nixos.mkConfiguration {
+caisson.children.nixos.laptop = lib.caisson.nixos.mkConfiguration {
   defaultPkgs = pkgSets: pkgSets.stable;
 };
 ```
@@ -4153,17 +4153,18 @@ topValue    : attrsOf manifest -> value | attrsOf value
 `entriesOf` gives the entries that a configuration exports. It gives
 an entry for each configuration nested in that configuration, at any
 depth, whose manifest records `exportsTo`. Its second argument is what
-the `exported` selector selected for each integration, by integration
-and then name. Its first argument is what the configuration adds to
-the entries it passes up for each integration:
+the `caisson.exported.<integration>` selector selected for each
+integration, by integration and then name. Its first argument is what
+the configuration adds to the entries it passes up for each
+integration:
 
-- `notes` is its `caisson.<integration>.exportNote`, as a list.
-- `code` is the files that define its `caisson.<integration>.exported`.
+- `notes` is its `caisson.exportNote.<integration>`, as a list.
+- `code` is the files that define its `caisson.exported.<integration>`.
   A selector left at its default adds no file.
 
 The configuration that passes a child up makes the entry, because it
 knows the attribute name the child is declared under, such as
-`laptop` in `caisson.nixos.configurations.laptop`. The entry holds the
+`laptop` in `caisson.children.nixos.laptop`. The entry holds the
 output attribute set, the value that the manifest records, and the
 path from that configuration to the child. When the integration defines
 `exportsTo.name`, the last segment of the path is the name that it
@@ -4185,15 +4186,16 @@ it into what it returns.
 these fields:
 
 - `from.namePath` is the path from the caisson top to the
-  configuration, by attribute names, before any `exported` renamed
-  them. So it addresses the configuration manifest under `children`
-  in the caisson top manifest.
+  configuration, by attribute names, before any
+  `caisson.exported.<integration>` renamed them. So it addresses the
+  configuration manifest under `children` in the caisson top manifest.
 - `notes` holds the sentence that `exportsTo.name` in the integration
-  wrote, when it wrote one. Then it holds the `exportNote` from each
-  configuration that the entry passed through.
-- `code` holds the files that define `exported` in each of those
-  configurations, and the file and line number where the integration
-  gives its `exportsTo`. The order is the same, from the configuration
+  wrote, when it wrote one. Then it holds the
+  `caisson.exportNote.<integration>` from each configuration that the
+  entry passed through.
+- `code` holds the files that define `caisson.exported.<integration>`
+  in each of those configurations, and the file and line number where
+  the integration gives its `exportsTo`. The order is the same, from the configuration
   up to the caisson top.
 
 A position is `{ project; file; line; }`, with the line number in
@@ -4209,8 +4211,8 @@ records in a manifest has this shape: the `code` of an export record
 entry, of a check, of a check category, and of a check stage, the
 positions in `childrenCode`, `exportsToPosition`, the `position` in
 `moduleImports` and in `evaluatorArgs`, and the `position` of an
-`upgrade`. For an
-`exported`, the position names the file that holds its definition.
+`upgrade`. For a
+`caisson.exported.<integration>`, the position names the file that holds its definition.
 The module system records a module imported from a directory under
 the directory, and the position names the `default.nix` in that
 directory, the file Nix reads. The module system records the file
@@ -4219,7 +4221,7 @@ definition is written in. Nix gives the position of an attribute only
 from the attribute set that holds it, through
 `builtins.unsafeGetAttrPos`. It has no builtin that gives the
 position of a function. A selector is a function, so the position
-for an `exported` has a null `line`. The flake-parts and structural
+for a `caisson.exported.<integration>` has a null `line`. The flake-parts and structural
 caisson tops publish their manifest as `caisson.manifest`, with the
 record as `exportRecord`.
 
@@ -4320,8 +4322,8 @@ each attribute of `extra`.
 
 `configurationsModule` is the module that lets a configuration declare
 child configurations of this integration. It declares
-`caisson.<name>.configurations`, `caisson.<name>.exported`, and
-`caisson.<name>.exportNote`. An integration written outside caisson
+`caisson.children.<name>`, `caisson.exported.<name>`, and
+`caisson.exportNote.<name>`. An integration written outside caisson
 registers a module that imports it where its configurations may be
 declared. The caisson integrations have their options declared by
 the `core` module, through `configurationsModuleFor`, so importing
@@ -4613,7 +4615,7 @@ The integrations share these conventions:
   `laptop` for nixos by name, in that configuration or in any
   configuration nested in it, is refused. So when the file registered
   for a NixOS configuration `laptop` declares
-  `caisson.nixos.configurations.laptop = lib.caisson.nixos.mkConfiguration { };`,
+  `caisson.children.nixos.laptop = lib.caisson.nixos.mkConfiguration { };`,
   the outer `laptop` evaluates and the nested `laptop` is refused. Where
   the `ping` and `pong` files declare each other's configurations, the
   first configuration whose name repeats a name above it is refused.
@@ -4717,7 +4719,7 @@ and `caisson.exports`. A structural configuration has these uses:
 - the caisson top of a repository whose point is what it exports, such
   as the `default.nix` in caisson;
 - a group of configurations nested in another configuration under
-  `caisson.structural.configurations`.
+  `caisson.children.structural`.
 
 - `mkModule : freeformModule -> module` registers a structural module.
 - `mkConfiguration` builds a structural configuration:
@@ -4739,7 +4741,7 @@ mkConfiguration :
 
 Returns a configuration, called with `{ name, parent }`, built with
 `lib.caisson-core.mkConfiguration`. The parent that declares it under
-`caisson.structural.configurations.<name>` finalizes it, and
+`caisson.children.structural.<name>` finalizes it, and
 `mkTopConfiguration` finalizes it in a caisson top. Nothing is
 evaluated until the manifest is read.
 
@@ -4814,7 +4816,7 @@ mkConfiguration :
 
   Returns a configuration, called with `{ name, parent }`, built
   with `lib.caisson-core.mkConfiguration`. A parent that declares it
-  under `caisson.flake-parts.configurations.<name>` finalizes it, and
+  under `caisson.children.flake-parts.<name>` finalizes it, and
   `mkTopConfiguration` finalizes it in a caisson top. The evaluator
   call is `evalFlakeModule` from flake-parts, over the lib that the
   current evaluation runs on.
@@ -4927,7 +4929,7 @@ mkConfiguration :
 
   Returns a configuration, called with `{ name, parent }`, built
   with `lib.caisson-core.mkConfiguration`. A parent that declares it
-  under `caisson.nixos.configurations.<name>` finalizes it, and
+  under `caisson.children.nixos.<name>` finalizes it, and
   `mkTopConfiguration` finalizes it in a caisson top. `ecosystemSrc`
   resolves under the `nixos` key (see
   [Ecosystem sources](../concepts/ecosystem-sources.md)), and is a
@@ -4973,8 +4975,8 @@ mkConfiguration :
     to its parent.
 
   A module in the NixOS configuration declares child configurations
-  under `caisson.<integration>.configurations`, such as
-  `caisson.home-manager.configurations.alice`. The children see the
+  under `caisson.children.<integration>`, such as
+  `caisson.children.home-manager.alice`. The children see the
   NixOS evaluation result as `nearest.nixos`.
 
   The package set comes from the composition, through the manifest.
@@ -5039,7 +5041,7 @@ selection belong to the nixos integration. The module list comes from
 `caisson.nixos.compose`, so composing it needs the nixos integration
 composed beside it. In the manifest tree, its configurations are
 nixos configurations. The manifest `type` is `nixos`. A
-configuration is declared under `caisson.nixos.configurations` and
+configuration is declared under `caisson.children.nixos` and
 published under `nixosConfigurations`. It is `nearest.nixos` for its
 nested configurations.
 
@@ -5089,7 +5091,7 @@ system carries none, as with `darwinSystem` given `pkgs`.
 
 A flake registers the nix-darwin configuration as
 `configs/nix-darwin/macbook-1/default.nix` and declares it with
-`caisson.nix-darwin.configurations.macbook-1 = lib.caisson.nix-darwin.mkConfiguration { };`,
+`caisson.children.nix-darwin.macbook-1 = lib.caisson.nix-darwin.mkConfiguration { };`,
 which finds the configuration by its name. It is published as
 `darwinConfigurations.macbook-1`, the evaluated configuration with
 `system` beside `config`, which is what `darwin-rebuild` reads.
@@ -5156,7 +5158,7 @@ or system-manager configuration that activates it.
   `mkConfiguration` builds a home-manager configuration. It is
   evaluated with the home-manager evaluator, the modules under
   `<ecosystemSrc>/modules`. A home-manager configuration is declared
-  under `caisson.home-manager.configurations.<name>` in a module in any
+  under `caisson.children.home-manager.<name>` in a module in any
   configuration, or finalized as a caisson top.
   `mkConfigurationWithEcosystemArgs` also takes `ecosystemArgs`, which
   is how to pass the `lib` argument that home-manager takes. Its
@@ -5182,7 +5184,7 @@ or system-manager configuration that activates it.
   `configModule` defaults to the configuration registered as
   `configs/home-manager/<name>`, where `<name>` is the home-manager
   configuration name. `home.username` defaults to its attribute name:
-  `alice` for `caisson.home-manager.configurations.alice`. A module in
+  `alice` for `caisson.children.home-manager.alice`. A module in
   the home-manager configuration may set a different username.
 
   The home-manager configuration runs on the package set `defaultPkgs`
@@ -5267,7 +5269,7 @@ the arguments that those modules pass:
 
 - the hjem library as `hjem-lib`;
 - the attribute name the configuration is declared under, as `name`,
-  such as `alice` for `caisson.hjem.configurations.alice`;
+  such as `alice` for `caisson.children.hjem.alice`;
 - the package set as `pkgs`;
 - when a NixOS, nix-darwin, or system-manager configuration is above
   the hjem configuration, its `config` as `osConfig` and its `options`
@@ -5285,7 +5287,7 @@ hjem NixOS module.
 
 A flake registers the user as `configs/hjem/alice/default.nix` and
 declares it with
-`caisson.hjem.configurations.alice = lib.caisson.hjem.mkConfiguration { };`,
+`caisson.children.hjem.alice = lib.caisson.hjem.mkConfiguration { };`,
 which finds the configuration by its name. Its outputs are what the
 hjem tools read:
 
@@ -5426,7 +5428,7 @@ home-manager integration composed beside it.
 - `mkConfiguration` takes the arguments of
   `caisson.home-manager.mkConfiguration` and returns the same result.
   The configuration is a home-manager configuration: it is declared
-  under `caisson.home-manager.configurations` and published under
+  under `caisson.children.home-manager` and published under
   `homeConfigurations`.
 - `mkTopConfiguration` takes the same arguments. With a single
   evaluation result, it returns the evaluated home-manager
@@ -5721,15 +5723,15 @@ names only the output that the colmena CLI reads.
 
 A colmena configuration declares `meta` (`name`, `description`,
 `machinesFile`, `allowApplyAll`), and the nodes colmena deploys, as
-NixOS configurations under `caisson.nixos.configurations.<name>`, the
+NixOS configurations under `caisson.children.nixos.<name>`, the
 way any configuration declares them:
 
 ```nix
-caisson.caisson-colmena.configurations = {
+caisson.children.caisson-colmena = {
   colmenaHive = lib.caisson.caisson-colmena.mkConfiguration {
     configModule = { lib, ... }: {
       meta.allowApplyAll = false;
-      caisson.nixos.configurations.nas-1 = lib.caisson.nixos.mkConfiguration {
+      caisson.children.nixos.nas-1 = lib.caisson.nixos.mkConfiguration {
         configModule = { deployment.targetHost = "nas-1.lan"; /* ... */ };
       };
     };
@@ -5789,7 +5791,7 @@ refused there. Its nodes are also published as
 - `mkConfiguration : { configModule?, system?, defaultPkgs?, ecosystemSrc?, moduleImports?, extraModuleImports? }`
   builds a colmena configuration, called with `{ name, parent }`.
   The configuration that declares it under
-  `caisson.caisson-colmena.configurations.<name>` finalizes it.
+  `caisson.children.caisson-colmena.<name>` finalizes it.
   `system` is the system that the colmena configuration is evaluated
   for, such as `"x86_64-linux"`, from the systems in force where it is
   declared. Its nested NixOS configurations are evaluated for it, and
@@ -5841,7 +5843,7 @@ becomes a caisson NixOS configuration nested in the colmena
 configuration, and is published as `nixosConfigurations.<node>`:
 
 ```nix
-caisson.colmena.configurations = {
+caisson.children.colmena = {
   colmenaHive = lib.caisson.colmena.mkConfiguration {
     hive = {
       meta.allowApplyAll = false;
@@ -5885,7 +5887,7 @@ up, as caisson-colmena does, and is published as `colmenaHive`.
 - `mkConfiguration : { hive, system?, defaultPkgs?, ecosystemSrc?, moduleImports?, extraModuleImports? }`
   builds a colmena configuration, called with `{ name, parent }`.
   The configuration that declares it under
-  `caisson.colmena.configurations.<name>` finalizes it. `hive` is an
+  `caisson.children.colmena.<name>` finalizes it. `hive` is an
   attribute set, or a function that returns one, as colmena accepts.
   `system` is the system that the colmena configuration is evaluated
   for, as in `caisson-colmena`. Its nodes are evaluated for it. Where
@@ -6036,7 +6038,7 @@ resource. A composite nested in the root gives no discovery program.
   builds a deferred configuration. Declared under the name `nixops4`
   where no composite holds it, it is the root, finalized when NixOps4
   calls `rootFunction`. Declared under
-  `caisson.caisson-nixops4-composite.configurations.<name>` in a
+  `caisson.children.caisson-nixops4-composite.<name>` in a
   composite, it is a member, which that composite finalizes.
   `configModule` defaults to the configuration registered under its
   name in `configs/caisson-nixops4-composite`. `defaultPkgs` selects
@@ -6058,7 +6060,7 @@ as a machine that NixOps4 deploys a NixOS configuration to.
 - **Source:** `lib-overlays/caisson-nixops4-resource/default.nix`
 
 It is a member of the composite that declares it under
-`caisson.caisson-nixops4-resource.configurations`, and a deferred
+`caisson.children.caisson-nixops4-resource`, and a deferred
 configuration like the composite. The composite finalizes it with its
 part of the args that the composite was given. A resource is evaluated
 with the NixOps4 resource options (`inputs`, `outputs`, `state`, and
@@ -6071,7 +6073,7 @@ passed fails when it is read, and the error names the output.
 `absoluteMemberPath` holds the member path to the resource, built from
 the attribute names that the components are declared under, such as
 `nas-1` for
-`caisson.caisson-nixops4-resource.configurations.nas-1`. A resource
+`caisson.children.caisson-nixops4-resource.nas-1`. A resource
 receives no `members` module argument. What a resource reads of the
 other members of its composite, the composite sets in the module it
 gives the resource. A resource holds no NixOps4 members. A resource
@@ -6094,7 +6096,7 @@ resource, directly or through a structural group or a disk layout
 that the resource declares. A NixOS configuration nested in that NixOS
 configuration does not belong to the resource. The adapter reads it
 from the configurations the resource exports, so the
-`caisson.<integration>.exported` selectors in the resource decide
+`caisson.exported.<integration>` selectors in the resource decide
 which it sees. It makes the resource an `exec` resource of the
 NixOps4 `local` provider, unless the resource sets `type` itself. The
 adapter gives that resource inputs that copy the toplevel with
@@ -6132,7 +6134,7 @@ and drift checks as anywhere else. Composites and resources have none.
   `caisson-nixops4-resource` class.
 - `mkConfiguration : { configModule?, defaultPkgs?, ecosystemSrc?, moduleImports?, extraModuleImports? }`
   builds a deferred configuration. The composite that declares it
-  under `caisson.caisson-nixops4-resource.configurations.<name>`
+  under `caisson.children.caisson-nixops4-resource.<name>`
   finalizes it. `configModule` defaults to the configuration
   registered under its name in `configs/caisson-nixops4-resource`.
   `defaultPkgs` selects the package set that the configurations nested
@@ -6162,7 +6164,7 @@ composite is. Declared under the name `nixops4`, it is published as
 the `nixops4` output, as the native root is:
 
 ```nix
-caisson.nixops4.configurations = {
+caisson.children.nixops4 = {
   nixops4 = lib.caisson.nixops4.mkConfiguration { };
 };
 ```
@@ -6211,7 +6213,7 @@ nixops4-nixos `apply` module.
 - `mkConfiguration : { configModule?, cacheableOutputs?, defaultPkgs?, ecosystemSrc?, moduleImports?, extraModuleImports? }`
   builds the root, which is a composite and a deferred configuration
   of class `nixops4Component`. The root is declared as
-  `caisson.nixops4.configurations.nixops4`. `configModule` is the
+  `caisson.children.nixops4.nixops4`. `configModule` is the
   root component module, a root module as `mkRoot` takes them.
   It defaults to the configuration registered under its name in
   `configs/nixops4`. `cacheableOutputs` is the list of outputs that a
@@ -6252,7 +6254,7 @@ sets `disko.devices`, the disko grammar for the disks. The option is
 typed with the disko type library, from the disko source that the
 composition declares or pins under the name `disko`. It declares the
 NixOS configurations installed onto the layout under
-`caisson.nixos.configurations.<name>`, as any configuration declares
+`caisson.children.nixos.<name>`, as any configuration declares
 them. It can declare none, as for a data array.
 
 A flake registers the layout as `configs/caisson-disko/nas-1/default.nix`:
@@ -6267,7 +6269,7 @@ A flake registers the layout as `configs/caisson-disko/nas-1/default.nix`:
     content = { type = "gpt"; partitions = { /* ... */ }; };
   };
   # The NixOS configuration registered as `configs/nixos/nas-1`.
-  caisson.nixos.configurations.nas-1 = lib.caisson.nixos.mkConfiguration { };
+  caisson.children.nixos.nas-1 = lib.caisson.nixos.mkConfiguration { };
 }
 ```
 
@@ -6277,7 +6279,7 @@ registered under its attribute name, here
 `configs/caisson-disko/nas-1`:
 
 ```nix
-caisson.caisson-disko.configurations = {
+caisson.children.caisson-disko = {
   nas-1 = lib.caisson.caisson-disko.mkConfiguration { };
 };
 ```
@@ -6344,7 +6346,7 @@ configuration is declared under:
 
 ```nix
 { lib, ... }: {
-  caisson.nixos.configurations.${lib.caisson-core.evalManifest.name} =
+  caisson.children.nixos.${lib.caisson-core.evalManifest.name} =
     lib.caisson.nixos.mkConfiguration { };
 }
 ```
@@ -6367,7 +6369,7 @@ layout describes.
 - `mkConfiguration : { configModule?, defaultPkgs?, ecosystemSrc?, moduleImports?, extraModuleImports?, rootMountPoint?, checked? }`
   builds a disko configuration, called with `{ name, parent }`. The
   configuration that declares it under
-  `caisson.caisson-disko.configurations.<name>` finalizes it.
+  `caisson.children.caisson-disko.<name>` finalizes it.
   `configModule` defaults to the configuration registered under its
   name in `configs/caisson-disko`. `ecosystemSrc` selects the disko
   source, a disko flake or source tree, from the dependencies passed to
@@ -6429,7 +6431,7 @@ A flake registers a layout as `configs/disko/data-array/default.nix`:
 ```
 
 and declares it with
-`caisson.disko.configurations.data-array = lib.caisson.disko.mkConfiguration { };`.
+`caisson.children.disko.data-array = lib.caisson.disko.mkConfiguration { };`.
 
 The layout is evaluated as disko evaluates a standalone layout. That
 is `evalModules` over `disko.devices`, typed with the disko type
@@ -6454,7 +6456,7 @@ the disko module and the same modules.
 - `mkConfiguration : { configModule?, defaultPkgs?, ecosystemSrc?, moduleImports?, extraModuleImports?, rootMountPoint?, checked? }`
   builds a disko configuration, called with `{ name, parent }`. The
   configuration that declares it under
-  `caisson.disko.configurations.<name>` finalizes it. `configModule`
+  `caisson.children.disko.<name>` finalizes it. `configModule`
   defaults to the configuration registered under its name in
   `configs/disko`. The other arguments are those of `caisson-disko`.
 - `mkConfigurationWithEcosystemArgs` is the variant with
@@ -6476,8 +6478,8 @@ single report value, such as `facter.report.uefi.supported = true;`,
 replaces that value or adds it, and the other values in the file
 stay. A definition of a list replaces the list in the file whole. The
 configuration declares the NixOS configurations that run on the
-hardware under `caisson.nixos.configurations`, and the disk layouts
-on it under `caisson.caisson-disko.configurations`. A project can
+hardware under `caisson.children.nixos`, and the disk layouts
+on it under `caisson.children.caisson-disko`. A project can
 extend the class
 with further options about the hardware.
 
@@ -6517,7 +6519,7 @@ The module defines no other layout option.
 A flake registers the hardware as
 `configs/caisson-facter/box-1/default.nix`, with `facter.reportPath =
 ./facter.json;` and the NixOS configuration
-`caisson.nixos.configurations.${lib.caisson-core.evalManifest.name} =
+`caisson.children.nixos.${lib.caisson-core.evalManifest.name} =
 lib.caisson.nixos.mkConfiguration { };`. It is not published under an
 output attribute set, and its outputs are on its manifest. The NixOS
 configuration takes `configs/nixos/box-1` by its name. The same
@@ -6556,8 +6558,8 @@ is the native microvm.nix integration.
 - **Source:** `lib-overlays/caisson-microvm/default.nix`
 
 It is nested in that NixOS configuration as
-`caisson.caisson-microvm.configurations.<name>`, and it declares its
-guests as NixOS configurations, under `caisson.nixos.configurations`.
+`caisson.children.caisson-microvm.<name>`, and it declares its
+guests as NixOS configurations, under `caisson.children.nixos`.
 Each guest sets its `microvm.*` options in its modules. The
 configuration itself is not published, and its guests are published
 as `nixosConfigurations.<guest>`.
@@ -6602,14 +6604,14 @@ are registered with `caisson.nixos.mkModule`. The module list comes
 from `caisson.nixos.compose`, with the microvm.nix guest module after
 it. In the manifest tree, a guest is a NixOS configuration. Its
 manifest `type` is `nixos`. It is declared under
-`caisson.nixos.configurations` in the configuration that runs it, and
+`caisson.children.nixos` in the configuration that runs it, and
 it is published as `nixosConfigurations.<name>`.
 
 ```nix
 { lib, ... }:
 {
   # The guest registered as `configs/microvm/builder`.
-  caisson.nixos.configurations = {
+  caisson.children.nixos = {
     builder = lib.caisson.microvm.mkConfiguration { };
   };
 }
@@ -6806,7 +6808,7 @@ evaluates its children for. It runs on the package set selected for
 it, which is `defaultPkgs` or else, when no configuration above
 selects one, the package set named `default`. A flake registers it as
 `configs/terranix/infra/default.nix` and declares it with
-`caisson.terranix.configurations.infra = lib.caisson.terranix.mkConfiguration { };`,
+`caisson.children.terranix.infra = lib.caisson.terranix.mkConfiguration { };`,
 which finds the configuration by its name.
 
 Its value and its output `json` are the `config.tf.json` file that
@@ -6886,7 +6888,7 @@ modules need are read from the type that the treefmt-nix
 
 A flake registers the configuration as `configs/treefmt-nix/formatter/default.nix`
 and declares it with
-`caisson.treefmt-nix.configurations.formatter = lib.caisson.treefmt-nix.mkConfiguration { };`.
+`caisson.children.treefmt-nix.formatter = lib.caisson.treefmt-nix.mkConfiguration { };`.
 A caisson top publishes only the configuration named for the output it
 fills, `formatter`. It publishes it as `formatter.<system>`, which is
 its wrapper, and `nix fmt` runs it.
@@ -7100,7 +7102,7 @@ NixOS configuration sits between them. A NixOS configuration nested in
 the nix-topology configuration, directly or through a structural group,
 is drawn. A NixOS configuration nested in such a NixOS configuration is
 not drawn. They are read from the configurations the nix-topology
-configuration exports, so its `caisson.nixos.exported` selector decides
+configuration exports, so its `caisson.exported.nixos` selector decides
 which are drawn.
 
 The default module in the class adds the NixOS module `topology` from
@@ -7223,7 +7225,7 @@ It is evaluated with the system-manager `makeSystemConfig`, for each
 system that its parent evaluates its children for. A flake registers
 it as `configs/system-manager/default/default.nix` and declares it
 with
-`caisson.system-manager.configurations.default = lib.caisson.system-manager.mkConfiguration { };`.
+`caisson.children.system-manager.default = lib.caisson.system-manager.mkConfiguration { };`.
 Its value and its output `toplevel` are the system, with the evaluated
 configuration under `passthru.config`. A caisson top publishes it as
 `systemConfigs.default`, which `system-manager switch --flake .` reads

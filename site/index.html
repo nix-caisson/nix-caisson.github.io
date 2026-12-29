@@ -229,13 +229,13 @@
       </div>
 <pre><code><span class="c"># configs/flake-parts/homelab/default.nix</span>
 { ... }: { lib, ... }: {
-  <span class="a">caisson.nixos.configurations.laptop</span> =
+  <span class="a">caisson.children.nixos.laptop</span> =
     lib.caisson.nixos.mkConfiguration { };
 }
 
 <span class="c"># configs/nixos/laptop/default.nix</span>
 { ... }: { lib, ... }: {
-  <span class="a">caisson.home-manager.configurations.alice</span> =
+  <span class="a">caisson.children.home-manager.alice</span> =
     lib.caisson.home-manager.mkConfiguration { };
 }</code></pre>
     </article>

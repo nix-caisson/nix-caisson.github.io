@@ -6,7 +6,7 @@
 
   # The disk layout of the computer, registered in
   # configs/caisson-disko under the same name.
-  caisson.caisson-disko.configurations.${lib.caisson-core.evalManifest.name} =
+  caisson.children.caisson-disko.${lib.caisson-core.evalManifest.name} =
     lib.caisson.caisson-disko.mkConfiguration
       { };
 }

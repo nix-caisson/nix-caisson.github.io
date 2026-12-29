@@ -10,7 +10,7 @@
   users.users.alice.isNormalUser = true;
   users.users.bob.isNormalUser = true;
 
-  caisson.home-manager.configurations = {
+  caisson.children.home-manager = {
     # Takes the default selection, which holds the home-manager part
     # of the aspect.
     alice = lib.caisson.home-manager.mkConfiguration { };

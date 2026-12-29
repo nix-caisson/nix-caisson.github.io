@@ -156,7 +156,7 @@ for example, is in the form that colmena's `makeHive` takes.
   `makeHive` takes, with `meta`, `defaults`, and the nodes.
 - A `caisson-disko` configuration is a disk layout. The disk layout
   declares the NixOS configurations installed on its disks in
-  `caisson.nixos.configurations`. The `disko` integration takes a
+  `caisson.children.nixos`. The `disko` integration takes a
   standalone layout, or a NixOS configuration that selects the `disko`
   module and sets `disko.devices`.
 - A `caisson-facter` configuration is the hardware in a computer, read

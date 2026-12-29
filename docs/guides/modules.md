@@ -122,9 +122,8 @@ declaring configuration is its parent.
 [Nested configurations](../concepts/nested-configurations.md)
 describes what a parent gives the configurations nested in it. The
 outermost configuration is the caisson top, which caisson evaluates
-into the flake's outputs, as
-[Getting started](../getting-started.md#the-caisson-top-configsflake-partsmy-project)
-shows.
+into the flake's outputs, as the
+[Overview](../overview.md#the-terms-these-pages-use) defines.
 
 A structural configuration builds nothing. It groups the
 configurations declared in it and publishes their outputs. The

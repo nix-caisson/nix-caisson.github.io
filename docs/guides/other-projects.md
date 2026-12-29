@@ -78,8 +78,8 @@ and modules it registers. The exports are recorded in the manifest
 that the caisson top publishes. The caisson top is the outermost
 configuration, which caisson evaluates into the flake outputs. The
 manifest is the data caisson records about each configuration.
-[Getting started](../getting-started.md#the-caisson-top-configsflake-partsmy-project)
-introduces both. acme's caisson top is
+The [Overview](../overview.md#the-terms-these-pages-use) defines
+both. acme's caisson top is
 `provider/configs/flake-parts/acme/default.nix`. In a project that
 uses acme, `mkLib` reads the exports from that manifest.
 caisson's flake-parts support also publishes the exports as flake

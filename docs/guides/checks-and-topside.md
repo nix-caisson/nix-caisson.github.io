@@ -21,8 +21,8 @@ describes.
 topside prints what it reads from the manifest, the data caisson
 records about each configuration. The caisson top, the outermost
 configuration, publishes the manifest with the flake outputs.
-[Getting started](../getting-started.md#the-caisson-top-configsflake-partsmy-project)
-introduces both.
+The [Overview](../overview.md#the-terms-these-pages-use) defines
+both.
 
 [Getting started](../getting-started.md#running-topside-on-the-project)
 shows how to run topside and how it finds a project. The commands

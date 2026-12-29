@@ -49,10 +49,10 @@ describes it. The files in these examples don't use it, so they write
 
 The outermost configuration is the flake-parts configuration named
 after the project, here `configs/flake-parts/homelab/default.nix`.
-caisson calls it the caisson top, as
-[Getting started](../getting-started.md#the-caisson-top-configsflake-partsmy-project)
-shows. Every other configuration is declared in it, or in a
-configuration declared in it. The call
+caisson calls it the caisson top, as the
+[Overview](../overview.md#the-terms-these-pages-use) defines. Every
+other configuration is declared in it, or in a configuration
+declared in it. The call
 `lib.caisson.flake-parts.mkTopConfiguration { }` in the last line of
 `flake.nix` evaluates it into the flake's outputs.
 

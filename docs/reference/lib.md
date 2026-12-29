@@ -3695,7 +3695,9 @@ exportsTo = { value : manifest -> value; upstream ? null : nullOr upstream;
               only ? : manifest -> bool;
               name ? : { name, manifest }
                      -> { value : str; description ? : str; }; }
-upstream  = { attrset : str; single ? false : bool; bySystem ? false : bool; }
+upstream  = { attrset : str; single ? false : bool; bySystem ? false : bool;
+              rootChecks ? : { manifest, value, root, system }
+                           -> attrsOf check; }
 ```
 
 `mkModuleConfiguration` builds a configuration that caisson evaluates
@@ -3755,9 +3757,7 @@ configuration modules declare, such as flake packages. A
 configuration whose package set fails, or whose ecosystem source
 caisson refuses, then fails its check derivations. The `checks`
 output lists those checks beside the checks from the other
-configurations. The treefmt-nix integration returns the `treefmt`
-check for the configuration named `formatter` where `root` is not
-null.
+configurations.
 
 `defaultPkgs` is the package set selection that the configuration was
 constructed with. The builder records it on the manifest (see
@@ -3812,6 +3812,17 @@ value of the one configuration published there, whatever name it is
 declared under. A second configuration for that output is refused.
 The refusal gives the paths of both and names
 `caisson.exported.<integration>`, which chooses the one to export.
+
+`rootChecks`, in a mapping with `single`, gives checks over the root
+of the caisson top (`mkLib`'s `root`). It takes the manifest and the
+value of the configuration that the output takes, the root, and the
+system, and returns checks by name, each a `check`. A caisson top
+that has a root declares these checks beside `registries`. A caisson
+top with no root, or with no configuration for the output, has none
+of them. Where the output refuses its configurations, each of these
+checks fails with that refusal. The check names are read without
+evaluating the configuration. The treefmt-nix integration gives the
+`treefmt` check this way.
 
 `bySystem` says that the compatibility output is keyed by system
 first, as flakes key `packages` and `formatter`. Each configuration
@@ -7783,7 +7794,6 @@ modules need are read from the type that the treefmt-nix
 | `configFile` | the `treefmt.toml` |
 | `programs` | the formatters by name |
 | `check` | a function from a source tree to a derivation that fails when the tree is not formatted |
-| `rootCheck` | for the configuration named `formatter`, in a composition whose `mkLib` is given a `root`, its `check` over that root; null otherwise |
 
 A flake registers the configuration as `configs/treefmt-nix/formatter/default.nix`
 and declares it with
@@ -7795,20 +7805,30 @@ configuration, so a caisson top that exports a second treefmt-nix
 configuration chooses one with `caisson.exported.treefmt-nix`, and
 `formatter` refuses the two otherwise.
 
-Its `rootCheck` is the `treefmt` check, in the `format` category. The
-caisson top gathers it into its `checks`, as `checks.<system>.treefmt`
-when no other check has that name. It also lists it in its check record.
-So `nix flake check` builds it, and fails when the source tree is not
-formatted. Whether the configuration has the `treefmt` check is read
-from its name and from the `root` given to `mkLib`. A configuration
-`formatter` whose package set fails, or whose treefmt-nix source caisson
-refuses, has the `treefmt` check too. That check and its `formatter`
-output fail, and the other checks evaluate. Tests in caisson check that
-the wrapper is the derivation that the treefmt-nix `mkWrapper` builds
-from the same module on the same package set. They also check that the
-gathered check is the `check` that the configuration builds over the
-root. Another test checks that a `formatter` whose package set fails, or
-whose source caisson refuses, fails its check alone.
+A caisson top whose `mkLib` is given a `root` has the `treefmt` check,
+in the `format` category. The check is the `check` over that root of
+the treefmt-nix configuration that `formatter` takes, whatever its
+name. The caisson top gathers it into its `checks`, as
+`checks.<system>.treefmt` when no other check has that name, and lists
+it in its check record. So `nix flake check` builds it, and fails when
+the source tree is not formatted. A caisson top that exports no
+treefmt-nix configuration has no `treefmt` check. One that exports two
+has a `treefmt` check that fails with the refusal of `formatter`. The
+check is listed whether or not the configuration evaluates. When the
+configuration's package set fails, or caisson refuses its treefmt-nix
+source, the `treefmt` check and `formatter` fail, and the other checks
+evaluate. The treefmt-nix integration declares no default check for a
+configuration, so each treefmt-nix configuration has the `evaluation`
+check.
+
+Tests in caisson check that the wrapper is the derivation that the
+treefmt-nix `mkWrapper` builds from the same module on the same
+package set. They also check that the gathered check is the `check`
+that the exported configuration builds over the root, with no check
+when none is exported and a failing check when two are. Another test
+checks that a configuration whose package set fails, or whose source
+caisson refuses, fails the `treefmt` check and leaves the other checks
+evaluating.
 
 - `mkModule : freeformModule -> module` is `mkModule` bound to the
   `treefmt` class.

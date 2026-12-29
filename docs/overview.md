@@ -79,8 +79,8 @@ started shows each of them in a small project.
 - The **manifest** is the data that caisson records about each
   configuration, such as its integration, its modules, and the outputs
   it is published under.
-- **[topside](reference/topside.md)** is the command-line tool for a caisson project. It reads
-  the manifest.
+- **[topside](reference/topside.md)** is the command-line tool for a
+  caisson project. It reads the manifest.
 
 ## What a project gets from these rules
 
@@ -129,8 +129,8 @@ $ topside configuration tree
 {{#include ../tests/examples/topside/colmena-configuration-tree.txt}}
 ```
 
-The caisson top is the flake-parts configuration `homelab`, on the
-first line. `colmenaHive` is the colmena configuration that deploys
+The first line is the caisson top, the flake-parts configuration
+`homelab`. `colmenaHive` is the colmena configuration that deploys
 the NixOS configurations drawn under it. alice's home-manager
 configuration is drawn under the laptop's NixOS configuration because
 the laptop's NixOS configuration declares it.

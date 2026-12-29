@@ -153,7 +153,7 @@ home-manager switch --flake .#alice@laptop
 ```
 
 [topside](../reference/topside.md) is the command-line tool for a
-caisson project. `topside configuration tree` draws which
+caisson project. `topside configuration tree` shows which
 configuration is nested in which, and the flake output each one is
 published as:
 

@@ -15,8 +15,8 @@ reader can copy. `tests/examples/check.sh` evaluates them against
 caisson's main branch and the pins in `tests/examples/flake.lock`,
 and reads them with topside. It compares the output of the topside
 commands that the docs show with the files under
-`tests/examples/topside/`, which the docs include; with
-`TOPSIDE_SAMPLES=update` it writes those files from the output.
+`tests/examples/topside/`, which the docs include. With
+`TOPSIDE_SAMPLES=update`, it writes those files from the output.
 `.github/workflows/examples.yml` runs it on pull requests, on pushes
 to `main`, and daily.
 

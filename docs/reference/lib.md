@@ -413,9 +413,9 @@ unexpected argument is a Nix error at the call site, which names
   integrations interpret the other keys.
 - `upgrades` names the default updater for a dependency, with the
   arguments to pass it. The updater is the program on the
-  workstation that `topside dependency upgrade` runs to move the dependency to a
-  newer revision. `upgrades` is plain data, an attribute set by
-  dependency name:
+  workstation that `topside dependency upgrade` runs to move the
+  dependency to a newer revision. `upgrades` is plain data, an
+  attribute set by dependency name:
   `upgrades.colmena = { updater = "tag"; args.pattern = "^v[0-9.]+$"; };`.
   An entry leaves `args` out where the updater takes none. `mkLib`
   records each entry on its dependency in the manifest, as
@@ -4505,8 +4505,8 @@ builder, for the same system, with the same variables passed to it. Two
 executables in the same store path have different markers. While the
 build stays the same, the marker path stays the same. A marker already
 in the store, or in a cache, counts as a pass without the program
-running. `topside check build --rerun-volatile` builds the marker again with
-substitution off and `--rebuild`.
+running. `topside check build --rerun-volatile` builds the marker
+again with substitution off and `--rebuild`.
 
 ## Integration namespaces
 

@@ -139,9 +139,9 @@ nixos-install --flake .#box-1
 
 `topside configuration tree` draws the disk layout under the hardware
 configuration and the NixOS configuration under the disk layout.
-`topside check list` lists the checks that the disk layout and the NixOS configuration
-declare. The hardware configuration declares no check, so caisson
-gives it the
+`topside check list` lists the checks that the disk layout and the
+NixOS configuration declare. The hardware configuration declares no
+check, so caisson gives it the
 [`evaluation`](checks-and-topside.md#the-evaluation-check) check.
 The caisson top adds the `registries` check, which reads each file
 the project registers:

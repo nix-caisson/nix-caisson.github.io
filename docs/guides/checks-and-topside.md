@@ -61,9 +61,9 @@ it, works as well.
 | `package show <package set path> <package>` | the overrides and the `callPackage` that made a package in a set |
 | `profile list <path>` | the Nix profiles for a configuration |
 
-`--json` prints what a command read as JSON. The first lines of
-`manifest show` for the NixOS configuration of [Hardware and
-disks](hardware-and-disks.md):
+`--json` prints what a command read as JSON. For the NixOS
+configuration of [Hardware and disks](hardware-and-disks.md), the
+first lines of `manifest show` are:
 
 ```console
 $ topside manifest show nixosConfigurations.box-1
@@ -218,12 +218,12 @@ skips no module whose file throws when it is imported.
 
 ## Upgrades
 
-`topside dependency upgrade` moves the pinned dependencies with the tool that
-belongs to the pin system: `nix flake update` for a flake, `npins`
-for npins. An updater decides which revision a dependency moves to.
-The default updater is `native`, which moves the dependency along the
-branch or ref its pin tracks. `upgrades` on `mkLib` sets another
-updater for a dependency. The flake in
+`topside dependency upgrade` moves the pinned dependencies with the
+tool that belongs to the pin system: `nix flake update` for a flake,
+`npins` for npins. An updater decides which revision a dependency
+moves to. The default updater is `native`, which moves the dependency
+along the branch or ref its pin tracks. `upgrades` on `mkLib` sets
+another updater for a dependency. The flake in
 [Hardware and disks](hardware-and-disks.md) does that for disko:
 
 ```nix

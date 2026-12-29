@@ -137,10 +137,10 @@ registries   eval                        every registry entry can be read, and e
 toplevel     build                       the system closure of the NixOS configuration builds
 
 declared
-  evaluation   caisson-facter box-1                                       lib-overlays/integrations/default.nix:1949, configs/flake-parts/homelab/default.nix:7
-  format       caisson-facter box-1 / caisson-disko box-1                 lib-overlays/caisson-disko/default.nix:375, configs/caisson-facter/box-1/default.nix:9
-  registries   the caisson top                                            lib-overlays/integrations/default.nix:4819
-  toplevel     caisson-facter box-1 / caisson-disko box-1 / nixos box-1   lib-overlays/nixos/default.nix:219, configs/caisson-disko/box-1/default.nix:34
+  evaluation   caisson-facter box-1                                       caisson: lib-overlays/integrations/default.nix:1970, homelab: configs/flake-parts/homelab/default.nix:7
+  format       caisson-facter box-1 / caisson-disko box-1                 caisson: lib-overlays/caisson-disko/default.nix:375, homelab: configs/caisson-facter/box-1/default.nix:9
+  registries   the caisson top                                            caisson: lib-overlays/integrations/default.nix:4824
+  toplevel     caisson-facter box-1 / caisson-disko box-1 / nixos box-1   caisson: lib-overlays/nixos/default.nix:219, homelab: configs/caisson-disko/box-1/default.nix:34
 ```
 
 `topside check` builds the checks you select by name, with
@@ -191,7 +191,7 @@ $ topside dependencies
 pins from flake   (refs in flake.nix, revisions in flake.lock)
 root   homelab   ...   no revision
   caisson       native    github:nix-caisson/caisson            rev a9672ca…   narHash sha256-…
-  disko         release   github:nix-community/disko            rev 725ea35…   narHash sha256-…   (default declared in flake.nix line 27)
+  disko         release   github:nix-community/disko            rev 725ea35…   narHash sha256-…   (default declared in homelab: flake.nix line 27)
   flake-parts   native    github:hercules-ci/flake-parts        rev 31729ca…   narHash sha256-…
   nixpkgs       native    github:NixOS/nixpkgs/nixos-unstable   rev 20b1ddd…   narHash sha256-…
   nixpkgs-lib   native    github:NixOS/nixpkgs/nixos-unstable   rev 20b1ddd…   narHash sha256-…   (follows [ "nixpkgs" ])

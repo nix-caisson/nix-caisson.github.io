@@ -160,7 +160,7 @@ configuration came from:
 ```console
 $ topside selections nixosConfigurations.laptop
 children.system.x86_64-linux.children.nixos.laptop  (nixos)
-  moduleImports   appended   modules.nixos."caisson/default" modules.nixos."acme/motd"   configs/flake-parts/homelab/default.nix:5
+  moduleImports   appended   modules.nixos."caisson/default" modules.nixos."acme/motd"   homelab: configs/flake-parts/homelab/default.nix:5
   default selection here
     modules.nixos."caisson/default"   the registry entry named default
   ...

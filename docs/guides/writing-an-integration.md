@@ -6,7 +6,7 @@ configuration: `lib.caisson.nixos` evaluates NixOS configurations, and
 A configuration is a file that caisson evaluates with one tool, as
 [Configurations and modules](../concepts/configurations-and-modules.md)
 describes. caisson ships integrations for the tools that
-[Choosing an integration](integrations.md) lists. A project can add an
+[Integrations](../reference/integrations.md) lists. A project can add an
 integration for another tool that is built on the module system, from
 one of its library overlays. An integration is a set of functions
 under `lib.caisson.<integration>`. A library overlay adds functions

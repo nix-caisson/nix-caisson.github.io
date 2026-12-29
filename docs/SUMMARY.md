@@ -22,7 +22,6 @@
 - [Using another caisson project](guides/other-projects.md)
 - [Hardware and disks](guides/hardware-and-disks.md)
 - [Checks, upgrades, and topside](guides/checks-and-topside.md)
-- [Choosing an integration](guides/integrations.md)
 - [Writing an integration](guides/writing-an-integration.md)
 - [Testing](./testing.md)
 - [Evaluation weight](eval-weight.md)
@@ -34,6 +33,7 @@
 
 # Reference
 
+- [Integrations](reference/integrations.md)
 - [Library](reference/lib.md)
 - [Options](reference/options.md)
 

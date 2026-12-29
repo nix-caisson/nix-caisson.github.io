@@ -305,7 +305,7 @@ place of the childless one. They can then use each other's settings,
 and a loop between them is an infinite recursion that Nix reports at
 evaluation time. The `colmena` integration takes a colmena hive in the
 form colmena documents, which makes it an
-[upstream-compatible integration](../guides/integrations.md#native-and-upstream-compatible-integrations).
+[upstream-compatible integration](../reference/integrations.md#native-and-upstream-compatible-integrations).
 It sets `caisson.forNearestChildren.unsafeCrossChildReferences.nixos`,
 which is how each node in a hive refers to the other nodes' settings
 through colmena's `nodes` argument. The

@@ -14,3 +14,6 @@ additional-css = ["site/docs-brand.css"]
 site-url = "/docs/"
 git-repository-url = "https://github.com/nix-caisson/caisson"
 edit-url-template = "https://github.com/nix-caisson/nix-caisson.github.io/edit/main/{path}"
+
+[output.html.redirect]
+"/guides/integrations.html" = "../reference/integrations.html"

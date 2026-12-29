@@ -24,7 +24,7 @@ describes what a configuration gives the configurations nested in it.
 
 `caisson-facter` and `caisson-disko` are integrations, the parts of
 caisson that evaluate these kinds of configuration.
-[Choosing an integration](integrations.md) lists the integrations.
+[Integrations](../reference/integrations.md) lists the integrations.
 The file for the NixOS configuration sets no hardware options and no
 file systems. A disk layout can have more than one NixOS
 configuration nested in it, and a hardware configuration can have

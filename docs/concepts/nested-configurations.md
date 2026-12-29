@@ -312,7 +312,7 @@ integration takes a colmena hive in the form colmena documents, which
 makes it an
 [upstream-compatible integration](../reference/integrations.md#native-and-upstream-compatible-integrations).
 It builds colmena's `nodes` argument in the full evaluation of the
-colmena configuration, from the NixOS configurations nested in it,
+colmena configuration, from the NixOS configurations it declares,
 and hands it to each node, which is how each node in a hive refers to
 the other nodes' settings. The
 [options reference](../reference/options.md) describes the scopes the

@@ -1100,9 +1100,10 @@ refer to settings in any configuration nested in it. Such a nested
 configuration records in its manifest the full manifest from the
 configuration that sets it, as `crossChildLevel`, and the name path to
 that configuration, as `crossChildLevelPath`. On any other configuration
-manifest, these fields are null. No other manifest holds the full
-manifest, so a configuration of a class the setting does not name
-cannot read it through its ancestors. caisson-core carries it in the
+manifest, these fields are null. No other field of a manifest holds
+the full manifest. A configuration of a class the setting does not
+name can read it only as the `crossChildLevel` of an ancestor that the
+setting applies to. caisson-core carries it in the
 closures of the `finalizeChild` and `deferChild` of the lib of the full
 evaluation, which hand it to the configurations they finalize. An
 integration's `evaluate` that names `crossChildFull` in its pattern

@@ -360,7 +360,7 @@ The option says, by class, whether the nearest configurations of that class nest
 }
 ```
 
-The upstream-compatible colmena integration builds colmena's `nodes` argument in the full evaluation of the colmena configuration, from the NixOS configurations nested in it, and hands it to each node, so its nodes need no setting here. A setting through `caisson.forDirectChildren` beats a setting through this option, which beats a setting through `caisson.forChildren`, and within a container the nearest parent that sets it wins. This setting goes no deeper than the nearest configurations of its class, and the configurations nested in those do not receive it. That holds even where a setting through `caisson.forDirectChildren` beats it in those nearest configurations.
+The upstream-compatible colmena integration builds colmena's `nodes` argument in the full evaluation of the colmena configuration, from the NixOS configurations it declares, and hands it to each node, so its nodes need no setting here. A setting through `caisson.forDirectChildren` beats a setting through this option, which beats a setting through `caisson.forChildren`, and within a container the nearest parent that sets it wins. This setting goes no deeper than the nearest configurations of its class, and the configurations nested in those do not receive it. That holds even where a setting through `caisson.forDirectChildren` beats it in those nearest configurations.
 
 ### `caisson.forDirectChildren.extraDefaultModuleImports`
 

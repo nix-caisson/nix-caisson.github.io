@@ -474,8 +474,8 @@ class wins. A false setting wins the same way a true one does. The
 child's `crossChildLevel` is the full manifest of the chosen
 configuration, and its `crossChildLevelPath` is the name path of that
 configuration. A configuration of a class that no setting names gets
-null for both, and finds the full manifest on none of the manifests
-it can read.
+null for both. It can still read the full manifest as the
+`crossChildLevel` of an ancestor that a setting applies to.
 
 The setting does not change `parent` or `nearest`. `osConfig` and
 `nearestOf` read the childless manifest. A child that the
@@ -513,6 +513,8 @@ colmena configuration's full evaluation, where
 `lib.caisson-core.evalManifest` is the full manifest. That evaluation
 declares the nodes, so the manifest's `children` hold them evaluated,
 and `hiveModule` hands their values to each node as the special
-argument `nodes`. A node's `crossChildLevel` is null. Nodes that read
+argument `nodes`. The colmena configuration sets no
+`unsafeCrossChildReferences`, so no node gets the colmena
+configuration as its `crossChildLevel`. Nodes that read
 each other in a loop are an infinite recursion, as they are in
 colmena.

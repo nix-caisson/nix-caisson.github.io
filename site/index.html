@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>caisson: the foundation framework for composable Nix</title>
-<meta name="description" content="caisson is a structural framework for composing Nix libraries, modules, and configurations across ecosystems: closed-over dependencies, library overlays, class-keyed module composition, and integrations for NixOS, nix-darwin, Home Manager, and more.">
+<meta name="description" content="caisson is a structural framework for composing Nix libraries, modules, and configurations across ecosystems: closed-over dependencies, library overlays, and a uniform interface to integrations for NixOS, nix-darwin, Home Manager, and more.">
 <meta property="og:title" content="caisson">
 <meta property="og:description" content="The foundation framework for composable Nix.">
 <meta property="og:image" content="assets/social-card.png">
@@ -58,8 +58,7 @@
     configurations in separate files, and evaluates them the same way
     for NixOS, nix-darwin, Home Manager, and other tools. Each file
     reads the dependencies pinned by the project that defines it,
-    library functions live under the project name, and modules are
-    registered by the module system they belong to.
+    and library functions live under the project name.
   </p>
   <p class="hero-actions">
     <a class="button" href="#get-started">Get started</a>
@@ -166,10 +165,11 @@
         <h2>Closed-over dependencies</h2>
         <p>
           A module or an overlay uses the dependencies pinned by the
-          flake that defines it, through <code>closure-lib</code>. A
-          flake that imports the module does not have to declare those
-          dependencies, and can still override an input with the
-          usual flake options.
+          flake that defines it. caisson passes the module
+          <code>closure-lib</code>, the library of that flake, which
+          holds those dependencies. A flake that imports the module
+          does not have to declare them, and can still override an
+          input with the usual flake options.
         </p>
       </div>
 <pre><code><span class="c"># a module, closed over the dependencies</span>
@@ -190,11 +190,15 @@
       <div class="feature-text">
         <h2>Library overlays</h2>
         <p>
-          By convention, a flake exports its functions under
-          <code>lib.&lt;name of the project&gt;</code>, so functions of
-          different projects do not overwrite each other in
-          <code>lib</code>. An overlay lists the overlays it depends on,
-          and the overlays are applied in dependency order.
+          Library overlays extend <code>lib</code> the way package
+          overlays extend <code>pkgs</code>. Each project adds its
+          functions under its name, such as
+          <code>lib.my-flake.greet</code>, so the functions of every
+          project sit side by side in one <code>lib</code> without
+          overwriting each other. An overlay lists the overlays it
+          builds on, and caisson applies them in dependency order.
+          Modules and configurations that caisson evaluates get the
+          composed <code>lib</code>.
         </p>
       </div>
 <pre><code><span class="c"># lib-overlays/default/default.nix</span>
@@ -213,40 +217,33 @@
 
     <article class="feature">
       <div class="feature-text">
-        <h2>Module classes</h2>
+        <h2>Uniform integration interface</h2>
         <p>
-          A module is registered under the module system it belongs
-          to, its class: <code>flake</code> for flake-parts modules,
-          <code>nixos</code> for NixOS modules, and so on. Each
-          integration declares the class it evaluates. The class keeps a
-          NixOS module out of a home-manager configuration, which could
-          not evaluate it.
-        </p>
-      </div>
-<pre><code><span class="a">modules</span> = lib: {
-  <span class="a">flake</span> = {
-    <span class="a">default</span> = lib.caisson.flake-parts.mkModule
-      <span class="p">./modules/flake/default</span>;
-  };
-};
-<span class="c"># exportable to consumers,</span>
-<span class="c"># closed over the flake's dependencies</span></code></pre>
-    </article>
-
-    <article class="feature">
-      <div class="feature-text">
-        <h2>Integrations behave alike</h2>
-        <p>
-          A configuration of any integration takes its module from
-          <code>configs/&lt;integration&gt;/&lt;name&gt;</code> when it
-          is given none. It selects modules from
-          <code>modules/&lt;class&gt;/&lt;name&gt;</code> with
-          <code>moduleImports</code>. The caisson top gathers the checks
-          it declares under <code>checks.&lt;system&gt;</code>. A
-          terranix or hjem configuration is declared, nested, and
-          checked the way a NixOS configuration is. topside lists every
-          integration's configurations and shows where their modules
-          came from. It also builds their checks.
+          The authors of each framework wrapped module evaluation in
+          whatever way suited them, and the consequences of those
+          choices break things down when one framework is nested in
+          another. Extra module arguments are
+          <code>specialArgs</code> in NixOS,
+          <code>extraSpecialArgs</code> in standalone Home Manager,
+          and the NixOS option
+          <code>home-manager.extraSpecialArgs</code> for Home Manager
+          inside NixOS, so they have to be passed again at each level.
+          Modules for every user go through
+          <code>home-manager.sharedModules</code>, an option written
+          for that one pairing. Every other pairing of frameworks is
+          wired by hand, differently each time, or not at all.
+          caisson supports each framework through an integration. A
+          configuration for any framework is declared with its
+          integration's <code>mkConfiguration</code> function, which
+          takes the same arguments in every integration. Modules are
+          registered under the module system they belong to, so a
+          configuration of any framework picks the modules it imports
+          by name. A nested configuration reads the
+          configuration it is nested in the same way, whichever two
+          frameworks they are. A configuration adds default modules to
+          the configurations nested in it the same way, too. The
+          checks that each configuration declares are published
+          together as the project's checks.
         </p>
       </div>
 <pre><code><span class="c"># configs/flake-parts/homelab/default.nix</span>

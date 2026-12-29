@@ -129,7 +129,7 @@ in conventions above:
   can declare home-manager configurations nested in it, a colmena
   configuration can declare NixOS configurations as its nodes, and the
   caisson top, the outermost configuration, publishes them.
-- **Integrations behave alike**: a configuration nested in the caisson
+- **Uniform integration interface**: a configuration nested in the caisson
   top behaves the same way whether an integration that caisson
   provides evaluates it or an integration written by following
   [Writing an integration](guides/writing-an-integration.md) does.

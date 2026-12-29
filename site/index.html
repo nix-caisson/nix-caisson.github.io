@@ -228,16 +228,15 @@
         </p>
       </div>
 <pre><code><span class="c"># configs/flake-parts/homelab/default.nix</span>
-{ ... }:
-{ lib, ... }:
-{
+{ ... }: { lib, ... }: {
   <span class="a">caisson.nixos.configurations.laptop</span> =
     lib.caisson.nixos.mkConfiguration { };
-  <span class="c"># reads configs/nixos/laptop</span>
+}
 
-  <span class="a">caisson.terranix.configurations.dns</span> =
-    lib.caisson.terranix.mkConfiguration { };
-  <span class="c"># reads configs/terranix/dns</span>
+<span class="c"># configs/nixos/laptop/default.nix</span>
+{ ... }: { lib, ... }: {
+  <span class="a">caisson.home-manager.configurations.alice</span> =
+    lib.caisson.home-manager.mkConfiguration { };
 }</code></pre>
     </article>
   </section>

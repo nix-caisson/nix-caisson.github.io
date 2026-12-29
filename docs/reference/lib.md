@@ -4600,8 +4600,14 @@ exportsOf     : manifest -> listOf exportsTo
 
 `publicationOf of entries` applies `of` to each entry and keys the
 results as `publish` keys the values: by output attribute set, then by
-system for an output whose entries say `bySystem`, then by name. It
-refuses what `publish` refuses. `publish` is
+system for an output whose entries say `bySystem`, then by name. An
+output whose entry says `single` holds what `of` gives for that one
+entry with no name key, under each system for an output keyed by
+system, and the entry's path ends in the name of the output. It
+refuses what `publish` refuses: an output keyed by system with an
+entry that lacks `bySystem` or a system, an output with `single` that
+would hold more than one entry or an entry of another name, and
+entries that would share a name in one output. `publish` is
 `publicationOf (entry: entry.value)`, and `recordOf` applies
 `publicationOf` to the record fields of each entry.
 
@@ -4748,15 +4754,20 @@ would call the function or import the file.
 `showNamePath namePath` writes a path by the attribute names of
 configurations as an address under the `children` of the manifests,
 such as `children.structural.rack.children.nixos.nas-1`. The empty
-path is written as "the caisson top".
+path is written as "the caisson top", so a caller passes a path from
+the caisson top, such as `lib.caisson-core.namePathOf` gives and
+`checkNodesOf` holds.
 
 `checkNodesOf manifest` lists the configurations whose checks the
 configuration of `manifest` gathers. The list starts with that
-configuration, with an empty `namePath`, and goes on with the
-configurations nested in it at any depth, each with its `namePath`
-from `manifest`. A configuration evaluated per system has the system
-as a segment of type `system` above its name. A deferred configuration
-and a package config are left out, with the configurations nested in
+configuration and goes on with the configurations nested in it, then
+those nested in them, and so on. Each comes with its `namePath`, its
+path from the caisson top. The `namePath` of the configuration of
+`manifest` is `lib.caisson-core.namePathOf manifest`, which is empty
+for a caisson top, and the `namePath` of each nested configuration
+extends it. A configuration evaluated per system has the system as a
+segment of type `system` above its name. A deferred configuration and
+a package config are left out, with the configurations nested in
 them.
 
 #### `checksOf`, `checksOutputOf`, `checkRecordOf`
@@ -4785,7 +4796,9 @@ as a configuration is named in an output keyed by system
 (`namedByPath`). Its path is the `namePath` of the configuration that
 declares it without the systems, then `{ type = "check"; name; }`. A
 check whose name is alone keeps it, and checks of the same name gain
-the segments that tell them apart. A check is refused when its
+the segments that tell them apart. The segments that the paths share
+are dropped, so the names of the checks that a configuration gathers
+do not depend on where it is nested. A check is refused when its
 derivation is read, in three cases: no configuration declares its
 category, its category is declared with different properties, or a
 configuration nested in the configuration of `manifest` declares

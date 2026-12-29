@@ -160,9 +160,9 @@ manifest from its parent. It sets `type`, `class`, `parent`,
 which calls `inheritedFrom`. `inheritedFrom` copies from the parent
 the fields that `inheritedFields` lists. Among them are the
 registries, `projects`, `root`, `dependencies`, `pkgSets`, `systems`,
-`defaultPkgs`, and `defaultModuleImports`. A field
-that the child's integration records, such as a `defaultPkgs`
-argument, is merged after the inherited fields and takes precedence.
+`defaultPkgs`, and `defaultModuleImports`. A field that the child's
+integration records, such as a `defaultPkgs` argument, is merged
+after the inherited fields and takes precedence.
 
 `ancestors` lists the manifests above the child, from the library's
 manifest down. `nearest` maps each integration to the nearest
@@ -444,26 +444,27 @@ other `for*Children` settings.
 
 In caisson-core, `crossChildLevelsBeneath` works out, in a
 configuration's full evaluation, what that evaluation gives the
-configurations it finalizes. It holds three attribute sets by class,
-one per option, each mapping a class to the full manifest of the
-level that set it to true, or to null where that level set it to
-false. The `forChildren` set holds the settings that reached the
-configuration, replaced by the settings the configuration makes. The
-`forNearestChildren` set passes on what reached the configuration,
-less the setting for its class, which connects there, and adds the
-settings the configuration makes. The `forDirectChildren` set holds
-the settings the configuration makes through that option and nothing
+configurations it finalizes. Its result holds three attribute sets
+by class, one per option. Each set maps a class to the full manifest
+of the level that set the option to true for that class, or to null
+where that level set it to false. The `forChildren` set holds the
+settings passed down to the configuration, replaced by the settings
+the configuration makes. The `forNearestChildren` set passes on what
+was passed down to the configuration, less the setting for the
+configuration's class, which connects there. It adds the settings
+the configuration makes. The `forDirectChildren` set holds the
+settings the configuration makes through that option and nothing
 else. A system between a configuration and those it evaluates per
 system adds nothing.
 
-No manifest holds these sets. `view` builds the lib of the full
-evaluation with `withEvaluation`, which binds its `finalizeChild` and
-`deferChild` to them. `finalizeChild` hands them to a configuration
-that `mkConfiguration` built, attached to its parent, and
+No manifest holds these sets. `view` builds the full evaluation's lib
+with `withEvaluation`, which binds that lib's `finalizeChild` and
+`deferChild` to the sets. `finalizeChild` hands the sets to a
+configuration that `mkConfiguration` built, attached to its parent.
 `configurationFor` takes them off the parent before it records the
-parent. The lib of the childless evaluation binds nothing. A child
-reaches that lib through the value of its parent's childless
-manifest, so it must carry nothing.
+parent. The childless evaluation's lib binds nothing. A child gets
+that lib through the value of its parent's childless manifest, so
+that lib must carry nothing.
 
 `connectNearest` chooses which setting applies to each configuration.
 A `forDirectChildren` setting takes precedence over a
@@ -471,15 +472,15 @@ A `forDirectChildren` setting takes precedence over a
 precedence over a `forChildren` setting. Among the settings made
 through one of the three options, the nearest parent that sets the
 class wins. A false setting wins the same way a true one does. The
-child's `crossChildLevel` is the full manifest of the chosen
-configuration, and its `crossChildLevelPath` is the name path of that
-configuration. A configuration of a class that no setting names gets
-null for both. It can still read the full manifest as the
-`crossChildLevel` of an ancestor that a setting applies to.
+child's `crossChildLevel` is the chosen configuration's full
+manifest. The child's `crossChildLevelPath` is the chosen
+configuration's name path. A configuration of a class that no
+setting names gets null for both. It can still read the full manifest
+as the `crossChildLevel` of an ancestor that a setting applies to.
 
 The setting does not change `parent` or `nearest`. `osConfig` and
-`nearestOf` read the childless manifest. A child that the
-setting applies to reads its siblings through
+`nearestOf` read the childless manifest. A child that the setting
+applies to reads its siblings through
 `lib.caisson.evalManifest.crossChildLevel`. That manifest's
 `children` hold every configuration nested in the chosen
 configuration, including the child.
@@ -498,23 +499,22 @@ configuration that the setting applies to.
 
 A NixOps4 composite, in `lib-overlays/nixops4`, sets
 `caisson.forDirectChildren.unsafeCrossChildReferences` for its class.
-caisson-core hands the full manifest of a configuration that sets it
-to an `evaluate` that names `crossChildFull` in its pattern. The
-composite's `evaluate`, in `lib-overlays/caisson-nixops4-composite`,
-names it and passes it on to the composite's `members` option, which
-reads the members from it in the childless evaluation. The
-composite's childless result therefore
-holds its members' settings. Its children then read a childless
-result that depends on them.
+Where a configuration sets it, caisson-core hands the configuration's
+full manifest to an `evaluate` that names `crossChildFull` in its
+pattern. The composite's `evaluate`, in
+`lib-overlays/caisson-nixops4-composite`, names `crossChildFull` and
+passes it on to the composite's `members` option. That option reads
+the members from it in the childless evaluation. The composite's
+childless result therefore holds its members' settings. Its children
+then read a childless result that depends on them.
 
 The colmena integration builds colmena's `nodes` argument without
 the setting. `hiveModule`, in `lib-overlays/colmena`, runs in the
 colmena configuration's full evaluation, where
 `lib.caisson-core.evalManifest` is the full manifest. That evaluation
-declares the nodes, so the manifest's `children` hold them evaluated,
-and `hiveModule` hands their values to each node as the special
-argument `nodes`. The colmena configuration sets no
+declares the nodes, so the manifest's `children` hold them evaluated.
+`hiveModule` hands their values to each node as the special argument
+`nodes`. The colmena configuration sets no
 `unsafeCrossChildReferences`, so no node gets the colmena
-configuration as its `crossChildLevel`. Nodes that read
-each other in a loop are an infinite recursion, as they are in
-colmena.
+configuration as its `crossChildLevel`. Nodes that read each other in
+a loop are an infinite recursion, as they are in colmena.

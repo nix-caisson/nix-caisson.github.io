@@ -303,18 +303,17 @@ use another child's settings.
 parent, gives its children of that class the parent's full result
 beside the childless one, as
 `lib.caisson-core.evalManifest.crossChildLevel`. `osConfig`,
-`nearestOf`, `parent`, and the other readers of the ancestors of a
-configuration give the childless result. The children of other
-classes do not get the full result. The children that get it can use
-each other's settings, and a loop between them is an infinite
-recursion that Nix reports at evaluation time. The `colmena`
-integration takes a colmena hive in the form colmena documents, which
-makes it an
+`nearestOf`, `parent`, and the other readers of a configuration's
+ancestors give the childless result. The children of other classes do
+not get the full result. The children that get it can use each
+other's settings. A loop between them is an infinite recursion that
+Nix reports at evaluation time. The `colmena` integration takes a
+colmena hive in the form colmena documents, which makes it an
 [upstream-compatible integration](../reference/integrations.md#native-and-upstream-compatible-integrations).
-It builds colmena's `nodes` argument in the full evaluation of the
-colmena configuration, from the NixOS configurations it declares,
-and hands it to each node, which is how each node in a hive refers to
-the other nodes' settings. The
+It builds colmena's `nodes` argument in the colmena configuration's
+full evaluation, from the NixOS configurations that the colmena
+configuration declares. It hands `nodes` to each node, which is how
+each node in a hive refers to the other nodes' settings. The
 [options reference](../reference/options.md) describes the scopes the
 setting takes.
 
@@ -349,9 +348,9 @@ no name, since neither integration has an output to publish it to.
 For such a child, `exported` decides only whether the configurations
 nested in it are passed up. In `examples/nested`, the caisson top
 publishes no output for its flake-parts configuration `checks`. The
-caisson top gathers checks from every configuration
-nested in it, at any depth, into its `checks` output, whatever
-`exported` selects, unless `caisson.exportedChecks` leaves them out.
+caisson top gathers checks from every configuration nested in it, at
+any depth, into its `checks` output, whatever `exported` selects,
+unless `caisson.exportedChecks` leaves them out.
 `nix flake check` therefore builds `treefmt`. The
 [options reference](../reference/options.md) describes `exported`, and
 `caisson.<integration>.exportNote`, a sentence that says what a

@@ -1096,20 +1096,22 @@ A configuration can set `unsafeCrossChildReferences` for a class in
 that the setting applies to then get the result of the full
 evaluation of the configuration that sets it, beside the childless
 result that their `parent`, `nearest`, and `ancestors` hold. They can
-refer to settings in any configuration nested in it. Such a nested
-configuration records in its manifest the full manifest from the
-configuration that sets it, as `crossChildLevel`, and the name path to
-that configuration, as `crossChildLevelPath`. On any other configuration
-manifest, these fields are null. No other field of a manifest holds
-the full manifest. A configuration of a class the setting does not
-name can read it only as the `crossChildLevel` of an ancestor that the
-setting applies to. caisson-core carries it in the
-closures of the `finalizeChild` and `deferChild` of the lib of the full
-evaluation, which hand it to the configurations they finalize. An
-integration's `evaluate` that names `crossChildFull` in its pattern
-receives the full manifest of the configuration it evaluates, in the
-childless evaluation too, where the configuration sets
-`unsafeCrossChildReferences` for some class, and null elsewhere. When more than one setting applies to a
+refer to settings in any configuration nested in the configuration
+that sets it. Such a nested configuration records in its manifest the
+full manifest from the configuration that sets it, as
+`crossChildLevel`, and the name path to that configuration, as
+`crossChildLevelPath`. On any other configuration manifest, these
+fields are null. No other field of a manifest holds the full
+manifest. A configuration of a class the setting does not name can
+read the full manifest only as the `crossChildLevel` of an ancestor
+that the setting applies to. caisson-core carries the full manifest
+in the closures of `finalizeChild` and `deferChild` in the full
+evaluation's lib. They hand it to the configurations they finalize.
+An integration's `evaluate` that names `crossChildFull` in its
+pattern receives the full manifest of the configuration it evaluates
+where that configuration sets `unsafeCrossChildReferences` for some
+class. It receives it in the childless evaluation too. Elsewhere it
+receives null. When more than one setting applies to a
 configuration, the setting through `forDirectChildren` wins over
 `forNearestChildren`, which wins over `forChildren`. Within a container,
 the nearest parent that sets it wins. A loop among the configurations it
@@ -1310,12 +1312,11 @@ lib.caisson-core.withEvaluation :
   { evalManifest : manifest; crossChildLevels : attrs; } -> lib
 ```
 
-It rebuilds the stage as `withManifests` does, and binds the
-`finalizeChild` and `deferChild` of the rebuilt library to
-`crossChildLevels`, what the evaluation gives the configurations it
-finalizes through
-[`unsafeCrossChildReferences`](#manifest). `mkConfiguration` builds the
-library of each evaluation with it.
+It rebuilds the stage as `withManifests` does. It binds the rebuilt
+library's `finalizeChild` and `deferChild` to `crossChildLevels`,
+which holds what the evaluation gives the configurations it finalizes
+through [`unsafeCrossChildReferences`](#manifest). `mkConfiguration`
+builds each evaluation's library with `withEvaluation`.
 
 ### `finalizeChild`
 
@@ -1356,11 +1357,11 @@ options finalize each entry this way. They hold a deferred configuration
 as an entry instead
 ([Deferred configurations](#deferred-configurations)).
 
-The `finalizeChild` of the library of a full evaluation hands a
-configuration that `mkConfiguration` built, with its parent, what the
-evaluation gives it through
-[`unsafeCrossChildReferences`](#manifest). The configuration takes that
-off the parent before it records the parent, so no manifest holds it.
+In a full evaluation's library, `finalizeChild` hands a configuration
+that `mkConfiguration` built what the evaluation gives it through
+[`unsafeCrossChildReferences`](#manifest), attached to the
+configuration's parent. The configuration takes that off the parent
+before it records the parent, so no manifest holds it.
 
 ### `mkConfiguration`
 
@@ -1423,10 +1424,10 @@ A name in `record` or in `recordFromEvaluation` that names a field
 that `mkConfiguration` writes is refused.
 
 `evaluate` takes `{ lib, manifest }`. An `evaluate` that also names
-`crossChildFull` in its pattern receives the full manifest of the
-configuration, in the childless evaluation too, where the
-configuration sets `unsafeCrossChildReferences` for some class, and
-null elsewhere.
+`crossChildFull` in its pattern receives the configuration's full
+manifest where the configuration sets `unsafeCrossChildReferences`
+for some class. It receives it in the childless evaluation too.
+Elsewhere it receives null.
 
 `evaluate` calls the evaluator on `lib` and returns these attributes:
 
@@ -5861,9 +5862,9 @@ are `name`, `nodes`, `meta.specialArgs`, and
 node in `nodes` is a NixOS configuration nested in the colmena
 configuration, as caisson evaluates it. The colmena configuration
 builds `nodes` in its full evaluation, from the NixOS configurations
-that its manifest holds as children, and hands it to each node as a
-special argument. Nodes that read each other in a loop
-are a Nix infinite recursion, as they are in colmena.
+that its manifest holds as children. It hands `nodes` to each node as
+a special argument. Nodes that read each other in a loop are a Nix
+infinite recursion, as they are in colmena.
 
 A node runs on `meta.nodeNixpkgs.<node>`, else `meta.nixpkgs`, else
 the package set that caisson selects for it. Those values are package

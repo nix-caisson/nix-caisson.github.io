@@ -76,7 +76,11 @@ Yes. `lib.caisson.flake-parts.mkTopConfiguration` wraps `mkFlake`
 from flake-parts, and plain flake-parts modules work unchanged. We
 recommend starting by composing a library with `lib.caisson.mkLib`.
 You can hand your existing top-level module to `mkTopConfiguration`
-and let the conventions spread file by file from there.
+and let the conventions spread file by file from there. A call that
+gives a `root` reads the directories under it that are named after a
+registry, such as `modules`. An existing flake whose `modules`
+directory is laid out another way opts out of that, as
+[`conventions`](reference/lib.md#conventions) describes.
 
 ### What does `lib.caisson.flake-parts.mkModule` do to my module?
 

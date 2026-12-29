@@ -1,15 +1,16 @@
 # Repository Layout
 
-With this layout, a project registers all of its files with the line
-`conventions = caisson.lib.caisson.conventions;` in its `mkLib` call.
-`mkLib` calls `conventions` with `root.path`, the directory of
+With this layout, a project registers all of its files by giving
+`lib.caisson.mkLib` a `root`. `mkLib` then calls
+`lib.caisson.conventions` with `root.path`, the directory of
 `flake.nix`. The result holds the `modules`, `configs`, `libOverlays`,
 `pkgOverlays`, `evalDataDirs`, and `sourceDirs` arguments. `mkLib`
 takes from it each argument that the call leaves out. Each of them
 reads the directory named after it, such as `eval-data-dirs` for
 `evalDataDirs`. `conventions` also gives `pkgSets`, which declares a
 package config for each configuration in `configs/nixpkgs`. A
-directory that does not exist registers nothing (see
+directory that does not exist registers nothing. `conventions = null`
+in the call turns this off (see
 [`conventions`](reference/lib.md#conventions)).
 
 caisson accepts any layout, because each registration is a path. A

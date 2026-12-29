@@ -20,8 +20,6 @@
 
         # The NixOS module collection comes from the nixpkgs input.
         defaultEcosystemSrc = dependencies: { nixos = dependencies.nixpkgs; };
-
-        conventions = caisson.lib.caisson.conventions;
       };
     in
     lib.caisson.flake-parts.mkTopConfiguration { };

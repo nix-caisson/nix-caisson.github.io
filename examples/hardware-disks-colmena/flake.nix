@@ -19,7 +19,6 @@
         systems = [ "x86_64-linux" ];
         projects = dependencies: { inherit (dependencies) caisson; };
         defaultEcosystemSrc = dependencies: { nixos = dependencies.nixpkgs; };
-        conventions = caisson.lib.caisson.conventions;
 
         # `topside upgrade` moves disko to its newest release, and the
         # other dependencies as `nix flake update` moves them.

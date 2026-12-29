@@ -36,9 +36,6 @@
         # `lib.caisson`, and its modules join the module registry under
         # `caisson/<name>`.
         projects = dependencies: { inherit (dependencies) caisson; };
-
-        # The registrations, read from the directories under the root.
-        conventions = caisson.lib.caisson.conventions;
       };
     in
     lib.caisson.flake-parts.mkTopConfiguration { };

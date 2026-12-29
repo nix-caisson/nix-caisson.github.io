@@ -25,8 +25,6 @@ let
       nixpkgs-lib = dependencies.nixpkgs;
       nixos = dependencies.nixpkgs;
     };
-
-    conventions = caisson.lib.caisson.conventions;
   };
 in
 # The structural configuration registered under the name of the

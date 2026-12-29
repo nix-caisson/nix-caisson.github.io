@@ -273,7 +273,12 @@ unexpected argument is a Nix error at the call site, which names
   [`conventions`](#conventions) gives the six functions for the
   conventional layout.
 - `conventions`, such as `lib.caisson.conventions`, is a function of
-  `root.path` that returns registry arguments by name. Each of
+  `root.path` that returns registry arguments by name. This `mkLib`
+  takes `conventions` only where the call gives it.
+  `lib.caisson.mkLib` gives `lib.caisson.conventions` to a call with a
+  root that leaves it out (see
+  [the caisson namespace](#functions-and-registries-under-libcaisson)).
+  Each of
   `modules`, `configs`, `libOverlays`, `pkgOverlays`, `evalDataDirs`,
   `sourceDirs`, and `pkgSets` that the call leaves out or passes as
   null takes the field of the same name from `conventions root.path`.
@@ -506,9 +511,10 @@ registration by hand.
 
 `defaultDirs path` gives `modules`, `configs`, `libOverlays`,
 `pkgOverlays`, `evalDataDirs`, and `sourceDirs` as above, for the
-directories under `path`. It is a `conventions` for `mkLib`. A caisson
-top can pass [`lib.caisson.conventions`](#conventions), which gives
-the same functions and `pkgSets` beside them.
+directories under `path`. It is a `conventions` for `mkLib`.
+[`lib.caisson.conventions`](#conventions) gives the same functions and
+`pkgSets` beside them, and `lib.caisson.mkLib` takes it by default in
+a call with a root.
 
 ### `evalDataDirs`, `sourceDirs`, `mkEvalDataDir`, `mkSourceDir`
 
@@ -1782,6 +1788,14 @@ lib = caisson.lib.caisson.mkLib {
   `libOverlays` and `libOverlayImports` receive a library that holds
   only the caisson-core names. `lib.caisson.mkLib` adds the names above,
   under `lib.caisson`, to the library each of those functions receives.
+- `lib.caisson.mkLib` takes the same arguments as the `mkLib` of
+  caisson-core, with one default added. A call that gives a `root`
+  whose `path` is not null and leaves `conventions` out gets
+  `conventions = lib.caisson.conventions`. A call with no `root`, or
+  with a root whose `path` is null, gets no `conventions`. A registry
+  argument that the call gives wins over the field of the same name, as
+  with any `conventions`. `conventions = null` turns the default off
+  (see [`conventions`](#conventions)).
 
 ### Overlay imports
 
@@ -1952,8 +1966,8 @@ lib.caisson.roots.mkRoot : attrs -> path -> root
 It names the source tree being built and where it is.
 
 - `path` is the location, as a path value, such as `./.` written in
-  the file that calls `mkLib`. `conventions` reads the registrations
-  under it. When a directory pin reader reads a directory under it,
+  the file that calls `mkLib`. `lib.caisson.mkLib` reads the
+  registrations under it with `conventions`. When a directory pin reader reads a directory under it,
   `mkLib` writes the pin files of that reader relative to the root.
 - `outPath` is the store path that holds the tree, or the directory
   when `roots.git` reads a directory outside any git working tree.
@@ -2041,10 +2055,12 @@ returns the empty set, and `mkLib` declares the package config
 that does not compose the nixpkgs integration, it returns the empty
 set.
 
-A `mkLib` call that passes `conventions` also passes a `root`. `mkLib`
-applies `conventions` to `root.path`. The root can be any directory,
+`mkLib` applies `conventions` to `root.path`, so a call that passes
+`conventions` also passes a `root`. `conventions` is the default of
+`lib.caisson.mkLib`: a call that gives a root whose `path` is not null
+and leaves `conventions` out gets it. The root can be any directory,
 whatever pins it: a flake, a `default.nix` reading `pins.npins`, or a
-plain path. A flake passes them like this:
+plain path. A flake calls `mkLib` like this:
 
 ```nix
 lib = caisson.lib.caisson.mkLib {
@@ -2060,6 +2076,13 @@ call: `dependencies` from a pin reader, `root` from a root reader, and
 `name`, `systems`, `defaultEcosystemSrc`, `upgrades`, and the
 selections. `projects` selects the dependencies that are caisson
 projects, which only evaluating each dependency would show.
+
+`conventions = null` turns the default off, and the call then
+registers only what its registry arguments give. A project that holds
+a directory unrelated to caisson whose name is the name of a registry,
+such as a `modules` directory of another tool, turns it off or gives
+that registry argument itself. The `mkLib` of caisson-core has no
+default, so a call to it passes `conventions` to read the layout.
 
 Each function takes its reader from the lib `mkLib` hands it, as the
 hand-written form does. Every name is present whatever the root

@@ -291,7 +291,6 @@
         <span class="a">name</span> = <span class="s">"my-project"</span>;
         <span class="a">systems</span> = [ <span class="s">"x86_64-linux"</span> ];
         <span class="a">projects</span> = dependencies: { <span class="k">inherit</span> (dependencies) caisson; };
-        <span class="a">conventions</span> = caisson.lib.caisson.conventions;
       };
     <span class="k">in</span>
     lib.caisson.flake-parts.mkTopConfiguration { };

@@ -24,8 +24,6 @@
         defaultEcosystemSrc = dependencies: {
           git-hooks = dependencies.git-hooks;
         };
-
-        conventions = caisson.lib.caisson.conventions;
       };
     in
     lib.caisson.flake-parts.mkTopConfiguration { };

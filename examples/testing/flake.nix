@@ -18,7 +18,6 @@
         name = "my-project";
         systems = [ "x86_64-linux" ];
         projects = dependencies: { inherit (dependencies) caisson; };
-        conventions = caisson.lib.caisson.conventions;
       };
     in
     lib.caisson.flake-parts.mkTopConfiguration { };

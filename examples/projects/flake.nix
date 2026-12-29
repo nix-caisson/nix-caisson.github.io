@@ -24,7 +24,6 @@
         projects = dependencies: { inherit (dependencies) caisson acme; };
 
         defaultEcosystemSrc = dependencies: { nixos = dependencies.nixpkgs; };
-        conventions = caisson.lib.caisson.conventions;
       };
     in
     lib.caisson.flake-parts.mkTopConfiguration { };

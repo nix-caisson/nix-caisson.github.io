@@ -83,19 +83,18 @@ explains how a configuration and a module differ.
   the flake input itself. Listing caisson adds its integrations to
   the library, as `lib.caisson.<integration>`, and its modules to the
   module registry, as `caisson/<name>`.
-- `conventions` gives the arguments to `mkLib` that the layout
+- With a `root`, `mkLib` gives itself the arguments that the layout
   decides, so `flake.nix` does not write them by hand: `modules`,
   `configs`, `libOverlays`, `pkgOverlays`, `evalDataDirs`,
-  `sourceDirs`, and `pkgSets`. `mkLib` calls it with `root.path`, and
-  each of those arguments that the call leaves out comes from the
+  `sourceDirs`, and `pkgSets`. They come from
+  `lib.caisson.conventions`, which `mkLib` calls with `root.path`.
+  Each of those arguments that the call leaves out comes from the
   result. An argument the call gives wins. Each of them is a function
   that takes the library being built. Each but `pkgSets` reads the
   directory named after it under `root.path`, such as
   `eval-data-dirs` for `evalDataDirs`. `modules`, `configs`,
   `libOverlays`, and `pkgOverlays` therefore read the directories
-  above. The library does not exist yet when `mkLib` calls
-  `conventions`, so `flake.nix` reads `conventions` from
-  `caisson.lib`, as it reads `mkLib`.
+  above.
 
 An ecosystem is an upstream project that caisson evaluates code from,
 such as nixpkgs or flake-parts. By default, caisson takes each
@@ -117,7 +116,7 @@ named `default`. It builds a package set from the `nixpkgs` source for
 each of the `systems` and applies the package overlays named
 `default`. A configuration uses the `default` package set unless it
 selects another. A project declares its package configs with the
-`pkgSets` argument to `mkLib`, which `conventions` also gives, as
+`pkgSets` argument to `mkLib`, which the layout also gives, as
 [Package configs](guides/package-configs.md) shows.
 
 The last line of `flake.nix`,
@@ -325,7 +324,7 @@ npins add github nix-caisson caisson -b main
   so `roots.git ./.` reads `root` from the git working tree.
   `root.path` is the directory of `default.nix`. That read needs an
   impure evaluation. `--file` evaluations are impure by default.
-- `conventions` registers the directories under `root.path`, as in the
+- `mkLib` registers the directories under `root.path`, as in the
   flake above. This project has only `configs`.
 - npins has nothing like `follows` on a flake input, so
   `defaultEcosystemSrc` names the `nixpkgs` pin under the `nixpkgs-lib`

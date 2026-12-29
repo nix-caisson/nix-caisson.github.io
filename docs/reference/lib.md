@@ -1101,11 +1101,11 @@ that sets it. Such a nested configuration records in its manifest the
 full manifest from the configuration that sets it, as
 `crossChildLevel`, and the name path to that configuration, as
 `crossChildLevelPath`. On any other configuration manifest, these
-fields are null. Only a configuration that `mkConfiguration` returns
-gets them: a child declared as a plain function of `{ name, parent }`
-receives a parent without the full manifest, so a configuration that
-the function builds holds null in both fields, even when the setting
-names its class. No other field of a manifest holds the full
+fields are null. Only a configuration that `mkConfiguration` or
+`mkDeferredConfiguration` returns gets them: a child declared as a
+plain function of `{ name, parent }` receives a parent without the
+full manifest, so a configuration that the function builds holds null
+in both fields, even when the setting names its class. No other field of a manifest holds the full
 manifest. A configuration of a class the setting does not name can
 read the full manifest only as the `crossChildLevel` of an ancestor
 that the setting applies to. caisson-core carries the full manifest
@@ -5215,8 +5215,8 @@ or system-manager configuration that activates it.
   `mkConfigurationWithEcosystemArgs` also takes `ecosystemArgs`, which
   is how to pass the `lib` argument that home-manager takes. Its
   `extraSpecialArgs` join the special arguments that caisson supplies.
-  Those are `osConfig`, and `osClass` inside a NixOS or nix-darwin
-  configuration, with `darwinConfig` inside a nix-darwin
+  Those are `osConfig`, and `osClass` inside a NixOS, nix-darwin, or
+  system-manager configuration, with `darwinConfig` inside a nix-darwin
   configuration.
 
   A home-manager configuration is evaluated per system, once for each
@@ -5252,25 +5252,29 @@ or system-manager configuration that activates it.
   The modules can also use any package set for that system by package
   config name, from `lib.caisson.nixpkgs.pkgSets`.
 
-  A home-manager configuration nested in a NixOS configuration reads
-  the childless evaluation result from that NixOS configuration. The
-  integration passes `config` from that result to the home-manager
-  configuration as the module argument `osConfig`, and the NixOS class
-  as `osClass`. These are the arguments that the NixOS module from
-  home-manager passes to a home-manager configuration it embeds. The
-  childless evaluation leaves out the child configurations, because the
+  A home-manager configuration nested in a NixOS, nix-darwin, or
+  system-manager configuration reads the childless evaluation result
+  from the nearest such configuration above it. The integration passes
+  `config` from that result to the home-manager configuration as the
+  module argument `osConfig`, and the class of that configuration as
+  `osClass`: `nixos`, `darwin`, or `system-manager`. These are the
+  arguments that the NixOS and nix-darwin modules from home-manager
+  pass to a home-manager configuration they embed. The childless
+  evaluation leaves out the child configurations, because the
   home-manager configuration is one of them. A home-manager
-  configuration with no NixOS configuration above it gets
+  configuration with none of these configurations above it gets
   `osConfig = null`, as a home-manager configuration evaluated by
   home-manager alone does. An `osConfig` passed to `mkConfiguration`
-  takes the place of the NixOS `config`.
+  takes the place of that `config`.
 
-  By default, such a home-manager configuration also imports the
-  home-manager module `nixos-parent`, which the NixOS configuration
-  adds, and which sets the home-manager options that come from the
-  NixOS configuration. The home-manager `default` module gives it
-  `activation-drift`, which declares `caisson.drift.warn`. The
-  home-manager standalone activation prints a warning when it is
+  By default, a home-manager configuration nested in a NixOS
+  configuration also imports the home-manager module `nixos-parent`,
+  which the NixOS configuration adds, and which sets the home-manager
+  options that come from the NixOS configuration. A system-manager
+  configuration adds `nixos-parent` as well, and a nix-darwin
+  configuration adds `darwin-parent`. The home-manager `default`
+  module gives it `activation-drift`, which declares
+  `caisson.drift.warn`. The home-manager standalone activation prints a warning when it is
   activated on a system other than the system it was built for. The
   NixOS configuration activates the home-manager configuration with
   the NixOS module `home-manager-activation`. See

@@ -307,7 +307,8 @@ beside the childless one, as
 ancestors give the childless result. The children of other classes do
 not get the full result, and neither does a child declared as a plain
 function of `{ name, parent }`: only a configuration that an
-integration's `mkConfiguration` returns gets it. The children that get it can use each
+integration's `mkConfiguration` returns, or a deferred configuration,
+gets it. The children that get it can use each
 other's settings. A loop between them is an infinite recursion that
 Nix reports at evaluation time. The `colmena` integration takes a
 colmena hive in the form colmena documents, which makes it an

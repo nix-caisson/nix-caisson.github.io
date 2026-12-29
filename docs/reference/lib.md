@@ -575,8 +575,8 @@ registration by hand.
 directories under `path`. It is a `conventions` for `mkLib`.
 [`lib.caisson.conventions`](#conventions) gives the same functions and
 `pkgSets` beside them. By default, `lib.caisson.mkLib` takes
-`lib.caisson.conventions` when the call gives a root whose `path` is
-not null and leaves `conventions` out.
+`lib.caisson.conventions` when the call leaves `conventions` out and
+gives a root whose `path` is not null.
 
 ### `evalDataDirs`, `sourceDirs`, `mkEvalDataDir`, `mkSourceDir`
 
@@ -2032,13 +2032,14 @@ also has `pin`, the record of how it is pinned.
 `pins.flake inputs` reads the inputs that the Nix flake evaluator
 resolved for the flake being evaluated. These are the `inputs` that
 its `outputs` function receives. It reads the lock from `self`, so
-`inputs` holds `self`. It refuses a value that is not an attribute
-set.
+`inputs` holds `self`. `pins.flake` refuses a value that is not an
+attribute set.
 
-`pins.flake-compat` and `pins.npins` take the directory as a path
-value, or as an absolute path in a string, such as `"${src}"` for a
-fetched tree `src`. Each refuses any other value, a relative path in a
-string included. Its error names the reader.
+`pins.flake-compat` and `pins.npins` take the directory of pin files
+as a path value or as an absolute path in a string. For a fetched
+tree `src`, `"${src}"` is such a string. Each of the two readers
+refuses any other value, including a relative path in a string. The
+error names the reader.
 
 `pins.flake-compat ./dir` resolves the `flake.lock` beside a
 `flake.nix` in that directory, as flake-compat does. As in Nix, a
@@ -2149,8 +2150,8 @@ set that `outputs` receives, as in `outputs = inputs@{ ... }: ...`.
 `pins.flake` takes the same set. `path` is the path given. The other
 fields are read from `inputs.self` when they are read. Reading `path`
 reads nothing of `inputs`. When `inputs` is not a set that holds
-`self`, `roots.flake` refuses it where `outPath`, `dirty`, or a
-revision field is read. Its error names `inputs.self`.
+`self`, `roots.flake` refuses it when `outPath`, `dirty`, or a
+revision field is read. The error names `inputs.self`.
 The location comes from `./.`, not from `self`. In a flake, `self` is
 the outputs with the source information beside them. A Nix attribute
 set is strict in its names, so reading any attribute of `self` needs
@@ -2167,10 +2168,10 @@ are then null, since the `self` of a dirty git flake has none of
 those three. Its `outPath` is the directory in the copy of the
 working tree that Nix fetches. Its `path` is the directory in the
 working tree. A file that git does not track is not in the copy.
-`roots.git` refuses a value that is not a path value. It refuses a
-directory that holds no file git tracks, and asks for `git add`. For a
-directory outside any git working tree, `roots.git` gives the
-directory as both `path` and `outPath`, with no revision.
+`roots.git` refuses a value that is not a path value. It also refuses
+a directory that holds no file git tracks. That error asks for
+`git add`. For a directory outside any git working tree, `roots.git`
+gives the directory as both `path` and `outPath`, with no revision.
 
 `roots.mkRoot info path` builds a root by hand, with `path` and the
 fields that `info` gives. `info` must hold `outPath`. A root reader

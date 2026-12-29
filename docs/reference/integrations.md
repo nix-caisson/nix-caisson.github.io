@@ -99,11 +99,11 @@ and how the integrations without a key evaluate.
 | `nixops4` | `nixops4` | |
 | `terranix` | `terranixConfigurations.<name>` | `json` |
 | `treefmt-nix` | `formatter.<system>` | `treefmt` |
-| `nvf` | `nvfConfigurations.<system>.<name>` | `activation` |
+| `nvf` | `configurations.nvf.<name>` | `activation` |
 | `nixvim` | `nixvimConfigurations.<system>.<name>` | `activation` |
-| `nemacs` | `nemacsConfigurations.<system>.<name>` | `activation` |
+| `nemacs` | `configurations.nemacs.<name>` | `activation` |
 | `nix-topology` | `topology.<system>` | `output` |
-| `kubenix` | `kubenixConfigurations.<system>.<name>` | `result` |
+| `kubenix` | `configurations.kubenix.<name>` | `result` |
 | `nixidy` | `nixidyEnvs.<system>.<name>` | `environment` |
 
 A structural configuration publishes the outputs of the configurations
@@ -119,7 +119,12 @@ configuration nested in a NixOS configuration is also published as
 caisson-microvm configuration publishes no output. Its guests are
 published as `nixosConfigurations.<guest>`. A
 caisson-nixops4-resource configuration publishes no output. The
-composite it is nested in deploys it.
+composite it is nested in deploys it. nvf, nemacs, and kubenix define
+no flake output, so a caisson top publishes their configurations in
+its `configurations` output alone, which holds them by integration and
+then by name. The
+name of a configuration evaluated for more than one system starts
+with its system, as in `configurations.nvf."x86_64-linux/editor"`.
 
 The [Library](lib.md) reference describes each integration under
 `caisson.<integration>`. For a tool that no caisson integration

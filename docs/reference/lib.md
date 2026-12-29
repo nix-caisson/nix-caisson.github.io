@@ -876,7 +876,7 @@ manifest : { _type : "caisson-manifest"; type : "lib";
              pkgOverlayProjects : attrsOf (nullOr str);
              evalDataDirs : attrsOf (attrsOf path);
              evalDataDirProjects : attrsOf (attrsOf (nullOr str));
-             sourceDirs : attrsOf (attrsOf str);
+             sourceDirs : attrsOf (attrsOf (path | str));
              sourceDirProjects : attrsOf (attrsOf (nullOr str));
              defaultEcosystemSrc : dependencies -> attrs;
              systems : nullOr (listOf str);

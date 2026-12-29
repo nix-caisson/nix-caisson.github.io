@@ -115,7 +115,7 @@ selectors on the caisson top decide what the project exports. A
 configuration nested in the caisson top, such as a NixOS configuration
 that keeps the modules under test, exports none of the registry entries.
 The [Options](../reference/options.md) reference describes the
-selectors. It also describes `caisson.<integration>.exported`, which
+selectors. It also describes `caisson.exported.<integration>`, which
 selects the nested configurations that a configuration passes up to
 its parent, for the caisson top to publish.
 

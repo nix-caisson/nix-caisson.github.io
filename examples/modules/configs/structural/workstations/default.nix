@@ -15,5 +15,5 @@
     lib.caisson.modules.nixos.backup
   ];
 
-  caisson.nixos.configurations.laptop = lib.caisson.nixos.mkConfiguration { };
+  caisson.children.nixos.laptop = lib.caisson.nixos.mkConfiguration { };
 }

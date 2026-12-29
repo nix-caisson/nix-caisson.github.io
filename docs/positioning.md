@@ -154,7 +154,7 @@ in conventions above:
     fails only the outputs built from that configuration. The
     integration in the guide gets this behavior by returning its
     evaluation through `deferOptionCheck`.
-  - `caisson.<integration>.exported` selects the configurations that a
+  - `caisson.exported.<integration>` selects the configurations that a
     configuration exports.
   - Where their integration has an output, the caisson top publishes
     the exported configurations under names made from their paths. It

@@ -31,7 +31,7 @@
 
   # The NixOS configuration installed onto the layout, registered in
   # configs/nixos under the same name.
-  caisson.nixos.configurations.${lib.caisson-core.evalManifest.name} =
+  caisson.children.nixos.${lib.caisson-core.evalManifest.name} =
     lib.caisson.nixos.mkConfiguration
       { };
 }

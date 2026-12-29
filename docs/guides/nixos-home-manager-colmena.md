@@ -81,7 +81,7 @@ The caisson top declares a NixOS configuration, `laptop`:
 ```
 
 `mkConfiguration { }` with no arguments uses the file that matches the
-attribute name: `caisson.nixos.configurations.laptop` gets
+attribute name: `caisson.children.nixos.laptop` gets
 `configs/nixos/laptop/default.nix`. An attribute name with no file
 under `configs/nixos` is refused, and the error lists the names that
 have one. The file is an ordinary NixOS module:
@@ -126,7 +126,7 @@ home-manager configuration gets values from the laptop
 without setting them:
 
 - `home.username` is `alice`, from the attribute name in
-  `caisson.home-manager.configurations.alice`.
+  `caisson.children.home-manager.alice`.
 - `home.homeDirectory` and `home.uid` come from `users.users.alice` on
   the laptop. A user with no `users.users` entry, such as one that
   systemd-homed manages, sets `home.homeDirectory` in their

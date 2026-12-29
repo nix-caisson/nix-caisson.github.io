@@ -12,7 +12,7 @@
     extraGroups = [ "wheel" ];
   };
 
-  caisson.home-manager.configurations = {
+  caisson.children.home-manager = {
     alice = lib.caisson.home-manager.mkConfiguration {
       # Imported on top of the modules alice imports by default.
       extraModuleImports = lib: [ lib.caisson.modules.homeManager.dev-tools ];
@@ -21,7 +21,7 @@
 
   # An installer for the laptop, nested in the laptop's NixOS
   # configuration.
-  caisson.nixos.configurations = {
+  caisson.children.nixos = {
     laptop-installer = lib.caisson.nixos.mkConfiguration { };
   };
 

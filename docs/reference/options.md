@@ -1,6 +1,6 @@
 # Module Options Reference
 
-This page documents the options under `caisson` that a module in a configuration sets or reads, such as `caisson.nixos.configurations.laptop` or `caisson.forChildren.defaultPkgs`. A reader may open any entry directly, so each one says first what its option is for. Each entry also names the file in the caisson source that declares the option. The functions under `lib.caisson` are in the [Library Reference](./lib.md).
+This page documents the options under `caisson` that a module in a configuration sets or reads, such as `caisson.children.nixos.laptop` or `caisson.forChildren.defaultPkgs`. A reader may open any entry directly, so each one says first what its option is for. Each entry also names the file in the caisson source that declares the option. The functions under `lib.caisson` are in the [Library Reference](./lib.md).
 
 A configuration is a module file that caisson evaluates with one tool's module system, such as a NixOS system or a home-manager configuration ([Configurations and modules](../concepts/configurations-and-modules.md)). A configuration can declare other configurations inside it. These are its children, or nested configurations ([Nested configurations](../concepts/nested-configurations.md)). The caisson top is a project's outermost configuration, which publishes the flake outputs. caisson evaluates a configuration that has children twice. The childless evaluation leaves the children out, and the children read their parent's settings from it. The full evaluation includes them. A module class is the kind of configuration a module is written for, such as `nixos` ([Module classes](../concepts/module-classes.md)). A configuration's default selection is the registered modules it imports when it lists none ([The terms these pages use](../overview.md#the-terms-these-pages-use)).
 
@@ -26,9 +26,9 @@ Structural, flake-parts, and NixOS configurations have a manifest. Reading the o
 
 The caisson top is the flake-parts or structural configuration that `mkTopConfiguration` evaluates into the outputs. By default it is the configuration registered under the project name, such as `configs/flake-parts/my-project/default.nix`. Its manifest also holds the export record, which lists what the caisson top publishes, and the check record, which lists the checks it gathers.
 
-### `caisson.<integration>.configurations`
+### `caisson.children.<integration>`
 
-A configuration declares the configurations nested in it with this option, one option per integration, such as `caisson.nixos.configurations` for NixOS configurations. See [Nested configurations](../concepts/nested-configurations.md).
+A configuration declares the configurations nested in it with this option, one option per integration, such as `caisson.children.nixos` for NixOS configurations. See [Nested configurations](../concepts/nested-configurations.md).
 
 - **Type:** lazy attribute set of `lib.caisson.<integration>.types.configuration`, read back as manifests
 - **Default:** `{ }`
@@ -39,13 +39,13 @@ The option holds the child configurations of an integration that this configurat
 ```nix
 { config, lib, ... }:
 {
-  caisson.structural.configurations = {
+  caisson.children.structural = {
     inner = lib.caisson.structural.mkConfiguration { };
   };
 }
 ```
 
-Each entry is finalized when it is read. Its name is its attribute name in this option: `inner` for `caisson.structural.configurations.inner`. Its parent is this configuration's childless manifest. Some integrations, such as nixos, evaluate a configuration for each system. An entry for such an integration reads back as an attribute set by system, with a manifest for each system: `config.caisson.nixos.configurations.laptop.x86_64-linux`. The names are known without finalizing anything, so `builtins.attrNames config.caisson.structural.configurations` evaluates no configuration.
+Each entry is finalized when it is read. Its name is its attribute name in this option: `inner` for `caisson.children.structural.inner`. Its parent is this configuration's childless manifest. Some integrations, such as nixos, evaluate a configuration for each system. An entry for such an integration reads back as an attribute set by system, with a manifest for each system: `config.caisson.children.nixos.laptop.x86_64-linux`. The names are known without finalizing anything, so `builtins.attrNames config.caisson.children.structural` evaluates no configuration.
 
 A child configuration, such as `inner` above, gets the result of this configuration's childless evaluation. That result leaves out `inner` and the other children. In the childless evaluation an entry's result is not readable, and reading it fails with a message saying so. A definition that reads an entry is therefore written under `!lib.caisson.evalManifest.childless`:
 
@@ -55,16 +55,16 @@ innerGreeting =
   if lib.caisson.evalManifest.childless then
     null
   else
-    config.caisson.structural.configurations.inner.value.config.greeting;
+    config.caisson.children.structural.inner.value.config.greeting;
 ```
 
-A module that only declares configurations needs no such test. The child configurations that it exports are added to its `caisson.exports` without that test. `caisson.<integration>.exported` below selects them.
+A module that only declares configurations needs no such test. The child configurations that it exports are added to its `caisson.exports` without that test. `caisson.exported.<integration>` below selects them.
 
-An entry that is not a configuration, or is a configuration of another integration, is refused. Each entry has the configuration type for `<integration>`. The refusal therefore names the option and the file that defines the entry. It also names the option that takes a configuration of that integration. The type reads the integration from `type` in the entry ([`mkConfiguration`](lib.md#mkconfiguration)). Reading `type` evaluates nothing of the entry. An entry that is a plain function of `{ name, parent }` holds no `type`, so the configuration type reads the integration from what calling the function returns. The refusal holds whatever systems are in force. It also holds where no system is in force, when a configuration evaluated per system has no evaluation result. Each constructor, `lib.caisson.<integration>.mkConfiguration`, returns a configuration that can be declared in this option, called as a function of `{ name, parent }`. The nixops4, caisson-nixops4-composite, and caisson-nixops4-resource constructors are the exceptions. Each of them returns a deferred configuration. A deferred configuration can be declared in this option too, and it is finalized when its args are supplied. Some integrations evaluate a class that another integration owns. A configuration of such an integration is declared as a configuration of the integration that owns the class. For example, `lib.caisson.nixos-minimal.mkConfiguration` returns a nixos configuration. It is declared under `caisson.nixos.configurations` and published with the other nixos configurations. A configuration can declare child configurations of any integration.
+An entry that is not a configuration, or is a configuration of another integration, is refused. Each entry has the configuration type for `<integration>`. The refusal therefore names the option and the file that defines the entry. It also names the option that takes a configuration of that integration. The type reads the integration from `type` in the entry ([`mkConfiguration`](lib.md#mkconfiguration)). Reading `type` evaluates nothing of the entry. An entry that is a plain function of `{ name, parent }` holds no `type`, so the configuration type reads the integration from what calling the function returns. The refusal holds whatever systems are in force. It also holds where no system is in force, when a configuration evaluated per system has no evaluation result. Each constructor, `lib.caisson.<integration>.mkConfiguration`, returns a configuration that can be declared in this option, called as a function of `{ name, parent }`. The nixops4, caisson-nixops4-composite, and caisson-nixops4-resource constructors are the exceptions. Each of them returns a deferred configuration. A deferred configuration can be declared in this option too, and it is finalized when its args are supplied. Some integrations evaluate a class that another integration owns. A configuration of such an integration is declared as a configuration of the integration that owns the class. For example, `lib.caisson.nixos-minimal.mkConfiguration` returns a nixos configuration. It is declared under `caisson.children.nixos` and published with the other nixos configurations. A configuration can declare child configurations of any integration.
 
-### `caisson.<integration>.exported`
+### `caisson.exported.<integration>`
 
-This selector chooses which of the configurations declared under `caisson.<integration>.configurations` this configuration passes up to its parent, and so which ones the caisson top publishes.
+This selector chooses which of the configurations declared under `caisson.children.<integration>` this configuration passes up to its parent, and so which ones the caisson top publishes.
 
 - **Type:** function from the configurations declared to an attribute set of them
 - **Default:** `configurations: configurations`, every configuration declared
@@ -75,7 +75,7 @@ Each value the selector returns is one of the configurations it receives, under 
 ```nix
 { lib, ... }:
 {
-  caisson.structural.configurations = {
+  caisson.children.structural = {
     hosts = lib.caisson.structural.mkConfiguration { };
   };
 }
@@ -87,15 +87,15 @@ The selected configurations are exported to the parent, each with its path. The 
 { lib, ... }:
 {
   # The NixOS configuration registered as `configs/nixos/laptop`.
-  caisson.nixos.configurations.laptop = lib.caisson.nixos.mkConfiguration { };
+  caisson.children.nixos.laptop = lib.caisson.nixos.mkConfiguration { };
 }
 ```
 
-publishes `nixosConfigurations.laptop` from a flake-parts or structural caisson top. A name that is alone stays bare. Names that collide gain the segments that tell them apart, from the segment nearest the caisson top: `host-1` declared in the structural configurations `a` and `b` is published as `a/host-1` and `b/host-1`, and a configuration evaluated for more than one system as `x86_64-linux/laptop` and `aarch64-linux/laptop`. Configurations that still share a name are refused, with their paths. An integration may give its configurations a different name first: a home-manager configuration declared as `caisson.home-manager.configurations.alice` in the NixOS configuration `laptop` is published as `homeConfigurations."alice@laptop"`.
+publishes `nixosConfigurations.laptop` from a flake-parts or structural caisson top. A name that is alone stays bare. Names that collide gain the segments that tell them apart, from the segment nearest the caisson top: `host-1` declared in the structural configurations `a` and `b` is published as `a/host-1` and `b/host-1`, and a configuration evaluated for more than one system as `x86_64-linux/laptop` and `aarch64-linux/laptop`. Configurations that still share a name are refused, with their paths. An integration may give its configurations a different name first: a home-manager configuration declared as `caisson.children.home-manager.alice` in the NixOS configuration `laptop` is published as `homeConfigurations."alice@laptop"`.
 
 An error in a nested configuration fails only some outputs, and an error in the structure of the configuration tree fails them all. [Which outputs an error fails](#which-outputs-an-error-fails) lists the errors of each kind.
 
-`caisson.structural.exported = _: { };` exports none of the structural child configurations, and a selector returning a subset exports those. The selection is made in the full evaluation, which holds the configurations. It is absent from the result of the childless evaluation, and from an evaluation result that has no manifest.
+`caisson.exported.structural = _: { };` exports none of the structural child configurations, and a selector returning a subset exports those. The selection is made in the full evaluation, which holds the configurations. It is absent from the result of the childless evaluation, and from an evaluation result that has no manifest.
 
 The caisson top records what it published in the export record. The export record is the `exportRecord` attribute in the manifest that the caisson top publishes as `caisson.manifest`, and it is keyed as the outputs are. The entry for a published name holds:
 
@@ -103,9 +103,9 @@ The caisson top records what it published in the export record. The export recor
 - the sentences that say how the name came about;
 - the positions of the code that made the name, including the file that defines this selector when it is not left at its default. For a module imported from a directory, that file is `default.nix` in the directory. The position for a selector has no line number, since Nix gives no position for a function. [`recordOf`](./lib.md#entriesof-publish-recordof-displayname-topvalue) says more.
 
-### `caisson.<integration>.exportNote`
+### `caisson.exportNote.<integration>`
 
-This option holds a sentence for the export record that says what this configuration's `caisson.<integration>.exported` selector does to the configurations it exports.
+This option holds a sentence for the export record that says what this configuration's `caisson.exported.<integration>` selector does to the configurations it exports.
 
 - **Type:** null or string
 - **Default:** `null`
@@ -118,16 +118,16 @@ It is for a selector that does more than export every configuration unchanged. T
 {
   # The NixOS configurations registered as `configs/nixos/nas-1` and
   # `configs/nixos/lab-3`.
-  caisson.nixos.configurations = {
+  caisson.children.nixos = {
     nas-1 = lib.caisson.nixos.mkConfiguration { };
     lab-3 = lib.caisson.nixos.mkConfiguration { };
   };
-  caisson.nixos.exported =
+  caisson.exported.nixos =
     configurations:
     lib.mapAttrs' (name: lib.nameValuePair "office-${name}") (
       lib.filterAttrs (name: _: !lib.hasPrefix "lab-" name) configurations
     );
-  caisson.nixos.exportNote =
+  caisson.exportNote.nixos =
     "office configurations carry the site prefix; lab ones stay unpublished";
 }
 ```
@@ -143,7 +143,7 @@ This option lists the users whose account something other than `users.users` pro
 - **Source:** `modules/generic/home-manager-activation/`
 - **Declared in:** a NixOS configuration that imports `caisson/home-manager-activation`, which `caisson/default` for the `nixos` class does
 
-A NixOS configuration activates the home-manager configurations nested in it under `caisson.home-manager.configurations`. It expects the user of each home-manager configuration to have an account in `users.users`, and it refuses a home-manager configuration whose user has no account there. Such a home-manager configuration is usually a mistake: a misspelled user name, or a home-manager configuration nested in the wrong NixOS configuration.
+A NixOS configuration activates the home-manager configurations nested in it under `caisson.children.home-manager`. It expects the user of each home-manager configuration to have an account in `users.users`, and it refuses a home-manager configuration whose user has no account there. Such a home-manager configuration is usually a mistake: a misspelled user name, or a home-manager configuration nested in the wrong NixOS configuration.
 
 An account that systemd-homed manages is not in `users.users`. systemd-homed keeps the account record, and the NixOS configuration must not declare it a second time. List the user here:
 
@@ -154,7 +154,7 @@ An account that systemd-homed manages is not in `users.users`. systemd-homed kee
 
   caisson.home-manager.activation.usersDeclaredElsewhere = [ "alice" ];
 
-  caisson.home-manager.configurations = {
+  caisson.children.home-manager = {
     alice = lib.caisson.home-manager.mkConfiguration {
       configModule = {
         home.homeDirectory = "/home/alice";
@@ -191,7 +191,7 @@ When it is true, the NixOS configuration builds `/etc/profiles/per-user/<user>` 
 
   caisson.home-manager.activation.usersDeclaredElsewhere = [ "alice" ];
 
-  caisson.home-manager.configurations = {
+  caisson.children.home-manager = {
     alice = lib.caisson.home-manager.mkConfiguration {
       configModule = {
         home.homeDirectory = "/home/alice";
@@ -317,7 +317,7 @@ This option lets the configurations nested in this configuration, at any depth, 
 - **Default:** `{ }`
 - **Source:** `modules/generic/caisson/forChildren.nix`
 
-The option says, by class, whether the configurations of that class nested in this configuration, at any depth, get the result of this configuration's full evaluation, with its children, in place of the result of their parent's childless evaluation. A configuration it applies to can refer to settings in any configuration nested in this configuration, and a loop between them is a Nix infinite recursion, which the childless evaluation otherwise rules out. Each configuration it applies to records this configuration as `crossChildLevel` in its manifest.
+The option says, by class, whether the configurations of that class nested in this configuration, at any depth, get the result of this configuration's full evaluation, with its children, as `lib.caisson-core.evalManifest.crossChildLevel`. They get it beside the result of the childless evaluation. `osConfig`, `nearestOf`, `parent`, and the other readers of their ancestors give the childless result. The configurations of other classes do not get the full result. A configuration it applies to can refer to settings in any configuration nested in this configuration. A loop between them is a Nix infinite recursion, which the childless evaluation otherwise rules out.
 
 A setting through `caisson.forDirectChildren` beats a setting through `caisson.forNearestChildren`, which beats a setting through this option, and within a container the nearest parent that sets it wins. This option applies to the configurations nested in this configuration at any depth. We recommend `caisson.forNearestChildren.unsafeCrossChildReferences` or `caisson.forDirectChildren.unsafeCrossChildReferences` where they cover the configurations that need the full evaluation.
 
@@ -351,7 +351,7 @@ This option lets the nearest configurations of a class nested in this configurat
 - **Default:** `{ }`
 - **Source:** `modules/generic/caisson/forNearestChildren.nix`
 
-The option says, by class, whether the nearest configurations of that class nested in this configuration get the result of this configuration's full evaluation, with its children, in place of the result of their parent's childless evaluation. It passes through configurations of other classes, as the additions above do. A configuration it applies to can refer to settings in any configuration nested in this configuration, and a loop between them is a Nix infinite recursion.
+The option says, by class, whether the nearest configurations of that class nested in this configuration get the result of this configuration's full evaluation, with its children, as `lib.caisson-core.evalManifest.crossChildLevel`. They get it beside the result of the childless evaluation. `osConfig`, `nearestOf`, `parent`, and the other readers of their ancestors give the childless result. The configurations of other classes do not get the full result. The setting passes through configurations of other classes, as the additions above do. A configuration it applies to can refer to settings in any configuration nested in this configuration. A loop between them is a Nix infinite recursion.
 
 ```nix
 { ... }:
@@ -360,7 +360,7 @@ The option says, by class, whether the nearest configurations of that class nest
 }
 ```
 
-The upstream-compatible colmena integration sets this for `nixos`, which is how each node gets every node as colmena's `nodes` argument. A setting through `caisson.forDirectChildren` beats a setting through this option, which beats a setting through `caisson.forChildren`, and within a container the nearest parent that sets it wins. This setting goes no deeper than the nearest configurations of its class, and the configurations nested in those do not receive it. That holds even where a setting through `caisson.forDirectChildren` beats it in those nearest configurations.
+The upstream-compatible colmena integration builds colmena's `nodes` argument in the colmena configuration's full evaluation, from the NixOS configurations that the colmena configuration declares. It hands `nodes` to each node, so colmena nodes need no setting here. A setting through `caisson.forDirectChildren` beats a setting through this option, which beats a setting through `caisson.forChildren`. Within a container, the nearest parent that sets it wins. This setting goes no deeper than the nearest configurations of its class, and the configurations nested in those do not receive it. That holds even where a setting through `caisson.forDirectChildren` beats it in those nearest configurations.
 
 ### `caisson.forDirectChildren.extraDefaultModuleImports`
 
@@ -382,7 +382,7 @@ This option lets the child configurations that this configuration declares direc
 - **Default:** `{ }`
 - **Source:** `modules/generic/caisson/forDirectChildren.nix`
 
-The option says, by class, whether the child configurations of that class that this configuration declares directly get the result of this configuration's full evaluation, with its children, in place of the result of their parent's childless evaluation. A configuration it applies to can refer to settings in any configuration nested in this configuration, and a loop between them is a Nix infinite recursion. This setting beats one through `caisson.forNearestChildren` or `caisson.forChildren`.
+The option says, by class, whether the child configurations of that class that this configuration declares directly get the result of this configuration's full evaluation, with its children, as `lib.caisson-core.evalManifest.crossChildLevel`. They get it beside the result of the childless evaluation. `osConfig`, `nearestOf`, `parent`, and the other readers of their ancestors give the childless result. The configurations of other classes do not get the full result. A configuration it applies to can refer to settings in any configuration nested in this configuration. A loop between them is a Nix infinite recursion. This setting beats one through `caisson.forNearestChildren` or `caisson.forChildren`.
 
 ### `caisson.modules`
 
@@ -581,13 +581,13 @@ An error in the structure of the configuration tree fails every output of the ca
 - a configuration whose modules fail to load, through a missing import, a missing file, or a module that refuses while its imports are read. An aspect in a configuration whose evaluation gives its modules no class is refused that way. caisson reads the configurations nested in each configuration from its options. The module system loads every module before it reads an option;
 - a `caisson.forChildren.systems` that lists a system not in force where its configuration is declared. Such a list is refused on a configuration evaluated once, such as a structural or flake-parts configuration, whatever is nested in it;
 - a configuration with no source for the ecosystem its evaluator comes from, such as a NixOS configuration with no `nixos` ecosystem source. The configurations nested in a configuration are read from its evaluation, and the evaluation needs that source. A configuration with no `nixpkgs` source for its package set is not such an error and fails only the outputs built from that configuration;
-- a configuration of one integration declared under the configurations of another, such as `caisson.nixos.configurations.alice = lib.caisson.home-manager.mkConfiguration { };`. The option it is declared under decides where it is published. It is refused whatever systems are in force, and also where no system is in force;
+- a configuration of one integration declared under the `caisson.children.<integration>` of another integration, such as `caisson.children.nixos.alice = lib.caisson.home-manager.mkConfiguration { };`. The option it is declared under decides where it is published. It is refused whatever systems are in force, and also where no system is in force;
 - `dependencies` given to the caisson top, or given as something other than an attribute set. A configuration and the configurations nested in it resolve their ecosystem sources from its dependencies;
 - a colmena hive that is not an attribute set or a function returning one, a hive that declares both `meta` and `network`, or an evaluated hive. caisson cannot read the nodes in such a hive, and each node is a nested NixOS configuration;
 - a NixOps4 member that is both a resource and a composite, either declared under both names or a resource that declares members. A member is a nested configuration of one integration or the other;
 - a `nixops4` root that sets `type`, which makes it a resource. NixOps4 requires the root to be a composite, and caisson reads the members of a composite as its nested configurations;
 - a constructor called with an argument it does not take, such as `lib.caisson.nixos.mkConfiguration { system = "x86_64-linux"; }`. A constructor has no `...` in its pattern. Nix refuses the call at the call site, before the constructor returns a configuration. caisson reads the integration, the systems, and the nested configurations from what the constructor returns. A refused call leaves nothing to find the configuration names from;
-- a `caisson.<integration>.exported` selector that fails, such as `caisson.nixos.exported = _: throw "no";`, or that returns anything other than an attribute set of the configurations it receives, such as `caisson.nixos.exported = cs: cs // { extra = 1; };`. The refusal names the option, the configuration that defines it, the file with the definition, and the value. For a value inside the returned attribute set, it also names the attribute. The selector chooses the configurations whose names the configuration exports. caisson needs what the selector returns to find the names;
+- a `caisson.exported.<integration>` selector that fails, such as `caisson.exported.nixos = _: throw "no";`, or that returns anything other than an attribute set of the configurations it receives, such as `caisson.exported.nixos = cs: cs // { extra = 1; };`. The refusal names the option, the configuration that defines it, the file with the definition, and the value. For a value inside the returned attribute set, it also names the attribute. The selector chooses the configurations whose names the configuration exports. caisson needs what the selector returns to find the names;
 - a configuration of an integration whose `evaluate` returns no options under `caisson`, such as an integration written with [`mkModuleConfiguration`](lib.md#frameworkmodules-mkmoduleconfiguration-ecosystemunit-inecosystem) whose evaluator returns its configuration and not its options. caisson reads the configurations nested in a configuration from those options;
 - two projects in the `projects` argument to [`mkLib`](lib.md#mklib) that would key their modules by the same project, such as two projects from different sources that both declare the name `shared`, or a project in `projects` that would key its modules by the `name` that the composition declares. The module system would import the module from one project and drop the module from the other. The configurations read their modules from the registry that `projects` adds to, and the library holds the registry.
 

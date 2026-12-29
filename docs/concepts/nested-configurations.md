@@ -42,7 +42,7 @@ declares alice's home-manager configuration:
 ```
 
 alice's home-manager configuration is named `alice` because the laptop
-declares it at `caisson.children.home-manager.alice`, and the
+declares it as `caisson.children.home-manager.alice`, and the
 integration finds its file in the registry under that name:
 `configs/home-manager/alice/default.nix`. The directories stay
 flat. The nesting is in the declarations, so
@@ -341,21 +341,23 @@ the outer `laptop`, where its path ends. A segment is written as
 point, or where its name alone would let two published names read the
 same. [`elide`](../reference/lib.md#elide) states the rule.
 
-`caisson.exported.<integration>` on the parent selects which of its
-children of an integration it exports. By default it exports every
-child. A flake-parts or structural configuration is published under
-no name, since neither integration has an output to publish it to.
+`caisson.exported.<integration>` on the parent selects which of the
+parent's children of that integration the parent exports. By default
+the parent exports every child. A flake-parts or structural
+configuration is published under no name, since neither integration
+has an output to publish it to.
 For such a child, `caisson.exported.<integration>` decides only whether
 the configurations nested in it are passed up. In `examples/nested`,
 the caisson top publishes no output for its flake-parts configuration
 `checks`. The caisson top gathers checks from every configuration
 nested in it, at any depth, into its `checks` output, whatever
-`caisson.exported.<integration>` selects, unless
-`caisson.exportedChecks` leaves them out. `nix flake check` therefore
-builds `treefmt`. The [options reference](../reference/options.md)
-describes `caisson.exported.<integration>`. It also describes
-`caisson.exportNote.<integration>`, a sentence that says what a
-selector does to the configurations it exports.
+`caisson.exported.<integration>` selects.
+`caisson.exportedChecks` can leave them out. `nix flake check`
+therefore builds `treefmt`. The
+[options reference](../reference/options.md) describes
+`caisson.exported.<integration>`. It also describes
+`caisson.exportNote.<integration>`, which holds a sentence that says
+what a selector does to the configurations it exports.
 
 [How nested configurations are evaluated](../deep-dives/how-nested-configurations-are-evaluated.md)
 follows this example through caisson's code, from a child's

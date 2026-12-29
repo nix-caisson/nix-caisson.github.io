@@ -325,9 +325,9 @@ Publishing starts in each configuration's full evaluation and ends in
 the caisson top. In each configuration,
 `modules/generic/caisson/configurations.nix` sets
 `caisson.exports.configurations`. In the childless evaluation that list
-is empty. In the full evaluation, `exportedSelectionOf` applies each
-integration's `caisson.exported.<integration>` to the configurations
-declared in its `caisson.children.<integration>`. It refuses a
+is empty. In the full evaluation, `exportedSelectionOf` applies
+`caisson.exported.<integration>` to the configurations declared in
+`caisson.children.<integration>`, for each integration. It refuses a
 selected value that is not one of those configurations. `entriesOf`
 then makes an entry for each selected configuration.
 

@@ -1353,8 +1353,8 @@ results by system. `finalizeChild` gives `{ }` for such a configuration
 called where no system is in force
 ([`mkConfiguration`](#mkconfiguration)). `mkLib` finalizes each
 `pkgSets` entry this way, and the `caisson.children.<integration>`
-options finalize each entry this way. They hold a deferred configuration
-as an entry instead
+options finalize each of their entries this way. The options hold a
+deferred configuration as an entry instead
 ([Deferred configurations](#deferred-configurations)).
 
 In a full evaluation's library, `finalizeChild` hands a configuration
@@ -1536,8 +1536,9 @@ evaluates nothing. It returns
 `lib.caisson-core.isNoEvaluations` recognizes. `finalizeChild` gives
 `{ }` for it, so the configuration adds no outputs and no children to
 its parent. A configuration declared under the
-`caisson.children.<integration>` option of another integration is refused whatever systems are in force, none
-included. The option reads `type` from the configuration
+`caisson.children.<integration>` option of another integration is
+refused whatever systems are in force, none included. The option
+reads `type` from the configuration
 ([`mkConfiguration`](#mkconfiguration)). A plain function of
 `{ name, parent }` holds no `type`, so the option reads the
 integration from what calling it returns. That result holds `type`
@@ -2942,8 +2943,8 @@ configuration, publishes none of the configurations nested in it.
 Those configurations are activated only by an activation that starts
 above them, so they check nothing. The configurations above them write
 no marker for them. The `caisson.exported.<integration>` selectors of
-the configurations in between are not read, so a configuration that a selector leaves out counts as
-published.
+the configurations in between are not read, so a configuration that a
+selector leaves out counts as published.
 
 A per-user marker is named by `$HOME` and not by `$XDG_STATE_HOME`,
 because a system unit and a shell that the user runs may see
@@ -3541,10 +3542,10 @@ configuration above a configuration with
 `nearestOf [ "nixos" "nix-darwin" "system-manager" ]`.
 
 `integrationsIn` takes `options` from an evaluation result. It lists
-the integrations whose configurations the configuration can declare:
-those whose `configurationsModule` the configuration imports. That
-module declares `caisson.children.<integration>`,
-`caisson.exported.<integration>`, and
+the integrations whose configurations the configuration can declare.
+Those are the integrations whose `configurationsModule` the
+configuration imports. That module declares
+`caisson.children.<integration>`, `caisson.exported.<integration>`, and
 `caisson.exportNote.<integration>`. `integrationsIn` reads the names
 under `caisson.children`.
 
@@ -4198,8 +4199,8 @@ these fields:
   entry passed through.
 - `code` holds the files that define `caisson.exported.<integration>`
   in each of those configurations, and the file and line number where
-  the integration gives its `exportsTo`. The order is the same, from the configuration
-  up to the caisson top.
+  the integration gives its `exportsTo`. The order is the same, from
+  the configuration up to the caisson top.
 
 A position is `{ project; file; line; }`, with the line number in
 `line`. A file inside a source in the Nix store is written relative to
@@ -4214,8 +4215,8 @@ records in a manifest has this shape: the `code` of an export record
 entry, of a check, of a check category, and of a check stage, the
 positions in `childrenCode`, `exportsToPosition`, the `position` in
 `moduleImports` and in `evaluatorArgs`, and the `position` of an
-`upgrade`. For a
-`caisson.exported.<integration>`, the position names the file that holds its definition.
+`upgrade`. For a `caisson.exported.<integration>` selector, the
+position names the file that holds its definition.
 The module system records a module imported from a directory under
 the directory, and the position names the `default.nix` in that
 directory, the file Nix reads. The module system records the file
@@ -4224,9 +4225,9 @@ definition is written in. Nix gives the position of an attribute only
 from the attribute set that holds it, through
 `builtins.unsafeGetAttrPos`. It has no builtin that gives the
 position of a function. A selector is a function, so the position
-for a `caisson.exported.<integration>` has a null `line`. The flake-parts and structural
-caisson tops publish their manifest as `caisson.manifest`, with the
-record as `exportRecord`.
+for a `caisson.exported.<integration>` selector has a null `line`. The
+flake-parts and structural caisson tops publish their manifest as
+`caisson.manifest`, with the record as `exportRecord`.
 
 `displayName` writes the segments that `elide` keeps as a name, in path order,
 separated by `/`. Each name that caisson publishes is written by it.

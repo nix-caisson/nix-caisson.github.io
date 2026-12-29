@@ -4258,9 +4258,9 @@ flake-parts and structural caisson tops publish their manifest as
 `caisson.manifest`, with the record as `exportRecord`. Beside it are
 `checkRecord`, the check record of the checks the caisson top
 gathers, and `checkCategoryRecord`, the categories declared for those
-checks by the caisson top and every configuration nested in it, by
-name, each `{ description; volatile; }`, as `checkCategories` holds
-them. The functions
+checks by the caisson top, every configuration nested in it, and the
+test caisson tops of their `caisson.checks`, by name, each
+`{ description; volatile; }`, as `checkCategories` holds them. The functions
 `checkRecordOf` and `checkCategoryRecordOf` of
 `lib.caisson.integrations` give them from the manifest of the caisson
 top.

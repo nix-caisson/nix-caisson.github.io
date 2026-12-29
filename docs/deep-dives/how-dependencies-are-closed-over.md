@@ -1,7 +1,12 @@
 # How dependencies are closed over
 
 A file registered through caisson is a function whose first argument
-set is the closure: `{ closure-lib, mkModule, ... }:` for a module.
+set is the closure, such as `{ closure-lib, mkModule, ... }:` for a
+module.
+[Closed-over Dependencies](../concepts/closed-over-dependencies.md)
+says why caisson passes it. This page follows the pinned dependencies
+from `mkLib` to a registered file. It also covers what each kind of
+registered file receives, and which values come from which flake.
 
 ## The convention
 
@@ -39,8 +44,10 @@ lib = caisson.lib.caisson.mkLib {
 
 `dependencies` holds the sources the flake pins, as the flake pin
 reader returns them. `mkLib` builds the registration helpers with
-these `dependencies` bound in. It passes each registration argument a
-lib that contains the helpers:
+these `dependencies` bound in. It builds the library in stages. Each
+stage is a library that a later argument of `mkLib` receives
+([How `lib` is composed](how-lib-is-composed.md#the-stages)). It
+passes each registration argument a lib that contains the helpers:
 
 - `libOverlays` receives the core lib, which contains
   `lib.caisson.mkLibOverlay`.

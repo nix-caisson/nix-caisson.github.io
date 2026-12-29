@@ -4689,9 +4689,7 @@ so they do not depend on whether the output refuses its entries. The
 derivation of each check fails with the output's refusal when the
 output takes more than one configuration. The `code` of a check is
 the position of `rootChecks` in the mapping, followed by the `code`
-of the entry. When two outputs give a check of the same name, the
-check from the output whose first entry comes later in `entries` is
-kept.
+of the entry.
 
 The result is empty when `root` is null, and when no entry's mapping
 gives `rootChecks`. Among the integrations caisson provides, only
@@ -4700,7 +4698,10 @@ treefmt-nix gives `rootChecks`: its mapping for `formatter` gives the
 
 A mapping that gives `rootChecks` without `single = true` is refused.
 The message names the output attribute set and says to give
-`single = true` or to leave out `rootChecks`.
+`single = true` or to leave out `rootChecks`. A check name that the
+`rootChecks` of two outputs give is refused where the names are read.
+The message names the check and both outputs, and says to rename the
+check in one of them.
 
 #### `exportedSelectionOf`
 

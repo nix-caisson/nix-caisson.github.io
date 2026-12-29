@@ -197,7 +197,8 @@ the empty attribute set, with a manifest in
 
 - The **core lib** holds the `caisson-core` entries and nothing else.
   The lib overlay registry is added to its manifest.
-  `libOverlayImports` receives it.
+  `libOverlays`, `libOverlayImports`, and `extraLibOverlayImports`
+  receive it.
 - The **bootstrap lib** adds the selected overlays, and with them the
   `nixpkgs-lib` entry and the integration attribute sets.
   `modules`, `configs`, `pkgOverlays`, `evalDataDirs`, and
@@ -331,10 +332,12 @@ unexpected argument is a Nix error at the call site, which names
   `libOverlays` and `pkgOverlays` return an attribute set of entries
   by name, each an attribute set with `overlay`, as `mkLibOverlay`
   and `mkPkgOverlay` return. A return value of another shape is
-  refused with an error that names the registry and what it returned.
-  A class, an integration, or an entry of another shape is refused
-  where it is read, with an error that names the registry, the key,
-  and what was found.
+  refused where the registry is first read, with an error that names
+  the registry and what it returned. Every composition reads the
+  `libOverlays` registry, so a `libOverlays` return value of another
+  shape fails any use of the library. A class, an integration, or an
+  entry of another shape is refused where it is read, with an error
+  that names the registry, the key, and what was found.
   [`conventions`](#conventions) gives the six functions for the
   conventional layout.
 - `conventions`, such as `lib.caisson.conventions`, is a function of
@@ -1988,8 +1991,8 @@ lib = caisson.lib.caisson.mkLib {
   caisson-core is the library caisson is built from.
 - Some `mkLib` arguments are functions of a library that is still
   being built. In the `mkLib` that caisson-core provides,
-  `libOverlays` and `libOverlayImports` receive a library that holds
-  only the caisson-core names. `lib.caisson.mkLib` adds the names above,
+  `libOverlays`, `libOverlayImports`, and `extraLibOverlayImports`
+  receive a library that holds only the caisson-core names. `lib.caisson.mkLib` adds the names above,
   under `lib.caisson`, to the library each of those functions receives.
 - `lib.caisson.mkLib` takes the same arguments as caisson-core's
   `mkLib`, with one default added. A call that gives a `root`

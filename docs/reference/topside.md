@@ -67,8 +67,10 @@ pkgs.callPackage "${sources.topside}/pkg-overlays/default/packages/topside" { }
 ```
 
 The topside flake also has a home-manager module, the file
-`modules/homeManager/topside` of the repository and the entry
-`topside/topside` in the module registry of its `mkLib`. The module
+`modules/homeManager/topside` of the repository. Its `mkLib`
+registers it as `modules.homeManager.topside`, and a project that
+lists topside in `projects` reads it as
+`modules.homeManager."topside/topside"`. The module
 installs topside. Its option `updaters` installs updater programs for
 `dependency upgrade` under names, as
 [Installed updaters](#installed-updaters) describes. Its option
@@ -165,8 +167,9 @@ reads it. topside refuses `--flake` and `--file` together, and
 
 - `--json` prints the data the command read as JSON instead of text.
   The section of each command gives the shape.
-- `--override-input <input> <ref>` is passed to each `nix` call and may
-  be repeated, as `nixos-rebuild` passes it. It replaces an input of
+- `--override-input <input> <ref>` is passed to each `nix` call that
+  evaluates the caisson top or reads its flake metadata, and may be
+  repeated, as `nixos-rebuild` passes it. It replaces an input of
   the flake for the evaluation. `dependency upgrade` refuses it, since
   it writes the pin files and an override replaces an input for one
   evaluation alone.
@@ -209,7 +212,8 @@ top prints as the flake reference Nix locked it to, such as
 that named the file, such as `--file ./default.nix`. A file prints as
 the project that holds it and the file within that project, such as
 `nixpkgs: nixos/modules/module-list.nix`. A position in a file adds
-its line number after a colon. A parenthesis beside a column is an
+its line number after a colon, and its column after another colon
+where the position records one. A parenthesis beside a column is an
 annotation and not data.
 
 The samples on this page are the output of topside on the
@@ -351,8 +355,9 @@ them. With `--json`, it prints an object with these fields:
 - `pkgSets`: for the caisson top, each package config by name, with
   its `systems` and `sets`, the systems it has a package set for.
 - `exportRecord`: the entries of the export record of the caisson top,
-  each with `path`, the published name as a list, and `from`, the name
-  path of the configuration it came from.
+  each with `path`, the published name as a list, and `from`, whose
+  `namePath` lists the `type` and `name` of each configuration from
+  the caisson top down to the one it came from.
 
 For the laptop with alice's home-manager configuration in
 [colmena, NixOS, and home-manager](../guides/nixos-home-manager-colmena.md):
@@ -408,7 +413,10 @@ default the caisson top's: each published name, the manifest it came
 from, the notes the integrations wrote, and the positions of the code
 that named it. A position prints as `<project>: <file>:<line>`, with
 the project that the manifest records for the file, and a position
-whose project is null prints its file alone. For the colmena project
+whose project is null prints its file alone. For a manifest from a
+caisson that records no project, topside finds the project of a file
+in the Nix store from the store paths of the root, the dependencies,
+and the inputs of the listed projects. For the colmena project
 of [colmena, NixOS, and
 home-manager](../guides/nixos-home-manager-colmena.md):
 
@@ -417,9 +425,10 @@ $ topside export list
 {{#include ../../tests/examples/topside/colmena-export-list.txt}}
 ```
 
-With `--json`, it prints the entries of the export record, each with
-its published `path`, `from`, the manifest it came from, its notes,
-and the positions of its code.
+With `--json`, it prints `exportRecord`, a list of the entries of the
+export record. Each entry holds its published `path`, `from` with the
+`namePath` of the configuration it came from, `notes`, and `code`, the
+positions of its code.
 
 ### history show
 
@@ -445,8 +454,11 @@ $ topside history show nixosConfigurations.laptop --operation declaration
 {{#include ../../tests/examples/topside/nested-history-show.txt}}
 ```
 
-With `--json`, it prints the blocks, each with its manifest and its
-events, an event with its `operation`, its key, and its origin.
+With `--json`, it prints `self` and `ancestors`, where the manifest
+and each of its ancestors stand with their name paths, and `events`,
+every event of the history with its `operation`, `key`, `origin`, and
+the name path of its manifest. The flags `--ancestors`,
+`--recursive`, and `--operation` shape the text alone.
 
 ### selection show
 
@@ -487,8 +499,9 @@ $ topside ecosystem list nixosConfigurations.laptop
 {{#include ../../tests/examples/topside/nested-ecosystem-list.txt}}
 ```
 
-With `--json`, it prints each ecosystem by name with its source, the
-source's pin, and how the source was chosen.
+With `--json`, it prints `ecosystems`, each ecosystem by name with its
+source and how the source was chosen, and `pins`, the url, revision,
+and overridden flag of each pinned dependency by name.
 
 ### pkgset list
 
@@ -521,7 +534,10 @@ $ topside namespace show nixosConfigurations.laptop
 {{#include ../../tests/examples/topside/nested-namespace-show.txt}}
 ```
 
-With `--json`, it prints the names of each namespace as a list.
+With `--json`, it prints `namespaces`. Its `caisson` is an object
+from each name of `lib.caisson` to the list of names under it, or to
+null for a name that holds no attribute set. Its `caisson-core` is the
+list of the names of `lib.caisson-core`.
 
 ### value show
 
@@ -551,8 +567,10 @@ $ topside option list nixosConfigurations.laptop networking.host
 {{#include ../../tests/examples/topside/nested-option-list.txt}}
 ```
 
-With `--json`, it prints each option with its path, type,
-declarations, and the declaration event.
+With `--json`, it prints `options`, each option with `loc`, its path
+as a list, its type, and its declarations, and `events`, the
+declaration events of the configuration, from which the text picks
+the event of each option.
 
 ### option show
 
@@ -670,7 +688,7 @@ the check in the store from a run before:
 
 ```console
 $ topside check build registries
-path:…/hardware-disks?lastModified=…&narHash=…   1 of 4 checks for x86_64-linux selected   (name registries)
+path:…/examples/hardware-disks?lastModified=…&narHash=…   1 of 4 checks for x86_64-linux selected   (name registries)
 
 registries   eval   present   /nix/store/…-registries
 
@@ -714,8 +732,11 @@ does not fail the run. `--require-features` counts it as failed.
 `--no-run` fetches it like any other check, since fetching needs no
 feature.
 
-With `--json`, it prints the system, the selection, and each selected
-check with what came of it.
+With `--json`, it prints the `system`, the `mode` (`build`,
+`rerun-volatile`, or `no-run`), `ok`, whether the run passed, `checks`,
+each selected check with its `outcome`, and `stages`, each stage
+given with whether it is `certified` and the checks that keep it
+from it.
 
 ## Dependencies
 
@@ -736,9 +757,11 @@ $ topside dependency list
 {{#include ../../tests/examples/topside/nested-dependency-list.txt}}
 ```
 
-With `--json`, it prints the pin system with its files, the root, and
-each dependency by name with its pin, its url, its revision and
-narHash, and its `upgrade` record.
+With `--json`, it prints the `name` of the project, the `root`, and
+`dependencies`, each dependency by name with `pin` and `upgrade`. The
+`pin` holds the pin system and its files, the url, the revision, the
+narHash, and what the dependency follows. The `upgrade` holds the
+default updater, its arguments, and the position that declared it.
 
 ### dependency upgrade
 
@@ -790,9 +813,14 @@ The examples check does not run this command or `check build`, since
 their output depends on the revisions upstream and on the local
 store.
 
-`dependency upgrade` refuses `--override-input`, and it writes only a
-flake that is a directory on this machine. With `--json`, it prints
-the pin system, the plan, and the changes.
+`dependency upgrade` refuses `--override-input`. It writes the pin
+files of a flake only when the flake is a directory on this machine,
+and those of a caisson top read with `--file` in its root, or in the
+directory of the file when the root is in the Nix store. With
+`--json`, it prints `top`, the caisson top as the text names it,
+`dependencies`, the rows of the plan, and `written`, the lines of the
+writers. A row holds `name`, `updater`, `from` and `to` with their
+`ref` and `rev`, `by`, `notes`, and whether it was `refused`.
 
 #### The updaters topside ships
 
@@ -952,7 +980,10 @@ pin that tracks releases with the prefix and bound asked for is
 updated with `npins update`, and any other pin is added again as
 release-tracked. A writer that finds the lock resolved the ref to
 another revision than the updater saw puts the pin files back as they
-were and fails: the ref moved between the plan and the write.
+were and fails: the ref moved between the plan and the write. npins
+records the tag object of an annotated tag as the revision, and the
+npins writer counts the tag object of the chosen tag as the commit
+the updater saw when `git ls-remote` shows that tag naming it.
 
 A dependency whose updater is not installed, fails, or answers a move
 its writer cannot make is refused, and then nothing is written and

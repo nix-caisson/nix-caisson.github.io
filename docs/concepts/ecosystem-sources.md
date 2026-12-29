@@ -22,8 +22,9 @@ different nixpkgs revisions.
 caisson finds each source by a key, the ecosystem name, such as
 `nixos` or `home-manager`. By default, the key resolves to the
 dependency pinned under the same name.
-[Resolution order](#resolution-order) gives the other places a source can come from. Integrations can share
-a key, each with a different evaluator over the same source.
+[Resolution order](#resolution-order) gives the other places a source
+can come from. Integrations can share a key, each with a different
+evaluator over the same source.
 [Ecosystem sources](../reference/integrations.md#ecosystem-sources)
 in the Integrations reference lists each integration's keys and the
 source each key takes. It also lists what each integration reads from
@@ -184,10 +185,11 @@ only the source under the `nixos` key changes.
 ### Refused sources
 
 caisson refuses a source of the wrong kind. Each integration checks
-the source it resolves before its evaluator reads it. The source must hold every file that the integration reads
-directly from it. It must also publish every attribute that the
-integration reads from it. A file that those files load is not
-checked, such as a module that nixpkgs lists in `module-list.nix`.
+the source it resolves before its evaluator reads it. The source must
+hold every file that the integration reads directly from it. It must
+also publish every attribute that the integration reads from it. A
+file that those files load is not checked, such as a module that
+nixpkgs lists in `module-list.nix`.
 caisson refuses any other source, such as the home-manager source
 returned by a NixOS configuration's `ecosystemSrc`:
 

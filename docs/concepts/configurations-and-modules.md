@@ -75,8 +75,8 @@ configurations in turn. The caisson top above also declares the
 configuration `workstations`, which declares the laptop's NixOS
 configuration as `caisson.children.nixos.laptop`
 ([Module order](#module-order) shows that file). The NixOS
-integration finds the laptop's file,
-`configs/nixos/laptop/default.nix`, under the name `laptop`. The
+integration finds the laptop's file, `configs/nixos/laptop/default.nix`,
+under the name `laptop`. The
 laptop's configuration declares an installer and a home-manager
 configuration. [Nested configurations](nested-configurations.md)
 describes what a configuration gives the configurations declared in
@@ -91,9 +91,9 @@ each file registered for the integration, each under its file name.
 ## Module registration
 
 A module is registered by class, and configurations import it. Its
-file is `modules/<class>/<name>/default.nix`. The
-class is the module system the module is written for: `nixos` for
-NixOS, `homeManager` for home-manager, and `flake` for flake-parts.
+file is `modules/<class>/<name>/default.nix`. The class is the module
+system the module is written for: `nixos` for NixOS, `homeManager`
+for home-manager, and `flake` for flake-parts.
 The desktop module above is `lib.caisson.modules.nixos.desktop`.
 
 Any number of configurations can import the same module. A project
@@ -169,7 +169,7 @@ laptop and not on `server-1`.
 [Modules and default selections](../guides/modules.md) shows each way
 of selecting.
 
-## Modules or configurations
+## Placing a setting
 
 A setting goes in the configuration file when it describes that
 computer, user, or deployment alone, such as the laptop's file

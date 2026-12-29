@@ -15,7 +15,7 @@ projects it lists register. A module receives that library as its
 `lib` argument, so `lib.my-project.greeting` works in every
 configuration of the project.
 
-## Overlays
+## Rules for library overlays
 
 Package overlays in nixpkgs caused attribute collisions, silent
 shadowing, and unpredictable evaluation order. That led to skepticism

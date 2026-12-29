@@ -82,7 +82,7 @@ started shows each of them in a small project.
 - **topside** is the command-line tool for a caisson project. It reads
   the manifest.
 
-## Uniform integration interface
+## Consistency across integrations
 
 Every integration follows the rules that the terms above describe,
 including an integration written by following

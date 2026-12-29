@@ -134,8 +134,9 @@ reference describes `caisson.checks`, the categories, and the stages.
 
 ### Integration checks
 
-Each integration declares checks. The [integrations table](../reference/integrations.md) lists the
-check that each integration declares. The flake-parts integration
+Each integration declares checks. The
+[integrations table](../reference/integrations.md) lists the check
+that each integration declares. The flake-parts integration
 declares a check for each package in the `packages` output, named
 after the package.
 `hello-package` builds the `hello` package. A `checks` entry under

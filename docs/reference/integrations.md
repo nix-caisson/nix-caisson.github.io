@@ -238,7 +238,8 @@ The nixpkgs library that the integrations call is loaded by caisson's
 
 ### Source use by integration
 
-Each integration reads these files and attributes from its source:
+The integrations read the following from their sources. The last
+entry lists the integrations that resolve no source:
 
 - `caisson.nixos` takes the NixOS module collection under the `nixos`
   key. It evaluates `nixos/lib/eval-config.nix` from that source.

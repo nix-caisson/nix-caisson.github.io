@@ -26,8 +26,9 @@ describes a single configuration.
 
 ## Declaring a child
 
-A configuration declares a child in its modules. The caisson top, `configs/flake-parts/homelab/default.nix`, declares
-the NixOS configurations `laptop` and `server-1` and a flake-parts
+A configuration declares a child in its modules. The caisson top,
+`configs/flake-parts/homelab/default.nix`, declares the NixOS
+configurations `laptop` and `server-1` and a flake-parts
 configuration named `checks`:
 
 ```nix
@@ -65,7 +66,7 @@ configurations
   nixos            server-1   x86_64-linux   nixosConfigurations.server-1
 ```
 
-## Nesting
+## Nesting across integrations
 
 A configuration of any caisson integration can declare configurations
 of every caisson integration. A NixOS configuration can declare
@@ -91,9 +92,9 @@ integration adds the options module directly, through
 
 ## Parent contributions
 
-A parent gives each child the project's library and pins, the systems
-it is evaluated for, its package set, and modules added to its
-defaults.
+A parent gives each child the project's library and pins. It also
+gives the child the systems the child is evaluated for, a package
+set, and modules added to the child's default selection.
 
 ### The library
 

@@ -121,7 +121,7 @@ its parent, for the caisson top to publish.
 
 ## The homelab
 
-The homelab uses acme. Its `flake.nix`:
+The homelab's `flake.nix` uses acme:
 
 ```nix
 {{#include ../../examples/projects/flake.nix}}

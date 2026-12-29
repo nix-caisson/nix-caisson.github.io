@@ -19,7 +19,8 @@ are in the same repository, in `modules/generic/caisson/`.
 ## Constructors
 
 A constructor returns a configuration that evaluates nothing until a
-declaration gives it a name and a parent. The laptop's file declares alice's configuration with a constructor:
+declaration gives it a name and a parent. The laptop's file declares
+alice's configuration with a constructor:
 
 ```nix
 {{#include ../../examples/nested/configs/nixos/laptop/default.nix:16:20}}
@@ -107,8 +108,9 @@ NixOS configuration reads no `caisson.children.nixos`.
 ## Parent evaluations
 
 caisson evaluates the laptop's configuration twice, once without its
-children and once with them. `configurationFor` in caisson-core builds a configuration's manifest
-with `evaluation`. That function calls `view` twice:
+children and once with them. `configurationFor` in caisson-core
+builds a configuration's manifest with `evaluation`. That function
+calls `view` twice:
 
 ```nix
 childlessManifest = view true;
@@ -158,8 +160,9 @@ laptop exports, and the value that is published as
 
 ## Child arguments
 
-A child receives its parent's settings through its manifest chain,
-`nearestOf`, and, in home-manager, `osConfig`.
+A child receives its parent's settings through the manifest chain and
+`nearestOf`. A home-manager child also receives them through
+`osConfig`.
 
 ### The manifest chain
 
@@ -218,8 +221,8 @@ childless options, the same value that `nixos-parent` reads.
 ## `forChildren` additions
 
 A parent's `forChildren` additions go into its children's default
-selection. The laptop adds `git-identity` to the default selection of the
-home-manager configurations nested in it:
+selection. The laptop adds `git-identity` to the default selection of
+the home-manager configurations nested in it:
 
 ```nix
 {{#include ../../examples/nested/configs/nixos/laptop/default.nix:25:27}}
@@ -438,12 +441,13 @@ affected.
 ### The childless evaluation
 
 The childless evaluation rules out a child that depends on itself or
-on a sibling. A child reads its parent's childless manifest through `parent`,
-`nearest`, `nearestOf`, and `osConfig`. That manifest holds no child,
-so no child can depend on itself or on a sibling through it. The
-evaluations depend on each other in one order. The parent's childless
-evaluation depends on no child. Each child depends on that childless
-evaluation. The parent's full evaluation depends on the children.
+on a sibling. A child reads its parent's childless manifest through
+`parent`, `nearest`, `nearestOf`, and `osConfig`. That manifest holds
+no child, so no child can depend on itself or on a sibling through
+it. The evaluations depend on each other in one order. The parent's
+childless evaluation depends on no child. Each child depends on that
+childless evaluation. The parent's full evaluation depends on the
+children.
 
 ### `unsafeCrossChildReferences`
 
@@ -499,13 +503,13 @@ configuration, including the child.
 ### Infinite recursion
 
 The setting is unsafe because the full manifest holds the child that
-reads it. Suppose a child
-reads a sibling's option, and that option reads the first child. The
-child then asks Nix for a value that depends on itself. Nix stops
-with an infinite recursion error. caisson adds no message that names
-the loop. The childless evaluation rules this out by construction.
-With the setting on, the modules have to avoid such a loop in each
-configuration that the setting applies to.
+reads it. Suppose a child reads a sibling's option, and that option
+reads the first child. The child then asks Nix for a value that
+depends on itself. Nix stops with an infinite recursion error.
+caisson adds no message that names the loop. The childless
+evaluation rules this out by construction. With the setting on, the
+modules have to avoid such a loop in each configuration that the
+setting applies to.
 
 ### Uses in caisson
 

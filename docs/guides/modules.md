@@ -200,9 +200,9 @@ children.structural.workstations.children.system.x86_64-linux.children.nixos.lap
 ## `moduleImports`
 
 A configuration chooses exactly which modules it imports with
-`moduleImports`. `server-1` passes `moduleImports`, a function that receives the lib
-and returns the modules to import. It reads them from the registered
-NixOS modules in `lib.caisson.modules.nixos`:
+`moduleImports`. `server-1` passes `moduleImports`, a function that
+receives the lib and returns the modules to import. It reads them
+from the registered NixOS modules in `lib.caisson.modules.nixos`:
 
 ```nix
 moduleImports = lib: [ lib.caisson.modules.nixos."caisson/default" ];
@@ -217,8 +217,9 @@ configurations that the NixOS configuration declares.
 
 ## `extraModuleImports`
 
-`extraModuleImports` imports more modules on top of the defaults.
-Alice's home-manager configuration passes it instead:
+With `extraModuleImports`, a configuration imports more modules on top
+of the defaults. Alice's home-manager configuration passes it
+instead:
 
 ```nix
 extraModuleImports = lib: [ lib.caisson.modules.homeManager.dev-tools ];

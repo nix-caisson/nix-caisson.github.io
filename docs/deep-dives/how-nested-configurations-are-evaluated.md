@@ -338,8 +338,9 @@ gives `manifest.value` as the value, and its upstream mapping names the
 upstream mapping names `homeConfigurations`. Its `name` function calls
 `nearestOf` and gives `alice@laptop` for a home-manager configuration
 nested in a NixOS configuration named `laptop`. `entryOf` records the
-integration, the upstream mapping, the value, and the path. The path lists the segments
-from the exporting configuration down to the exported configuration.
+integration, the upstream mapping, the value, and the path. The path
+lists the segments from the exporting configuration down to the
+exported configuration.
 It has a `system` segment for each configuration evaluated per
 system. `entriesOf` also takes each selected configuration's
 `caisson.exports.configurations`. It prefixes the path of each of
@@ -351,14 +352,14 @@ path chose.
 A structural or flake-parts configuration has no `exportsTo`, so it is
 published under no name. The configurations it exports still pass
 through it. The caisson top's export record describes each name the
-caisson top publishes. In `examples/nested`, that record lists
-`configurations`, with the `nixos` and `home-manager` configurations,
-and the compatibility outputs `nixosConfigurations` and
+caisson top publishes. In `examples/nested`, that record lists the
+`nixos` and `home-manager` configurations in `configurations`. It
+also lists the compatibility outputs `nixosConfigurations` and
 `homeConfigurations`, whose entries name the paths in
-`configurations` they are derived from. It has no entry for
-the `checks` flake-parts configuration. The caisson top gathers every
-nested configuration's checks into its `checks` output separately,
-whatever `caisson.exported.<integration>` selects.
+`configurations` that they are derived from. The record has no entry
+for the `checks` flake-parts configuration. The caisson top gathers
+every nested configuration's checks into its `checks` output
+separately, whatever `caisson.exported.<integration>` selects.
 `caisson.exportedChecks` can leave them out.
 
 In a flake-parts caisson top, `modules/flake/core/caisson/exports.nix`
@@ -370,9 +371,9 @@ and the segments where paths that end in the same name fork.
 `refuseShared` refuses names that still collide, and its message lists
 their paths. `publicationOf` then groups the entries that carry an
 upstream mapping by the mapping's attribute set, names them in the
-same way, and takes each value from `configurations`. `recordOf` builds the export
-record from the same entries. The caisson top publishes that record
-in `caisson.manifest.exportRecord`.
+same way, and takes each value from `configurations`. `recordOf`
+builds the export record from the same entries. The caisson top
+publishes that record in `caisson.manifest.exportRecord`.
 
 ## What an error in a child fails
 

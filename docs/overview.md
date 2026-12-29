@@ -68,8 +68,8 @@ started shows each of them in a small project.
   is the configuration that `flake.nix` or `default.nix` evaluates,
   and it publishes the outputs. Every other configuration is declared
   in the caisson top or nested in a configuration that it declares.
-  The caisson top publishes each configuration in the output
-  `configurations`, by integration and name, as
+  The caisson top publishes the configurations exported to it in the
+  output `configurations`, by integration and name, such as
   `configurations.nixos.laptop`. It derives a compatibility output
   from `configurations` for each integration that declares one, such
   as `nixosConfigurations`, which `nixos-rebuild` reads.

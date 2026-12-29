@@ -3759,12 +3759,12 @@ caisson refuses, then fails its check derivations. The `checks`
 output lists those checks beside the checks from the other
 configurations.
 
-A caisson top has three sources of default checks: the `registries`
-check, the checks over the root (see
+A caisson top's default checks come from three sources. They are the
+`registries` check, the checks over the root (see
 [`rootChecksOf`](#rootchecksof)), and the default checks that its
 integration's `checks` returns. A name that two of these sources give
 is refused where the check names are read. The message names the
-check, both sources, and the positions that declare each, and says to
+check, both sources, and the positions that declare each. It says to
 rename one of them.
 
 `defaultPkgs` is the package set selection that the configuration was
@@ -3807,8 +3807,8 @@ compatibility output, which is the output where the ecosystem's tools
 look for the integration's configurations. A caisson top derives that
 output from `configurations.<integration>`. The mapping is the only
 place an integration names its compatibility output. `attrset` is the
-output attribute set, and the NixOS integration maps its
-configurations to `nixosConfigurations`. Each value in the
+output attribute set. The NixOS integration maps its configurations
+to `nixosConfigurations`. Each value in the
 compatibility output is the value in `configurations` that it is
 derived from. An integration whose ecosystem reads no output gives no
 mapping, and its configurations are published in `configurations`
@@ -3822,9 +3822,10 @@ The refusal gives the paths of both and names
 `caisson.exported.<integration>`, which chooses the one to export.
 
 `rootChecks`, in a mapping with `single`, gives checks over the root
-of the caisson top (`mkLib`'s `root`). It takes the manifest and the
-value of the configuration that the output takes, the root, and the
-system, and returns checks by name, each a `check`. A caisson top
+of the caisson top (`mkLib`'s `root`). Its arguments are the manifest
+of the configuration that the output takes, that configuration's
+value, the root, and the system. It returns checks by name, each a
+`check`. A caisson top
 that has a root declares these checks beside `registries`. A caisson
 top with no root, or with no configuration for the output, has none
 of them. Where the output refuses its configurations, each of these
@@ -4569,10 +4570,10 @@ compatibility outputs from `configurations`. It groups the entries
 that carry an upstream mapping by the mapping's `attrset`, names them
 in the same way, and gives each name the value it has in
 `configurations`. An attribute set that holds the entries of one
-integration therefore has the names `configurations.<integration>`
-has. The flake-parts caisson top writes the result into the flake
-outputs, and the structural caisson top writes it into what it
-returns.
+integration therefore has the same names as
+`configurations.<integration>`. The flake-parts caisson top writes
+the result into the flake outputs, and the structural caisson top
+writes it into what it returns.
 
 `recordOf` is the export record for the same entries, keyed as
 `publish` keys the values. For each name in `configurations`, the
@@ -4665,11 +4666,12 @@ names are `lib.caisson-core.elide` over the paths, written by
 gain the segments that tell them apart. A member that appears with the
 same path more than once gets the same name each time.
 
-`exportsOf manifest` is a list of the export that the manifest records
-in `exportsTo`. The list is empty when `only` returns false for the
-manifest. A configuration that is not published under a name, such as
-a structural or flake-parts configuration, has none. A list recorded
-as `exportsTo` is refused, since a configuration is published once.
+`exportsOf manifest` is a list that holds the export that the
+manifest records in `exportsTo`. The list is empty when `only`
+returns false for the manifest. A configuration that is not published
+under a name, such as a structural or flake-parts configuration, has
+none. A list recorded as `exportsTo` is refused, since a configuration
+is published once.
 
 #### `rootChecksOf`
 
@@ -4701,7 +4703,7 @@ of the entry.
 
 The result is empty when `root` is null, and when no entry's mapping
 gives `rootChecks`. Among the integrations caisson provides, only
-treefmt-nix gives `rootChecks`: its mapping for `formatter` gives the
+treefmt-nix gives `rootChecks`. Its mapping for `formatter` gives the
 `treefmt` check.
 
 A mapping that gives `rootChecks` without `single = true` is refused.
@@ -5937,8 +5939,8 @@ mkConfiguration :
   evaluated configuration and whose upstream mapping names
   `nixosConfigurations`. A flake-parts or structural caisson top
   publishes the NixOS configurations exported to it in
-  `configurations.nixos`, under names made from their paths, and
-  derives `nixosConfigurations` from there.
+  `configurations.nixos`, under names made from their paths. It
+  derives `nixosConfigurations` from `configurations.nixos`.
 - `mkTopConfiguration` takes the same arguments. It finalizes the
   configuration with `lib.caisson-core.finalizeTop`, and returns what
   a tool reads (see `caisson.integrations.topValue`). With a single
@@ -6723,10 +6725,11 @@ asserted against `makeHive` in the colmena source, so a colmena
 revision that changes it fails during evaluation.
 
 A colmena configuration is published as its hive in
-`configurations.caisson-colmena.<name>`, and from there as
-`colmenaHive`, an output that holds a single value. So a caisson top
-publishes one colmena configuration, under any name, and a second one
-is refused there. Its nodes are also published as
+`configurations.caisson-colmena.<name>`. A caisson top derives
+`colmenaHive` from that entry. `colmenaHive` holds a single value, so
+a caisson top publishes one colmena configuration in it, under any
+name, and refuses a second one. The configuration's nodes are also
+published as
 `nixosConfigurations.<name>`, from the same evaluation result, so
 `nixos-rebuild` and `colmena apply` build the same system.
 
@@ -6914,12 +6917,12 @@ The NixOS configuration nested in the resource takes its module from
 These files are the flake
 [`examples/nixops4`](https://github.com/nix-caisson/nix-caisson.github.io/tree/main/examples/nixops4).
 
-The root is published in `configurations.caisson-nixops4-composite`,
-and from there as the flake output `nixops4`, which the NixOps4
-command reads. The output holds a single value, so a caisson top
-publishes one root, under any name, and a second one is refused
-there. A composite nested in another composite is a member and is not
-published. The output holds `_type = "nixops4Component"`,
+The root is published in `configurations.caisson-nixops4-composite`.
+A caisson top derives the flake output `nixops4` from that entry, and
+the NixOps4 command reads `nixops4`. The output holds a single value,
+so a caisson top publishes one root in it, under any name, and refuses
+a second one. A composite nested in another composite is a member and
+is not published. The output holds `_type = "nixops4Component"`,
 `rootFunction`, and `getProviders`, as NixOps4's `mkRoot` returns them.
 Only NixOps4 calls `rootFunction`. It takes the `outputValues` and the
 `resourceProviderSystem` NixOps4 passes, finalizes the root with them,
@@ -7123,8 +7126,9 @@ Its configuration module is a root module, as NixOps4 users
 write root modules for `mkRoot`, in the `nixops4Component` class.
 caisson evaluates each component. A nixops4 configuration is the
 root. It is a composite and a deferred configuration, as a native
-composite is. It is published in `configurations.nixops4`, and from
-there as the `nixops4` output, as the native root is:
+composite is. It is published in `configurations.nixops4`. A caisson
+top derives the `nixops4` output from it, as it does from the native
+root:
 
 ```nix
 caisson.children.nixops4 = {
@@ -7852,21 +7856,22 @@ A flake registers the configuration as `configs/treefmt-nix/formatter/default.ni
 and declares it with
 `caisson.children.treefmt-nix.formatter = lib.caisson.treefmt-nix.mkConfiguration { };`.
 A caisson top publishes the wrapper of each exported treefmt-nix
-configuration in `configurations.treefmt-nix`. From there it derives
-`formatter.<system>`, which `nix fmt` runs. That output holds one
-configuration, so a caisson top that exports a second treefmt-nix
-configuration chooses one with `caisson.exported.treefmt-nix`, and
-`formatter` refuses the two otherwise.
+configuration in `configurations.treefmt-nix`. It derives
+`formatter.<system>` from `configurations.treefmt-nix`, and `nix fmt`
+runs that output. `formatter` holds one configuration. A caisson top
+with a second treefmt-nix configuration chooses one with
+`caisson.exported.treefmt-nix`. Otherwise `formatter` refuses the two.
 
 A caisson top whose `mkLib` is given a `root` has the `treefmt` check,
-in the `format` category. The check is the `check` over that root of
-the treefmt-nix configuration that `formatter` takes, whatever its
-name. The caisson top gathers it into its `checks`, as
-`checks.<system>.treefmt` when no other check has that name, and lists
-it in its check record. So `nix flake check` builds it, and fails when
-the source tree is not formatted. A caisson top that exports no
+in the `format` category. The check is the `check` that the
+treefmt-nix configuration in `formatter` builds over that root,
+whatever the configuration's name. The caisson top gathers it into
+its `checks`, as `checks.<system>.treefmt` when no other check has
+that name, and lists it in its check record. So `nix flake check`
+builds it, and fails when the source tree is not formatted. A caisson
+top that exports no
 treefmt-nix configuration has no `treefmt` check. One that exports two
-has a `treefmt` check that fails with the refusal of `formatter`. The
+has a `treefmt` check that fails with `formatter`'s refusal. The
 check is listed whether or not the configuration evaluates. When the
 configuration's package set fails, or caisson refuses its treefmt-nix
 source, the `treefmt` check and `formatter` fail, and the other checks
@@ -8093,10 +8098,10 @@ source tree, resolved under the name `nix-topology`.
 The outputs are `output`, the rendered diagram, and `ecosystemSrc`, the
 nix-topology source. A caisson top publishes each exported
 nix-topology configuration in `configurations.nix-topology`, and
-derives `topology.<system>` from the one exported configuration. A
-second one is refused there, and `caisson.exported.nix-topology`
-chooses one. The value is the evaluation result, where the
-nix-topology flake module publishes it,
+derives `topology.<system>` from the one exported configuration.
+`topology` refuses a second one, and `caisson.exported.nix-topology`
+chooses which one it takes. The value is the evaluation result, where
+the nix-topology flake module publishes it,
 so `nix build '.#topology.x86_64-linux.config.output'` builds the
 diagram. The NixOS configurations nested in a nix-topology
 configuration are published as `nixosConfigurations` like any NixOS

@@ -320,11 +320,12 @@ setting takes.
 ## What a parent publishes from the configurations nested in it
 
 By default, a configuration exports its child configurations to its
-parent, which exports them in turn. The caisson top publishes each in
-its `configurations` output, under the integration that declares it
-and its name, as `modules` holds modules under their class and name.
-The NixOS configuration `laptop` is `configurations.nixos.laptop`, and
-alice's home-manager configuration is
+parent, which exports them in turn. The caisson top publishes each of
+them in its `configurations` output, under the integration that
+declares it and then under its name. The `modules` output holds
+modules under their class and name in the same way. The NixOS
+configuration `laptop` is `configurations.nixos.laptop`, and alice's
+home-manager configuration is
 `configurations.home-manager."alice@laptop"`.
 
 The caisson top derives a compatibility output from `configurations`
@@ -332,15 +333,17 @@ for each integration whose ecosystem's tools read one, such as
 `nixosConfigurations`, which `nixos-rebuild` reads. The integration
 declares the output's name. The laptop is also published as
 `nixosConfigurations.laptop`, and alice's configuration as
-`homeConfigurations."alice@laptop"`, each the same value as its entry
-in `configurations`. Some compatibility outputs hold a single value,
-such as `colmenaHive` and `formatter`. Such an output takes the one
-configuration exported to it, under any name, and refuses a second
-one, from the same integration or from another integration that maps
-to the same output. `caisson.exported.<integration>` chooses the one to
-export. An integration whose ecosystem reads no output
-publishes its configurations in `configurations` alone. A configuration is published under
-its name alone when that name is unique in the project. Names that
+`homeConfigurations."alice@laptop"`. Each is the same value as its
+entry in `configurations`. Some compatibility outputs hold a single
+value, such as `colmenaHive` and `formatter`. Such an output takes the
+one configuration exported to it, whatever its name. It refuses a
+second one, from the same integration or from another integration
+that maps to the same output. `caisson.exported.<integration>` chooses
+the one to export. An integration whose ecosystem reads no output
+publishes its configurations in `configurations` alone.
+
+A configuration is published under its name alone when that name is
+unique in the project. Names that
 collide gain the path segments that tell them apart, from the segment
 nearest the caisson top. A segment is the name of a
 configuration above or the system of an evaluation. A NixOS

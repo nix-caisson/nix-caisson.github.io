@@ -344,12 +344,12 @@ npins add github nix-caisson caisson -b main
   under the `nixos` key, the key for the NixOS module collection.
 - `structural` is the integration for configurations that declare
   other configurations and publish them, without flake-parts. Its
-  `mkTopConfiguration` returns the published outputs:
+  `mkTopConfiguration` returns the published outputs. One is
   `configurations`, which holds every published configuration by
-  integration and name, and the outputs that the tools of each
-  ecosystem read, such as `nixosConfigurations`. It also returns the manifest under
-  `caisson.manifest` and the library as `lib`. The manifest lists the
-  configurations, and topside reads it.
+  integration and name. The others are the outputs that the tools of
+  each ecosystem read, such as `nixosConfigurations`. It also returns
+  the manifest under `caisson.manifest` and the library as `lib`. The
+  manifest lists the configurations, and topside reads it.
 
 Here the caisson top is a structural configuration,
 `configs/structural/my-project/default.nix`. It declares a NixOS

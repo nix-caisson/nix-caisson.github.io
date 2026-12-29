@@ -208,9 +208,10 @@ to a full hostname:
 ```
 
 The flake publishes the hive as
-`configurations.caisson-colmena.colmenaHive`, and from there as
-`colmenaHive`, the output colmena reads. The nodes are still published as `nixosConfigurations.laptop`
-and `nixosConfigurations.server-1`, and alice's configuration as
+`configurations.caisson-colmena.colmenaHive`. It derives
+`colmenaHive`, the output colmena reads, from that entry. The nodes
+are also published as `nixosConfigurations.laptop` and
+`nixosConfigurations.server-1`, and alice's configuration as
 `homeConfigurations."alice@laptop"`, so `nixos-rebuild` and
 `home-manager` build exactly what colmena deploys:
 

@@ -13,16 +13,16 @@ publishes it gets them in one of these ways:
   read them do not show where they came from.
 - Each place that imports the module passes them by hand.
 
-In each of these, the consuming flake supplies the inputs of the
-publishing flake, through every place that imports the module or the
-library overlay.
+In each of these, the consuming flake supplies the publishing flake's
+inputs through every place that imports the module or a library
+overlay.
 
 caisson passes them in an argument set called the closure. The closure
 is the first argument of each file that a project registers with a
 constructor such as `mkModule`. It comes before the arguments that the
 module system or the overlay passes. It holds the library of the
-project that registered the file, and with it that project's pins.
-caisson applies the closure when the project registers the file. A
+project that registered the file. That library holds the project's
+pins. caisson applies the closure when the project registers the file. A
 published module therefore carries the pins of the project that
 published it. The word is caisson's term for this argument set, not a
 Nix store closure.
@@ -49,8 +49,8 @@ registered without `mkModule` or `mkLibOverlay`.
 A flake registers a module with the `mkModule` from the integration
 that evaluates its class, such as `lib.caisson.nixos.mkModule` or
 `lib.caisson.flake-parts.mkModule`. In each integration, `mkModule` is
-`lib.caisson.mkModule`, a function of the registry key, applied to the
-class that the integration evaluates:
+`lib.caisson.mkModule` applied to the registry key of the class that
+the integration evaluates:
 
 ```nix
 mkModule = registryKey: freeformModule: ...
@@ -122,8 +122,8 @@ attribute set `{ imports ? [ ], overlay }`:
 the overlay, and it is bound lazily. An overlay reads `closure-lib`
 inside the `overlay` function. While the overlay is being registered,
 `closure-lib` does not exist yet, so `imports` cannot read it. An
-integration reads the registry of the project that registered it
-through `closure-lib`:
+integration reads, through `closure-lib`, the registry of the project
+that registered the integration:
 
 ```nix
 { closure-lib, ... }:

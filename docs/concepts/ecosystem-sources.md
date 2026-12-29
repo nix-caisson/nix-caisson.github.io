@@ -4,7 +4,7 @@ A framework that pins nixpkgs, home-manager, or colmena decides which
 revision of each its users evaluate. A user who wants another
 revision overrides the framework's input with `follows`, or carries
 two copies. caisson pins no nixpkgs, home-manager, colmena, or other
-project that it integrates. Your project pins them, and you tell
+project that it integrates. Your project pins them, and it can tell
 caisson which pin each integration uses.
 
 An ecosystem is a project outside caisson whose modules or functions
@@ -45,10 +45,11 @@ A key that a flake does not declare resolves to the source pinned
 under exactly that name in `dependencies`. A flake that takes the
 library and NixOS from the same checkout names that checkout under
 the `nixpkgs-lib` and `nixos` keys. A flake that uses caisson uses
-`nixpkgs-lib`. A flake with package sets also uses `nixpkgs`. A flake with NixOS or system-manager
-configurations also uses `nixos`. The keys may name different sources
-on purpose: the nixpkgs.lib mirror can supply the library, and the
-NixOS modules from one revision can run on the library from another.
+`nixpkgs-lib`. A flake with package sets also uses `nixpkgs`. A flake
+with NixOS or system-manager configurations also uses `nixos`. The
+keys may name different sources on purpose: the nixpkgs.lib mirror
+can supply the library, and the NixOS modules from one revision can
+run on the library from another.
 
 A flake with a single nixpkgs checkout can pin it under the input name
 `nixpkgs`, and declare a second input, `nixpkgs-lib`, that follows
@@ -180,17 +181,17 @@ The nixpkgs library that the integrations call is loaded by caisson's
 ### What each integration reads from its source
 
 - `caisson.nixos` takes the NixOS module collection under the `nixos`
-  key (it evaluates `nixos/lib/eval-config.nix` from it);
+  key (it evaluates `nixos/lib/eval-config.nix` from it).
   `caisson.nixos-minimal` takes the same key and evaluates
-  `nixos/lib`'s `evalModules` from it; `caisson.nixos-test` takes the
+  `nixos/lib`'s `evalModules` from it. `caisson.nixos-test` takes the
   same key and evaluates the modules that make up the NixOS test
   framework with `evalTest` from `nixos/lib`.
 - `caisson.nixpkgs` takes a nixpkgs source tree under the `nixpkgs`
   key, for the package set and its configuration.
 - `caisson.caisson-microvm` and `caisson.microvm` take the microvm.nix
-  flake or source tree under the `microvm` key: a microvm.nix flake or
-  source tree holds the guest module at `nixos-modules/microvm` and the
-  host module at `nixos-modules/host`. `caisson.microvm` evaluates its
+  flake or source tree under the `microvm` key. That source holds the
+  guest module at `nixos-modules/microvm` and the host module at
+  `nixos-modules/host`. `caisson.microvm` evaluates its
   guest with `nixos/lib/eval-config.nix` from the source under the
   `nixos` key, as `caisson.nixos` does.
 - `caisson.nix-darwin` takes the nix-darwin flake or source tree under
@@ -236,10 +237,10 @@ The nixpkgs library that the integrations call is loaded by caisson's
   nvf's modules read.
 - `caisson.nix-topology` takes the nix-topology flake or source tree
   under the `nix-topology` key. It evaluates the topology modules
-  under its `topology`. It extends the package set with the overlay in
-  its `pkgs/default.nix`. By default, the nearest NixOS configurations
-  nested in a nix-topology configuration import the NixOS module in
-  the nix-topology `nixos/module.nix`.
+  under its `topology` directory. It extends the package set with the
+  overlay in its `pkgs/default.nix`. By default, the nearest NixOS
+  configurations nested in a nix-topology configuration import the
+  NixOS module in nix-topology's `nixos/module.nix`.
 - `caisson.kubenix` takes the kubenix flake or source tree under the
   `kubenix` key. It evaluates the configuration on the composed
   library extended with kubenix's `lib/upstreamables.nix`. The

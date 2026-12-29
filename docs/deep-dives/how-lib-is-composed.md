@@ -125,8 +125,9 @@ key is applied once. It takes the position where the key first
 occurs, and the value of its last occurrence, so a registration under
 the same key replaces the entry. An overlay that more than one
 registration imports is therefore applied once. An overlay built in
-place in `imports` gets a key made from its importer and its position, so it is
-applied once for each overlay that imports it. An overlay with no key
+place in `imports` gets a key made from its importer and its
+position, so it is applied once for each overlay that imports it. An
+overlay with no key
 that is selected directly is applied each time it is listed.
 Entries built from different files under the same key are refused.
 
@@ -218,8 +219,8 @@ registry name,
 ## Where the composed `lib` goes
 
 `lib.caisson.flake-parts.mkTopConfiguration` passes the composed
-library to flake-parts as `specialArgs.lib`, so modules receive it as their ordinary `lib`
-argument.
+library to flake-parts as `specialArgs.lib`, so modules receive it as
+their ordinary `lib` argument.
 
 The `lib` output is the composed library. By convention, the
 lib overlays from a flake named `my-flake` define their values under

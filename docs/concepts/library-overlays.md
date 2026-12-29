@@ -3,7 +3,7 @@
 A flake that publishes Nix functions usually publishes them as a `lib`
 output, separate from the nixpkgs library. A consumer calls them as
 `inputs.<flake>.lib.<name>`. A function that calls functions from
-another flake has to be handed the `lib` output of that flake. In a
+another flake has to be handed that flake's `lib` output. In a
 caisson project, the project's functions and those of the projects it
 lists are in one library, `lib`, which the project composes from
 library overlays.
@@ -28,8 +28,8 @@ had no isolation between unrelated consumers.
 caisson addresses the collision and ordering risks for library
 overlays with four rules applied together: namespacing, merging with
 `prev`, closed-over dependencies, and declared dependencies. Flakes
-can then add functions to a composed `lib` in layers without
-colliding.
+that follow them can then add functions to a composed `lib` in layers
+without colliding.
 
 ### Namespacing
 
@@ -45,7 +45,7 @@ overlay = final: prev: {
 };
 ```
 
-Two independent projects collide only when their names do.
+Two independent projects collide only when they use the same name.
 `lib.projectA.helper` and `lib.projectB.helper` exist side by side. A
 project can declare its name as the `name` argument to `mkLib`, and
 by convention its library overlays add functions under `lib.<name>`.
@@ -57,16 +57,17 @@ are merged into the same attribute set.
 
 ### Merging with prev
 
-With the `(prev.myProject or {}) // { ... }` pattern, overlays can add
-functions to `lib.myProject`, such as a base overlay and an extension
-overlay from the same project. The functions that each overlay adds
-are merged with those that the earlier overlays added, and none
-replaces another. This is the standard Nix overlay contract.
+With the `(prev.myProject or {}) // { ... }` pattern, several
+overlays, such as a base overlay and an extension overlay from the
+same project, can add functions to `lib.myProject`. The functions that
+each overlay adds are merged with those that the earlier overlays
+added, and none replaces another. This is the standard Nix overlay
+contract.
 
 ### Closed-over dependencies
 
-`mkLibOverlay` passes the registering flake's dependencies to the
-overlay when it registers the overlay, through the closure. Each
+When `mkLibOverlay` registers an overlay, it passes the registering
+flake's dependencies to the overlay through the closure. Each
 overlay reads the pinned sources it was written against, whichever
 flake composes the final `lib`. Overlays from different upstream
 flakes each read the dependencies that their flake pins, even when
@@ -81,13 +82,11 @@ overlay defines. Without declared dependencies, the overlays have to
 be listed in the right order by hand, and the order breaks when
 overlays are reorganized or added.
 
-A registered overlay returns an attribute set
-`{ imports ? [ ], overlay }`, and `imports` lists the overlays it
-depends on. An `imports` entry is the name of a registered overlay,
-such as `"base"` or `"caisson/nixpkgs-lib"`, or a built overlay. A
-name is looked up in the registry of the flake that registers the
-importer. The closure has `mkLibOverlay`, so a dependency can also be
-built in place:
+A registered overlay's `imports` lists the overlays it depends on. An
+`imports` entry is the name of a registered overlay, such as `"base"`
+or `"caisson/nixpkgs-lib"`, or a built overlay. A name is looked up in
+the registry of the flake that registers the importer. The closure
+has `mkLibOverlay`, so a dependency can also be built in place:
 
 ```nix
 { mkLibOverlay, ... }:
@@ -191,16 +190,16 @@ gives no `libOverlayImports`, a project has its `default` entry import
 
 ### Common mistakes
 
-- **Additions directly in lib.** An overlay that adds attributes
-  directly to `lib`, such as `{ helper = ...; }`, can collide with any
-  other project. Namespace them under a project-specific attribute.
-- **No merge with prev.** Writing `myProject = { helper = ...; }`
-  instead of `myProject = (prev.myProject or {}) // { helper = ...; }`
-  discards any functions that earlier overlays added to `myProject`,
-  with no error.
-- **Implicit ordering.** If overlay B uses a function from overlay A,
-  declare the dependency with `{ overlay = ...; imports = [...]; }`
-  rather than relying on the registration order.
+- An overlay that adds attributes directly to `lib`, such as
+  `{ helper = ...; }`, can collide with any other project. Namespace
+  them under a project-specific attribute.
+- Writing `myProject = { helper = ...; }` instead of
+  `myProject = (prev.myProject or {}) // { helper = ...; }` discards
+  any functions that earlier overlays added to `myProject`, with no
+  error.
+- If overlay B uses a function from overlay A, declare the dependency
+  with `{ overlay = ...; imports = [...]; }` rather than relying on the
+  registration order.
 
 ## Package overlays and library overlays
 
@@ -215,13 +214,14 @@ registry. See the [library reference](../reference/lib.md) for
 
 ## Tradeoffs
 
-These conventions cost evaluation time. caisson-core walks the import
-chains depth-first, and applies what an overlay imports before the
-overlay. A registered overlay has a key, its registry name, and is
-applied once, where its key first occurs, however many overlays import
-it. An overlay built in place in `imports` gets a key made from its
-importer and its position, so it is applied once for each overlay that
-imports it. caisson-core then folds the ordered overlays into the
+These conventions cost evaluation time. `mkLib` composes `lib` with
+functions from caisson-core. caisson-core walks the import chains
+depth-first and applies what an overlay imports before the overlay. A
+registered overlay's key is its registry name. caisson-core applies
+the overlay once, where its key first occurs, however many overlays
+import it. An overlay built in place in `imports` gets a key made from
+its importer and its position, so it is applied once for each overlay
+that imports it. caisson-core then folds the ordered overlays into the
 library. The evaluation cost rises with the number of overlays and the
 depth of the dependency graph.
 

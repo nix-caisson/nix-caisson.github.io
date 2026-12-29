@@ -6,17 +6,17 @@ through home-manager's NixOS module and gets extra arguments from
 `home-manager.extraSpecialArgs`. A NixOS system deployed by colmena
 goes through colmena's hive. Each tool has different options for
 arguments, package sets, and shared modules. In a caisson project,
-every configuration nests in every other the same way.
+every configuration nests in any other configuration the same way.
 
 A nested configuration is a configuration that another configuration
 declares in its modules. The caisson top declares the laptop's NixOS
 configuration, and the laptop's NixOS configuration declares alice's
 home-manager configuration. The configuration that declares another is
 its parent, and the declared configuration is a child of that parent.
-A child is evaluated with what its parent gives it. That is the
-project's library and pins, the systems, the package set, and modules
-added to its defaults. Its modules can use its parent's settings, and
-by default its parent publishes it.
+A child is evaluated with what its parent gives it: the project's
+library and pins, the systems, the package set, and modules added to
+its defaults. The child's modules can use the parent's settings, and
+by default the parent publishes the child.
 
 The files below are
 [`examples/nested`](https://github.com/nix-caisson/nix-caisson.github.io/tree/main/examples/nested)
@@ -71,9 +71,8 @@ A configuration of any caisson integration can declare configurations
 of every caisson integration. A NixOS configuration can declare
 home-manager configurations. A home-manager configuration can declare
 configurations of [nvf](https://github.com/NotAShelf/nvf), a Neovim
-distribution built from modules. A structural configuration evaluates
-no tool's modules. It groups the configurations declared in it, and it
-can declare configurations of any caisson integration. An integration
+distribution built from modules. A structural configuration can
+declare configurations of any caisson integration too. An integration
 that a project adds from a library overlay is in `lib.caisson` too, so
 its configurations can be declared in the same places, as
 [Writing an integration](../guides/writing-an-integration.md) shows.
@@ -99,10 +98,10 @@ library as the caisson top. In that library, `lib.caisson.evalManifest`
 is the manifest of the evaluation in progress. The manifest records
 the integration that made the evaluation as `type`. It also records
 the evaluation's `name`, its `parent`, and its `ancestors` from the
-caisson top down. A module learns where its configuration sits from
-it. caisson's default NixOS
-module sets `networking.hostName` to `name` from the manifest, which
-is why the laptop's host name is `laptop`.
+caisson top down. A module learns from the manifest where its
+configuration sits. caisson's default NixOS module sets
+`networking.hostName` to `name` from the manifest, so the laptop's
+host name is `laptop`.
 
 `closure-lib` in a file's closure is the library of the project that
 registered the file. It stays that library wherever the configuration

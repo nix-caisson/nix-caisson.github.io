@@ -3,7 +3,8 @@
 A flake that builds NixOS machines calls `nixosSystem` once for each
 machine and lists the modules that machine imports. Settings that two
 machines share move into a module, and each call lists that module. A
-caisson project keeps these two roles in two kinds of file.
+caisson project keeps the per-machine settings and the shared settings
+in two kinds of file.
 
 A configuration is one evaluation of a module system: one NixOS
 system, one home-manager user environment, or the flake outputs. An
@@ -14,9 +15,9 @@ configuration. `lib.caisson.nixos` evaluates NixOS configurations, and
 integrations. A module is a set of settings that configurations
 import. Nothing evaluates a module by itself.
 
-A configuration file sits in `configs/`, and a module file sits in
-`modules/`. The two files look alike, and the difference is in how
-caisson uses each one.
+By default, a configuration file sits in `configs/`, and a module file
+sits in `modules/`. The two files look alike, and the difference is in
+how caisson uses each one.
 
 The files below come from
 [`examples/modules`](https://github.com/nix-caisson/nix-caisson.github.io/tree/main/examples/modules)
@@ -38,13 +39,15 @@ evaluates that example against caisson's main branch.
 {{#include ../../examples/modules/modules/nixos/desktop/default.nix}}
 ```
 
-Both files are NixOS modules. Each takes the closure, the argument set
-that caisson passes to every file a project registers, and then the
-arguments that the NixOS module system passes to any module.
+Both files are NixOS modules. Each takes two argument sets. The first
+is the closure, which caisson passes to every file a project
+registers. The second holds the arguments that the NixOS module system
+passes to any module.
 [Closed-over dependencies](closed-over-dependencies.md) describes the
 closure.
 
-`mkLib` reads `configs/` and `modules/` into registries.
+`mkLib`'s default conventions read `configs/` and `modules/` into
+registries.
 `lib.caisson.configs` holds the configurations, and
 `lib.caisson.modules` holds the modules.
 
@@ -67,9 +70,9 @@ name, `server-1`. The NixOS integration then looks for
 module for `server-1`.
 
 A configuration that the caisson top declares can declare more
-configurations in turn. The caisson top above also declares
-`workstations`, which declares the laptop's NixOS configuration as
-`caisson.nixos.configurations.laptop`
+configurations in turn. The caisson top above also declares the
+configuration `workstations`, which declares the laptop's NixOS
+configuration as `caisson.nixos.configurations.laptop`
 ([Which modules a configuration evaluates, in order](#which-modules-a-configuration-evaluates-in-order)
 shows that file). The NixOS integration finds the laptop's file,
 `configs/nixos/laptop/default.nix`, under the name `laptop`. The
@@ -91,8 +94,7 @@ class is the module system the module is written for: `nixos` for
 NixOS, `homeManager` for home-manager, and `flake` for flake-parts.
 The desktop module above is `lib.caisson.modules.nixos.desktop`.
 
-A module configures nothing by itself. A configuration can import it,
-and any number of configurations can import the same module. A project
+Any number of configurations can import the same module. A project
 exports its modules by default. Another project that lists it in
 `projects` on `mkLib` can then import them, under the exporting
 project's name. `lib.caisson.modules.nixos."acme/motd"` is the `motd`
@@ -102,7 +104,7 @@ module from the `acme` project
 Configurations stay in the project that registers them. By default, a
 project exports its modules, library overlays, and package overlays,
 and a project that lists it gets those. The listing project gets none
-of its configurations.
+of the exporting project's configurations.
 
 ## Which modules a configuration evaluates, in order
 
@@ -188,10 +190,11 @@ with any other name is imported by the configurations that select it.
 
 ## Why configurations are grouped by integration
 
-Modules are grouped by class, and configurations by integration,
-because integrations can share a class. `nixos` and `nixos-minimal`
-evaluate NixOS modules, so a module of the `nixos` class works in a
-configuration of either. A configuration file written for
-`nixos-minimal` declares options that the full NixOS module collection
-already declares, so it is not a configuration for `nixos`. It is kept
-in `configs/nixos-minimal/`, and only `nixos-minimal` finds it there.
+Modules are grouped by class, and configurations are grouped by
+integration, because integrations can share a class. `nixos` and
+`nixos-minimal` evaluate NixOS modules, so a module of the `nixos`
+class works in a configuration of either. A configuration file
+written for `nixos-minimal` declares options that the full NixOS
+module collection already declares, so it is not a configuration for
+`nixos`. It is kept in `configs/nixos-minimal/`, and only
+`nixos-minimal` finds it there.

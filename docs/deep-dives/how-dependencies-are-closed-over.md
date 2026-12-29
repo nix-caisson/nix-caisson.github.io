@@ -44,8 +44,8 @@ lib = caisson.lib.caisson.mkLib {
 
 `dependencies` holds the sources the flake pins, as the flake pin
 reader returns them. `mkLib` builds the registration helpers with
-these `dependencies` bound in. It builds the library in stages, each
-a library that a later argument of `mkLib` receives
+these `dependencies` bound in. It builds the library in stages. Each
+stage is a library that a later argument of `mkLib` receives
 ([How `lib` is composed](how-lib-is-composed.md#the-stages)). It
 passes each registration argument a lib that contains the helpers:
 

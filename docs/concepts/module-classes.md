@@ -222,8 +222,8 @@ entry wraps its module in an outer module and an inner module. The
 outer module has the outer key `modules.<class>.<name>@<project>`,
 which joins the registry key and the project that registered the
 module. A configuration's manifest history has a `declaration` event
-for each module that the evaluator received, and those events name
-the registry entry for each module by this key. The outer module
+for each module that the evaluator received. Each event names the
+module's registry entry by this key. The outer module
 imports the inner module, which imports the registered module. The
 inner module has the inner key
 `registered.modules.<class>.<name>@<project>`. The `<name>` in it is
@@ -260,8 +260,8 @@ key its entries by the name of the flake that lists it either, as a
 flake named `caisson` that lists caisson would. The error names the
 projects and the names they are listed under. A project that a listed
 project lists is not checked. It is a dependency of that project. A
-project of the same name at another revision is the same project,
-whose entries share their inner keys.
+project of the same name from another revision is the same project,
+and its entries share their inner keys.
 
 A project can export an entry from a project it lists. A project that
 lists acme as `acme` and names `acme/motd` in its selector exports that
@@ -295,7 +295,8 @@ from a registry.
 
 Use the `flake` class for flake-parts modules and other class keys
 for other module systems. Each caisson integration names its class in
-its declaration. The integrations that own a class are
+its declaration. The integrations that name a class in their
+declarations are
 `caisson.flake-parts`, `caisson.structural`, `caisson.nixos`,
 `caisson.nixos-test`, `caisson.nix-unit`, `caisson.nix-darwin`,
 `caisson.home-manager`, `caisson.hjem`, `caisson.terranix`,
@@ -309,7 +310,7 @@ its declaration. The integrations that own a class are
 `caisson.nixidy`, and `caisson.nixpkgs`. The alternative integrations
 `caisson.nixos-minimal`, `caisson.microvm`, and
 `caisson.home-manager-minimal` evaluate a class that another
-integration owns. `caisson.nixos-minimal` and `caisson.microvm`
+integration names. `caisson.nixos-minimal` and `caisson.microvm`
 evaluate the `nixos` class, and `caisson.home-manager-minimal`
 evaluates the `homeManager` class. These are some of the classes:
 

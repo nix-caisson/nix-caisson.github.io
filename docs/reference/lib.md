@@ -3691,11 +3691,11 @@ evaluated = { value; outputs ? { }; config ? value.config;
 ecosystemUnit : { key : str; project : str; file : nullOr str; } -> unit
 inEcosystem   : { name : str; src : path; }
               -> listOf module -> listOf (module | unit)
-exportsTo = export | listOf export
-export    = { attrset : str; value : manifest -> value; single ? false : bool;
-              bySystem ? false : bool; only ? : manifest -> bool;
+exportsTo = { value : manifest -> value; upstream ? null : nullOr upstream;
+              only ? : manifest -> bool;
               name ? : { name, manifest }
                      -> { value : str; description ? : str; }; }
+upstream  = { attrset : str; single ? false : bool; bySystem ? false : bool; }
 ```
 
 `mkModuleConfiguration` builds a configuration that caisson evaluates
@@ -3784,36 +3784,48 @@ module in the list inside the source `src` becomes an `ecosystemUnit`
 of the source `name`, with its file inside the source.
 
 `exportsTo` says how the configuration is published, and the builder
-records it on the manifest too. It is a single export, or a list of
-exports for an integration whose configurations are published in more
-than one output. `attrset` is the output attribute set, and a NixOS
-configuration records `nixosConfigurations`. `value` takes the
-configuration manifest and returns what is published.
+records it on the manifest too. `value` takes the configuration
+manifest and returns what a caisson top publishes for it in the
+output `configurations`, as `configurations.<integration>.<name>`.
 
 `only` takes the manifest and says whether the configuration is
-published in that output at all. A configuration that it leaves out is
-still exported to the parent. The treefmt-nix integration uses `only` to publish only
+published at all. A configuration that it leaves out is still exported
+to the parent. The treefmt-nix integration uses `only` to publish only
 the configuration named `formatter`.
 
-`single` says that the output holds a single value, not values by
-name, as `colmenaHive` does. A configuration of such an integration is
-named for the output it fills. The configuration declared under the
-output name, `attrset`, is the output value. A configuration declared
-under another name is refused there, with a message that gives the
-name it must have. So the attribute path and the published name
-agree.
+`upstream` is the integration's upstream mapping. It names the
+compatibility output, which is the output where the ecosystem's tools
+look for the integration's configurations. A caisson top derives that
+output from `configurations.<integration>`. The mapping is the only
+place an integration names its compatibility output. `attrset` is the
+output attribute set, and the NixOS integration maps its
+configurations to `nixosConfigurations`. Each value in the
+compatibility output is the value in `configurations` that it is
+derived from. An integration whose ecosystem reads no output gives no
+mapping, and its configurations are published in `configurations`
+alone.
 
-`bySystem` says that the output is keyed by system first, as flakes
-key `packages` and `formatter`. Each configuration is published under
-the system it is evaluated for, as `<attrset>.<system>.<name>`. The
-name follows the usual rules over its path, without the systems on
-the path. When caisson refuses two configurations that would share a
-name, it prints each path with its systems. With `single` too, the
-output holds the configuration named for it for each system, as
-`formatter.<system>` holds the configuration named `formatter`. When
-caisson refuses a second configuration for a system, it prints the
-paths with their systems as well. A configuration with no system,
-one that is not evaluated per system, is refused in such an output.
+`single` says that the compatibility output holds a single value, not
+values by name, as `colmenaHive` does. The output's value is the
+value of the one configuration published there, whatever name it is
+declared under. A second configuration for that output is refused,
+with the paths of both.
+
+`bySystem` says that the compatibility output is keyed by system
+first, as flakes key `packages` and `formatter`. Each configuration
+is published under the system it is evaluated for, as
+`<attrset>.<system>.<name>`. The name follows the usual rules over
+its path, without the systems on the path. When caisson refuses two
+configurations that would share a name, it prints each path with its
+systems. With `single` too, the output holds the one configuration
+for each system, as `formatter.<system>` holds the wrapper of the
+treefmt-nix configuration for that system. When caisson refuses a
+second configuration for a system, it prints the paths with their
+systems as well. A configuration with no system, one that is not
+evaluated per system, is refused in such an output. The mapping
+changes the compatibility output alone. In `configurations`, each
+evaluation result has a name, with its system in the name where
+results of several systems would otherwise share it.
 
 `name` is for an integration whose configurations are published under
 a name other than their attribute name. It takes the attribute name
@@ -4485,17 +4497,18 @@ that the nixos integration holds.
 #### `entriesOf`, `publish`, `recordOf`, `displayName`, `topValue`
 
 These functions name and publish the configurations in a flake, such
-as each NixOS configuration under `nixosConfigurations`, and record
-where each published name came from.
+as each NixOS configuration under `configurations.nixos` and
+`nixosConfigurations`, and record where each published name came
+from.
 
 ```
 entriesOf   : attrsOf level -> attrsOf (attrsOf finalized) -> listOf entry
 publish     : listOf entry -> attrsOf (attrsOf value)
 recordOf    : listOf entry -> attrsOf (attrsOf recordEntry)
-entry       = { path; namePath; notes; code; manifest; attrset; value;
-                description ?; }
+entry       = { path; namePath; notes; code; manifest; integration;
+                upstream; system; value; description ?; }
 level       = { notes : listOf str; code : listOf position; }
-recordEntry = { from.namePath; notes; code; }
+recordEntry = { from.namePath; notes; code; } | { from.namePath; derivedFrom; }
 position    = { project : str | null; file; line : int | null; }
 displayName : listOf str -> str
 topValue    : attrsOf manifest -> value | attrsOf value
@@ -4516,8 +4529,10 @@ integration:
 The configuration that passes a child up makes the entry, because it
 knows the attribute name the child is declared under, such as
 `laptop` in `caisson.children.nixos.laptop`. The entry holds the
-output attribute set, the value that the manifest records, and the
-path from that configuration to the child. When the integration defines
+integration the child is declared under, the integration's upstream
+mapping (`exportsTo.upstream`, null when the integration gives none),
+the value that the manifest records, and the path from that
+configuration to the child. When the integration defines
 `exportsTo.name`, the last segment of the path is the name that it
 returns. A name that contains `/` is refused. The structural and
 flake-parts configurations on the way, and the systems, are segments
@@ -4525,16 +4540,22 @@ of the path. The caisson core module defines
 `caisson.exports.configurations` with `entriesOf`.
 
 `publish` is what a caisson top does with the entries. It groups them
-by the output attribute set named in each entry. It computes the names
-in each group with `lib.caisson-core.elide` over the paths. It returns
-the values by attribute set and name. Entries that still share a name
-are refused, with their paths. The flake-parts caisson top writes the
-result into the flake outputs, and the structural caisson top writes
-it into what it returns.
+by the integration named in each entry. It computes the names in each
+group with `lib.caisson-core.elide` over the paths, and returns the
+values as `configurations.<integration>.<name>`. Entries that still
+share a name are refused, with their paths. It then derives the
+compatibility outputs from `configurations`. It groups the entries
+that carry an upstream mapping by the mapping's `attrset`, names them
+in the same way, and gives each name the value it has in
+`configurations`. An attribute set that holds the entries of one
+integration therefore has the names `configurations.<integration>`
+has. The flake-parts caisson top writes the result into the flake
+outputs, and the structural caisson top writes it into what it
+returns.
 
 `recordOf` is the export record for the same entries, keyed as
-`publish` keys the values. For each published name, the record has
-these fields:
+`publish` keys the values. For each name in `configurations`, the
+record has these fields:
 
 - `from.namePath` is the path from the caisson top to the
   configuration, by attribute names, before any
@@ -4548,6 +4569,12 @@ these fields:
   in each of those configurations, and the file and line number where
   the integration gives its `exportsTo`. The order is the same, from
   the configuration up to the caisson top.
+
+For each name in a compatibility output, the record has `from.namePath`,
+as above, and `derivedFrom`, the path of the value it is derived from,
+such as `[ "configurations" "nixos" "laptop" ]` for
+`nixosConfigurations.laptop`. The notes and the code are on the entry
+under `configurations`.
 
 A position is `{ project; file; line; }`, with the line number in
 `line`. A file inside a source in the Nix store is written relative to
@@ -4593,17 +4620,22 @@ integration or a tool that publishes or records entries in another
 way.
 
 ```
-publicationOf : (entry -> a) -> listOf entry -> attrsOf (attrsOf a)
+publicationOf : (entry -> a) -> (listOf str -> a -> b) -> listOf entry
+              -> attrsOf (attrsOf (a | b))
 namedByPath   : listOf { path; ... } -> listOf { name : str; entry; }
 exportsOf     : manifest -> listOf exportsTo
 ```
 
-`publicationOf of entries` applies `of` to each entry and keys the
-results as `publish` keys the values: by output attribute set, then by
-system for an output whose entries say `bySystem`, then by name. It
-refuses what `publish` refuses. `publish` is
-`publicationOf (entry: entry.value)`, and `recordOf` applies
-`publicationOf` to the record fields of each entry.
+`publicationOf of derive entries` applies `of` to each entry and keys
+the results as `publish` keys the values. In `configurations`, the
+results are keyed by integration and then by name. In a compatibility
+output, they are keyed by the mapping's `attrset`, then by system for a
+mapping that says `bySystem`, then by name. The value there is
+`derive` applied to the path of the value in `configurations`, such as
+`[ "configurations" "nixos" "laptop" ]`, and to that value. It refuses
+what `publish` refuses. `publish` is
+`publicationOf (entry: entry.value) (_path: value: value)`, and
+`recordOf` applies `publicationOf` to the record fields of each entry.
 
 `namedByPath members` pairs each member with the name it is published
 under. Each member has a `path` of `{ type; name; }` segments. The
@@ -4612,11 +4644,11 @@ names are `lib.caisson-core.elide` over the paths, written by
 gain the segments that tell them apart. A member that appears with the
 same path more than once gets the same name each time.
 
-`exportsOf manifest` is the list of exports that the manifest records
-in `exportsTo`. An integration may record one export or a list of
-them. An export with `only` applies to the manifests for which `only`
-returns true. A configuration that is not published under a name,
-such as a structural or flake-parts configuration, has none.
+`exportsOf manifest` is a list of the export that the manifest records
+in `exportsTo`. The list is empty when `only` returns false for the
+manifest. A configuration that is not published under a name, such as
+a structural or flake-parts configuration, has none. A list recorded
+as `exportsTo` is refused, since a configuration is published once.
 
 #### `exportedSelectionOf`
 
@@ -6624,10 +6656,11 @@ The names that colmena reserves in a hive (`meta`, `defaults`, and
 asserted against `makeHive` in the colmena source, so a colmena
 revision that changes it fails during evaluation.
 
-A colmena configuration is published as `colmenaHive`, an output that
-holds a single value. So the colmena configuration declared under
-the output name, `colmenaHive`, fills it, and another name is
-refused there. Its nodes are also published as
+A colmena configuration is published as its hive in
+`configurations.caisson-colmena.<name>`, and from there as
+`colmenaHive`, an output that holds a single value. So a caisson top
+publishes one colmena configuration, under any name, and a second one
+is refused there. Its nodes are also published as
 `nixosConfigurations.<name>`, from the same evaluation result, so
 `nixos-rebuild` and `colmena apply` build the same system.
 
@@ -7752,9 +7785,9 @@ modules need are read from the type that the treefmt-nix
 A flake registers the configuration as `configs/treefmt-nix/formatter/default.nix`
 and declares it with
 `caisson.children.treefmt-nix.formatter = lib.caisson.treefmt-nix.mkConfiguration { };`.
-A caisson top publishes only the configuration named for the output it
-fills, `formatter`. It publishes it as `formatter.<system>`, which is
-its wrapper, and `nix fmt` runs it.
+A caisson top publishes only the configuration named `formatter`. It
+publishes its wrapper in `configurations.treefmt-nix`, and from there
+as `formatter.<system>`, which `nix fmt` runs.
 
 Its `rootCheck` is the `treefmt` check, in the `format` category. The
 caisson top gathers it into its `checks`, as `checks.<system>.treefmt`

@@ -333,12 +333,12 @@ then makes an entry for each selected configuration.
 
 An entry comes from the integration's `exportsTo`, which the
 configuration's manifest records. The NixOS integration's `exportsTo`
-names the `nixosConfigurations` attribute set and gives
-`manifest.value` as the value. The home-manager integration's
-`exportsTo` names `homeConfigurations`. Its `name` function calls
+gives `manifest.value` as the value, and its upstream mapping names the
+`nixosConfigurations` attribute set. The home-manager integration's
+upstream mapping names `homeConfigurations`. Its `name` function calls
 `nearestOf` and gives `alice@laptop` for a home-manager configuration
 nested in a NixOS configuration named `laptop`. `entryOf` records the
-attribute set, the value, and the path. The path lists the segments
+integration, the upstream mapping, the value, and the path. The path lists the segments
 from the exporting configuration down to the exported configuration.
 It has a `system` segment for each configuration evaluated per
 system. `entriesOf` also takes each selected configuration's
@@ -352,7 +352,10 @@ A structural or flake-parts configuration has no `exportsTo`, so it is
 published under no name. The configurations it exports still pass
 through it. The caisson top's export record describes each name the
 caisson top publishes. In `examples/nested`, that record lists
-`nixosConfigurations` and `homeConfigurations`. It has no entry for
+`configurations`, with the `nixos` and `home-manager` configurations,
+and the compatibility outputs `nixosConfigurations` and
+`homeConfigurations`, whose entries name the paths in
+`configurations` they are derived from. It has no entry for
 the `checks` flake-parts configuration. The caisson top gathers every
 nested configuration's checks into its `checks` output separately,
 whatever `caisson.exported.<integration>` selects.
@@ -360,11 +363,14 @@ whatever `caisson.exported.<integration>` selects.
 
 In a flake-parts caisson top, `modules/flake/core/caisson/exports.nix`
 calls `lib.caisson.integrations.publish` on the entries.
-`publicationOf` groups the entries by attribute set. `namedByPath`
-names each entry with `lib.caisson-core.elide`. `elide` keeps the
-last segment of each path, and the segments where paths that end in
-the same name fork. `refuseShared` refuses names that still collide,
-and its message lists their paths. `recordOf` builds the export
+`publicationOf` groups the entries by integration into
+`configurations`. `namedByPath` names each entry with
+`lib.caisson-core.elide`. `elide` keeps the last segment of each path,
+and the segments where paths that end in the same name fork.
+`refuseShared` refuses names that still collide, and its message lists
+their paths. `publicationOf` then groups the entries that carry an
+upstream mapping by the mapping's attribute set, names them in the
+same way, and takes each value from `configurations`. `recordOf` builds the export
 record from the same entries. The caisson top publishes that record
 in `caisson.manifest.exportRecord`.
 

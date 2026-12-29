@@ -320,10 +320,21 @@ setting takes.
 ## What a parent publishes from the configurations nested in it
 
 By default, a configuration exports its child configurations to its
-parent, which exports them in turn, and the caisson top publishes each
-under the output for its integration:
-`nixosConfigurations.laptop`, and alice's home-manager configuration as
-`homeConfigurations."alice@laptop"`. A configuration is published under
+parent, which exports them in turn. The caisson top publishes each in
+its `configurations` output, under the integration that declares it
+and its name, as `modules` holds modules under their class and name.
+The NixOS configuration `laptop` is `configurations.nixos.laptop`, and
+alice's home-manager configuration is
+`configurations.home-manager."alice@laptop"`.
+
+The caisson top derives a compatibility output from `configurations`
+for each integration whose ecosystem's tools read one, such as
+`nixosConfigurations`, which `nixos-rebuild` reads. The integration
+declares the output's name. The laptop is also published as
+`nixosConfigurations.laptop`, and alice's configuration as
+`homeConfigurations."alice@laptop"`, each the same value as its entry
+in `configurations`. An integration whose ecosystem reads no output
+publishes its configurations in `configurations` alone. A configuration is published under
 its name alone when that name is unique in the project. Names that
 collide gain the path segments that tell them apart, from the segment
 nearest the caisson top. A segment is the name of a

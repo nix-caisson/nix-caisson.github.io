@@ -4663,6 +4663,45 @@ manifest. A configuration that is not published under a name, such as
 a structural or flake-parts configuration, has none. A list recorded
 as `exportsTo` is refused, since a configuration is published once.
 
+#### `rootChecksOf`
+
+A caisson top checks its root with `rootChecksOf`. The checks come
+from the upstream mappings that give `rootChecks` (see
+[`mkModuleConfiguration`](#frameworkmodules-mkmoduleconfiguration-ecosystemunit-inecosystem)).
+
+```
+rootChecksOf : { entries : listOf entry; system : str; root : nullOr root; }
+             -> attrsOf (check // { code : listOf position; })
+```
+
+`entries` are the entries that the caisson top publishes, its
+`caisson.exports.configurations`. `root` is the `root` given to
+`mkLib`. The result is the checks for `system`, by name. The caisson
+top declares them beside its `registries` check, so they are gathered
+into `checks.<system>` and listed in the check record.
+
+Each compatibility output whose mapping gives `rootChecks` adds the
+checks that `rootChecks` returns. For an output whose mapping says
+`bySystem`, only the entries evaluated for `system` count.
+`rootChecks` receives the manifest and the value of the first such
+entry, `root`, and `system`. The check names are read from that call,
+so they do not depend on whether the output refuses its entries. The
+derivation of each check fails with the output's refusal when the
+output takes more than one configuration. The `code` of a check is
+the position of `rootChecks` in the mapping, followed by the `code`
+of the entry. When two outputs give a check of the same name, the
+check from the output whose first entry comes later in `entries` is
+kept.
+
+The result is empty when `root` is null, and when no entry's mapping
+gives `rootChecks`. Among the integrations caisson provides, only
+treefmt-nix gives `rootChecks`: its mapping for `formatter` gives the
+`treefmt` check.
+
+A mapping that gives `rootChecks` without `single = true` is refused.
+The message names the output attribute set and says to give
+`single = true` or to leave out `rootChecks`.
+
 #### `exportedSelectionOf`
 
 The caisson `core` module applies a configuration's

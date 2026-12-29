@@ -5,10 +5,10 @@ show` does not answer. Which configuration is nested in which? Which
 modules does a configuration import, and where did each come from?
 Does each configuration evaluate and build? Which revision is each
 dependency pinned to, and what would an update move it to?
-[topside](https://github.com/nix-caisson/topside) is the command-line
-tool for a caisson project. It answers each of these. caisson also
-declares checks for each configuration, which `nix flake check`
-and `topside check` build.
+[topside](../reference/topside.md) is the command-line tool for a
+caisson project. It answers each of these. caisson also declares
+checks for each configuration, which `nix flake check` and
+`topside check build` build.
 
 A configuration, in caisson, is a file that caisson evaluates with
 one tool, such as a NixOS configuration.
@@ -27,52 +27,47 @@ both.
 [Getting started](../getting-started.md#running-topside-on-the-project)
 shows how to run topside and how it finds a project. The commands
 below run topside on the examples from the other guides. CI checks
-those examples with topside too.
+those examples with topside too. The [topside
+reference](../reference/topside.md) describes every command.
 
 ## Naming a configuration
 
-A verb takes an attribute path that points to a configuration. A
-flake output that the caisson top publishes is such a path:
-`nixosConfigurations.box-1`. Attribute names after a published name
-step into the child configurations, so
+A topside command is a noun and a verb, such as
+`configuration tree`. A command that reads one configuration takes
+an attribute path that points to it. A flake output that the caisson
+top publishes is such a path: `nixosConfigurations.box-1`. Attribute
+names after a published name step into the child configurations, so
 `nixosConfigurations.laptop.alice` is the home-manager configuration
 `alice` nested in the NixOS configuration `laptop`. The full path to a
-manifest, as `tree` and `ancestors` print it, works as well.
+manifest, as `configuration tree --paths` and `ancestor list` print
+it, works as well.
 
 ## Inspecting
 
-| Verb | Prints |
+| Command | Prints |
 | --- | --- |
-| `tree` | the configurations, the configurations nested in each, and the names they are published under |
-| `record <path>` | the manifest fields, each with the verb that prints it in full |
-| `ancestors <path>` | the configurations above a configuration, and the nearest of each integration |
-| `selections <path>` | the modules a configuration imports and where each selection comes from |
-| `pkgsets` | the package configs, their systems, and their overlays |
-| `dependencies` | the pinned dependencies, with their revisions and updaters |
-| `ecosystems <path>` | each ecosystem a configuration uses, such as nixpkgs, NixOS, and home-manager, with its source and revision and how the source was chosen |
-| `exports <path>` | each published name, the configuration it came from, and the code that named it |
-| `history <path>` | the events that built a configuration |
-| `namespace <path>` | the names under `lib.caisson` and `lib.caisson-core` in the library a configuration is evaluated with |
-| `options <path> <substring>`, `option <path> <option>` | the options whose path contains the substring, and the declarations, definitions, and value for the named option |
-| `value <path> <value path>` | a value under the evaluation result for a configuration, as JSON |
-| `package <package set path> <package>` | the overrides and the `callPackage` that made a package in a set |
-| `profiles <path>` | the Nix profiles for a configuration |
+| `configuration tree` | the configurations, drawn as a tree under the caisson top, and the names they are published under |
+| `manifest show <path>` | the manifest fields, each with the command that prints it in full |
+| `ancestor list <path>` | the configurations above a configuration, and the nearest of each integration |
+| `selection show <path>` | the modules a configuration imports and where each selection comes from |
+| `pkgset list` | the package configs, their systems, and their overlays |
+| `dependency list` | the pinned dependencies, with their revisions and updaters |
+| `ecosystem list <path>` | each ecosystem a configuration uses, such as nixpkgs, NixOS, and home-manager, with its source and revision and how the source was chosen |
+| `export list` | each published name, the configuration it came from, and the code that named it |
+| `history show <path>` | the events that built a configuration |
+| `namespace show <path>` | the names under `lib.caisson` and `lib.caisson-core` in the library a configuration is evaluated with |
+| `option list <path> <substring>`, `option show <path> <option>` | the options whose path contains the substring, and the declarations, definitions, and value for the named option |
+| `value show <path> <value path>` | a value under the evaluation result for a configuration, as JSON |
+| `package show <package set path> <package>` | the overrides and the `callPackage` that made a package in a set |
+| `profile list <path>` | the Nix profiles for a configuration |
 
-`--json` prints what a verb read as JSON.
+`--json` prints what a command read as JSON. The first lines of
+`manifest show` for the NixOS configuration of [Hardware and
+disks](hardware-and-disks.md):
 
 ```console
-$ topside record nixosConfigurations.box-1
-nixos box-1 (x86_64-linux) in caisson-disko box-1
-  path                   children.caisson-facter.box-1.children.caisson-disko.box-1.children.system.x86_64-linux.children.nixos.box-1
-  type                   nixos
-  name                   box-1
-  system                 x86_64-linux
-  ...
-  outputs                checks  exports  images  toplevel  vm  vmWithBootLoader
-  ancestors              lib  caisson top (flake-parts)  caisson-facter box-1  … (5 in all)   (ancestors)
-  ...
-  pkgSet                 pkgSets.default, the default, since nothing selects   (pkgsets)
-  moduleImports          (default) modules.nixos."caisson/default"  … (3 in all)   (selections)
+$ topside manifest show nixosConfigurations.box-1
+{{#include ../../tests/examples/topside/hardware-disks-manifest-show.txt}}
 ```
 
 ## Checks
@@ -86,11 +81,11 @@ builds the format script for the disk layout. The caisson top
 collects the checks from every configuration nested in it. By
 default, it publishes them under `checks.<system>`, so
 `nix flake check` builds them. The manifest says what each check
-checks, and `topside checks` prints it:
+checks, and `topside check list` prints it:
 
 ```console
-$ topside checks
-...   4 checks for x86_64-linux
+$ topside check list
+path:…/examples/hardware-disks?lastModified=…&narHash=…   4 checks for x86_64-linux
 
 name         category   needs   stages   description
 evaluation   eval                        the configuration defines no option that does not exist, its assertions hold, and caisson refuses none of its arguments
@@ -103,25 +98,33 @@ declared
   format       caisson-facter box-1 / caisson-disko box-1                 caisson: lib-overlays/caisson-disko/default.nix:375, homelab: configs/caisson-facter/box-1/default.nix:9
   registries   the caisson top                                            caisson: lib-overlays/integrations/default.nix:4850
   toplevel     caisson-facter box-1 / caisson-disko box-1 / nixos box-1   caisson: lib-overlays/nixos/default.nix:219, homelab: configs/caisson-disko/box-1/default.nix:34
+
+categories
+  build       The artifact itself builds: a system closure, an activation package, a package.
+  eval        An assertion on evaluation, as a derivation that builds nothing and fails when the assertion does.
+  format      The source files are formatted as the formatter configuration says.
+  qemu        A test that boots firmware, a kernel or a disk image in a QEMU process it starts in the build, without the NixOS test driver, passes.
+  unit        The unit tests of Nix code pass, run with nix-unit.
+  vm          A test that runs virtual machines with the NixOS test driver passes.
 ```
 
-`topside check` builds the checks you select by name, with
+`topside check build` builds the checks you select by name, with
 `--category`, or with `--stage`. With no selector, it builds all of
 them. It evaluates the derivations for the selected checks and no
 others:
 
 ```console
-$ topside check registries
-...   1 of 4 checks for x86_64-linux selected   (name registries)
+$ topside check build registries
+path:…/hardware-disks?lastModified=…&narHash=…   1 of 4 checks for x86_64-linux selected   (name registries)
 
-registries   eval   present   /nix/store/bgil4pjkzzlkq1nr6c50rdy3hsxn5yyq-registries
+registries   eval   present   /nix/store/…-registries
 
 every selected check passed
 ```
 
 ```sh
-topside check --category eval
-topside check --no-run
+topside check build --category eval
+topside check build --no-run
 ```
 
 `--no-run` builds nothing and reports whether each selected check is
@@ -215,7 +218,7 @@ skips no module whose file throws when it is imported.
 
 ## Upgrades
 
-`topside upgrade` moves the pinned dependencies with the tool that
+`topside dependency upgrade` moves the pinned dependencies with the tool that
 belongs to the pin system: `nix flake update` for a flake, `npins`
 for npins. An updater decides which revision a dependency moves to.
 The default updater is `native`, which moves the dependency along the
@@ -227,17 +230,11 @@ updater for a dependency. The flake in
 {{#include ../../examples/hardware-disks/flake.nix:22:26}}
 ```
 
-`topside dependencies` prints the updater for each dependency:
+`topside dependency list` prints the updater for each dependency:
 
 ```console
-$ topside dependencies
-pins from flake   (refs in flake.nix, revisions in flake.lock)
-root   homelab   ...   no revision
-  caisson       native    github:nix-caisson/caisson            rev a9672ca…   narHash sha256-…
-  disko         release   github:nix-community/disko            rev 725ea35…   narHash sha256-…   (default declared in homelab: flake.nix line 27)
-  flake-parts   native    github:hercules-ci/flake-parts        rev 31729ca…   narHash sha256-…
-  nixpkgs       native    github:NixOS/nixpkgs/nixos-unstable   rev 20b1ddd…   narHash sha256-…
-  nixpkgs-lib   native    github:NixOS/nixpkgs/nixos-unstable   rev 20b1ddd…   narHash sha256-…   (follows [ "nixpkgs" ])
+$ topside dependency list
+{{#include ../../tests/examples/topside/hardware-disks-dependency-list.txt}}
 ```
 
 topside comes with these updaters besides `native`:
@@ -247,9 +244,9 @@ topside comes with these updaters besides `native`:
   SourceHut repository that is not marked as a preview.
 
 ```sh
-topside upgrade --dry-run
-topside upgrade disko
-topside upgrade nixpkgs --updater native
+topside dependency upgrade --dry-run
+topside dependency upgrade disko
+topside dependency upgrade nixpkgs --updater native
 ```
 
 `--dry-run` prints the current revision for each dependency, the

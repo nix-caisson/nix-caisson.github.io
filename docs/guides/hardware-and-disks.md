@@ -45,8 +45,9 @@ and CI evaluates it against caisson's main branch. It is a flake.
 caisson-disko uses the `disko` input for the `disko.devices` type
 and to build the disko scripts. caisson-facter needs no input, because
 the NixOS module that reads a nixos-facter report is part of nixpkgs.
-The `upgrades.disko` entry sets how topside, the command-line tool
-for a caisson project, moves the disko pin forward.
+The `upgrades.disko` entry sets how
+[topside](../reference/topside.md), the command-line tool for a
+caisson project, moves the disko pin forward.
 [Checks, upgrades, and topside](checks-and-topside.md#upgrades)
 describes it.
 
@@ -136,9 +137,9 @@ its `networking.hostName` is `box-1`:
 nixos-install --flake .#box-1
 ```
 
-`topside tree` shows the disk layout under the hardware configuration
-and the NixOS configuration under the disk layout. `topside checks`
-lists the checks that the disk layout and the NixOS configuration
+`topside configuration tree` draws the disk layout under the hardware
+configuration and the NixOS configuration under the disk layout.
+`topside check list` lists the checks that the disk layout and the NixOS configuration
 declare. The hardware configuration declares no check, so caisson
 gives it the
 [`evaluation`](checks-and-topside.md#the-evaluation-check) check.
@@ -146,24 +147,10 @@ The caisson top adds the `registries` check, which reads each file
 the project registers:
 
 ```console
-$ topside tree
-...  (flake-parts)   homelab
-
-package configs
-  default   x86_64-linux
-
-configurations
-  caisson-facter    box-1
-    caisson-disko   box-1                  diskoConfigurations.box-1
-      nixos         box-1   x86_64-linux   nixosConfigurations.box-1
-$ topside checks
-...   4 checks for x86_64-linux
-
-name         category   needs   stages   description
-evaluation   eval                        the configuration defines no option that does not exist, its assertions hold, and caisson refuses none of its arguments
-format       build                       the format script of the disk layout, which disko's command runs, builds
-registries   eval                        every registry entry can be read, and every registry entry that defines an option under `caisson` imports a module that declares it
-toplevel     build                       the system closure of the NixOS configuration builds
+$ topside configuration tree
+{{#include ../../tests/examples/topside/hardware-disks-configuration-tree.txt}}
+$ topside check list
+{{#include ../../tests/examples/topside/hardware-disks-check-list.txt}}
 ```
 
 A module in the NixOS configuration that needs more of the hardware
@@ -171,18 +158,12 @@ report or the disk layout reads the configurations above the NixOS
 configuration through the manifest. It reads them as
 `lib.caisson-core.evalManifest.nearest.caisson-facter` and
 `lib.caisson-core.evalManifest.nearest.caisson-disko`.
-`topside ancestors` lists the configurations above the NixOS
+`topside ancestor list` lists the configurations above the NixOS
 configuration:
 
 ```console
-$ topside ancestors nixosConfigurations.box-1
-children.caisson-facter.box-1.children.caisson-disko.box-1.children.system.x86_64-linux.children.nixos.box-1  (nixos)
-  ancestors, from the caisson top
-    lib              ...
-    flake-parts      ...
-    caisson-facter   children.caisson-facter.box-1
-    caisson-disko    children.caisson-facter.box-1.children.caisson-disko.box-1
-    system           children.caisson-facter.box-1.children.caisson-disko.box-1.children.system.x86_64-linux
+$ topside ancestor list nixosConfigurations.box-1
+{{#include ../../tests/examples/topside/hardware-disks-ancestor-list.txt}}
 ```
 
 ## Deploying with colmena

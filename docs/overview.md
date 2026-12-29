@@ -79,7 +79,7 @@ started shows each of them in a small project.
 - The **manifest** is the data that caisson records about each
   configuration, such as its integration, its modules, and the outputs
   it is published under.
-- **topside** is the command-line tool for a caisson project. It reads
+- **[topside](reference/topside.md)** is the command-line tool for a caisson project. It reads
   the manifest.
 
 ## What a project gets from these rules
@@ -109,7 +109,8 @@ integration evaluates it. This gives a project the following:
   resource's settings.
 - topside's commands work for every integration's configurations,
   because each integration records the same manifest.
-  `topside tree`, `topside selections`, and `topside checks` read it.
+  `topside configuration tree`, `topside selection show`, and
+  `topside check list` read it.
 - When a nested configuration has a misspelled option or a failed
   assertion, only the outputs built from that configuration fail.
   This holds for the integrations that caisson provides.
@@ -120,31 +121,22 @@ topside lists the configurations, shows where each module in a
 configuration came from, and lists the pinned dependencies. It also
 builds the checks and moves the pins forward. In the project from
 [colmena, NixOS, and home-manager](guides/nixos-home-manager-colmena.md),
-`topside tree` lists the configurations, each with the flake output
-it is published under:
+`topside configuration tree` draws the configurations as a tree, each
+with the flake output it is published under:
 
 ```console
-$ topside tree
-...  (flake-parts)   homelab
-
-package configs
-  default   x86_64-linux
-
-configurations
-  caisson-colmena    colmenaHive                  colmenaHive
-    nixos            laptop        x86_64-linux   nixosConfigurations.laptop
-      home-manager   alice         x86_64-linux   homeConfigurations."alice@laptop"
-    nixos            server-1      x86_64-linux   nixosConfigurations.server-1
+$ topside configuration tree
+{{#include ../tests/examples/topside/colmena-configuration-tree.txt}}
 ```
 
-The caisson top is the flake-parts configuration `homelab`. A package
-config is a nixpkgs package set that the project defines, here the one
-named `default`. `colmenaHive` is the colmena configuration that
-deploys the NixOS configurations listed under it. alice's
-home-manager configuration is listed under the laptop's NixOS
-configuration because the laptop's NixOS configuration declares it.
+The caisson top is the flake-parts configuration `homelab`, on the
+first line. `colmenaHive` is the colmena configuration that deploys
+the NixOS configurations drawn under it. alice's home-manager
+configuration is drawn under the laptop's NixOS configuration because
+the laptop's NixOS configuration declares it.
 [Getting started](getting-started.md#running-topside-on-the-project)
-shows how to run topside.
+shows how to run topside, and the [topside
+reference](reference/topside.md) describes every command.
 
 ## Reading these pages
 

@@ -90,7 +90,7 @@ in
                       ${../../../.} ${self.packages.${system}.site}/docs
                     touch $out
                   '';
-              # Each position in caisson that the `topside checks`
+              # Each position in caisson that the `topside check list`
               # sample of guides/checks-and-topside.md shows is a line
               # of the caisson of the checks that declares the check
               # it names.

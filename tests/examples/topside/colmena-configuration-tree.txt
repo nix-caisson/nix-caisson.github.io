@@ -1,0 +1,5 @@
+homelab (flake-parts)   path:…/examples/colmena?lastModified=…&narHash=…
+└── colmenaHive (caisson-colmena)                colmenaHive
+    ├── laptop (nixos, x86_64-linux)             nixosConfigurations.laptop
+    │   └── alice (home-manager, x86_64-linux)   homeConfigurations."alice@laptop"
+    └── server-1 (nixos, x86_64-linux)           nixosConfigurations.server-1

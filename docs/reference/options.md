@@ -217,7 +217,7 @@ With the option set, the home-manager commands show this:
 
 The first activation with the option set removes `home-manager-path` from `~/.nix-profile`, which an earlier activation installed there.
 
-A system-manager configuration refuses a home-manager configuration that sets this option. `topside profiles` prints where the profiles for a home-manager configuration are and what sets each.
+A system-manager configuration refuses a home-manager configuration that sets this option. `topside profile list` prints where the profiles for a home-manager configuration are and what sets each.
 
 ### `caisson.drift.warn`
 

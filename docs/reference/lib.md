@@ -82,7 +82,8 @@ Terms used below:
   the project's registries as `<project>/<name>`. See
   [Using another caisson project](../guides/other-projects.md).
 - A **manifest** is the data caisson records about a library or a
-  configuration. topside, caisson's command-line tool, reads it. See
+  configuration. [topside](topside.md), caisson's command-line tool,
+  reads it. See
   [`manifest`](#manifest).
 
 ## The caisson-core namespace
@@ -412,7 +413,7 @@ unexpected argument is a Nix error at the call site, which names
   integrations interpret the other keys.
 - `upgrades` names the default updater for a dependency, with the
   arguments to pass it. The updater is the program on the
-  workstation that `topside upgrade` runs to move the dependency to a
+  workstation that `topside dependency upgrade` runs to move the dependency to a
   newer revision. `upgrades` is plain data, an attribute set by
   dependency name:
   `upgrades.colmena = { updater = "tag"; args.pattern = "^v[0-9.]+$"; };`.
@@ -2733,7 +2734,7 @@ system-manager configuration refuses a home-manager configuration
 that sets the option. The module reads where the profile is and what
 it holds from the profile adapter that the home-manager configuration
 records as `activation.profileAdapter` on its manifest, which
-`topside profiles` prints too.
+`topside profile list` prints too.
 
 **Home-manager configurations that share a user.** A NixOS configuration that would
 activate more than one home-manager configuration with the same
@@ -3869,7 +3870,7 @@ is.
 #### `selectionAccountOf`
 
 `selectionAccountOf` records how a configuration selected its
-modules, which `topside selections` prints.
+modules, which `topside selection show` prints.
 
 ```
 selectionAccountOf : { class : str; args } -> { lib, manifest } -> account
@@ -4504,7 +4505,7 @@ builder, for the same system, with the same variables passed to it. Two
 executables in the same store path have different markers. While the
 build stays the same, the marker path stays the same. A marker already
 in the store, or in a cache, counts as a pass without the program
-running. `topside check --rerun-volatile` builds the marker again with
+running. `topside check build --rerun-volatile` builds the marker again with
 substitution off and `--rebuild`.
 
 ## Integration namespaces

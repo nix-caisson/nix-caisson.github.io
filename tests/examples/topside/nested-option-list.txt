@@ -1,0 +1,4 @@
+networking.hostFiles   list of absolute path                       nixpkgs: nixos/modules/config/networking.nix:45           nixos   (one unit)
+networking.hostId      null or string                              nixpkgs: nixos/modules/tasks/network-interfaces.nix:630   nixos   (one unit)
+networking.hostName    string matching the pattern ^$|^[[:alnum…   nixpkgs: nixos/modules/tasks/network-interfaces.nix:557   nixos   (one unit)
+networking.hosts       attribute set of list of string             nixpkgs: nixos/modules/config/networking.nix:32           nixos   (one unit)

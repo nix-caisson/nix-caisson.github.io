@@ -103,21 +103,15 @@ the modules the laptop selects from the `generic` registry:
 {{#include ../../examples/aspects/configs/flake-parts/homelab/default.nix}}
 ```
 
-[topside](checks-and-topside.md), the command-line tool for a caisson
+[topside](../reference/topside.md), the command-line tool for a caisson
 project, shows the aspect in the selection for the laptop as
 `modules.generic.gaming`. The laptop adds defaults for the
 configurations declared inside it, and topside lists the aspect file
 among them:
 
 ```console
-$ topside selections nixosConfigurations.laptop
-children.system.x86_64-linux.children.nixos.laptop  (nixos)
-  moduleImports   appended   modules.nixos."caisson/default" modules.generic.gaming   homelab: configs/flake-parts/homelab/default.nix:6
-  ...
-  added to the defaults of the configurations declared inside it
-    hjem          modules/nixos/default/caisson
-    homeManager   modules/nixos/default/caisson
-    homeManager   modules/generic/gaming
+$ topside selection show nixosConfigurations.laptop
+{{#include ../../tests/examples/topside/aspects-selection-show-laptop.txt}}
 ```
 
 The laptop gets the NixOS part. The aspect adds the home-manager part
@@ -136,13 +130,8 @@ home-manager part. topside shows it with the NixOS configuration that
 added it and the aspect file:
 
 ```console
-$ topside selections nixosConfigurations.laptop.alice
-children.system.x86_64-linux.children.nixos.laptop.children.system.x86_64-linux.children.home-manager.alice  (home-manager)
-  moduleImports   default   modules.homeManager."caisson/default" modules.homeManager."caisson/nixos-parent" modules.homeManager.gaming
-  default selection here
-    ...
-    modules.homeManager.gaming                   from children.system.x86_64-linux.children.nixos.laptop   modules/generic/gaming
-  ...
+$ topside selection show nixosConfigurations.laptop.alice
+{{#include ../../tests/examples/topside/aspects-selection-show-alice.txt}}
 ```
 
 `bob` passes `moduleImports`, a list of the modules to import, which

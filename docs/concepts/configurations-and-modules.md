@@ -135,31 +135,23 @@ declares the laptop and adds the `desktop` and `backup` modules:
 {{#include ../../examples/modules/configs/structural/workstations/default.nix}}
 ```
 
-`topside selections` prints the module selection for a configuration.
+[`topside selection show`](../reference/topside.md#selection-show)
+prints the module selection for a configuration.
 The laptop passes no `moduleImports`, so it gets the modules named
 `default`, from caisson and from this project. It also gets the
 `desktop` and `backup` modules, which `workstations` adds:
 
 ```console
-$ topside selections nixosConfigurations.laptop
-children.structural.workstations.children.system.x86_64-linux.children.nixos.laptop  (nixos)
-  moduleImports   default   modules.nixos."caisson/default" modules.nixos.default modules.nixos.desktop modules.nixos.backup
-  default selection here
-    modules.nixos."caisson/default"   the registry entry named default
-    modules.nixos.default             the registry entry named default
-    modules.nixos.desktop             from children.structural.workstations   configs/structural/workstations
-    modules.nixos.backup              from children.structural.workstations   configs/structural/workstations
-  ...
+$ topside selection show nixosConfigurations.laptop
+{{#include ../../tests/examples/topside/modules-selection-show-laptop.txt}}
 ```
 
 `server-1` passes `moduleImports`, which replaces the selection with
 caisson's default NixOS module alone:
 
 ```console
-$ topside selections nixosConfigurations.server-1
-children.system.x86_64-linux.children.nixos.server-1  (nixos)
-  moduleImports   reset   modules.nixos."caisson/default"   homelab: configs/flake-parts/homelab/default.nix:12
-  ...
+$ topside selection show nixosConfigurations.server-1
+{{#include ../../tests/examples/topside/modules-selection-show-server-1.txt}}
 ```
 
 So `modules/nixos/default/default.nix` sets `time.timeZone` on the

@@ -1,0 +1,2 @@
+laptop (nixos, x86_64-linux)             nixosConfigurations.laptop          children.system.x86_64-linux.children.nixos.laptop
+└── alice (home-manager, x86_64-linux)   homeConfigurations."alice@laptop"   children.system.x86_64-linux.children.nixos.laptop.children.system.x86_64-linux.children.home-manager.alice

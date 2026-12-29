@@ -1,0 +1,3 @@
+children.system.x86_64-linux.children.nixos.laptop  (nixos)
+  nixos         nixpkgs       rev …   root default, defaultEcosystemSrc.nixos
+  nixpkgs-lib   nixpkgs-lib   rev …   the dependency of that name

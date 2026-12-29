@@ -181,29 +181,27 @@ below.
 
 ## Running topside on the project
 
-[topside](https://github.com/nix-caisson/topside) lists the
-configurations, shows where each module in a configuration came from,
-and lists the pinned dependencies. It also builds the checks and
-moves the pins forward. What it prints comes from the manifest that
-the caisson top publishes.
+[topside](reference/topside.md) lists the configurations, shows where
+each module in a configuration came from, and lists the pinned
+dependencies. It also builds the checks and moves the pins forward.
+What it prints comes from the manifest that the caisson top
+publishes. A topside command is a noun and a verb, such as
+`configuration tree`.
 
-Run `topside tree` in the project directory:
+Run `topside configuration tree` in the project directory:
 
 ```console
-$ nix run github:nix-caisson/topside -- tree
-...  (flake-parts)   my-project
-
-package configs
-  default   x86_64-linux
+$ nix run github:nix-caisson/topside -- configuration tree
+{{#include ../tests/examples/topside/getting-started-configuration-tree.txt}}
 ```
 
-The first line starts with the flake reference, cut to `...` here.
-The integration that evaluates the caisson top, `flake-parts`,
-follows in parentheses. The line ends with `my-project`, the name of
-the caisson top. The project declares no package configs, so it has
-the one named `default`. When the project declares NixOS or
-home-manager configurations, `tree` lists them under
-`configurations`, with the flake output each is published under.
+The line starts with `my-project`, the name of the caisson top. The
+integration that evaluates the caisson top, `flake-parts`, follows in
+parentheses. The line ends with the flake reference, whose directory,
+`lastModified`, and `narHash` are cut to `…` here. When the project
+declares NixOS or home-manager configurations, `configuration tree`
+draws them under the caisson top, each with the flake output it is
+published under.
 
 topside finds the project in the nearest directory upward that has a
 `flake.nix`, and otherwise uses `default.nix` in the current
@@ -211,9 +209,8 @@ directory. `--flake <ref>` names a flake, and `--file <path>` names a
 Nix file. topside passes `--override-input` on to Nix. The commands on
 the rest of this site write `topside` for
 `nix run github:nix-caisson/topside --`. `topside --help` lists the
-verbs, and the
-[topside README](https://github.com/nix-caisson/topside#readme)
-describes each verb.
+commands, and the [topside reference](reference/topside.md) describes
+each command and how to install topside.
 
 ## A library overlay
 
@@ -264,17 +261,12 @@ takes the same shape.
 [Module classes](concepts/module-classes.md) covers registering and
 selecting modules.
 
-`topside selections` shows which modules the caisson top imports, and
-where each came from:
+`topside selection show` shows which modules the caisson top imports,
+and where each came from:
 
 ```console
-$ topside selections
-...  (flake-parts)
-  moduleImports   default   modules.flake."caisson/default" modules.flake.default
-  default selection here
-    modules.flake."caisson/default"   the registry entry named default
-    modules.flake.default             the registry entry named default
-  ...
+$ topside selection show
+{{#include ../tests/examples/topside/getting-started-selection-show.txt}}
 ```
 
 Each entry under `default selection here` says "the registry entry
@@ -369,19 +361,13 @@ The tools read `default.nix` with their file flags:
 ```sh
 nixos-rebuild build --file . --attr nixosConfigurations.laptop
 nix-build -A nixosConfigurations.laptop.config.system.build.toplevel
-nix run github:nix-caisson/topside -- --file ./default.nix tree
+nix run github:nix-caisson/topside -- --file ./default.nix configuration tree
 npins update
 ```
 
 ```console
-$ topside --file ./default.nix tree
---file ./default.nix  (structural)   my-project
-
-package configs
-  default   x86_64-linux
-
-configurations
-  nixos   laptop   x86_64-linux   nixosConfigurations.laptop
+$ topside --file ./default.nix configuration tree
+{{#include ../tests/examples/topside/without-flakes-configuration-tree.txt}}
 ```
 
 A project with a `flake.nix` and a `flake.lock` can keep a

@@ -271,26 +271,14 @@ enabled hooks over the files in the repository. `nix develop` enters
 the shell, and its `shellHook` installs the hooks, so `git commit`
 runs them on the files in the commit.
 
-topside lists the git-hooks configuration under the caisson top, and
-the check it declares:
+[topside](../reference/topside.md) draws the git-hooks configuration
+under the caisson top, and lists the check it declares:
 
 ```console
-$ topside tree
-...  (flake-parts)   homelab
-
-package configs
-  default   x86_64-linux
-
-configurations
-  git-hooks   default   x86_64-linux
-
-$ topside checks
-...   2 checks for x86_64-linux
-
-name         category   needs   stages   description
-git-hooks    hooks                       the enabled hooks pass on the source tree
-registries   eval                        every registry entry can be read, and every registry entry that defines an option under `caisson` imports a module that declares it
-...
+$ topside configuration tree
+{{#include ../../tests/examples/topside/git-hooks-configuration-tree.txt}}
+$ topside check list
+{{#include ../../tests/examples/topside/git-hooks-check-list.txt}}
 ```
 
 ## Using the integration in another project

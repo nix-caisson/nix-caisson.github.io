@@ -1,0 +1,136 @@
+{
+  "exportRecord": [
+    {
+      "from": {
+        "namePath": [
+          {
+            "name": "x86_64-linux",
+            "type": "system"
+          },
+          {
+            "name": "laptop",
+            "type": "nixos"
+          },
+          {
+            "name": "x86_64-linux",
+            "type": "system"
+          },
+          {
+            "name": "alice",
+            "type": "home-manager"
+          }
+        ]
+      },
+      "path": [
+        "homeConfigurations",
+        "alice@laptop"
+      ]
+    },
+    {
+      "from": {
+        "namePath": [
+          {
+            "name": "x86_64-linux",
+            "type": "system"
+          },
+          {
+            "name": "laptop",
+            "type": "nixos"
+          }
+        ]
+      },
+      "path": [
+        "nixosConfigurations",
+        "laptop"
+      ]
+    }
+  ],
+  "manifest": {
+    "kind": "top",
+    "path": [],
+    "type": "flake-parts"
+  },
+  "pkgSets": {
+    "default": {
+      "sets": [
+        "x86_64-linux"
+      ],
+      "systems": [
+        "x86_64-linux"
+      ]
+    }
+  },
+  "root": {
+    "children": [
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "children": [],
+                    "name": "alice",
+                    "path": [
+                      "children",
+                      "system",
+                      "x86_64-linux",
+                      "children",
+                      "nixos",
+                      "laptop",
+                      "children",
+                      "system",
+                      "x86_64-linux",
+                      "children",
+                      "home-manager",
+                      "alice"
+                    ],
+                    "system": "x86_64-linux",
+                    "type": "home-manager"
+                  }
+                ],
+                "name": "x86_64-linux",
+                "path": [
+                  "children",
+                  "system",
+                  "x86_64-linux",
+                  "children",
+                  "nixos",
+                  "laptop",
+                  "children",
+                  "system",
+                  "x86_64-linux"
+                ],
+                "system": "x86_64-linux",
+                "type": "system"
+              }
+            ],
+            "name": "laptop",
+            "path": [
+              "children",
+              "system",
+              "x86_64-linux",
+              "children",
+              "nixos",
+              "laptop"
+            ],
+            "system": "x86_64-linux",
+            "type": "nixos"
+          }
+        ],
+        "name": "x86_64-linux",
+        "path": [
+          "children",
+          "system",
+          "x86_64-linux"
+        ],
+        "system": "x86_64-linux",
+        "type": "system"
+      }
+    ],
+    "name": "homelab",
+    "path": [],
+    "system": null,
+    "type": "flake-parts"
+  }
+}

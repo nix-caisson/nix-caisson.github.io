@@ -269,10 +269,12 @@
     <ol class="steps">
       <li><strong>Add the input.</strong> <code>inputs.caisson.url = "github:nix-caisson/caisson";</code></li>
       <li><strong>Build your library.</strong> <code>lib.caisson.mkLib</code> applies your library overlays and the caisson library overlays, and returns the <code>lib</code> output for your flake.</li>
-      <li><strong>Return your outputs.</strong> <code>lib.caisson.flake-parts.mkTopConfiguration</code> evaluates <code>configs/flake-parts/my-flake/default.nix</code>, the flake-parts configuration named after the project, and returns the flake outputs.</li>
+      <li><strong>Return your outputs.</strong> <code>lib.caisson.flake-parts.mkTopConfiguration</code> evaluates <code>configs/flake-parts/my-project/default.nix</code>, the flake-parts configuration named after the project, and returns the flake outputs.</li>
     </ol>
 <pre><code><span class="c"># flake.nix</span>
 {
+  <span class="a">description</span> = <span class="s">"A first project that uses caisson"</span>;
+
   <span class="a">inputs</span> = {
     <span class="a">caisson.url</span> = <span class="s">"github:nix-caisson/caisson"</span>;
     <span class="a">nixpkgs.url</span> = <span class="s">"github:NixOS/nixpkgs/nixos-unstable"</span>;
@@ -280,17 +282,19 @@
     <span class="a">flake-parts.url</span> = <span class="s">"github:hercules-ci/flake-parts"</span>;
   };
 
-  <span class="a">outputs</span> = inputs@{ self, caisson, ... }:
+  <span class="a">outputs</span> =
+    inputs@{ self, caisson, ... }:
     <span class="k">let</span>
       <span class="a">lib</span> = caisson.lib.caisson.mkLib {
         <span class="a">dependencies</span> = caisson.lib.caisson.pins.flake inputs;
         <span class="a">root</span> = caisson.lib.caisson.roots.flake self <span class="p">./.</span>;
-        <span class="a">conventions</span> = caisson.lib.caisson.conventions;
-        <span class="a">name</span> = <span class="s">"my-flake"</span>;
+        <span class="a">name</span> = <span class="s">"my-project"</span>;
         <span class="a">systems</span> = [ <span class="s">"x86_64-linux"</span> ];
-        <span class="a">projects</span> = { <span class="k">inherit</span> caisson; };
+        <span class="a">projects</span> = dependencies: { <span class="k">inherit</span> (dependencies) caisson; };
+        <span class="a">conventions</span> = caisson.lib.caisson.conventions;
       };
-    <span class="k">in</span> lib.caisson.flake-parts.mkTopConfiguration { };
+    <span class="k">in</span>
+    lib.caisson.flake-parts.mkTopConfiguration { };
 }</code></pre>
     <p>
       The <a href="https://github.com/nix-caisson/caisson">repository</a>'s

@@ -284,6 +284,10 @@ unexpected argument is a Nix error at the call site, which names
   or with a root whose `path` is null, and names the root readers. It
   refuses a `conventions` that is not a function, or that returns
   something other than an attribute set, and names what it found.
+  When the registry argument of the same name refuses a field that
+  `conventions` returns, the error calls it "the `<name>` field that
+  `conventions` returns". So the error names `conventions` and the
+  field.
 - `pkgSets` receives the registered lib and returns the package
   configs by name. Each is a configuration of the nixpkgs
   integration, as `lib.caisson.nixpkgs.mkConfiguration` builds it.
@@ -292,8 +296,11 @@ unexpected argument is a Nix error at the call site, which names
   that the entry holds. `mkLib` reads a configuration's integration from
   its `type` before finalizing it. A plain function of
   `{ name, parent }` holds no `type`, so `mkLib` reads its integration
-  from what calling it returns. A `conventions` that gives no `pkgSets`
-  gives no package configs.
+  from what calling it returns. With caisson-core's `mkLib`, a
+  `conventions` that gives no `pkgSets` gives no package configs.
+  When `conventions` gives no `pkgSets`, `lib.caisson.mkLib` instead
+  declares the package config `default`, as the last sentences of
+  this item describe.
   `pkgSets = lib: lib.caisson.nixpkgs.mkConfigurations { };` declares
   a package config for each configuration in `configs/nixpkgs` (see
   `caisson.nixpkgs` below). `conventions` gives that function for a
@@ -1750,7 +1757,7 @@ lib = caisson.lib.caisson.mkLib {
 | composing | `mkLib`, `pins`, `roots`, `conventions`, `callFlake`, `callConsumerFlake`, `realizeInputs` |
 | making and reading entries | `mkModule`, `mkModules`, `mkLibOverlay`, `mkLibOverlays`, `mkPkgOverlay`, `mkPkgOverlays`, `mkEvalDataDir`, `mkEvalDataDirs`, `mkSourceDir`, `mkSourceDirs`, `importApply` |
 | registries | `modules`, `configs`, `libOverlays`, `pkgOverlays`, `evalDataDirs`, `sourceDirs`, `pkgOverlaysFor` |
-| manifests | `libManifest`, `pkgsManifest`, `evalManifest`, `manifestOf`, `root` |
+| manifests | `libManifest`, `pkgsManifest`, `evalManifest`, `manifestOf`, `dependencies`, `root` |
 | for an integration written outside caisson | `finalizeTop`, `elide`, `ecosystemSrc` |
 
 - `pins`, `roots`, `conventions`, `callFlake`, `callConsumerFlake`,
@@ -1762,6 +1769,11 @@ lib = caisson.lib.caisson.mkLib {
 - `root` is the `root` that the library manifest records,
   `lib.caisson-core.libManifest.root`. It is null in a library that no
   `mkLib` built and in a library built with no `root`.
+- `dependencies` holds the pinned source trees that the library was
+  built from, as the library manifest records them in
+  `lib.caisson-core.libManifest.dependencies`. A registered file reads
+  them through its `closure-lib`. It is null in a library that no
+  `mkLib` built.
 - Every other name holds the same value as that name under
   `lib.caisson-core` in the same library, documented in
   [The caisson-core namespace](#the-caisson-core-namespace).
@@ -1937,7 +1949,7 @@ lib.caisson.roots.mkRoot : attrs -> path -> root
 
 `roots` holds the root readers. Each returns a `root` argument for
 `mkLib`. A root is
-`{ path; outPath; dirty; rev; shortRev; dirtyRev; dirtyShortRev; lastModified; lastModifiedDate; narHash; }`.
+`{ path; outPath; dirty; rev; shortRev; revCount; dirtyRev; dirtyShortRev; lastModified; lastModifiedDate; narHash; submodules; }`.
 It names the source tree being built and where it is.
 
 - `path` is the location, as a path value, such as `./.` written in
@@ -1946,13 +1958,22 @@ It names the source tree being built and where it is.
   `mkLib` writes the pin files of that reader relative to the root.
 - `outPath` is the store path that holds the tree, or the directory
   when `roots.git` reads a directory outside any git working tree.
+  `outPath` is required and is never null.
 - `dirty` is true for a tree with changes that git does not hold.
 - The other fields are the source-info fields that `self` has in a
-  flake.
+  flake. The `self` of a clean git flake has `rev`, `shortRev`, and
+  `revCount`. The `self` of a dirty one has `dirtyRev` and
+  `dirtyShortRev`. Both have `submodules`. The `self` of every kind of
+  flake has `lastModified`, `lastModifiedDate`, and `narHash`.
 
 Where the reader has no value for a field, the field is null, except
-`dirty`, which is false. The names are fixed and the values are lazy,
-so reading a name forces nothing.
+`dirty`, which is false, and `outPath`, which every reader gives. The
+names are fixed and the values are lazy, so reading a name forces
+nothing. `roots.mkRoot` refuses `info` that holds no `outPath`. It
+also refuses an `outPath` that is null when it is read. `mkLib`
+refuses a root whose `outPath` is null when it reads the out path. It
+checks no earlier because the root of a flake carries `self.outPath`.
+The outputs cannot read `self.outPath` while they are computed.
 
 `roots.flake self ./.` is the root of a flake, from the `outputs`
 function of the `flake.nix` in the directory `./.`. `path` is the
@@ -1967,18 +1988,20 @@ recursion.
 
 `roots.git ./.` is the root of a caisson top without a flake that
 sits in a git working tree. It needs an impure evaluation. It has the
-revision of a clean working tree, or `dirty = true` with `dirtyRev`
-for a dirty working tree. Its `outPath` is the directory in the copy
-of the working tree that Nix fetches. Its `path` is the directory in
-the working tree. A file that git does not track is not in the copy.
+revision of a clean working tree. For a dirty working tree, it has
+`dirty = true` and `dirtyRev`. Its `rev`, `shortRev`, and `revCount`
+are then null, since the `self` of a dirty git flake has none of
+those three. Its `outPath` is the directory in the copy of the
+working tree that Nix fetches. Its `path` is the directory in the
+working tree. A file that git does not track is not in the copy.
 `roots.git` refuses a directory that holds no file git tracks, and
 asks for `git add`. For a directory outside any git working tree,
 `roots.git` gives the directory as both `path` and `outPath`, with no
 revision.
 
 `roots.mkRoot info path` builds a root by hand, with `path` and the
-fields that `info` gives. A root reader that caisson does not ship
-can use it.
+fields that `info` gives. `info` must hold `outPath`. A root reader
+that caisson does not ship can use `roots.mkRoot`.
 
 ```nix
 # flake.nix outputs
@@ -3053,10 +3076,10 @@ configuration whose user is listed in
 refused.
 
 A home-manager configuration nested in a system-manager configuration
-is published as `homeConfigurations."<user>@<name>"`, where `<name>`
-is the system-manager configuration name. A home-manager
-configuration nested in a NixOS configuration is published the same
-way.
+is published as `homeConfigurations."<home>@<name>"`, where `<home>`
+is the home-manager configuration name and `<name>` is the
+system-manager configuration name. A home-manager configuration
+nested in a NixOS configuration is published the same way.
 
 ### `modules.flake."caisson/nixpkgs"`
 
@@ -4468,12 +4491,17 @@ mkConfiguration :
   nothing registered under its name is refused.
 
   The flake-parts `inputs` are the pinned `dependencies` from the
-  manifest. The integration builds `self` as Nix does for a flake. It
-  is the evaluation outputs, with the source info of the root (out
-  path, revision, and last-modified) beside them, and with the
-  dependencies as `self.inputs`. The flake-parts `inputs` hold `self`,
-  and `self.inputs` does not. So flake-parts modules receive `self`,
-  `self'`, and `inputs` as they would under Nix flake evaluation.
+  manifest. The integration builds `self` as Nix does for a flake.
+  `self` is the evaluation outputs, with the root's source info beside
+  them, and with the dependencies as `self.inputs`. The source info is
+  the root's fields less `path`, `dirty`, and every field that is
+  null. So `self` and `self.sourceInfo` hold the source-info names
+  that Nix gives the `self` of the same flake. A composition with no
+  root names no source tree, so its `self` holds no source info.
+  Reading that `self.outPath` is refused. The flake-parts
+  `inputs` hold `self`, and `self.inputs` does not. So flake-parts
+  modules receive `self`, `self'`, and `inputs` as they would under
+  Nix flake evaluation.
 
   `dependencies` adds pins to those of the parent, as a pin reader
   returns them, such as
@@ -4735,12 +4763,13 @@ By default, a nix-darwin configuration activates its nested
 home-manager and hjem configurations with the modules in
 [`modules.darwin."caisson/default"`](#modulesdarwincaissondefault).
 A home-manager configuration nested in a nix-darwin configuration is
-published as `<user>@<name>`, where `<name>` is the nix-darwin
-configuration name. A home-manager configuration nested in a NixOS
-configuration is published the same way. The home-manager
-configuration gets `osClass = "darwin"`, and the nix-darwin
-configuration as `darwinConfig`, as the home-manager module for
-nix-darwin gives them.
+published as `<home>@<name>`, where `<home>` is the home-manager
+configuration name and `<name>` is the nix-darwin configuration name.
+A home-manager configuration nested in a NixOS configuration is
+published the same way. The home-manager configuration gets
+`osClass = "darwin"`, and it gets the nix-darwin configuration as
+`darwinConfig`. Both match what the home-manager module for
+nix-darwin gives.
 
 Tests in caisson evaluate a nix-darwin configuration on Linux, and
 compare its system with what `darwinSystem` builds from the same

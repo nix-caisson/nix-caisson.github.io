@@ -8,10 +8,10 @@ slower then fails in CI. caisson uses the check to limit the cost
 that caisson adds to an evaluation, and the numbers quoted in these
 docs come from it.
 
-`lib.caisson` is the part of the library that caisson adds, in a
-project that lists caisson in the `projects` argument to `mkLib`.
-[Getting started](getting-started.md#flakenix) sets up such a
-project.
+In a project that lists caisson in the `projects` argument to
+`mkLib`, `lib.caisson` is the part of the project's library that
+caisson adds. [Getting started](getting-started.md#flakenix) sets up
+such a project.
 
 ## How it measures
 
@@ -92,8 +92,8 @@ checks.eval-weight = lib.caisson.eval-weight.mkCheck {
   uses too.
 - `gates` lists the limits the check enforces. By default each
   scenario has a gate. A subtraction gate measures the difference
-  between two scenarios. A total that includes nixpkgs changes little
-  when the cost that caisson adds doubles, and the difference between
+  between two scenarios. When the cost that caisson adds doubles, a
+  total that includes nixpkgs changes little. The difference between
   the two scenarios doubles.
 - `baseline` holds the committed metrics. With `null`, the check only
   measures. It prints the metrics and a baseline ready to paste, and

@@ -4,9 +4,10 @@ A feature such as gaming often needs settings in more than one tool.
 The computer needs NixOS settings, and its user needs home-manager
 settings. An aspect is a name with a module for each module system,
 in the manner of [den](https://github.com/denful/den). A NixOS
-configuration that selects the aspect gets its NixOS part. By
-default, the home-manager configurations that the NixOS configuration
-declares, which are nested in it, get its home-manager part.
+configuration that selects the aspect gets the aspect's NixOS part.
+By default, the home-manager configurations declared inside the NixOS
+configuration get the aspect's home-manager part. A configuration
+declared inside another is nested in it.
 [Nested configurations](../concepts/nested-configurations.md)
 describes what a configuration gives the configurations nested in it.
 
@@ -44,9 +45,9 @@ the class is the module system it is written for, such as `nixos` or
 `homeManager`. [Module classes](../concepts/module-classes.md)
 describes registering modules. The `gaming` aspect is registered in
 the `generic` class. A `generic` module may be imported in a
-configuration of any class. The aspect's
-NixOS part and its home-manager part are registered under the same
-name in their classes:
+configuration of any class. The aspect's NixOS part and its
+home-manager part are registered under the same name in their
+classes:
 
 ```
 modules/generic/gaming/default.nix

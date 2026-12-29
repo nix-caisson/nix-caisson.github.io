@@ -62,8 +62,8 @@ behaves as documented. They are written as ordinary flakes:
 `flake.lock`. It pins the inputs that the tests and the formatter need,
 so the main `flake.lock` has no test-only pins. It is an eval data
 directory. An eval data directory is a directory under
-`eval-data-dirs/<kind>/<name>/` that holds files evaluation reads,
-and the library holds each one by kind and name.
+`eval-data-dirs/<kind>/<name>/` that holds files that evaluation
+reads. The library holds each one by kind and name.
 [Repository layout](layout.md#eval-data-dirs) describes them. The
 library holds this one as
 `lib.caisson.evalDataDirs.flake-pins.dev-dependencies`. The checks

@@ -9,17 +9,17 @@ describes. caisson ships integrations for the tools that
 [Choosing an integration](integrations.md) lists. A project can add an
 integration for another tool that is built on the module system, from
 one of its library overlays. An integration is a set of functions
-under `lib.caisson.<integration>`, and a library overlay adds
-functions to `lib`, as
+under `lib.caisson.<integration>`. A library overlay adds functions
+to `lib`, as
 [Library overlays](../concepts/library-overlays.md) describes.
 
 In this example, the homelab flake adds an integration for
 [git-hooks.nix](https://github.com/cachix/git-hooks.nix), a collection
 of modules that describe the git hooks in a repository. The homelab
-then declares a git-hooks configuration in its caisson top, the
-outermost configuration, which caisson evaluates into the flake
-outputs. `nix flake check` runs the hooks over the repository, and
-`nix develop` installs them into its `.git/hooks`.
+then declares a git-hooks configuration in its caisson top. The
+caisson top is the outermost configuration, which caisson evaluates
+into the flake outputs. `nix flake check` runs the hooks over the
+repository, and `nix develop` installs them into its `.git/hooks`.
 
 The project is
 [`examples/git-hooks`](https://github.com/nix-caisson/nix-caisson.github.io/tree/main/examples/git-hooks)

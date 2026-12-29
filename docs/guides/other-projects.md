@@ -3,7 +3,7 @@
 One caisson project can use the library functions, packages, and
 modules that another caisson project registers. The project that
 uses them lists the other project in the `projects` argument to
-`mkLib`, and the files that the other project exports join the
+`mkLib`. The files that the other project exports join the
 registries of the project that lists it. A registry is an attribute
 set of the files a project registers from one directory, such as
 `modules/nixos/`, keyed by name.
@@ -12,9 +12,9 @@ directories.
 
 This guide builds two projects. `acme` provides a library function,
 a package, and a NixOS module. A homelab flake uses all three. The
-package sets of the homelab apply the package overlay from acme. The
-laptop's NixOS configuration gets a message of the day from the
-module that acme registers:
+homelab's package sets apply acme's package overlay. The laptop's
+NixOS configuration gets a message of the day from the module that
+acme registers:
 
 ```console
 $ nix eval .#nixosConfigurations.laptop.config.users.motd
@@ -64,9 +64,8 @@ the library function and the package. It reads the function from
 first argument set that caisson passes to each registered file,
 before the arguments the module system gives.
 [Closed-over dependencies](../concepts/closed-over-dependencies.md)
-describes the closure. It reads the package from `pkgs`,
-the package set that comes from the configuration importing the
-module:
+describes the closure. The module reads the package from `pkgs`, the
+package set that comes from the configuration importing the module:
 
 ```nix
 {{#include ../../examples/projects/provider/modules/nixos/motd/default.nix}}
@@ -77,8 +76,8 @@ module:
 By default, a project exports the library overlays, package overlays,
 and modules it registers. The exports are recorded in the manifest
 that the caisson top publishes. The caisson top is the outermost
-configuration, which caisson evaluates into the flake outputs, and
-the manifest is the data caisson records about each configuration.
+configuration, which caisson evaluates into the flake outputs. The
+manifest is the data caisson records about each configuration.
 [Getting started](../getting-started.md#the-caisson-top-configsflake-partsmy-project)
 introduces both. acme's caisson top is
 `provider/configs/flake-parts/acme/default.nix`. In a project that

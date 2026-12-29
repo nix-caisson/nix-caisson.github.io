@@ -4,8 +4,8 @@ A flake with several NixOS and home-manager configurations usually
 has modules that many of them share. Listing those modules in the
 imports of every configuration repeats the list in each file.
 caisson lets each configuration import shared modules without
-listing them, and lets a configuration give modules to every
-configuration nested in it.
+listing them. It also lets a configuration give modules to every
+configuration declared inside it.
 
 This guide builds a homelab flake that keeps its NixOS and
 home-manager modules in `modules/`. Its configurations import them
@@ -91,8 +91,8 @@ Inside a configuration, a registered module is
 modules, shown below, receive the lib the evaluation runs on as their
 argument and name modules the same way.
 
-The `projects` argument to `mkLib` lists other caisson projects, and
-their registry entries join this project's registries. An entry from
+The `projects` argument to `mkLib` lists other caisson projects.
+Their registry entries join this project's registries. An entry from
 a listed project gets the project's name as a prefix. This project
 lists caisson, so caisson's default NixOS module is
 `lib.caisson.modules.nixos."caisson/default"`.
@@ -100,12 +100,12 @@ lists caisson, so caisson's default NixOS module is
 ## Modules a configuration imports without listing them
 
 A configuration imports some registered modules without listing them.
-`mkConfiguration` declares a configuration, and its `moduleImports`
+`mkConfiguration` declares a configuration. Its `moduleImports`
 argument lists modules for the configuration to import. When a
 configuration passes no `moduleImports`, it imports the modules named
 `default` in its class, from this project and from each project in
-`projects`. It also imports modules that a configuration
-above it adds for it. caisson calls these modules the default
+`projects`. It also imports modules that a configuration above it
+adds for it. caisson calls these modules the default
 selection. For a NixOS configuration in this project, the modules
 named `default` are this project's `modules/nixos/default` and
 caisson's `caisson/default`. A module named `core` is imported by
@@ -116,8 +116,9 @@ every configuration in its class, even by a configuration that passes
 
 ## Adding modules to the configurations nested in a parent
 
-A configuration can declare other configurations. Each one it
-declares is nested in it, and it is their parent.
+A configuration can declare other configurations. A configuration
+that another configuration declares is nested in it, and the
+declaring configuration is its parent.
 [Nested configurations](../concepts/nested-configurations.md)
 describes what a parent gives the configurations nested in it. The
 outermost configuration is the caisson top, which caisson evaluates

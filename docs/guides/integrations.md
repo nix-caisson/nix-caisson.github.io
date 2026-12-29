@@ -13,8 +13,8 @@ follow the same pattern with their names.
 
 The table below lists the integrations.
 
-- **Module class** is the module system that the modules of each
-  configuration are written for. A configuration imports modules
+- **Module class** is the module system that each configuration's
+  modules are written for. A configuration imports modules
   registered as `modules/<class>/<name>/`.
   [Module classes](../concepts/module-classes.md) describes classes.
 - **Ecosystem key** is the name the integration looks up its source

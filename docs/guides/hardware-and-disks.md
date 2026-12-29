@@ -83,8 +83,8 @@ the whole list.
 By default, caisson-facter passes the report on to the configurations
 nested in the hardware configuration. The nearest NixOS
 configurations nested in a configuration are the NixOS configurations
-nested in it with no other NixOS configuration between, and the same
-holds for disk layouts.
+nested in it with no other NixOS configuration between them. The
+nearest disk layouts are defined the same way.
 
 - The nearest NixOS configurations nested in the hardware
   configuration get the `caisson-facter-hardware` NixOS module. The
@@ -168,7 +168,7 @@ toplevel     build                       the system closure of the NixOS configu
 
 A module in the NixOS configuration that needs more of the hardware
 report or the disk layout reads the configurations above the NixOS
-configuration through the manifest, as
+configuration through the manifest. It reads them as
 `lib.caisson-core.evalManifest.nearest.caisson-facter` and
 `lib.caisson-core.evalManifest.nearest.caisson-disko`.
 `topside ancestors` lists the configurations above the NixOS

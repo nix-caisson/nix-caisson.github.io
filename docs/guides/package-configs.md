@@ -11,8 +11,8 @@ project, such as a NixOS configuration, runs on one of those package
 sets. A configuration is a file under `configs/` that caisson
 evaluates with one tool, as
 [Configurations and modules](../concepts/configurations-and-modules.md)
-describes. A package config is itself a configuration of the
-`nixpkgs` integration.
+describes. A package config is a configuration of the `nixpkgs`
+integration, the part of caisson that evaluates package configs.
 
 This guide builds a homelab flake that declares the package config
 its package sets come from. The package config applies two homelab
@@ -61,7 +61,7 @@ The homelab gives `mkLib` a root, so by default `mkLib` takes
 `lib: lib.caisson.nixpkgs.mkConfigurations { }`. `mkConfigurations`
 declares a package config for each configuration registered in
 `configs/nixpkgs`. For a project that registers nothing in
-`configs/nixpkgs`, it declares none, and `mkLib` declares the
+`configs/nixpkgs`, it declares none. `mkLib` then declares the
 `default` package config above.
 
 `configs/nixpkgs/default/default.nix` is a module whose options are
@@ -106,8 +106,8 @@ publishes a package from each overlay. The caisson top is the
 outermost configuration, which caisson evaluates into the flake's
 outputs, as
 [Getting started](../getting-started.md#the-caisson-top-configsflake-partsmy-project)
-shows. Its `perSystem` module receives
-`pkgs`. For each system, `pkgs` is the package set from the package
+shows. The caisson top's `perSystem` module receives `pkgs`. For
+each system, `pkgs` is the package set from the package
 config named `default`:
 
 ```nix

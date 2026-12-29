@@ -25,10 +25,10 @@ describes configurations. caisson expects you to keep each
 configuration in a separate file, named
 `configs/<integration>/<name>/default.nix`. The integration is the
 part of caisson that evaluates that kind of configuration, such as
-`nixos`, and [Choosing an integration](integrations.md) lists them.
-The laptop's NixOS
-configuration is `configs/nixos/laptop/default.nix`. The home-manager
-configuration for alice is `configs/home-manager/alice/default.nix`.
+`nixos`. [Choosing an integration](integrations.md) lists the
+integrations. The laptop's NixOS configuration is
+`configs/nixos/laptop/default.nix`. The home-manager configuration
+for alice is `configs/home-manager/alice/default.nix`.
 
 Each file is a function of the arguments caisson passes in, and it
 returns an ordinary module:
@@ -242,8 +242,8 @@ builds nothing, so it declares the
 [`evaluation`](checks-and-topside.md#the-evaluation-check) check.
 That check fails when a module in the hive misspells an option. The
 caisson top adds the `registries` check, which reads each file the
-project registers.
-`nix flake check` builds the checks, and `topside checks` lists them:
+project registers. `nix flake check` builds the checks, and
+`topside checks` lists them:
 
 ```console
 $ topside checks

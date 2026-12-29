@@ -6,8 +6,8 @@ modules does a configuration import, and where did each come from?
 Does each configuration evaluate and build? Which revision is each
 dependency pinned to, and what would an update move it to?
 [topside](https://github.com/nix-caisson/topside) is the command-line
-tool for a caisson project, and it answers each of these. caisson
-also declares checks for each configuration, which `nix flake check`
+tool for a caisson project. It answers each of these. caisson also
+declares checks for each configuration, which `nix flake check`
 and `topside check` build.
 
 A configuration, in caisson, is a file that caisson evaluates with
@@ -78,15 +78,15 @@ nixos box-1 (x86_64-linux) in caisson-disko box-1
 ## Checks
 
 An integration is the part of caisson that evaluates one kind of
-configuration, and [Choosing an integration](integrations.md) lists
-them. An integration can declare checks for its configurations. The
-NixOS integration declares `toplevel`, which builds the system
-closure.
-caisson-disko declares `format`, which builds the format script for
-the disk layout. The caisson top collects the checks from every
-configuration nested in it. By default, it publishes them under
-`checks.<system>`, so `nix flake check` builds them. The manifest
-says what each check checks, and `topside checks` prints it:
+configuration. [Choosing an integration](integrations.md) lists the
+integrations. An integration can declare checks for its
+configurations. The NixOS integration declares `toplevel`, which
+builds the system closure. caisson-disko declares `format`, which
+builds the format script for the disk layout. The caisson top
+collects the checks from every configuration nested in it. By
+default, it publishes them under `checks.<system>`, so
+`nix flake check` builds them. The manifest says what each check
+checks, and `topside checks` prints it:
 
 ```console
 $ topside checks
@@ -149,11 +149,11 @@ It fails when the configuration defines an option that does not
 exist, when one of its assertions fails, or when caisson refuses one
 of its arguments. Every check on the configuration fails in those
 cases. A configuration that has no check enabled for a system
-declares the `evaluation` check for that system, so each
-configuration has a check that fails with its error. Such a
+declares the `evaluation` check for that system. Such a
 configuration declares no other check, or turns off each check it
 has, as a NixOS configuration with
-`caisson.checks.toplevel.enable = false;` does. A structural
+`caisson.checks.toplevel.enable = false;` does. Each configuration
+therefore has a check that fails with its error. A structural
 configuration that declares no check under `perSystem` has the
 `evaluation` check, and so does a flake-parts configuration without
 packages or checks. A misspelled option in such a configuration
@@ -179,7 +179,7 @@ for. In a configuration evaluated for no system, such as a colmena
 configuration constructed without a `system`, the entry turns the
 check off for each system in force. In such a configuration, a
 `caisson.checks` entry with a `derivation` or a `top` is listed under
-its name and fails with an error that says so.
+the entry's name and fails with an error that says so.
 
 ### The `registries` check
 
@@ -188,9 +188,9 @@ registry is an attribute set of the files a project registers from
 one directory, such as `modules/nixos/`, as
 [Getting started](../getting-started.md#the-files) describes. The
 check reads each registry entry. It fails on an entry that throws
-when it is read, such as a stray file in a directory that a reader
-reads. Another such entry is a module that the project itself
-registers whose file throws when it is imported.
+when it is read, such as a stray file in a directory that caisson
+reads into a registry. Another such entry is a module that the
+project itself registers whose file throws when it is imported.
 
 The check evaluates each registry module that a configuration
 selects, in that configuration. It also evaluates each module that

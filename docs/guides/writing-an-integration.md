@@ -3,7 +3,8 @@
 An integration is the part of caisson that evaluates one kind of
 configuration: `lib.caisson.nixos` evaluates NixOS configurations, and
 `lib.caisson.home-manager` evaluates home-manager configurations.
-A configuration is a file that caisson evaluates with one tool, as
+A configuration is one evaluation of modules, such as one NixOS
+system, registered as a file, as
 [Configurations and modules](../concepts/configurations-and-modules.md)
 describes. caisson ships integrations for the tools that
 [Integrations](../reference/integrations.md) lists. A project can add an

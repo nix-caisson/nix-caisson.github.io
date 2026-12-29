@@ -60,9 +60,9 @@ package configs
 
 configurations
   flake-parts      checks
-  nixos            laptop     x86_64-linux   nixosConfigurations.laptop
-    home-manager   alice      x86_64-linux   homeConfigurations."alice@laptop"
-  nixos            server-1   x86_64-linux   nixosConfigurations.server-1
+  nixos            laptop     x86_64-linux   configurations.nixos.laptop, nixosConfigurations.laptop
+    home-manager   alice      x86_64-linux   configurations.home-manager."alice@laptop", homeConfigurations."alice@laptop"
+  nixos            server-1   x86_64-linux   configurations.nixos.server-1, nixosConfigurations.server-1
 ```
 
 ## Any configuration can contain configurations of any caisson integration
@@ -334,9 +334,10 @@ declares the output's name. The laptop is also published as
 `nixosConfigurations.laptop`, and alice's configuration as
 `homeConfigurations."alice@laptop"`, each the same value as its entry
 in `configurations`. Some compatibility outputs hold a single value,
-such as `colmenaHive` and `formatter`. Such an output takes the
-integration's one exported configuration, under any name, and refuses
-a second one. `caisson.exported.<integration>` chooses the one to
+such as `colmenaHive` and `formatter`. Such an output takes the one
+configuration exported to it, under any name, and refuses a second
+one, from the same integration or from another integration that maps
+to the same output. `caisson.exported.<integration>` chooses the one to
 export. An integration whose ecosystem reads no output
 publishes its configurations in `configurations` alone. A configuration is published under
 its name alone when that name is unique in the project. Names that

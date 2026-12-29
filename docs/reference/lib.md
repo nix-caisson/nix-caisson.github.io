@@ -5882,10 +5882,12 @@ mkConfiguration :
   `lib.caisson-core.evalManifest.name`, and its system as
   `lib.caisson-core.evalManifest.system`.
 
-  A NixOS configuration records `exportsTo` as `nixosConfigurations`,
-  with the evaluated configuration as the value. A flake-parts or
-  structural caisson top publishes the NixOS configurations exported to
-  it there, under names made from their paths.
+  A NixOS configuration records an `exportsTo` whose value is the
+  evaluated configuration and whose upstream mapping names
+  `nixosConfigurations`. A flake-parts or structural caisson top
+  publishes the NixOS configurations exported to it in
+  `configurations.nixos`, under names made from their paths, and
+  derives `nixosConfigurations` from there.
 - `mkTopConfiguration` takes the same arguments. It finalizes the
   configuration with `lib.caisson-core.finalizeTop`, and returns what
   a tool reads (see `caisson.integrations.topValue`). With a single
@@ -6934,8 +6936,8 @@ resource. A composite nested in the root gives no discovery program.
 - `mkModule : freeformModule -> module` is `mkModule` bound to the
   `caisson-nixops4-composite` class.
 - `mkConfiguration : { configModule?, defaultPkgs?, ecosystemSrc?, moduleImports?, extraModuleImports? }`
-  builds a deferred configuration. Declared under the name `nixops4`
-  where no composite holds it, it is the root, finalized when NixOps4
+  builds a deferred configuration. Declared where no composite holds
+  it, it is the root, finalized when NixOps4
   calls `rootFunction`. Declared under
   `caisson.children.caisson-nixops4-composite.<name>` in a
   composite, it is a member, which that composite finalizes.
@@ -7070,8 +7072,8 @@ Its configuration module is a root module, as NixOps4 users
 write root modules for `mkRoot`, in the `nixops4Component` class.
 caisson evaluates each component. A nixops4 configuration is the
 root. It is a composite and a deferred configuration, as a native
-composite is. Declared under the name `nixops4`, it is published as
-the `nixops4` output, as the native root is:
+composite is. It is published in `configurations.nixops4`, and from
+there as the `nixops4` output, as the native root is:
 
 ```nix
 caisson.children.nixops4 = {

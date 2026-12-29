@@ -82,7 +82,9 @@ integration, so a microvm guest is in `configurations.nixos`. The table
 names the compatibility output that the caisson top derives from
 `configurations` for each integration, through the integration's
 upstream mapping. The values in a compatibility output are the values
-in `configurations`.
+in `configurations`. A configuration whose integration publishes no
+output, such as a nixos-test or nix-unit configuration, is not in
+`configurations` either.
 
 | Integration | Compatibility output | Check |
 | --- | --- | --- |

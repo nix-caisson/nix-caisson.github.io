@@ -136,10 +136,10 @@ package configs
   default   x86_64-linux
 
 configurations
-  caisson-colmena    colmenaHive                  colmenaHive
-    nixos            laptop        x86_64-linux   nixosConfigurations.laptop
-      home-manager   alice         x86_64-linux   homeConfigurations."alice@laptop"
-    nixos            server-1      x86_64-linux   nixosConfigurations.server-1
+  caisson-colmena    colmenaHive                  colmenaHive, configurations.caisson-colmena.colmenaHive
+    nixos            laptop        x86_64-linux   configurations.nixos.laptop, nixosConfigurations.laptop
+      home-manager   alice         x86_64-linux   configurations.home-manager."alice@laptop", homeConfigurations."alice@laptop"
+    nixos            server-1      x86_64-linux   configurations.nixos.server-1, nixosConfigurations.server-1
 ```
 
 The caisson top is the flake-parts configuration `homelab`. A package

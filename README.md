@@ -37,7 +37,9 @@ nix build '.#site'
 ```
 
 builds the website as Pages serves it into `result/`. The package
-runs mdBook from the nixpkgs revision that `flake.lock` pins.
+runs mdBook from the nixpkgs revision that `flake.lock` pins. The
+build fails when mdBook logs an error or a warning, such as an
+include of a missing file, and shows the lines it logged.
 
 ```
 nix shell --inputs-from . 'nixpkgs#mdbook' -c mdbook serve

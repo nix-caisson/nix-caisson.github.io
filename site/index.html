@@ -220,23 +220,24 @@
         <h2>Uniform integration interface</h2>
         <p>
           Usually, nesting one module-based framework inside another,
-          such as Home Manager inside NixOS, means wiring the two
-          together by hand, because each wraps module evaluation
-          differently. caisson wraps the evaluation of every framework
+          such as nixvim inside Home Manager, takes a module written
+          for that pair, because each framework wraps module
+          evaluation differently. nixvim ships separate modules for
+          NixOS, Home Manager, and nix-darwin. caisson wraps the evaluation of every framework
           in a uniform interface, so they can be nested without
           irregular boilerplate.
         </p>
       </div>
 <pre><code><span class="c"># configs/flake-parts/homelab/default.nix</span>
 { ... }: { lib, ... }: {
-  <span class="a">caisson.nixos.configurations.laptop</span> =
-    lib.caisson.nixos.mkConfiguration { };
-}
-
-<span class="c"># configs/nixos/laptop/default.nix</span>
-{ ... }: { lib, ... }: {
   <span class="a">caisson.home-manager.configurations.alice</span> =
     lib.caisson.home-manager.mkConfiguration { };
+}
+
+<span class="c"># configs/home-manager/alice/default.nix</span>
+{ ... }: { lib, ... }: {
+  <span class="a">caisson.nixvim.configurations.editor</span> =
+    lib.caisson.nixvim.mkConfiguration { };
 }</code></pre>
     </article>
   </section>

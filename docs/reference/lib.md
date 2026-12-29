@@ -3759,6 +3759,14 @@ caisson refuses, then fails its check derivations. The `checks`
 output lists those checks beside the checks from the other
 configurations.
 
+A caisson top has three sources of default checks: the `registries`
+check, the checks over the root (see
+[`rootChecksOf`](#rootchecksof)), and the default checks that its
+integration's `checks` returns. A name that two of these sources give
+is refused where the check names are read. The message names the
+check, both sources, and the positions that declare each, and says to
+rename one of them.
+
 `defaultPkgs` is the package set selection that the configuration was
 constructed with. The builder records it on the manifest (see
 `pkgSetOf` below). `selection` is `{ class; args; }`: the
@@ -4701,7 +4709,10 @@ The message names the output attribute set and says to give
 `single = true` or to leave out `rootChecks`. A check name that the
 `rootChecks` of two outputs give is refused where the names are read.
 The message names the check and both outputs, and says to rename the
-check in one of them.
+check in one of them. A check over the root named `registries`, or
+named as a default check of the caisson top's integration, is refused
+too (see
+[`mkModuleConfiguration`](#frameworkmodules-mkmoduleconfiguration-ecosystemunit-inecosystem)).
 
 #### `exportedSelectionOf`
 

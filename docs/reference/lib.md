@@ -7225,8 +7225,8 @@ another Linux distribution.
 
 - **Source:** `lib-overlays/system-manager/default.nix`
 
-It is evaluated with the system-manager `makeSystemConfig`, for each
-system that its parent evaluates its children for. A flake registers
+It is evaluated as the system-manager `makeSystemConfig` evaluates
+it, for each system that its parent evaluates its children for. A flake registers
 it as `configs/system-manager/default/default.nix` and declares it
 with
 `caisson.children.system-manager.default = lib.caisson.system-manager.mkConfiguration { };`.
@@ -7246,9 +7246,10 @@ the `nixos` key, as a NixOS configuration does (see
 [Ecosystem sources](../concepts/ecosystem-sources.md)). The
 system-manager flake publishes `makeSystemConfig` from its
 `nix/lib.nix`, called with the nixpkgs that the flake pins. caisson
-calls the same file with the source resolved under the `nixos` key
-and the composed library, as the NixOS integration calls
-`nixos/lib/eval-config.nix`.
+reproduces `makeSystemConfig` against the same source tree, with the
+source resolved under the `nixos` key and the composed library, as
+the NixOS integration calls `nixos/lib/eval-config.nix`. It imports
+`nix/lib.nix` for `printAttrPos` alone.
 The library and the evaluation come from the composed library. The
 NixOS modules that system-manager imports come from the source
 resolved under the `nixos` key.
@@ -7298,7 +7299,8 @@ sources need it.
   configuration in a caisson top, and returns its system, or the
   systems by system when it is evaluated for more than one system.
 - `mkConfigurationWithEcosystemArgs` is the variant with
-  `ecosystemArgs`, merged over the `makeSystemConfig` call. It can
+  `ecosystemArgs`, merged over the arguments of caisson's reproduction
+  of `makeSystemConfig`. It can
   set `modules` and `allowUnsupportedNixpkgs`, and it is refused when
   it sets `overlays`. Its `specialArgs` join the special arguments
   that caisson supplies, which are `lib`, `pkgs`, and `userborn`.

@@ -281,9 +281,11 @@ The nixpkgs library that the integrations call is loaded by caisson's
   from `modules/top-level`. Neither evaluates the flake, so the nixpkgs
   and the other inputs that flake pins are not part of the
   configuration's closure.
-- `caisson.system-manager` takes the system-manager flake and calls
-  the flake's `lib.makeSystemConfig`. It also takes the `nixos` key,
-  for the NixOS module collection that it mixes into the evaluation.
+- `caisson.system-manager` takes the system-manager flake and
+  reproduces the flake's `makeSystemConfig` against the same source
+  tree. It imports the flake's `nix/lib.nix` for `printAttrPos` alone.
+  It also takes the `nixos` key, for the NixOS module collection that
+  it mixes into the evaluation.
 - `caisson.flake-parts` takes a flake-parts source tree and calls its
   `flake.nix` with the composed library as `nixpkgs-lib`.
 - `caisson.treefmt-nix` takes the treefmt-nix flake or source tree

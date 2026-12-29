@@ -415,7 +415,7 @@ them:
 - a `caisson.exported.<integration>` selector that fails or returns
   something other than the configurations it receives.
 
-The [options reference](../reference/options.md#caissonexportedintegration)
+The [options reference](../reference/options.md#which-outputs-an-error-fails)
 lists the rest.
 
 A child's error stays out of the parent's childless evaluation,

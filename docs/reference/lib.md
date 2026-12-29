@@ -3543,8 +3543,10 @@ configuration above a configuration with
 `integrationsIn` takes `options` from an evaluation result. It lists
 the integrations whose configurations the configuration can declare:
 those whose `configurationsModule` the configuration imports. That
-module declares `caisson.children.<integration>` and
-`caisson.exported.<integration>`.
+module declares `caisson.children.<integration>`,
+`caisson.exported.<integration>`, and
+`caisson.exportNote.<integration>`. `integrationsIn` reads the names
+under `caisson.children`.
 
 `configurationsModuleFor` takes a list of integration names and returns
 a single module that declares those options for each of them.
@@ -3755,7 +3757,8 @@ imports. The framework module is the caisson core module for the
 class, read from the caisson closure, followed by `coreModules` applied
 to the registry. The core module declares `caisson.manifest`,
 `caisson.children.<integration>`,
-`caisson.exported.<integration>`, and `caisson.exports`.
+`caisson.exported.<integration>`,
+`caisson.exportNote.<integration>`, and `caisson.exports`.
 
 Structural, flake-parts, nixos, and nixos-minimal configurations are
 built with `frameworkModules` and `mkModuleConfiguration`.

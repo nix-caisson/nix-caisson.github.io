@@ -239,17 +239,19 @@
       <div class="feature-text">
         <h2>Frameworks behave uniformly</h2>
         <p>
-          Each framework wraps module evaluation in whatever way its
-          authors chose, and the wrapping breaks down when one
-          framework is nested in another. Home Manager inside NixOS
-          gets the NixOS configuration as <code>osConfig</code>, and
-          inside nix-darwin it gets the nix-darwin configuration as
-          <code>darwinConfig</code>. It takes extra module arguments
-          through <code>home-manager.extraSpecialArgs</code> and
-          modules for every user through
-          <code>home-manager.sharedModules</code>, options written for
-          that one pairing. Every other pairing of frameworks is wired
-          by hand, differently each time, or not at all.
+          The authors of each framework wrapped module evaluation in
+          whatever way suited them, and the consequences of those
+          choices break things down when one framework is nested in
+          another. Extra module arguments are
+          <code>specialArgs</code> in NixOS,
+          <code>extraSpecialArgs</code> in standalone Home Manager,
+          and the NixOS option
+          <code>home-manager.extraSpecialArgs</code> for Home Manager
+          inside NixOS, so they have to be passed again at each level.
+          Modules for every user go through
+          <code>home-manager.sharedModules</code>, an option written
+          for that one pairing. Every other pairing of frameworks is
+          wired by hand, differently each time, or not at all.
           With caisson, a configuration for any framework is declared
           with a <code>mkConfiguration</code> function that takes the
           same arguments. A nested configuration reads the

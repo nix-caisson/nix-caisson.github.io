@@ -9,12 +9,12 @@ the other's settings, and Nix evaluates both without an infinite
 recursion. This page follows that example through caisson's code,
 from the line that declares alice's configuration to the
 `homeConfigurations."alice@laptop"` output. The code is in two
-repositories. The lifecycle of a configuration is in
+repositories. A configuration's lifecycle is in
 [caisson-core](https://github.com/nix-caisson/caisson-core), in
 `lib-overlays/lifecycle/default.nix`. The functions that integrations
 share are in [caisson](https://github.com/nix-caisson/caisson), in
-`lib-overlays/integrations/default.nix`, and the options under
-`caisson` are in `modules/generic/caisson/`.
+`lib-overlays/integrations/default.nix`. The options under `caisson`
+are in the same repository, in `modules/generic/caisson/`.
 
 ## A configuration before it has a place
 
@@ -28,9 +28,9 @@ The laptop's file declares alice's configuration with a constructor:
 Each integration builds its constructor on `mkModuleConfiguration`,
 which calls `lib.caisson-core.mkConfiguration`. In caisson-core,
 `mkConfigurationFor` returns an attribute set with two attributes.
-`type` is the name of the integration, here `home-manager`. Reading
-it checks the constructor's arguments against its pattern and
-evaluates nothing else. `__functor` makes the set callable as a
+`type` is the integration's name, here `home-manager`. Reading `type`
+checks the arguments against the constructor's pattern and evaluates
+nothing else. `__functor` makes the set callable as a
 function of `{ name, parent }`:
 
 ```nix
@@ -41,7 +41,8 @@ builtins.seq configuration {
 ```
 
 A configuration learns its name and its parent from where it is
-declared, so nothing can be evaluated before the declaration is read.
+declared. Nothing in it can be evaluated before the declaration is
+read.
 The constructor keeps the library it was read from. In caisson-core
 that library is `final`, the library that `mkConfigurationFor`
 closes over. A module that calls
@@ -50,14 +51,14 @@ therefore gives the child the project's composed library.
 
 ## The option that declares a child
 
-`caisson.home-manager.configurations` exists in the laptop's
-evaluation because caisson's options module imports it. That module,
-`modules/generic/caisson/default.nix`, imports
-`lib.caisson.integrations.configurationsModuleOfLib`. That value is
-`configurationsModuleFor` applied to `integrationsOfLib`, the names
-under `lib.caisson` that hold a `configurationsModule`. Each
-integration that `mkIntegration` builds holds one, so a project that
-adds an integration in a library overlay gets the option too.
+caisson's options module, `modules/generic/caisson/default.nix`,
+imports `lib.caisson.integrations.configurationsModuleOfLib`. That
+import declares `caisson.home-manager.configurations` in the laptop's
+evaluation. `configurationsModuleOfLib` is `configurationsModuleFor`
+applied to `integrationsOfLib`, the names under `lib.caisson` that
+hold a `configurationsModule`. Each integration that `mkIntegration`
+builds holds one. A project that adds an integration in a library
+overlay therefore gets the option too.
 
 `configurationsOptionsOf` declares three options for each
 integration: `configurations`, `exported`, and `exportNote`. The
@@ -69,32 +70,34 @@ default = { };
 apply = builtins.mapAttrs finalize;
 ```
 
-`configurationTypeOf` accepts a function of exactly `{ name, parent }`
-or a deferred configuration. It reads `type` from a constructor's
-result and refuses a configuration of another integration. The
-refusal names the option, the file of the definition, and the option
-that takes such a configuration.
+`configurationTypeOf` accepts a function of exactly `{ name, parent }`.
+It also accepts a deferred configuration, a configuration whose
+evaluation waits for values that a deployment tool supplies after the
+flake is evaluated. `configurationTypeOf` reads `type` from a
+constructor's result and refuses a configuration of another
+integration. The refusal names the option, the definition's file, and
+the option that takes such a configuration.
 
 `apply` finalizes each entry when it is read. `finalize` reads
 `lib.caisson-core.evalManifest`, the manifest of the evaluation that
-reads the option. With no manifest, it refuses. In a childless
-evaluation, which the next section describes, it refuses with a
-message that says to guard the definition with
+reads the option. `finalize` refuses when there is no manifest. In a
+childless evaluation, which the next section describes, it refuses
+with a message that says to guard the definition with
 `!lib.caisson-core.evalManifest.childless`. Otherwise it calls
 `lib.caisson-core.finalizeChild` with the attribute name and with
 `manifest.childlessManifest` as the parent. `finalizeChild` checks the
-function's arguments and calls it. So reading
+function's arguments and calls the function. So reading
 `config.caisson.home-manager.configurations.alice` in the laptop's
-configuration gives alice's manifest, or, for an integration that
-evaluates per system, manifests by system.
+configuration gives alice's manifest. For an integration that
+evaluates per system, it gives manifests by system.
 
-The integration reads its children with
-`lib.caisson.integrations.childrenOf`, which reads the
+An integration reads a configuration's children with
+`lib.caisson.integrations.childrenOf`. That function reads the
 `configurations` option of each integration that
 `integrationsDeclaringIn` returns. Those are the integrations whose
-option a module defines, with a priority higher than the option's
-default. An evaluation that declares no NixOS configuration reads no
-NixOS `configurations` option.
+`configurations` option a module defines with a priority higher than
+the option's default. An evaluation that declares no NixOS
+configuration reads no NixOS `configurations` option.
 
 ## Two evaluations of the laptop's configuration
 
@@ -117,16 +120,16 @@ lib = final.caisson-core.withManifests { evalManifest = manifest; };
 `manifest` as `lib.caisson-core.evalManifest`. Both views therefore
 run the same modules on the same library. The manifest tells them
 apart. In the childless view, `childless` is true and `children` is
-the empty set. In the full view, `children` holds what
-`childrenOf` returned, and the manifest also holds
-`childlessManifest`. The full manifest is the one that `evaluation`
-returns.
+the empty set. In the full view, `children` holds what `childrenOf`
+returned. The full view's manifest also holds `childlessManifest`.
+`evaluation` returns the full manifest.
 
 A child is finalized with the childless manifest as its parent, so
 alice's configuration sees the laptop's childless evaluation. That
-evaluation leaves out alice's configuration. Nothing alice reads from
-the laptop through her manifest can depend on alice. The laptop's
-file reads alice's git name only in the full evaluation:
+evaluation leaves out alice's configuration. Nothing that alice's
+configuration reads from the laptop's configuration through its
+manifest can depend on alice's configuration. The laptop's file reads
+alice's git name only in the full evaluation:
 
 ```nix
 {{#include ../../examples/nested/configs/nixos/laptop/default.nix:32:39}}
@@ -134,16 +137,16 @@ file reads alice's git name only in the full evaluation:
 
 In the childless evaluation the option is `""`. In the full
 evaluation it reads alice's settings, which were evaluated against the
-childless one. The dependency runs one way at each step, so there is
-no loop.
+childless evaluation. The dependency runs one way at each step, so
+there is no loop.
 
 The childless view is lazy. Nothing evaluates it until a child, or a
 reader of `childlessManifest`, reads one of its values. A
 configuration that declares no children is evaluated once.
 
-The childless result holds every option of the laptop's configuration
-that does not depend on a child, and the laptop's `caisson.forChildren`
-settings. The full result holds the children, the configurations the
+Besides the options that do not depend on a child, the childless
+result holds the laptop's `caisson.forChildren` settings. The full
+result holds the children, the configurations the
 laptop exports, and the value that is published as
 `nixosConfigurations.laptop`.
 
@@ -151,33 +154,32 @@ laptop exports, and the value that is published as
 
 ### The manifest chain
 
-`baseUnder` in caisson-core builds the start of a child's manifest
-from its parent. It sets `type`, `class`, `parent`, `ancestors`, and
-`nearest`. It takes the rest from `connectNearest`, which calls
-`inheritedFrom`. `inheritedFrom` copies the fields that
-`inheritedFields` lists from the parent: the registries, `projects`,
-`root`, `dependencies`, `pkgSets`, `systems`, `defaultPkgs`,
-`defaultModuleImports`, and `crossChildFrom`, among others. A field
-that the child's integration records, such as its `defaultPkgs`
-argument, is merged after them and wins.
+`baseUnder` in caisson-core builds the first fields of a child's
+manifest from its parent. It sets `type`, `class`, `parent`,
+`ancestors`, and `nearest`. It takes the rest from `connectNearest`,
+which calls `inheritedFrom`. `inheritedFrom` copies from the parent
+the fields that `inheritedFields` lists. Among them are the
+registries, `projects`, `root`, `dependencies`, `pkgSets`, `systems`,
+`defaultPkgs`, `defaultModuleImports`, and `crossChildFrom`. A field
+that the child's integration records, such as a `defaultPkgs`
+argument, is merged after the inherited fields and takes precedence.
 
-`ancestors` lists the manifests above, from the library's manifest
-down. `nearest` maps each integration to the nearest ancestor of that
-integration. Each entry in both is a childless manifest, because each
-parent in the chain is one. In `examples/nested`, alice's
-`ancestors` have the types `lib`, `flake-parts`, `system`, `nixos`,
-and `system`. A `system` manifest stands between a parent and each
-configuration it evaluates per system, as
+`ancestors` lists the manifests above the child, from the library's
+manifest down. `nearest` maps each integration to the nearest
+ancestor of that integration. Each entry in both is a childless
+manifest, because each parent in the chain is a childless manifest.
+In `examples/nested`, alice's `ancestors` have the types `lib`,
+`flake-parts`, `system`, `nixos`, and `system`. A `system` manifest
+stands between a parent and each child evaluated per system, as
 [Which systems a child is evaluated for](#which-systems-a-child-is-evaluated-for)
 describes.
 
 ### `nearestOf`
 
-`lib.caisson.integrations.nearestOf` takes a list of integrations and
-a manifest. It looks up each integration in the manifest's `nearest`
-and returns the candidate with the most ancestors, which is the
-nearest one. caisson's `nixos-parent` home-manager module reads the
-laptop's options this way:
+`lib.caisson.integrations.nearestOf` looks up each integration of its
+list in the manifest's `nearest`. It returns the candidate with the
+most ancestors, which is the nearest one. caisson's `nixos-parent`
+home-manager module reads the laptop's options this way:
 
 ```nix
 parentConfig =
@@ -187,7 +189,7 @@ parentConfig =
   ] lib.caisson.evalManifest).value.config;
 ```
 
-`value.config` is the options of the laptop's childless evaluation.
+`value.config` holds the options of the laptop's childless evaluation.
 `nixos-parent` sets alice's home directory from
 `users.users.alice`.
 
@@ -195,14 +197,15 @@ parentConfig =
 
 The home-manager integration, in `lib-overlays/home-manager`, finds
 the system configuration above a home-manager configuration with
-`nearestOf`. It looks for a NixOS, nix-darwin, or system-manager
-configuration, the list `systemConfigurationTypes`. A structural
-configuration between the two does not change the result. The
-integration passes that configuration's `value.config` as `osConfig`
-in home-manager's `extraSpecialArgs`, with `osClass` beside it. An
-`osConfig` passed to the constructor replaces it. `osConfig` is
-therefore the laptop's childless options, the same value that
-`nixos-parent` reads.
+`nearestOf`. It looks for a configuration of one of the integrations
+that `systemConfigurationTypes` lists: NixOS, nix-darwin, and
+system-manager. A structural configuration between the two does not
+change the result. The integration passes that configuration's
+`value.config` as `osConfig` in home-manager's `extraSpecialArgs`. It
+also passes that configuration's class as `osClass`. An `osConfig`
+passed to the constructor replaces the value the integration found.
+In alice's configuration, `osConfig` is therefore the laptop's
+childless options, the same value that `nixos-parent` reads.
 
 ## How `forChildren` additions get into a child's default selection
 
@@ -213,47 +216,52 @@ home-manager configurations nested in it:
 {{#include ../../examples/nested/configs/nixos/laptop/default.nix:25:27}}
 ```
 
-`mkModuleConfiguration` reads the option from the evaluation with
-`additionsOf`. That function turns each definition into a
-`{ select; file; }` record, per class. It merges the definitions as the
-module system does, so `mkIf`, `mkMerge`, priorities, and `mkOrder`
-apply. `evaluate` returns the records as `forChildren`, beside
-`forNearestChildren` and `forDirectChildren`. caisson-core's `view`
-records them on the manifest. A child reads them from its parent, the
-childless manifest, so a value in `caisson.forChildren` cannot depend
-on a child.
+`mkModuleConfiguration` reads `caisson.forChildren` from the
+evaluation with `additionsOf`. That function turns each definition
+into a `{ select; file; }` record, per class. It merges the
+definitions as the module system does, so `mkIf`, `mkMerge`,
+priorities, and `mkOrder` apply. `evaluate` returns the records as
+`forChildren`, along with `forNearestChildren` and
+`forDirectChildren`. caisson-core's `view` records them on the
+manifest. A child reads them from its parent's childless manifest, so
+a value in `caisson.forChildren` cannot depend on a child.
 
 caisson-core passes the records down in three ways:
 
 - `inheritedFrom` builds the child's `defaultModuleImports` from the
-  parent's, then appends the parent's `forChildren` additions, each
-  with `level`, the name path of the parent. Every configuration
-  below inherits them.
+  parent's `defaultModuleImports`. It then appends the parent's
+  `forChildren` additions. Each addition carries `level`, the
+  parent's name path, which lists the `{ type, name }` of each
+  manifest from the caisson top down to the parent. Every
+  configuration below the parent inherits these additions.
 - `nearestPendingBeneath` carries the `forNearestChildren` additions
-  down as `nearestPending`. A configuration of the class removes that
-  class from what it passes on. A configuration of another class, a
-  configuration with no class, and a `system` manifest pass the
-  additions on unchanged.
-- `connectNearest` appends, for the configuration's class, the
+  down as `nearestPending`. A configuration of a given class removes
+  that class's additions from what it passes on. A configuration of
+  another class, a configuration with no class, and a `system`
+  manifest pass the additions on unchanged.
+- For the configuration's class, `connectNearest` appends the
   `nearestPending` additions and then the `forDirectChildren`
   additions of `directParent`. `directParent` is the configuration
-  that declared this one. For a configuration evaluated per system it
-  is the configuration above the `system` manifest. The entries added
-  here carry `nearest = true` or `direct = true`, and `inheritedFrom`
-  leaves them out of what the configuration passes on.
+  that declared this one. For a configuration evaluated per system,
+  `directParent` is the configuration above the `system` manifest.
+  The entries added here carry `nearest = true` or `direct = true`.
+  `inheritedFrom` leaves them out of what the configuration passes
+  on.
 
 The integration builds the module list with `moduleImportsOf`. A
 configuration that passes `moduleImports` gets that selection. Any
-other configuration gets `defaultSelectionOf`: each registry entry
-named `default` for the class, then each `defaultModuleImports` entry
-of the class, in order. Each entry's `select` is called with the
-child's library. `appliedSelection` refuses a module of another class,
-and `defaultSelectionOf` refuses a module with no registry key. Each
-refusal is a `refusalModule` that takes the module's place, so it
-fails only the outputs of the configuration that gets it.
+other configuration gets the selection that `defaultSelectionOf`
+builds. That selection holds each registry entry named `default` for
+the class, then each `defaultModuleImports` entry of the class, in
+order. Each entry's `select` is called with the child's library.
+`appliedSelection` refuses a module of another class.
+`defaultSelectionOf` refuses a module with no registry key. Each
+refusal is a module, built with `refusalModule`, that takes the
+refused module's place. It fails only the outputs of the
+configuration that imports it.
 
 alice's manifest in `examples/nested` holds two `homeManager`
-additions, both with the laptop as their level. One is
+additions, both with the laptop's name path as their `level`. One is
 `nixos-parent`, which caisson's default NixOS module adds through
 `caisson.forChildren`. The other is `git-identity`.
 
@@ -268,37 +276,38 @@ where it is declared:
 inForce = (inheritedFrom parent).systems or null;
 ```
 
-It evaluates once for each of them. Each evaluation is built under a
-`systemNode`, a manifest of type `system` named by the system, whose
-parent is the declaring configuration's childless manifest. The
-evaluation's manifest sets `systems = [ system ]`, so the
-configurations nested in it are evaluated for that system alone.
-alice's `systems` is `[ "x86_64-linux" ]` because the laptop's
-evaluation for `x86_64-linux` declares her.
+It is evaluated once for each of those systems. Each evaluation is
+built under a `systemNode`. A `systemNode` is a manifest of type
+`system`, named by the system. Its parent is the declaring
+configuration's childless manifest. The evaluation's manifest sets
+`systems = [ system ]`, so the configurations nested in it are
+evaluated for that system alone. alice's `systems` is
+`[ "x86_64-linux" ]` because the laptop's evaluation for
+`x86_64-linux` declares alice's configuration.
 
 A configuration evaluated once, such as a structural or flake-parts
 configuration, keeps the list in force and passes it on. The caisson
-top's parent is the library's manifest, and `systems` there is the
-list given to `mkLib`. A configuration evaluated once that states a
-`system` must name one of the systems in force, and its children are
+top's parent is the library's manifest. That manifest's `systems` is
+the list given to `mkLib`. A configuration evaluated once that states
+a `system` must name one of the systems in force. Its children are
 evaluated for that system alone.
 
 `caisson.forChildren.systems` replaces the list for the
-configurations nested in the one that sets it. `inheritedFrom` passes
-the stated list through `checkedChildSystems`. An evaluation of a
-configuration evaluated per system may list any systems. Any other
-configuration may list only systems in force where it is declared, and
-`checkedChildSystems` refuses any other system. `view` forces the
-checked list before it returns the full manifest's `children` and
-`outputs`. The caisson top's output names read those, so a refused
-list fails every output.
+configurations nested in the configuration that sets it.
+`inheritedFrom` passes the stated list through `checkedChildSystems`.
+An evaluation of a configuration evaluated per system may list any
+systems. Any other configuration may list only systems in force where
+it is declared. `checkedChildSystems` refuses any other system.
+`view` forces the checked list before it returns the full manifest's
+`children` and `outputs`. The caisson top's output names are read
+from those two fields, so a refused list fails every output.
 
 When no system is in force, a configuration evaluated per system
 returns `{ _type = "caisson-no-evaluations"; type; }`. `finalizeChild`
 turns that into `{ }`, so the configuration adds no outputs and no
 children. A configuration's package set comes from a package config
-for its system. `pkgSetsForSystem` refuses a package config that builds
-no set for that system, and the message names
+for its system. `pkgSetsForSystem` refuses a package config that
+builds no set for that system. The refusal's message names
 `caisson.nixpkgs.systems`.
 
 In the full manifest, a configuration evaluated per system is under
@@ -316,8 +325,9 @@ the caisson top. In each configuration,
 `caisson.exports.configurations`. In the childless evaluation that list
 is empty. In the full evaluation, `exportedSelectionOf` applies each
 integration's `caisson.<integration>.exported` to the configurations
-declared under it. It refuses a value that is not one of them.
-`entriesOf` then makes an entry for each selected configuration.
+declared in that integration's `configurations`. It refuses a
+selected value that is not one of those configurations. `entriesOf`
+then makes an entry for each selected configuration.
 
 An entry comes from the integration's `exportsTo`, which the
 configuration's manifest records. The NixOS integration's `exportsTo`
@@ -326,32 +336,35 @@ names the `nixosConfigurations` attribute set and gives
 `exportsTo` names `homeConfigurations`. Its `name` function calls
 `nearestOf` and gives `alice@laptop` for a home-manager configuration
 nested in a NixOS configuration named `laptop`. `entryOf` records the
-attribute set, the value, and the path: the segments from the
-configuration that exports it down to the configuration, with a
-`system` segment for each configuration evaluated per system.
-`entriesOf` also takes each selected configuration's
-`caisson.exports.configurations` and prefixes their paths with the
-child's segment. Each configuration passes its descendants up this
-way, so the caisson top receives every configuration that each
-selector on the way chose.
+attribute set, the value, and the path. The path lists the segments
+from the exporting configuration down to the exported configuration.
+It has a `system` segment for each configuration evaluated per
+system. `entriesOf` also takes each selected configuration's
+`caisson.exports.configurations`. It prefixes the path of each of
+those entries with the selected configuration's segment. Each
+configuration passes its descendants up this way. The caisson top
+therefore receives every configuration that each selector along the
+path chose.
 
 A structural or flake-parts configuration has no `exportsTo`, so it is
 published under no name. The configurations it exports still pass
-through it. In `examples/nested`, the caisson top's export record
-lists `nixosConfigurations` and `homeConfigurations`, and no entry for
-the `checks` flake-parts configuration. The caisson top gathers the
-checks of every nested configuration into its `checks` output
-separately, whatever `exported` selects, and
-`caisson.exportedChecks` can leave them out.
+through it. The caisson top's export record describes each name the
+caisson top publishes. In `examples/nested`, that record lists
+`nixosConfigurations` and `homeConfigurations`. It has no entry for
+the `checks` flake-parts configuration. The caisson top gathers every
+nested configuration's checks into its `checks` output separately,
+whatever `exported` selects. `caisson.exportedChecks` can leave them
+out.
 
 In a flake-parts caisson top, `modules/flake/core/caisson/exports.nix`
 calls `lib.caisson.integrations.publish` on the entries.
-`publicationOf` groups them by attribute set. `namedByPath` names each
-one with `lib.caisson-core.elide`, which keeps the last segment of
-each path and the segments where paths that end in the same name
-fork. `refuseShared` refuses names that still collide, with their
-paths. `recordOf` builds the export record from the same entries, and
-the caisson top publishes it in `caisson.manifest.exportRecord`.
+`publicationOf` groups the entries by attribute set. `namedByPath`
+names each entry with `lib.caisson-core.elide`. `elide` keeps the
+last segment of each path, and the segments where paths that end in
+the same name fork. `refuseShared` refuses names that still collide,
+and its message lists their paths. `recordOf` builds the export
+record from the same entries. The caisson top publishes that record
+in `caisson.manifest.exportRecord`.
 
 ## What an error in a child fails
 
@@ -362,29 +375,31 @@ selects. caisson reads those from each configuration's options. An
 error raised while reading them fails every output.
 
 A misspelled option or a failed assertion in a nested configuration
-fails less. Each integration that caisson provides returns its module
-evaluation through `deferOptionCheck` or a variant of it. For a
-configuration nested in the caisson top, `deferOptionCheckFollowing`
-evaluates the modules again with `uncheckedModule`, which sets
-`_module.check` to false.
-caisson reads `config`, `options`, and the import graph from that
-evaluation, so it finds the children, the exports, and the check names
-without the check. Each attribute of the published `value` is read
-after the check of the original evaluation passes. `confirm` does the
-same for each check's derivation, and it also requires every
-assertion to hold. A misspelled option in alice's configuration
-therefore fails alice's outputs and checks. The laptop's
-configuration, `server-1`, and the output names evaluate.
+fails fewer outputs. Each integration that caisson provides returns
+its module evaluation through `deferOptionCheck` or a variant of it.
+For a configuration nested in the caisson top,
+`deferOptionCheckFollowing` evaluates the modules again with
+`uncheckedModule`, which sets `_module.check` to false. caisson reads
+`config`, `options`, and the import graph from that evaluation. It
+finds the children, the exports, and the check names without the
+option check. Each attribute of the published `value` is read after
+the original evaluation's check passes. `confirm` does the same for
+each check's derivation. It also requires every assertion to hold. A
+misspelled option in alice's configuration therefore fails alice's
+outputs and checks. The laptop's configuration, `server-1`, and the
+output names still evaluate.
 
 A constructor argument that caisson refuses, and does not need for
 the output names, is confined the same way. A `refusalModule` defines
-`_module.check` as the error, with a priority between the default and
-that of `uncheckedModule`. The evaluation with the check off never
-reads it. The evaluation that is published raises it.
+`_module.check` as the error. Its priority is between the default and
+`uncheckedModule`'s priority. The evaluation with the check off never
+reads that definition. The evaluation that is published raises the
+error.
 
 The caisson top is evaluated with the check on. `deferOptionCheck`
-returns its evaluation as it is, because every output is read from
-it. An error in the caisson top's modules fails every output.
+returns the caisson top's evaluation unchanged, because every output
+is read from that evaluation. An error in the caisson top's modules
+fails every output.
 
 These errors fail every output, because the output names depend on
 them:
@@ -401,17 +416,18 @@ The [options reference](../reference/options.md#caissonintegrationexported)
 lists the rest.
 
 A child's error stays out of the parent's childless evaluation,
-because that evaluation does not read the child. It can still fail
-the parent's full evaluation. The laptop's file reads alice's git name
-in its full evaluation, so an error in alice's configuration fails
-`environment.etc."alice-git-name"` and the laptop's system build. A
-parent that reads no child's value is not affected.
+because that evaluation does not read the child. The error can still
+fail the parent's full evaluation. The laptop's file reads alice's git
+name in the laptop's full evaluation, so an error in alice's
+configuration fails `environment.etc."alice-git-name"` and the
+laptop's system build. A parent that reads no child's value is not
+affected.
 
 ## Reading a sibling's settings
 
 ### What the childless evaluation rules out
 
-A child reads its parent's childless manifest, through `parent`,
+A child reads its parent's childless manifest through `parent`,
 `nearest`, `nearestOf`, and `osConfig`. That manifest holds no child,
 so no child can depend on itself or on a sibling through it. The
 evaluations depend on each other in one order. The parent's childless
@@ -426,36 +442,40 @@ evaluation. The parent's full evaluation depends on the children.
 boolean per class. `mkModuleConfiguration` returns them with the
 other `for*Children` settings.
 
-In caisson-core, `view` gives the childless manifest of a
-configuration that sets any of them to true an extra field,
-`crossChildFull`, which is the full manifest. `crossChildSetBy`
-decides that. Elsewhere `crossChildFull` is null. `inheritedFrom`
-carries the `forChildren` setting down by class as `crossChildFrom`.
-`nearestCrossPendingBeneath` carries the `forNearestChildren` setting
-as `nearestCrossPending`, which a configuration of the class connects
-and passes no further. `connectNearest` chooses for each
-configuration. A `forDirectChildren` setting beats a
-`forNearestChildren` setting, which beats a `forChildren` setting.
-Among the settings through one of the three options, the nearest
-parent that sets the class wins, and a false wins as a true does.
-The chosen configuration's `crossChildFull` becomes the child's
-`crossChildLevel`, and its name path becomes `crossChildLevelPath`.
+In caisson-core, `crossChildSetBy` decides whether a configuration
+sets any of them to true. `view` gives such a configuration's
+childless manifest an extra field, `crossChildFull`, which is the
+full manifest. In any other childless manifest, `crossChildFull` is
+null. `inheritedFrom` carries the `forChildren` setting down by class
+as `crossChildFrom`. `nearestCrossPendingBeneath` carries the
+`forNearestChildren` setting as `nearestCrossPending`. A
+configuration of the setting's class connects it and passes it no
+further. `connectNearest` chooses which setting applies to each
+configuration. A `forDirectChildren` setting takes precedence over a
+`forNearestChildren` setting. A `forNearestChildren` setting takes
+precedence over a `forChildren` setting. Among the settings made
+through one of the three options, the nearest parent that sets the
+class wins. A false setting wins the same way a true one does. The
+chosen configuration's `crossChildFull` becomes the child's
+`crossChildLevel`. The chosen configuration's name path becomes
+`crossChildLevelPath`.
 
 The setting does not change `parent` or `nearest`. `osConfig` and
 `nearestOf` still read the childless manifest. A child that the
 setting applies to reads its siblings through
-`lib.caisson.evalManifest.crossChildLevel`, whose `children` hold
-every configuration nested in that level, the child itself included.
+`lib.caisson.evalManifest.crossChildLevel`. That manifest's
+`children` hold every configuration nested in the chosen
+configuration, including the child.
 
 ### Why it is unsafe
 
-The full manifest holds the child that reads it. A child that reads a
-sibling's option, where the sibling's option reads the first child,
-asks Nix for a value that depends on itself. Nix stops with an
-infinite recursion error, and caisson adds no message that names the
-loop. The childless evaluation rules this out by construction. With
-the setting on, the modules of each configuration it applies to have
-to avoid such a loop.
+The full manifest holds the child that reads it. Suppose a child
+reads a sibling's option, and that option reads the first child. The
+child then asks Nix for a value that depends on itself. Nix stops
+with an infinite recursion error. caisson adds no message that names
+the loop. The childless evaluation rules this out by construction.
+With the setting on, the modules have to avoid such a loop in each
+configuration that the setting applies to.
 
 ### Where caisson uses it
 
@@ -470,7 +490,7 @@ node's `crossChildLevel`.
 
 A NixOps4 composite, in `lib-overlays/nixops4`, sets
 `caisson.forDirectChildren.unsafeCrossChildReferences` for its class.
-Its `members` option reads `manifest.crossChildFull` in the childless
-evaluation, so the composite's childless result holds its members'
-settings. Its children then read a childless result that depends on
-them.
+The composite's `members` option reads `manifest.crossChildFull` in
+the childless evaluation. The composite's childless result therefore
+holds its members' settings. Its children then read a childless
+result that depends on them.

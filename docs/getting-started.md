@@ -62,9 +62,9 @@ from that library. The call gives `mkLib` these arguments:
 - `dependencies` comes from `pins.flake`, which reads the flake
   inputs. Each input but `self` becomes a dependency under its input
   name. caisson calls the dependencies the project's pins. A file in
-  the project reads them through the closure, which
-  [The caisson top](#the-caisson-top-configsflake-partsmy-project)
-  describes below.
+  the project reads them through the
+  [closure](#the-caisson-top-configsflake-partsmy-project), which a
+  section below defines.
 - `root` comes from `roots.flake inputs ./.`. It identifies the
   project and says where it is. `root.path` is `./.`, the directory of
   `flake.nix`. The revision fields and `outPath` come from

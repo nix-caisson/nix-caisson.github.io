@@ -94,10 +94,10 @@ may write an integration that calls `lib.evalModules` without
 ## Selecting the aspect
 
 The caisson top is the outermost configuration, which caisson
-evaluates into the flake's outputs, as
-[Getting started](../getting-started.md#the-caisson-top-configsflake-partsmy-project)
-shows. It declares the NixOS configuration `laptop` and appends the
-aspect to the modules the laptop selects from the `generic` registry:
+evaluates into the flake's outputs, as the
+[Overview](../overview.md#the-terms-these-pages-use) defines. It
+declares the NixOS configuration `laptop` and appends the aspect to
+the modules the laptop selects from the `generic` registry:
 
 ```nix
 {{#include ../../examples/aspects/configs/flake-parts/homelab/default.nix}}

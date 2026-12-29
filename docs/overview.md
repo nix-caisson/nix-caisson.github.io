@@ -18,19 +18,19 @@ flake therefore has to pin every input that the module uses.
 caisson is a Nix library for such projects. It does the following:
 
 - It reads a project's library functions, modules, and configurations
-  from separate files, each in a directory named after it.
+  from separate files, each in a directory named after what it holds.
 - It evaluates configurations for NixOS, nix-darwin, Home Manager,
   hjem, colmena, disko, terranix, system-manager, microvm.nix,
   NixOps4, flake-parts, and other tools. Each tool's configurations
   select their modules and their package set the same way.
-- A configuration can declare configurations of other tools inside
-  it. A NixOS configuration can declare the home-manager
+- It lets a configuration declare configurations of other tools
+  inside it. A NixOS configuration can declare the home-manager
   configurations of its users, and a colmena configuration can
   declare the NixOS configurations it deploys.
-- Each file in a project receives the library and the pinned
-  dependencies of the project that holds it. A module that another
-  flake imports still reads those dependencies, and the importing
-  flake needs no matching inputs.
+- It passes each file in a project the library and the pinned
+  dependencies of the project that holds the file. A module that
+  another flake imports still reads those dependencies, and the
+  importing flake needs no matching inputs.
 
 A project can be a flake. It can also be a plain `default.nix`, with
 its dependencies pinned by another tool, such as npins.
@@ -64,7 +64,7 @@ started shows each of them in a small project.
   the declared configuration is its **child**. A NixOS configuration
   declares a home-manager configuration named `alice` by setting
   `caisson.home-manager.configurations.alice`.
-- The **caisson top** is the outermost configuration of a project. It
+- The **caisson top** is a project's outermost configuration. It
   is the configuration that `flake.nix` or `default.nix` evaluates,
   and it publishes the outputs. Every other configuration is declared
   in the caisson top or nested in a configuration that it declares.
@@ -84,8 +84,8 @@ started shows each of them in a small project.
 
 ## What a project gets from these rules
 
-Every integration follows the same rules, including an integration
-written by following
+Every integration follows the rules that the terms above describe,
+including an integration written by following
 [Writing an integration](guides/writing-an-integration.md). A
 configuration nested in the caisson top behaves the same way whatever
 integration evaluates it. This gives a project the following:

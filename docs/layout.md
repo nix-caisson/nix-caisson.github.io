@@ -1,7 +1,7 @@
 # Repository layout
 
-This page lists the directories of a caisson project and what each
-one holds. caisson, the other nix-caisson repositories, and the
+This page lists a caisson project's directories and what each one
+holds. caisson, the other nix-caisson repositories, and the
 examples in this documentation use this layout. Someone who knows it
 finds things in a new repository where they expect them.
 
@@ -12,8 +12,9 @@ then calls `lib.caisson.conventions` with `root.path`, the directory
 of `flake.nix`. `conventions` returns the registry arguments to
 `mkLib`: `modules`, `configs`, `libOverlays`, `pkgOverlays`,
 `evalDataDirs`, and `sourceDirs`. Each of them reads the directory
-named after it, such as `eval-data-dirs` for `evalDataDirs`. `mkLib`
-takes from it each argument that the call leaves out. `conventions`
+named after it, such as `eval-data-dirs` for `evalDataDirs`. For each
+of these arguments that the call leaves out, `mkLib` takes the one
+that `conventions` returns. `conventions`
 also gives `pkgSets`, which declares a package config for each
 configuration in `configs/nixpkgs`. A directory that does not exist
 registers nothing.
@@ -130,7 +131,8 @@ A pin reader is a function under `lib.caisson.pins` that reads a set
 of pins into the `dependencies` argument to `mkLib`, as `pins.flake`
 reads the flake inputs. A kind that holds pins is named after the pin
 reader that reads them. `eval-data-dirs/flake-pins/<name>/` holds a
-`flake.nix` and a `flake.lock` that `lib.caisson.pins.flake-compat` reads.
+`flake.nix` and a `flake.lock` that `lib.caisson.pins.flake-compat`
+reads.
 `eval-data-dirs/npins-pins/<name>/` holds the files that
 `lib.caisson.pins.npins` reads. Other kinds hold other files that a
 configuration reads, such as public keys in

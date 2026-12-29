@@ -56,11 +56,10 @@ each registry from one directory, and a project can name each
 registration by path instead. caisson generates no outputs from the
 files. A package is published because a module defines it, and a
 configuration is evaluated because another configuration declares
-it. If you value minimal ceremony in
-a single project, flakelight gets a working configuration with fewer
-lines. caisson is for when you want to trace any library attribute
-to the registration that added it, especially across repositories
-that depend on each other.
+it. If you value minimal ceremony in a single project, flakelight
+gets a working configuration with fewer lines. caisson is for when
+you want to trace any library attribute to the registration that
+added it, especially across repositories that depend on each other.
 
 ## snowfall-lib
 
@@ -100,14 +99,13 @@ The differences are scope and mechanism. Dendritic organizes
 configurations by feature, and with import-tree it derives the
 imports from the file tree. caisson reads modules and overlays into
 registries, and a configuration imports the ones it selects by name.
-Dendritic keeps
-everything in a single module evaluation. caisson builds the library
-before any module is evaluated, and it can export modules and
-overlays, so that a repository can publish them and import modules
-and overlays from other repositories. Use dendritic to structure the
-configurations in a flake by aspect with almost no machinery. Use
-caisson when the unit of reuse is a repository and the conventions
-need to hold across repositories.
+Dendritic keeps everything in a single module evaluation. caisson
+builds the library before any module is evaluated. It can export
+modules and overlays, so that a repository can publish them and
+import modules and overlays from other repositories. Use dendritic
+to structure the configurations in a flake by aspect with almost no
+machinery. Use caisson when the unit of reuse is a repository and
+the conventions need to hold across repositories.
 
 ## What is caisson-specific
 
@@ -134,8 +132,8 @@ in conventions above:
   can declare home-manager configurations nested in it, a colmena
   configuration can declare NixOS configurations as its nodes, and the
   caisson top publishes them.
-- **Uniform integration interface**: a configuration nested in the caisson
-  top behaves the same way whether an integration that caisson
+- **Uniform integration interface**: a configuration nested in the
+  caisson top behaves the same way whether an integration that caisson
   provides evaluates it or an integration written by following
   [Writing an integration](guides/writing-an-integration.md) does.
   - A configuration given no module takes the one registered in

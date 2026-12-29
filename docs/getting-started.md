@@ -37,8 +37,8 @@ it. Under `configs/` and `modules/`, the first directory level is the
   directory is the module class: `modules/nixos/` holds NixOS modules,
   and `modules/flake/` holds flake-parts modules.
 - `lib-overlays/<name>/default.nix` is a library overlay. It holds a
-  Nix overlay, a `final: prev:` function, that adds functions to the
-  project's library, `lib`.
+  Nix overlay, a `final: prev:` function. The overlay adds functions
+  to the project's library, `lib`.
 - `pkg-overlays/<name>/default.nix` is a package overlay. It holds a
   nixpkgs overlay that adds packages to `pkgs`.
 
@@ -103,8 +103,8 @@ the error lists the configurations that are registered. Leaving
 
 An ecosystem is an upstream project that caisson evaluates code from,
 such as nixpkgs or flake-parts. Its ecosystem source is the source
-tree that caisson evaluates it from, and each source has a key, such
-as `nixpkgs` or `flake-parts`. By default, caisson takes each
+tree that caisson evaluates it from. Each source has a key, such as
+`nixpkgs` or `flake-parts`. By default, caisson takes each
 ecosystem source from the dependency with the same name as its key.
 flake-parts comes from the `flake-parts` input, and the package sets
 come from the `nixpkgs` input.
@@ -156,9 +156,8 @@ a module:
 }
 ```
 
-caisson calls the first argument set the closure. The word is
-caisson's name for this argument set, not a Nix store closure. A
-module's closure holds two values:
+caisson calls the first argument set the closure. The word does not
+mean a Nix store closure here. A module's closure holds two values:
 
 - `closure-lib` is the library that `mkLib` builds for the project
   that registered the file. The file reads that project's pins as
@@ -177,7 +176,8 @@ explains the closure.
 
 The second argument set is the one flake-parts passes to any module.
 Its `lib` is the library that `mkLib` built, so
-`lib.my-project.greeting` is the function from the library overlay below.
+`lib.my-project.greeting` is the function from the library overlay
+below.
 
 ## Running topside on the project
 
@@ -201,9 +201,9 @@ The first line starts with the flake reference, cut to `...` here.
 The integration that evaluates the caisson top, `flake-parts`,
 follows in parentheses. The line ends with `my-project`, the name of
 the caisson top. The project declares no package configs, so it has
-the one named `default`. As the project declares NixOS or home-manager
-configurations, `tree` lists them under `configurations`, with the
-flake output each is published under.
+the one named `default`. When the project declares NixOS or
+home-manager configurations, `tree` lists them under
+`configurations`, with the flake output each is published under.
 
 topside finds the project in the nearest directory upward that has a
 `flake.nix`, and otherwise uses `default.nix` in the current

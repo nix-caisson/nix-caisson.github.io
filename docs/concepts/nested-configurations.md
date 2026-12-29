@@ -346,3 +346,9 @@ nested in it, at any depth, into its `checks` output, whatever
 [options reference](../reference/options.md) describes `exported`, and
 `caisson.<integration>.exportNote`, a sentence that says what a
 selector does to the configurations it exports.
+
+[How nested configurations are evaluated](../deep-dives/how-nested-configurations-are-evaluated.md)
+follows this example through caisson's code, from the declaration of
+a child to its published output, with the two evaluations of a
+parent, the systems, the errors a child confines, and
+`unsafeCrossChildReferences`.

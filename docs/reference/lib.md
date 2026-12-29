@@ -1101,7 +1101,11 @@ that sets it. Such a nested configuration records in its manifest the
 full manifest from the configuration that sets it, as
 `crossChildLevel`, and the name path to that configuration, as
 `crossChildLevelPath`. On any other configuration manifest, these
-fields are null. No other field of a manifest holds the full
+fields are null. Only a configuration that `mkConfiguration` returns
+gets them: a child declared as a plain function of `{ name, parent }`
+receives a parent without the full manifest, so a configuration that
+the function builds holds null in both fields, even when the setting
+names its class. No other field of a manifest holds the full
 manifest. A configuration of a class the setting does not name can
 read the full manifest only as the `crossChildLevel` of an ancestor
 that the setting applies to. caisson-core carries the full manifest
@@ -4372,8 +4376,10 @@ the `nixos` class.
 
 ```
 mkAltIntegration :
+    # its key under lib.caisson, e.g. "nixos-minimal"
+  { name     : string
     # the integration that owns the class, e.g. final.caisson.nixos
-  { over     : attrs
+  , over     : attrs
   , mkConfiguration                  : pattern -> result
   , mkConfigurationWithEcosystemArgs : pattern -> result
   , top      ? null : manifest -> value  # as for mkIntegration
@@ -4386,8 +4392,13 @@ The result is the value to publish as
 `lib.caisson.<name>`. It holds the entry points from the declaration,
 which are pattern functions as for an owner, and the `class` and the
 `types` from the owner.
-It also holds `mkTopConfiguration` when the declaration gives `top`,
-and `extra`. It has no `mkModule`, because modules of the class are
+It also holds `mkConfigurations` when `mkConfiguration` takes
+`configModule` as optional, `mkTopConfiguration` when the declaration
+gives `top`, and `extra`. `mkConfigurations` is the one `mkIntegration`
+gives, keyed by `name`: it returns a configuration for each
+configuration registered for the alt integration
+(`lib.caisson.configs.<name>`), such as `configs/nixos-minimal/<name>`
+for `caisson.nixos-minimal`. The result has no `mkModule`, because modules of the class are
 registered through the owner. It has no `configurationsModule`,
 because its configurations belong to the owner.
 
@@ -5055,6 +5066,9 @@ nested configurations.
   It returns the same kind of result, a configuration whose manifest
   has the evaluation result as `value`. The system and the package set
   come from the composition as they do there.
+- `mkConfigurations` builds a configuration for each configuration
+  registered for the integration as `configs/nixos-minimal/<name>`. It
+  builds each as `mkConfiguration` builds it without `configModule`.
 - `mkTopConfiguration` takes the same arguments. It finalizes the
   configuration in a caisson top, and returns the evaluation result.
 - `mkConfigurationWithEcosystemArgs` is the variant with
@@ -5438,6 +5452,10 @@ home-manager integration composed beside it.
   evaluation result, it returns the evaluated home-manager
   configuration. With more than one, it returns the evaluated
   configurations by system. With no system, it returns the empty set.
+- `mkConfigurations` builds a configuration for each configuration
+  registered for the integration as
+  `configs/home-manager-minimal/<name>`. It builds each as
+  `mkConfiguration` builds it without `configModule`.
 - `mkConfigurationWithEcosystemArgs` is the variant with
   `ecosystemArgs`.
 
@@ -6636,6 +6654,9 @@ guest, as it does for any NixOS configuration.
 - `mkConfiguration : { configModule?, ecosystemSrc?, microvmSrc?, defaultPkgs?, moduleImports?, extraModuleImports? } -> configuration`
   builds a guest. `configModule` defaults to the configuration
   registered under its name in `configs/microvm`.
+- `mkConfigurations` builds a guest for each configuration registered
+  for the integration as `configs/microvm/<name>`. It builds each as
+  `mkConfiguration` builds it without `configModule`.
 - `mkConfigurationWithEcosystemArgs` is the variant with
   `ecosystemArgs`, merged over the NixOS `eval-config.nix` call.
 

@@ -1,7 +1,8 @@
 # Compared with flake tools
 
-The descriptions of plain flake-parts, flakelight, snowfall-lib, and
-the dendritic pattern below follow the documentation for each project.
+The descriptions of plain flake-parts, flakelight, snowfall-lib, the
+dendritic pattern, and Den below follow the documentation for each
+project.
 All of them produce working configurations. They differ in which
 conventions a tool enforces and which conventions the author has to
 keep by discipline.
@@ -106,6 +107,62 @@ import modules and overlays from other repositories. Use dendritic
 to structure the configurations in a flake by aspect with almost no
 machinery. Use caisson when the unit of reuse is a repository and
 the conventions need to hold across repositories.
+
+## Den
+
+[Den](https://github.com/denful/den) is a framework that organizes a
+Nix configuration by feature. Its unit is the aspect. An aspect
+defines a module in place for each class it configures, such as
+`nixos`, `darwin`, `homeManager`, `hjem`, or `maid`. It also lists
+the aspects it includes. An include can be a function of the context
+that Den resolves it in, such as `{ host, user }`, and it contributes
+nothing where that context is absent. Den removes duplicate
+contributions of a shared include that is reached by more than one
+path in the same scope.
+
+Hosts are declared as data under `den.hosts.<system>.<name>`, and the
+users of a host under its `users`. A home, Den's term for a
+home-manager configuration without a host, is declared under
+`den.homes`. A host takes the aspect of the same name, such as
+`den.aspects.igloo`. Entity schemas give hosts, users, and homes
+typed options. Policies decide which entities Den resolves, what
+context it passes on, and where content goes. Den attributes share
+data between aspects. Den builds hosts into `nixosConfigurations`,
+`darwinConfigurations`, or `systemConfigs`, and homes into
+`homeConfigurations`. The home-manager part for a user of a host goes
+into the host's `home-manager.users.<user>`. Den's flake has no
+inputs, and Den runs with or without flakes and flake-parts.
+
+caisson's [aspects](guides/aspects.md) are modeled on Den's aspects.
+A caisson aspect is a name with a module for each class. A NixOS
+configuration that selects it gets the NixOS part. By default, the
+home-manager configurations declared inside that NixOS configuration
+get the home-manager part. Each part of a caisson aspect is a module
+registered in its class, and `mkAspect` refuses any other value. A
+caisson aspect has no includes and takes no context such as a host
+or a user. caisson has nothing that corresponds to Den's entity
+schemas, policies, or Den attributes.
+
+Den derives configurations from the declared hosts and homes. It nests
+other configurations through policies, as its MicroVM template does
+for guest machines inside a host. A caisson configuration is declared
+in the module of its parent, as
+`caisson.children.<integration>.<name>`, and the integrations for
+NixOS, home-manager, colmena, and others nest in one another the same
+way. The caisson top publishes each exported configuration under
+`configurations.<integration>.<name>`, and under the output its
+integration names, such as `nixosConfigurations`.
+
+Den publishes a collection of aspects as the `denful.<name>` flake
+output, and another flake imports the collection and adds to its
+aspects. caisson exports modules, overlays, and configurations, and
+a project that lists another in `projects` selects the modules of
+that project by name, such as `modules.generic."acme/gaming"`.
+Without flakes, Den's template pins its inputs with npins and
+evaluates its modules with `lib.evalModules`. A caisson project
+without flakes reads its npins pins with `pins.npins`, reads the
+revision of its repository with `roots.git`, and is evaluated with
+`--file`.
 
 ## What is caisson-specific
 

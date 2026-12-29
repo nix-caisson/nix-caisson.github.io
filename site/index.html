@@ -222,8 +222,9 @@
           Usually, nesting one module-based framework inside another,
           such as Home Manager inside NixOS, means wiring the two
           together by hand, because each wraps module evaluation
-          differently. caisson declares, nests,
-          and reads configurations of every framework the same way.
+          differently. caisson gives every framework one interface, so
+          a configuration of one framework nests inside another with
+          no wiring.
         </p>
       </div>
 <pre><code><span class="c"># configs/flake-parts/homelab/default.nix</span>

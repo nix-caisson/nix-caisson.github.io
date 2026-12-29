@@ -4737,8 +4737,11 @@ checkNodesOf  : manifest -> listOf { manifest; namePath; }
 a module that states none. A module with `_class` states that class.
 A registered configuration has the class of its integration as its
 `_class`. A module read from the registry states the class in its
-key, `modules.<class>.<name>@<project>`. A module registered in the
-class `generic` states no class, since a module of any class may
+key, `modules.<class>.<name>@<project>`, and the module that the
+registry entry wraps states it in the key
+`registered.modules.<class>.<name>@<project>`. A module with both
+`_class` and such a key states the class of its `_class`. A module
+registered in the class `generic` states no class, since a module of any class may
 import it. A function or a path states no class, since reading one
 would call the function or import the file.
 

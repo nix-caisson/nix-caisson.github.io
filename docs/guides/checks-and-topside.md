@@ -10,27 +10,19 @@ tool for a caisson project, and it answers each of these. caisson
 also declares checks for each configuration, which `nix flake check`
 and `topside check` build.
 
-The guide uses these caisson terms:
+A configuration, in caisson, is a file that caisson evaluates with
+one tool, such as a NixOS configuration.
+[Configurations and modules](../concepts/configurations-and-modules.md)
+describes configurations. A configuration that another configuration
+declares is nested in it, as
+[Nested configurations](../concepts/nested-configurations.md)
+describes.
 
-- A configuration is a file under `configs/<integration>/<name>/`
-  that caisson evaluates with one tool, such as NixOS. An integration
-  is the part of caisson that evaluates one kind of configuration.
-  [Configurations and modules](../concepts/configurations-and-modules.md)
-  describes configurations.
-- A nested configuration is a configuration that another
-  configuration, its parent, declares.
-  [Nested configurations](../concepts/nested-configurations.md)
-  describes what a parent gives.
-- The caisson top is the outermost configuration, which caisson
-  evaluates into the flake's outputs. The manifest is the data
-  caisson records about each configuration, and the caisson top
-  publishes it. topside prints what it reads from the manifest.
-  [Getting started](../getting-started.md#the-caisson-top-configsflake-partsmy-project)
-  introduces both.
-- A registry is an attribute set of the files a project registers
-  from one directory, such as `modules/nixos/`.
-  [Getting started](../getting-started.md#the-files) introduces the
-  registries.
+topside prints what it reads from the manifest, the data caisson
+records about each configuration. The caisson top, the outermost
+configuration, publishes the manifest with the flake outputs.
+[Getting started](../getting-started.md#the-caisson-top-configsflake-partsmy-project)
+introduces both.
 
 [Getting started](../getting-started.md#running-topside-on-the-project)
 shows how to run topside and how it finds a project. The commands
@@ -85,8 +77,11 @@ nixos box-1 (x86_64-linux) in caisson-disko box-1
 
 ## Checks
 
-An integration can declare checks for its configurations. The NixOS
-integration declares `toplevel`, which builds the system closure.
+An integration is the part of caisson that evaluates one kind of
+configuration, and [Choosing an integration](integrations.md) lists
+them. An integration can declare checks for its configurations. The
+NixOS integration declares `toplevel`, which builds the system
+closure.
 caisson-disko declares `format`, which builds the format script for
 the disk layout. The caisson top collects the checks from every
 configuration nested in it. By default, it publishes them under
@@ -188,7 +183,10 @@ its name and fails with an error that says so.
 
 ### The `registries` check
 
-The caisson top declares `registries` for each system in force. The
+The caisson top declares `registries` for each system in force. A
+registry is an attribute set of the files a project registers from
+one directory, such as `modules/nixos/`, as
+[Getting started](../getting-started.md#the-files) describes. The
 check reads each registry entry. It fails on an entry that throws
 when it is read, such as a stray file in a directory that a reader
 reads. Another such entry is a module that the project itself

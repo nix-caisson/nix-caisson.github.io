@@ -4,7 +4,11 @@ One caisson project can use the library functions, packages, and
 modules that another caisson project registers. The project that
 uses them lists the other project in the `projects` argument to
 `mkLib`, and the files that the other project exports join the
-registries of the project that lists it.
+registries of the project that lists it. A registry is an attribute
+set of the files a project registers from one directory, such as
+`modules/nixos/`, keyed by name.
+[Getting started](../getting-started.md#the-files) introduces the
+directories.
 
 This guide builds two projects. `acme` provides a library function,
 a package, and a NixOS module. A homelab flake uses all three. The
@@ -16,30 +20,6 @@ module that acme registers:
 $ nix eval .#nixosConfigurations.laptop.config.users.motd
 "Welcome to laptop, managed by acme."
 ```
-
-The guide uses these caisson terms:
-
-- A registry is an attribute set of the files a project registers
-  from one directory, keyed by name. caisson keeps one for library
-  overlays, one for package overlays, and one for the modules of
-  each module class.
-  [Getting started](../getting-started.md#the-files) introduces the
-  directories.
-- A library overlay adds functions to `lib`, and a package overlay
-  adds packages to `pkgs`.
-  [Library overlays](../concepts/library-overlays.md) describes how
-  library overlays combine.
-- The closure is the first argument set that caisson passes to each
-  registered file. Its `closure-lib` is the library of the project
-  that registered the file.
-  [Closed-over dependencies](../concepts/closed-over-dependencies.md)
-  describes the closure.
-- The caisson top is the outermost configuration, which caisson
-  evaluates into the flake's outputs. The manifest is the data
-  caisson records about each configuration, and the caisson top
-  publishes it.
-  [Getting started](../getting-started.md#the-caisson-top-configsflake-partsmy-project)
-  introduces both.
 
 The example is
 [`examples/projects`](https://github.com/nix-caisson/nix-caisson.github.io/tree/main/examples/projects),
@@ -60,7 +40,9 @@ pinned with npins, and a project pinned that way lists `acme` in
 ```
 
 acme registers a library overlay, a package overlay, and a NixOS
-module.
+module. A library overlay adds functions to `lib`, as
+[Library overlays](../concepts/library-overlays.md) describes. A
+package overlay adds packages to `pkgs`.
 
 The library overlay, `provider/lib-overlays/default/default.nix`, adds
 the `lib.acme.motd` function to the library:
@@ -78,8 +60,11 @@ the `pkgs.acme.status` package:
 
 The NixOS module, `provider/modules/nixos/motd/default.nix`, uses
 the library function and the package. It reads the function from
-`closure-lib`, acme's library, which the module receives before the
-arguments the module system gives. It reads the package from `pkgs`,
+`closure-lib`, acme's library. `closure-lib` is in the closure, the
+first argument set that caisson passes to each registered file,
+before the arguments the module system gives.
+[Closed-over dependencies](../concepts/closed-over-dependencies.md)
+describes the closure. It reads the package from `pkgs`,
 the package set that comes from the configuration importing the
 module:
 
@@ -91,7 +76,11 @@ module:
 
 By default, a project exports the library overlays, package overlays,
 and modules it registers. The exports are recorded in the manifest
-that the caisson top publishes. acme's caisson top is
+that the caisson top publishes. The caisson top is the outermost
+configuration, which caisson evaluates into the flake outputs, and
+the manifest is the data caisson records about each configuration.
+[Getting started](../getting-started.md#the-caisson-top-configsflake-partsmy-project)
+introduces both. acme's caisson top is
 `provider/configs/flake-parts/acme/default.nix`. In a project that
 uses acme, `mkLib` reads the exports from that manifest.
 caisson's flake-parts support also publishes the exports as flake

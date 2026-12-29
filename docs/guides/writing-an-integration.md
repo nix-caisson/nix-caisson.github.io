@@ -3,42 +3,23 @@
 An integration is the part of caisson that evaluates one kind of
 configuration: `lib.caisson.nixos` evaluates NixOS configurations, and
 `lib.caisson.home-manager` evaluates home-manager configurations.
-caisson ships integrations for the tools that
+A configuration is a file that caisson evaluates with one tool, as
+[Configurations and modules](../concepts/configurations-and-modules.md)
+describes. caisson ships integrations for the tools that
 [Choosing an integration](integrations.md) lists. A project can add an
 integration for another tool that is built on the module system, from
-one of its library overlays.
+one of its library overlays. An integration is a set of functions
+under `lib.caisson.<integration>`, and a library overlay adds
+functions to `lib`, as
+[Library overlays](../concepts/library-overlays.md) describes.
 
 In this example, the homelab flake adds an integration for
 [git-hooks.nix](https://github.com/cachix/git-hooks.nix), a collection
 of modules that describe the git hooks in a repository. The homelab
-then declares a git-hooks configuration in its caisson top. `nix flake
-check` runs the hooks over the repository, and `nix develop` installs
-them into its `.git/hooks`.
-
-The guide uses these caisson terms:
-
-- A configuration is a file under `configs/<integration>/<name>/`
-  that caisson evaluates with one tool.
-  [Configurations and modules](../concepts/configurations-and-modules.md)
-  describes configurations.
-- A module class is the module system a module is written for. A
-  module is registered as `modules/<class>/<name>/default.nix`.
-  [Module classes](../concepts/module-classes.md) describes classes.
-- A nested configuration is a configuration that another
-  configuration, its parent, declares. The caisson top is the
-  outermost configuration, which caisson evaluates into the flake's
-  outputs.
-  [Nested configurations](../concepts/nested-configurations.md)
-  describes nesting.
-- A library overlay adds functions to `lib`. An integration is a set
-  of functions under `lib.caisson.<integration>`, so a library
-  overlay adds it.
-  [Library overlays](../concepts/library-overlays.md) describes
-  library overlays.
-- An ecosystem source is the upstream source tree that an integration
-  evaluates, here git-hooks.nix.
-  [Ecosystem sources](../concepts/ecosystem-sources.md) describes how
-  an integration finds it.
+then declares a git-hooks configuration in its caisson top, the
+outermost configuration, which caisson evaluates into the flake
+outputs. `nix flake check` runs the hooks over the repository, and
+`nix develop` installs them into its `.git/hooks`.
 
 The project is
 [`examples/git-hooks`](https://github.com/nix-caisson/nix-caisson.github.io/tree/main/examples/git-hooks)
@@ -55,6 +36,10 @@ configs/git-hooks/default/default.nix     the hooks of the repository
 configs/flake-parts/homelab/default.nix   the caisson top
 ```
 
+A module's class is the module system it is written for, and the
+first directory under `modules/` names it.
+[Module classes](../concepts/module-classes.md) describes classes.
+
 ## Pinning git-hooks.nix
 
 `flake.nix`:
@@ -66,8 +51,10 @@ configs/flake-parts/homelab/default.nix   the caisson top
 The `git-hooks` input is the git-hooks.nix source tree. The
 integration evaluates the git-hooks.nix modules itself, so the input
 is not a flake and brings none of the inputs from the git-hooks.nix
-flake. The `git-hooks` entry in `defaultEcosystemSrc` tells the
-integration which dependency holds that source.
+flake. That tree is the integration's ecosystem source, the upstream
+source that it evaluates. The `git-hooks` entry in
+`defaultEcosystemSrc` tells the integration which dependency holds
+that source.
 [Ecosystem sources](../concepts/ecosystem-sources.md) explains how an
 integration finds the source for the tool it evaluates.
 
@@ -134,7 +121,10 @@ project root, from the manifest.
 With `deferOptionCheck`, a configuration that fails does not fail the
 outputs from other configurations. The module system checks the
 option definitions each time `config` or `options` is read from an
-evaluation. To find the outputs that the caisson top publishes,
+evaluation. A configuration that another configuration declares is
+nested in it, as
+[Nested configurations](../concepts/nested-configurations.md)
+describes. To find the outputs that the caisson top publishes,
 caisson reads the options under `caisson` in every nested
 configuration. If caisson reads them with the check on, a misspelled
 option or a refusal in a single configuration fails every output that

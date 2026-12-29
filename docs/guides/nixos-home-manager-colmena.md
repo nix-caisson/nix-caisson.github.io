@@ -8,27 +8,6 @@ third step deploys the laptop and a server with colmena. Each tool
 keeps its usual commands: `nixos-rebuild`, `home-manager`, and
 `colmena` read the outputs that the flake publishes.
 
-The guide uses these caisson terms:
-
-- A configuration is one file that caisson evaluates with one tool,
-  such as the NixOS configuration for a computer or the home-manager
-  configuration for a user.
-  [Configurations and modules](../concepts/configurations-and-modules.md)
-  describes configurations.
-- An integration is the part of caisson that evaluates one kind of
-  configuration. The `nixos` integration evaluates NixOS
-  configurations. [Choosing an integration](integrations.md) lists
-  the integrations.
-- The caisson top is the outermost configuration. caisson evaluates
-  it into the flake's outputs, as
-  [Getting started](../getting-started.md#the-caisson-top-configsflake-partsmy-project)
-  shows.
-- A nested configuration is a configuration that another
-  configuration declares. It takes settings from that configuration,
-  its parent.
-  [Nested configurations](../concepts/nested-configurations.md)
-  describes what a parent gives.
-
 Each step is a complete example in
 [`examples/`](https://github.com/nix-caisson/nix-caisson.github.io/tree/main/examples)
 (`nixos`, `nixos-home-manager`, and `colmena`), and CI evaluates each
@@ -39,8 +18,15 @@ the same.
 
 ## How the files are organized
 
-caisson expects you to keep each configuration in a separate file,
-named `configs/<integration>/<name>/default.nix`. The laptop's NixOS
+A configuration, in caisson, is a file that caisson evaluates with
+one tool, such as the NixOS configuration for a computer.
+[Configurations and modules](../concepts/configurations-and-modules.md)
+describes configurations. caisson expects you to keep each
+configuration in a separate file, named
+`configs/<integration>/<name>/default.nix`. The integration is the
+part of caisson that evaluates that kind of configuration, such as
+`nixos`, and [Choosing an integration](integrations.md) lists them.
+The laptop's NixOS
 configuration is `configs/nixos/laptop/default.nix`. The home-manager
 configuration for alice is `configs/home-manager/alice/default.nix`.
 
@@ -61,11 +47,14 @@ project's library and pins.
 describes it. The files in these examples don't use it, so they write
 `{ ... }:`.
 
-The caisson top is the flake-parts configuration named after the
-project, here `configs/flake-parts/homelab/default.nix`. Every other
-configuration is declared in it, or in a configuration declared in
-it. The call `lib.caisson.flake-parts.mkTopConfiguration { }` in the
-last line of `flake.nix` evaluates it into the flake's outputs.
+The outermost configuration is the flake-parts configuration named
+after the project, here `configs/flake-parts/homelab/default.nix`.
+caisson calls it the caisson top, as
+[Getting started](../getting-started.md#the-caisson-top-configsflake-partsmy-project)
+shows. Every other configuration is declared in it, or in a
+configuration declared in it. The call
+`lib.caisson.flake-parts.mkTopConfiguration { }` in the last line of
+`flake.nix` evaluates it into the flake's outputs.
 
 ## Step 1: a NixOS configuration
 
@@ -118,7 +107,9 @@ by default finds home-manager through the input with that name:
 ```
 
 The laptop's NixOS configuration declares alice's home-manager
-configuration, the same way the caisson top declared the laptop:
+configuration, the same way the caisson top declared the laptop.
+alice's home-manager configuration is then nested in the laptop's
+NixOS configuration, and the laptop is its parent:
 
 ```nix
 {{#include ../../examples/nixos-home-manager/configs/nixos/laptop/default.nix}}
@@ -148,8 +139,7 @@ without setting them:
   laptop's `nix.package`.
 
 [Nested configurations](../concepts/nested-configurations.md#using-settings-from-the-parent)
-explains how a nested configuration uses settings from the
-configuration it is nested in.
+explains how a nested configuration uses settings from its parent.
 
 Switching the laptop activates alice's configuration: caisson adds a
 systemd service, `home-manager-alice`, that runs her activation script
@@ -250,8 +240,9 @@ something: the system closure for each NixOS configuration, and the
 activation package for each home-manager configuration. The hive
 builds nothing, so it declares the
 [`evaluation`](checks-and-topside.md#the-evaluation-check) check.
-That check fails when a module in the hive misspells an option. The caisson top adds
-the `registries` check, which reads each file the project registers.
+That check fails when a module in the hive misspells an option. The
+caisson top adds the `registries` check, which reads each file the
+project registers.
 `nix flake check` builds the checks, and `topside checks` lists them:
 
 ```console

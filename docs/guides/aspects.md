@@ -5,31 +5,16 @@ The computer needs NixOS settings, and its user needs home-manager
 settings. An aspect is a name with a module for each module system,
 in the manner of [den](https://github.com/denful/den). A NixOS
 configuration that selects the aspect gets its NixOS part. By
-default, the home-manager configurations nested in that NixOS
-configuration get its home-manager part.
+default, the home-manager configurations that the NixOS configuration
+declares, which are nested in it, get its home-manager part.
+[Nested configurations](../concepts/nested-configurations.md)
+describes what a configuration gives the configurations nested in it.
 
 This guide writes a `gaming` aspect with a NixOS part and a
 home-manager part, and selects it in a laptop's NixOS configuration.
-It uses these caisson terms:
-
-- A module class is the module system a module is written for, such
-  as `nixos` or `homeManager`. A module is registered as
-  `modules/<class>/<name>/default.nix`.
-  [Module classes](../concepts/module-classes.md) describes
-  registering modules.
-- The default selection is the set of modules a configuration imports
-  without listing them.
-  [Modules and default selections](modules.md) shows how a
-  configuration gets its default selection.
-- A nested configuration is a configuration that another
-  configuration declares.
-  [Nested configurations](../concepts/nested-configurations.md)
-  describes what the outer configuration gives it.
-- A library overlay adds functions to `lib`.
-  [Library overlays](../concepts/library-overlays.md) describes
-  library overlays.
-
-caisson writes aspects with the `denish` library overlay.
+caisson writes aspects with the `denish` library overlay. A library
+overlay adds functions to `lib`, as
+[Library overlays](../concepts/library-overlays.md) describes.
 
 The example project is
 [`examples/aspects`](https://github.com/nix-caisson/nix-caisson.github.io/tree/main/examples/aspects)
@@ -54,8 +39,12 @@ the project, then has `lib.caisson.denish.mkAspect`.
 
 ## Writing an aspect
 
-The `gaming` aspect is registered in the `generic` class. A `generic`
-module may be imported in a configuration of any class. The aspect's
+A module is registered as `modules/<class>/<name>/default.nix`, where
+the class is the module system it is written for, such as `nixos` or
+`homeManager`. [Module classes](../concepts/module-classes.md)
+describes registering modules. The `gaming` aspect is registered in
+the `generic` class. A `generic` module may be imported in a
+configuration of any class. The aspect's
 NixOS part and its home-manager part are registered under the same
 name in their classes:
 
@@ -103,8 +92,11 @@ may write an integration that calls `lib.evalModules` without
 
 ## Selecting the aspect
 
-The caisson top declares the NixOS configuration `laptop` and appends
-the aspect to its selection from the `generic` registry:
+The caisson top is the outermost configuration, which caisson
+evaluates into the flake's outputs, as
+[Getting started](../getting-started.md#the-caisson-top-configsflake-partsmy-project)
+shows. It declares the NixOS configuration `laptop` and appends the
+aspect to the modules the laptop selects from the `generic` registry:
 
 ```nix
 {{#include ../../examples/aspects/configs/flake-parts/homelab/default.nix}}
@@ -127,10 +119,12 @@ children.system.x86_64-linux.children.nixos.laptop  (nixos)
     homeManager   modules/generic/gaming
 ```
 
-The laptop gets the NixOS part, and the aspect adds the home-manager
-part to the
-[default selection](modules.md#modules-a-configuration-imports-without-listing-them)
-for the home-manager configurations declared inside it:
+The laptop gets the NixOS part. The aspect adds the home-manager part
+to the default selection for the home-manager configurations declared
+inside it. The default selection is the set of modules a
+configuration imports without listing them, as
+[Modules and default selections](modules.md#modules-a-configuration-imports-without-listing-them)
+shows:
 
 ```nix
 {{#include ../../examples/aspects/configs/nixos/laptop/default.nix}}

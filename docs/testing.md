@@ -1,23 +1,13 @@
 # Testing
 
-A caisson project can unit-test its library with nix-unit, test
-itself from the point of view of another flake with nested flakes,
-and keep its test-only pins out of its `flake.lock`. The test suite
-in the caisson repository, under `tests/`, does each of these with
-the conventions and tools below. The last section lists the checks
-that caisson declares for a project's configurations.
-
-The page uses these caisson terms:
-
-- The library is the `lib` that `mkLib` builds for a project, with
-  the functions that the project's library overlays add.
-  [Getting started](getting-started.md#flakenix) builds one.
-- A configuration is a file under `configs/<integration>/<name>/`
-  that caisson evaluates with one tool. The caisson top is the
-  outermost configuration, which caisson evaluates into the flake
-  outputs.
-  [Configurations and modules](concepts/configurations-and-modules.md)
-  describes configurations.
+A caisson project can unit-test its library with nix-unit. The
+library is the `lib` that `mkLib` builds for the project, as
+[Getting started](getting-started.md#flakenix) shows. A project can
+also test itself from the point of view of another flake with nested
+flakes, and keep its test-only pins out of its `flake.lock`. The test
+suite in the caisson repository, under `tests/`, does each of these
+with the conventions and tools below. The last section lists the
+checks that caisson declares for a project's configurations.
 
 ## Unit tests
 
@@ -113,8 +103,11 @@ for the full signature.
 
 ## Checks in a caisson top
 
-The caisson top collects the checks from the configurations nested
-in it. By default, it publishes them
+A configuration is a file that caisson evaluates with one tool, as
+[Configurations and modules](concepts/configurations-and-modules.md)
+describes. The caisson top is the outermost configuration, which
+caisson evaluates into the flake outputs. It collects the checks from
+the configurations nested in it. By default, it publishes them
 as its `checks` output, keyed by system and then by name. Each check
 has a category and a sentence saying what it checks. The categories are
 `build`, `eval`, `unit`, `vm`, `qemu`, `format`, and any category that

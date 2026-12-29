@@ -21,25 +21,6 @@ as follows:
 - alice's home-manager configuration adds `dev-tools` to the modules
   it imports without listing them.
 
-The guide uses these caisson terms:
-
-- A configuration is a file under `configs/<integration>/<name>/`
-  that caisson evaluates with one tool, such as NixOS. A module is a
-  file under `modules/<class>/<name>/` that configurations import.
-  [Configurations and modules](../concepts/configurations-and-modules.md)
-  explains how the two differ.
-- A module class is the module system a module is written for, such
-  as `nixos` or `homeManager`.
-  [Module classes](../concepts/module-classes.md) lists the classes.
-- A nested configuration is a configuration that another
-  configuration, its parent, declares.
-  [Nested configurations](../concepts/nested-configurations.md)
-  describes what a parent gives the configurations nested in it.
-- The caisson top is the outermost configuration, which caisson
-  evaluates into the flake's outputs, as
-  [Getting started](../getting-started.md#the-caisson-top-configsflake-partsmy-project)
-  shows.
-
 The project is
 [`examples/modules`](https://github.com/nix-caisson/nix-caisson.github.io/tree/main/examples/modules),
 and CI evaluates it against caisson's main branch. It is a flake.
@@ -47,6 +28,12 @@ and CI evaluates it against caisson's main branch. It is a flake.
 `mkLib` call pinned with npins.
 
 ## Registering modules with caisson
+
+A module in caisson is a file under `modules/` that configurations
+import. A configuration is a file under `configs/` that caisson
+evaluates with one tool, such as NixOS.
+[Configurations and modules](../concepts/configurations-and-modules.md)
+explains how the two differ.
 
 The `mkLib` call in `flake.nix` gives a `root`, which says where the
 project is. By default, `mkLib` then reads the files in `modules/`
@@ -58,6 +45,9 @@ attribute set of the files a project registers, keyed by name:
 ```
 
 Each module is a file named `modules/<class>/<name>/default.nix`.
+The class is the module system the module is written for, such as
+`nixos` or `homeManager`.
+[Module classes](../concepts/module-classes.md) lists the classes.
 This project has these modules:
 
 ```
@@ -125,6 +115,15 @@ every configuration in its class, even by a configuration that passes
 `default`.
 
 ## Adding modules to the configurations nested in a parent
+
+A configuration can declare other configurations. Each one it
+declares is nested in it, and it is their parent.
+[Nested configurations](../concepts/nested-configurations.md)
+describes what a parent gives the configurations nested in it. The
+outermost configuration is the caisson top, which caisson evaluates
+into the flake's outputs, as
+[Getting started](../getting-started.md#the-caisson-top-configsflake-partsmy-project)
+shows.
 
 A structural configuration builds nothing. It groups the
 configurations declared in it and publishes their outputs. The

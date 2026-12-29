@@ -6,34 +6,25 @@ and each `perSystem` module. In a caisson project, a package config
 declares that call once. A package config describes how caisson
 imports nixpkgs. It names the overlays that caisson applies and the
 `config` that caisson passes. For each system, caisson builds a
-package set from the package config, and each configuration in the
-project runs on one of those package sets.
+package set from the package config. Each configuration in the
+project, such as a NixOS configuration, runs on one of those package
+sets. A configuration is a file under `configs/` that caisson
+evaluates with one tool, as
+[Configurations and modules](../concepts/configurations-and-modules.md)
+describes. A package config is itself a configuration of the
+`nixpkgs` integration.
 
 This guide builds a homelab flake that declares the package config
 its package sets come from. The package config applies two homelab
-package overlays and sets a nixpkgs option. The homelab publishes a
-package from each overlay:
+package overlays and sets a nixpkgs option. A package overlay is a
+file under `pkg-overlays/<name>/` that holds a nixpkgs overlay, as
+[Getting started](../getting-started.md#a-package-overlay) shows. The
+homelab publishes a package from each overlay:
 
 ```console
 $ nix eval .#packages.x86_64-linux.tools.name
 "homelab-tools"
 ```
-
-The guide uses these caisson terms:
-
-- A package overlay is a file under `pkg-overlays/<name>/` that holds
-  a nixpkgs overlay.
-  [Getting started](../getting-started.md#a-package-overlay) writes
-  one.
-- A configuration is a file under `configs/<integration>/<name>/`
-  that caisson evaluates with one tool.
-  [Configurations and modules](../concepts/configurations-and-modules.md)
-  describes configurations. A package config is itself a
-  configuration of the `nixpkgs` integration.
-- The caisson top is the outermost configuration, which caisson
-  evaluates into the flake's outputs, as
-  [Getting started](../getting-started.md#the-caisson-top-configsflake-partsmy-project)
-  shows.
 
 The example is
 [`examples/package-configs`](https://github.com/nix-caisson/nix-caisson.github.io/tree/main/examples/package-configs),
@@ -111,7 +102,11 @@ suggests `caisson.nixpkgs.extraOverlays`.
 ## The packages
 
 The homelab's caisson top, `configs/flake-parts/homelab/default.nix`,
-publishes a package from each overlay. Its `perSystem` module receives
+publishes a package from each overlay. The caisson top is the
+outermost configuration, which caisson evaluates into the flake's
+outputs, as
+[Getting started](../getting-started.md#the-caisson-top-configsflake-partsmy-project)
+shows. Its `perSystem` module receives
 `pkgs`. For each system, `pkgs` is the package set from the package
 config named `default`:
 

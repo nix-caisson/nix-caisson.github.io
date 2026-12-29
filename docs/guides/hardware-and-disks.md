@@ -100,7 +100,7 @@ as its name and the configurations it is nested in. In a module,
 being evaluated. In the hardware configuration file,
 `lib.caisson-core.evalManifest.name` is the attribute name that
 configuration is declared under, `box-1` for
-`caisson.caisson-facter.configurations.box-1`. The disk layout is
+`caisson.children.caisson-facter.box-1`. The disk layout is
 declared under that attribute name too, so `mkConfiguration { }` uses
 the disk layout registered as `configs/caisson-disko/box-1`.
 

@@ -15,7 +15,7 @@
 
   # The home-manager configuration of alice, registered in
   # configs/home-manager/alice.
-  caisson.home-manager.configurations = {
+  caisson.children.home-manager = {
     alice = lib.caisson.home-manager.mkConfiguration { };
   };
 
@@ -31,7 +31,7 @@
   # configuration holds no home-manager configuration to read.
   environment.etc."alice-git-name".text =
     let
-      alice = config.caisson.home-manager.configurations.alice.x86_64-linux;
+      alice = config.caisson.children.home-manager.alice.x86_64-linux;
     in
     if lib.caisson.evalManifest.childless then
       ""

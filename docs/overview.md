@@ -63,7 +63,7 @@ started shows each of them in a small project.
   other declares. The declaring configuration is the **parent**, and
   the declared configuration is its **child**. A NixOS configuration
   declares a home-manager configuration named `alice` by setting
-  `caisson.home-manager.configurations.alice`.
+  `caisson.children.home-manager.alice`.
 - The **caisson top** is a project's outermost configuration. It
   is the configuration that `flake.nix` or `default.nix` evaluates,
   and it publishes the outputs. Every other configuration is declared
@@ -96,7 +96,7 @@ integration evaluates it. This gives a project the following:
   after the selection.
 - Any configuration that evaluates modules can hold configurations of
   every integration. It declares each of them the same way, under
-  `caisson.<integration>.configurations`. A parent can set
+  `caisson.children.<integration>`. A parent can set
   `caisson.forChildren` to add modules to the default selection of its
   nested configurations of any class.
 - Moving NixOS configurations from colmena to NixOps4 keeps their

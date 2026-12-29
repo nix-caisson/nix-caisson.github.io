@@ -2,7 +2,7 @@
 { pkgs, ... }:
 {
   # home.username is alice, from the attribute name in
-  # caisson.home-manager.configurations.alice, and home.homeDirectory
+  # caisson.children.home-manager.alice, and home.homeDirectory
   # comes from users.users.alice of the NixOS configuration.
   home.packages = [ pkgs.ripgrep ];
 

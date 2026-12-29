@@ -4,7 +4,7 @@ let
   inherit (lib.caisson.evalDataDirs.flake-pins) dev-dependencies;
 in
 {
-  caisson.nixos.configurations = {
+  caisson.children.nixos = {
     laptop = lib.caisson.nixos.mkConfiguration { };
     server-1 = lib.caisson.nixos.mkConfiguration { };
   };
@@ -12,7 +12,7 @@ in
   # The checks of the project, with pins that only the checks need.
   # The eval data directory eval-data-dirs/flake-pins/dev-dependencies
   # holds them, so flake.lock does not.
-  caisson.flake-parts.configurations = {
+  caisson.children.flake-parts = {
     checks = lib.caisson.flake-parts.mkConfiguration {
       dependencies = lib.caisson.pins.flake-compat dev-dependencies;
     };

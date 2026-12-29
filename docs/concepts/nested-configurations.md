@@ -42,7 +42,7 @@ declares alice's home-manager configuration:
 ```
 
 alice's home-manager configuration is named `alice` because the laptop
-declares it at `caisson.home-manager.configurations.alice`, and the
+declares it as `caisson.children.home-manager.alice`, and the
 integration finds its file in the registry under that name:
 `configs/home-manager/alice/default.nix`. The directories stay
 flat. The nesting is in the declarations, so
@@ -77,7 +77,7 @@ that a project adds from a library overlay is in `lib.caisson` too, so
 its configurations can be declared in the same places, as
 [Writing an integration](../guides/writing-an-integration.md) shows.
 
-The `caisson.<integration>.configurations` option exists in an
+The `caisson.children.<integration>` option exists in an
 evaluation when a module in that evaluation declares it. caisson's
 options module, `lib.caisson.modules.generic."caisson/caisson"`,
 imports a module that declares the option for every integration in
@@ -281,10 +281,10 @@ parent.value.config
 ## Using a nested configuration's settings in its parent
 
 A module in the parent that refers to
-`config.caisson.<integration>.configurations.<name>` gets the child's
+`config.caisson.children.<integration>.<name>` gets the child's
 manifest. For a configuration evaluated per system it gets an
 attribute set of manifests by system, so alice's manifest is
-`config.caisson.home-manager.configurations.alice.x86_64-linux`. The
+`config.caisson.children.home-manager.alice.x86_64-linux`. The
 options are under `.value.config` in that manifest. In the childless
 evaluation the children do not exist, so a definition in the parent
 that uses a child's settings is guarded with
@@ -341,20 +341,23 @@ the outer `laptop`, where its path ends. A segment is written as
 point, or where its name alone would let two published names read the
 same. [`elide`](../reference/lib.md#elide) states the rule.
 
-`caisson.<integration>.exported` on the parent selects which of its
-children of an integration it exports. By default it exports every
-child. A flake-parts or structural configuration is published under
-no name, since neither integration has an output to publish it to.
-For such a child, `exported` decides only whether the configurations
-nested in it are passed up. In `examples/nested`, the caisson top
-publishes no output for its flake-parts configuration `checks`. The
-caisson top gathers checks from every configuration nested in it, at
-any depth, into its `checks` output, whatever `exported` selects,
-unless `caisson.exportedChecks` leaves them out.
-`nix flake check` therefore builds `treefmt`. The
-[options reference](../reference/options.md) describes `exported`, and
-`caisson.<integration>.exportNote`, a sentence that says what a
-selector does to the configurations it exports.
+`caisson.exported.<integration>` on the parent selects which of the
+parent's children of that integration the parent exports. By default
+the parent exports every child. A flake-parts or structural
+configuration is published under no name, since neither integration
+has an output to publish it to.
+For such a child, `caisson.exported.<integration>` decides only whether
+the configurations nested in it are passed up. In `examples/nested`,
+the caisson top publishes no output for its flake-parts configuration
+`checks`. The caisson top gathers checks from every configuration
+nested in it, at any depth, into its `checks` output, whatever
+`caisson.exported.<integration>` selects.
+`caisson.exportedChecks` can leave them out. `nix flake check`
+therefore builds `treefmt`. The
+[options reference](../reference/options.md) describes
+`caisson.exported.<integration>`. It also describes
+`caisson.exportNote.<integration>`, which holds a sentence that says
+what a selector does to the configurations it exports.
 
 [How nested configurations are evaluated](../deep-dives/how-nested-configurations-are-evaluated.md)
 follows this example through caisson's code, from a child's

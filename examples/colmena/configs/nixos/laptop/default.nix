@@ -12,7 +12,7 @@
     extraGroups = [ "wheel" ];
   };
 
-  caisson.home-manager.configurations = {
+  caisson.children.home-manager = {
     alice = lib.caisson.home-manager.mkConfiguration { };
   };
 

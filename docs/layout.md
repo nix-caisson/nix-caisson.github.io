@@ -58,7 +58,7 @@ A configuration nested in another configuration is also a directory
 in `configs/<integration>/`: the directories stay flat, and the nesting
 is written in the declarations. A NixOS configuration nests alice's
 home-manager configuration by declaring
-`caisson.home-manager.configurations.alice`, and its file is
+`caisson.children.home-manager.alice`, and its file is
 `configs/home-manager/alice/default.nix`.
 
 ## lib-overlays/

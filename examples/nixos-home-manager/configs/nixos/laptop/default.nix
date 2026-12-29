@@ -14,7 +14,7 @@
 
   # The home-manager configuration of alice, registered in
   # configs/home-manager/alice. This NixOS configuration activates it.
-  caisson.home-manager.configurations = {
+  caisson.children.home-manager = {
     alice = lib.caisson.home-manager.mkConfiguration { };
   };
 

@@ -1,12 +1,12 @@
 { ... }:
 { config, lib, ... }:
 let
-  hooks = config.caisson.git-hooks.configurations.default;
+  hooks = config.caisson.children.git-hooks.default;
 in
 {
-  caisson.git-hooks.configurations.default =
-    lib.caisson.git-hooks.mkConfiguration
-      { };
+  caisson.children.git-hooks = {
+    default = lib.caisson.git-hooks.mkConfiguration { };
+  };
 
   perSystem =
     { pkgs, system, ... }:

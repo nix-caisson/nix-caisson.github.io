@@ -1,32 +1,104 @@
 # Overview
 
-caisson lets a Nix project keep its library functions, modules, and
-configurations in separate files, and evaluates them with NixOS,
-nix-darwin, Home Manager, hjem, colmena, disko, terranix,
-system-manager, microvm.nix, NixOps4, flake-parts, and other tools. A
-project can be a flake, or a plain `default.nix` with its
-dependencies pinned by another tool, such as npins. The library
-functions, the module registry, and the configuration files work the
-same way with each tool. A configuration nested in the caisson top
-behaves the same way whether an integration that caisson provides
-evaluates it or an integration written by following
-[Writing an integration](guides/writing-an-integration.md) does. It
-takes its module from `configs/<integration>/<name>` when it is given
-none, selects modules from `modules/<class>/<name>`, and declares
-checks that the caisson top gathers under `checks.<system>`.
+A Nix project that manages machines and users usually holds several
+kinds of configuration. It can have NixOS configurations,
+home-manager configurations for the users on each machine, a colmena
+or NixOps4 deployment of the machines, disko disk layouts, and the
+flake outputs. Each of these tools evaluates its configurations with
+a separate function. Each function takes a list of modules and a
+package set. A flake that combines the tools calls each function by
+hand. It also decides which modules and which package set each call
+gets.
 
-These rules give a user the following:
+A module that one flake publishes and another flake imports has a
+second problem. In flake-parts, the module reads the `inputs` of the
+flake that evaluates it, which is the importing flake. The importing
+flake therefore has to pin every input that the module uses.
+
+caisson is a Nix library for such projects. It does the following:
+
+- It reads a project's library functions, modules, and configurations
+  from separate files, each in a directory named after what it holds.
+- It evaluates configurations for NixOS, nix-darwin, Home Manager,
+  hjem, colmena, disko, terranix, system-manager, microvm.nix,
+  NixOps4, flake-parts, and other tools. Each tool's configurations
+  select their modules and their package set the same way.
+- It lets a configuration declare configurations of other tools
+  inside it. A NixOS configuration can declare the home-manager
+  configurations of its users, and a colmena configuration can
+  declare the NixOS configurations it deploys.
+- It passes each file in a project the library and the pinned
+  dependencies of the project that holds the file. A module that
+  another flake imports still reads those dependencies, and the
+  importing flake needs no matching inputs.
+
+A project can be a flake. It can also be a plain `default.nix`, with
+its dependencies pinned by another tool, such as npins.
+
+## The terms these pages use
+
+The rest of the documentation uses the following terms. Getting
+started shows each of them in a small project.
+
+- A **module** is a module of the Nix module system, the kind that
+  NixOS and flake-parts evaluate. Its **module class** is the module
+  system it is written for, such as `nixos`, `homeManager`, or `flake`
+  for flake-parts.
+- A **configuration** is one evaluation of modules, such as one NixOS
+  system or one user's home-manager setup. Each configuration has a
+  name. By default, its main module is the file under that name in the
+  project's `configs` directory.
+- An **integration** is the part of caisson that evaluates one kind of
+  configuration. `lib.caisson.nixos` evaluates NixOS configurations,
+  and `lib.caisson.home-manager` evaluates home-manager
+  configurations. Each integration has a `mkConfiguration` function
+  that declares a configuration.
+- A **registry** is an attribute set of the files that a project
+  registers. By default, caisson reads modules from
+  `modules/<class>/<name>/default.nix` into the module registry. It
+  reads configurations from
+  `configs/<integration>/<name>/default.nix` into the configuration
+  registry.
+- A configuration **nested** in another is one that a module of the
+  other declares. The declaring configuration is the **parent**, and
+  the declared configuration is its **child**. A NixOS configuration
+  declares a home-manager configuration named `alice` by setting
+  `caisson.home-manager.configurations.alice`.
+- The **caisson top** is a project's outermost configuration. It
+  is the configuration that `flake.nix` or `default.nix` evaluates,
+  and it publishes the outputs. Every other configuration is declared
+  in the caisson top or nested in a configuration that it declares.
+- A configuration imports every module named `core` in its class. It
+  also imports every module named `default` in its class, unless it
+  names its modules in the `moduleImports` argument to
+  `mkConfiguration`. The modules named `default` are its **default
+  selection**.
+- A **check** is a derivation that `nix flake check` builds, such as a
+  test or a configuration's build result. Each configuration declares
+  checks, and the caisson top publishes them under `checks.<system>`.
+- The **manifest** is the data that caisson records about each
+  configuration, such as its integration, its modules, and the outputs
+  it is published under.
+- **topside** is the command-line tool for a caisson project. It reads
+  the manifest.
+
+## What a project gets from these rules
+
+Every integration follows the rules that the terms above describe,
+including an integration written by following
+[Writing an integration](guides/writing-an-integration.md). A
+configuration nested in the caisson top behaves the same way whatever
+integration evaluates it. This gives a project the following:
 
 - Selecting modules works the same way in every integration. Each
-  integration's `mkConfiguration` takes `moduleImports` and
-  `extraModuleImports`. A configuration imports the modules named
-  `core` in its class, and the modules named `default` unless it
-  passes `moduleImports`.
+  integration's `mkConfiguration` takes `moduleImports`, which replaces
+  the default selection, and `extraModuleImports`, which adds modules
+  after the selection.
 - Any configuration that evaluates modules can hold configurations of
   every integration. It declares each of them the same way, under
-  `caisson.<integration>.configurations`. `caisson.forChildren` adds
-  modules to what nested configurations of any class select by
-  default.
+  `caisson.<integration>.configurations`. A parent can set
+  `caisson.forChildren` to add modules to the default selection of its
+  nested configurations of any class.
 - Moving NixOS configurations from colmena to NixOps4 keeps their
   files, their modules, and the checks they declare. A NixOS
   configuration reads its file from `configs/nixos/<name>` and its
@@ -35,26 +107,18 @@ These rules give a user the following:
   configuration with NixOps4 configurations. It also replaces the
   `deployment` options that colmena reads with each NixOps4
   resource's settings.
-- topside's commands work for every integration's configurations.
-  `lib.caisson-core.mkConfiguration` records a manifest for each
-  configuration. `topside tree`, `topside selections`, and
-  `topside checks` read that manifest.
+- topside's commands work for every integration's configurations,
+  because each integration records the same manifest.
+  `topside tree`, `topside selections`, and `topside checks` read it.
 - When a nested configuration has a misspelled option or a failed
   assertion, only the outputs built from that configuration fail.
   This holds for the integrations that caisson provides.
 
-[Compared with flake tools](positioning.md) compares these
-conventions with those of plain flake-parts, flakelight,
-snowfall-lib, and the dendritic pattern.
+## topside on an example project
 
-To set up a first project, start with
-[Getting started](getting-started.md). The [FAQ](faq.md) answers
-questions that come up when reading the concept pages.
-
-[topside](https://github.com/nix-caisson/topside) is the command-line
-tool for a caisson project. It shows the configurations, where each
-module in a configuration came from, and the pinned dependencies. It
-also builds the checks and moves the pins forward. In the project from
+topside lists the configurations, shows where each module in a
+configuration came from, and lists the pinned dependencies. It also
+builds the checks and moves the pins forward. In the project from
 [colmena, NixOS, and home-manager](guides/nixos-home-manager-colmena.md),
 `topside tree` lists the configurations, each with the flake output
 it is published under:
@@ -73,80 +137,57 @@ configurations
     nixos            server-1      x86_64-linux   nixosConfigurations.server-1
 ```
 
-A package config is a nixpkgs package set that the project defines,
-here the one named `default`. `colmenaHive` is the colmena
-configuration that deploys the NixOS configurations listed under it.
-alice's home-manager configuration is listed under the laptop's NixOS
+The caisson top is the flake-parts configuration `homelab`. A package
+config is a nixpkgs package set that the project defines, here the one
+named `default`. `colmenaHive` is the colmena configuration that
+deploys the NixOS configurations listed under it. alice's
+home-manager configuration is listed under the laptop's NixOS
 configuration because the laptop's NixOS configuration declares it.
 [Getting started](getting-started.md#running-topside-on-the-project)
 shows how to run topside.
 
-**Reference** lists what caisson exports: the
-[library functions](reference/lib.md) and the
-[module options](reference/options.md). The library reference also
-documents each integration that caisson ships.
+## Reading these pages
 
-**Conventions**: [Repository layout](layout.md) describes the
-directories that the documentation and the examples use.
+The pages are in the order of the table of contents:
 
-**Concepts** explain how caisson works and why. Read them in this
-order:
-
-- [Closed-over Dependencies](concepts/closed-over-dependencies.md): how
-  a module or a library overlay reads the dependencies pinned by the
-  project that registered it, through the first argument that each
-  registered file takes.
-- [Module classes](concepts/module-classes.md): how modules are
-  registered and exported, keyed by module class, such as `nixos` or
-  `homeManager`.
-- [Library overlays](concepts/library-overlays.md): how projects add
-  functions to `lib` under their names and declare the overlays they
-  depend on, with patterns for writing overlays.
-- [Ecosystem sources](concepts/ecosystem-sources.md): where an
-  integration gets nixpkgs, home-manager, or another upstream project
-  from, and why the integrations pin none of them.
-
-**Deep dives**:
-[How `lib` is composed](deep-dives/how-lib-is-composed.md) follows a
-`mkLib` call from its arguments to the finished attribute set. It
-covers the rules that decide conflicts, and building a library with
-caisson-core directly.
-[How dependencies are closed over](deep-dives/how-dependencies-are-closed-over.md)
-follows the pinned dependencies from `mkLib` to a registered file. It covers what
-each kind of registered file receives, and which values pass from one
-flake to another.
-
-**Guides** are worked examples, and CI evaluates each of them against
-caisson:
-
-- [colmena, NixOS, and home-manager](guides/nixos-home-manager-colmena.md):
-  a home-manager configuration nested in a NixOS configuration, and
-  the NixOS configuration nested in a colmena configuration.
-- [Modules and default selections](guides/modules.md): registering
-  modules, the defaults a configuration sets for its child
-  configurations, and selections that replace the defaults or append
-  to them.
-- [Package configs](guides/package-configs.md): package configs, the
-  overlays they apply, and the package set a configuration runs on.
-- [Using another caisson project](guides/other-projects.md): using
-  another caisson project and what a project exports.
-- [Hardware and disks](guides/hardware-and-disks.md): a nixos-facter
-  report, a disko layout, and the NixOS configuration installed onto
-  the disks.
-- [Checks, upgrades, and topside](guides/checks-and-topside.md):
-  inspecting a project, building its checks, and updating its pins.
-- [Choosing an integration](guides/integrations.md): the integrations,
-  what each one publishes and checks, and the tools that have both a
-  caisson-native integration and an integration compatible with the
-  upstream interface.
-- [Testing](./testing.md): unit and integration tests, including
-  `callConsumerFlake`, and the checks caisson publishes.
-- [Evaluation weight](eval-weight.md): measuring and limiting the
-  evaluation cost that caisson adds.
+- [Getting started](getting-started.md) builds a first project and
+  explains each file in it.
+- [Repository layout](layout.md) lists the directories that caisson
+  reads by default.
+- The **Concepts** pages explain how caisson works and why.
+  [Configurations and modules](concepts/configurations-and-modules.md)
+  says how caisson uses each kind of file.
+  [Module classes](concepts/module-classes.md) covers registering and
+  exporting modules by class.
+  [Nested configurations](concepts/nested-configurations.md) says what
+  a parent gives its children.
+  [Closed-over Dependencies](concepts/closed-over-dependencies.md)
+  explains how a file reads the dependencies of the project that
+  registered it.
+  [Library overlays](concepts/library-overlays.md) covers how projects
+  add functions to `lib`.
+  [Ecosystem sources](concepts/ecosystem-sources.md) says where an
+  integration gets nixpkgs, home-manager, or another upstream project.
+- The **Guides** are worked examples, and CI evaluates each of them
+  against caisson. They cover nesting home-manager in NixOS and NixOS
+  in colmena, module selection, aspects, package configs, using
+  another caisson project, hardware and disks, checks and topside, the
+  list of integrations, writing an integration, testing, and
+  evaluation cost.
+- The **Deep dives** follow the library and the pinned dependencies
+  through caisson's code.
+- The **Reference** lists the [library functions](reference/lib.md)
+  and the [module options](reference/options.md). The library
+  reference also documents each integration that caisson ships.
+- The [FAQ](faq.md) answers questions that come up when reading the
+  concept pages.
+  [Compared with flake tools](positioning.md) compares caisson with
+  plain flake-parts, flakelight, snowfall-lib, and the dendritic
+  pattern.
 
 For a complete working flake with comments, see
-`examples/literate-flake/` in the repository. The repository README
-has a quick start.
+`examples/literate-flake/` in the caisson repository. The caisson
+README has a quick start.
 
 ---
 

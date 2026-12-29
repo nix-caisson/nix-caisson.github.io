@@ -1,23 +1,28 @@
-# Repository Layout
+# Repository layout
 
-With this layout, a project registers all of its files by giving
-`lib.caisson.mkLib` a `root`. By default, `mkLib` then calls
-`lib.caisson.conventions` with `root.path`, the directory of
-`flake.nix`. The result holds the `modules`, `configs`, `libOverlays`,
-`pkgOverlays`, `evalDataDirs`, and `sourceDirs` arguments. `mkLib`
-takes from it each argument that the call leaves out. Each of them
-reads the directory named after it, such as `eval-data-dirs` for
-`evalDataDirs`. `conventions` also gives `pkgSets`, which declares a
-package config for each configuration in `configs/nixpkgs`. A
-directory that does not exist registers nothing. `conventions = null`
-in the call turns the default off (see
-[`conventions`](reference/lib.md#conventions)).
+This page lists a caisson project's directories and what each one
+holds. caisson, the other nix-caisson repositories, and the
+examples in this documentation use this layout. Someone who knows it
+finds things in a new repository where they expect them.
+
+A project that uses this layout registers all of its files by giving
+`lib.caisson.mkLib` a `root`, as in
+[Getting started](getting-started.md#flakenix). By default, `mkLib`
+then calls `lib.caisson.conventions` with `root.path`, the directory
+of `flake.nix`. `conventions` returns the registry arguments to
+`mkLib`: `modules`, `configs`, `libOverlays`, `pkgOverlays`,
+`evalDataDirs`, and `sourceDirs`. Each of them reads the directory
+named after it, such as `eval-data-dirs` for `evalDataDirs`. For each
+of these arguments that the call leaves out, `mkLib` takes the one
+that `conventions` returns. `conventions`
+also gives `pkgSets`, which declares a package config for each
+configuration in `configs/nixpkgs`. A directory that does not exist
+registers nothing.
 
 caisson accepts any layout, because each registration is a path. A
-project with another layout writes its registrations by hand. We
-recommend this layout because someone who knows it finds things in a
-new repository where they expect them. caisson, the other nix-caisson
-repositories, and the examples in this documentation use it.
+project with another layout writes its registrations by hand.
+`conventions = null` in the `mkLib` call turns the default off (see
+[`conventions`](reference/lib.md#conventions)).
 
 ## flake.nix and default.nix
 
@@ -65,10 +70,11 @@ lib-overlays/<overlay>/default.nix
 Library overlays, by overlay name. We recommend starting with an
 overlay named `default`. An overlay file is a function that
 takes the arguments caisson passes, `{ closure-lib, ... }:`, and returns
-`{ imports ? [ ], overlay }`. [Library Overlays](concepts/library-overlays.md)
-describes the fields. A library overlay holds functions. A module that
-a function needs stays in `modules/`, and the overlay reads it from the
-module registry as `closure-lib.caisson.modules.<class>.<name>`.
+`{ imports ? [ ], overlay }`.
+[Library Overlays](concepts/library-overlays.md) describes the fields.
+A library overlay holds functions. A module that a function needs
+stays in `modules/`, and the overlay reads it from the module
+registry as `closure-lib.caisson.modules.<class>.<name>`.
 
 ## pkg-overlays/
 
@@ -94,9 +100,9 @@ modules/<class>/<module>/<attribute>.nix
 Modules, by module class and then by module name. The class
 directories are named after the classes: `flake`, `nixos`,
 `homeManager`, and `generic` for a module that any class can import.
-The names `core` and `default` mean something in each class. A `core`
-module is imported into each evaluation for its class, and the
-`default` modules are imported when a configuration selects no others
+In each class, a module named `core` is imported into each evaluation
+for that class. The modules named `default` are imported when a
+configuration selects no others
 (see [Module classes](concepts/module-classes.md)).
 
 `default.nix` is the entry point, and at first it holds the whole
@@ -121,9 +127,12 @@ second level is the name of the entry. `mkLib` reads the tree into its
 `lib.caisson.evalDataDirs.<kind>.<name>`, so the path does not depend
 on where the configuration file sits.
 
-A kind that holds pins is named after the pin reader that reads them.
-`eval-data-dirs/flake-pins/<name>/` holds a `flake.nix` and a
-`flake.lock` that `lib.caisson.pins.flake-compat` reads.
+A pin reader is a function under `lib.caisson.pins` that reads a set
+of pins into the `dependencies` argument to `mkLib`, as `pins.flake`
+reads the flake inputs. A kind that holds pins is named after the pin
+reader that reads them. `eval-data-dirs/flake-pins/<name>/` holds a
+`flake.nix` and a `flake.lock` that `lib.caisson.pins.flake-compat`
+reads.
 `eval-data-dirs/npins-pins/<name>/` holds the files that
 `lib.caisson.pins.npins` reads. Other kinds hold other files that a
 configuration reads, such as public keys in

@@ -26,8 +26,9 @@ dependency pinned under the same name.
 gives the other places a source can come from. Integrations can share
 a key, each with a different evaluator over the same source.
 [Ecosystem sources](../reference/integrations.md#ecosystem-sources)
-in the Integrations reference lists each integration's keys, the
-source each key takes, and what each integration reads from it.
+in the Integrations reference lists each integration's keys and the
+source each key takes. It also lists what each integration reads from
+its source.
 
 ## The library, the package set, and NixOS from a nixpkgs checkout
 

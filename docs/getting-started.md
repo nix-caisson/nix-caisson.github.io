@@ -56,9 +56,10 @@ explains how a configuration and a module differ.
   inputs. Each input but `self` becomes a dependency under its input
   name. A file in the project reads a dependency as
   `closure-lib.caisson.dependencies.<name>`.
-- `root` comes from `roots.flake self ./.`. It identifies the project
-  and says where it is. `root.path` is `./.`, the directory of
-  `flake.nix`. The revision fields and `outPath` come from `self`. The
+- `root` comes from `roots.flake inputs ./.`. It identifies the
+  project and says where it is. `root.path` is `./.`, the directory of
+  `flake.nix`. The revision fields and `outPath` come from
+  `inputs.self`, which Nix adds to a flake's inputs. The
   location comes from the path and not from `self`. In a flake, `self`
   is the outputs with the source information beside them. Nix
   attribute sets are strict in their names, so reading any attribute
@@ -82,19 +83,18 @@ explains how a configuration and a module differ.
   the flake input itself. Listing caisson adds its integrations to
   the library, as `lib.caisson.<integration>`, and its modules to the
   module registry, as `caisson/<name>`.
-- `conventions` gives the arguments to `mkLib` that the layout
-  decides, so `flake.nix` does not write them by hand: `modules`,
-  `configs`, `libOverlays`, `pkgOverlays`, `evalDataDirs`,
-  `sourceDirs`, and `pkgSets`. `mkLib` calls it with `root.path`, and
-  each of those arguments that the call leaves out comes from the
-  result. An argument the call gives wins. Each of them is a function
-  that takes the library being built. Each but `pkgSets` reads the
-  directory named after it under `root.path`, such as
-  `eval-data-dirs` for `evalDataDirs`. `modules`, `configs`,
+- The call gives a `root`, so by default `mkLib` takes
+  `lib.caisson.conventions` as `conventions` and calls it with
+  `root.path`. The result holds the arguments that the layout decides:
+  `modules`, `configs`, `libOverlays`, `pkgOverlays`, `evalDataDirs`,
+  `sourceDirs`, and `pkgSets`. `flake.nix` therefore does not write
+  them by hand. Each of those arguments that the call leaves out comes
+  from the result. An argument the call gives wins. Each of those
+  arguments is a function that takes the library being built. Each
+  but `pkgSets` reads the directory named after it under `root.path`,
+  such as `eval-data-dirs` for `evalDataDirs`. `modules`, `configs`,
   `libOverlays`, and `pkgOverlays` therefore read the directories
-  above. The library does not exist yet when `mkLib` calls
-  `conventions`, so `flake.nix` reads `conventions` from
-  `caisson.lib`, as it reads `mkLib`.
+  above.
 
 An ecosystem is an upstream project that caisson evaluates code from,
 such as nixpkgs or flake-parts. By default, caisson takes each
@@ -116,8 +116,8 @@ named `default`. It builds a package set from the `nixpkgs` source for
 each of the `systems` and applies the package overlays named
 `default`. A configuration uses the `default` package set unless it
 selects another. A project declares its package configs with the
-`pkgSets` argument to `mkLib`, which `conventions` also gives, as
-[Package configs](guides/package-configs.md) shows.
+`pkgSets` argument to `mkLib`, which `lib.caisson.conventions` also
+gives, as [Package configs](guides/package-configs.md) shows.
 
 The last line of `flake.nix`,
 `lib.caisson.flake-parts.mkTopConfiguration { }`, evaluates
@@ -324,8 +324,8 @@ npins add github nix-caisson caisson -b main
   so `roots.git ./.` reads `root` from the git working tree.
   `root.path` is the directory of `default.nix`. That read needs an
   impure evaluation. `--file` evaluations are impure by default.
-- `conventions` registers the directories under `root.path`, as in the
-  flake above. This project has only `configs`.
+- By default, `mkLib` registers the directories under `root.path`, as
+  in the flake above. This project has only `configs`.
 - npins has nothing like `follows` on a flake input, so
   `defaultEcosystemSrc` names the `nixpkgs` pin under the `nixpkgs-lib`
   key, and under the `nixos` key for the NixOS module collection.

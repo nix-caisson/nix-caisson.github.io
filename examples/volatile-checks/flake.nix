@@ -8,15 +8,14 @@
   };
 
   outputs =
-    inputs@{ self, caisson, ... }:
+    inputs@{ caisson, ... }:
     let
       lib = caisson.lib.caisson.mkLib {
         dependencies = caisson.lib.caisson.pins.flake inputs;
-        root = caisson.lib.caisson.roots.flake self ./.;
+        root = caisson.lib.caisson.roots.flake inputs ./.;
         name = "mirror-probes";
         systems = [ "x86_64-linux" ];
         projects = dependencies: { inherit (dependencies) caisson; };
-        conventions = caisson.lib.caisson.conventions;
       };
     in
     lib.caisson.flake-parts.mkTopConfiguration { };

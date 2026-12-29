@@ -9,7 +9,7 @@ keep by discipline.
 These tools organize a flake. caisson organizes a flake too, through
 its flake-parts integration. It also evaluates NixOS, nix-darwin,
 Home Manager, and other configurations, and it nests them in the
-flake configuration.
+flake-parts configuration that publishes the flake outputs.
 
 ## Plain flake-parts
 
@@ -50,13 +50,16 @@ sensible defaults, automatic import of nix files from a directory,
 and auto-generated outputs (packages, overlays, formatters), with the
 stance that what can be done automatically, should be.
 
-caisson leans the other way. Registration is explicit, namespaces are
-explicit, dependencies between overlays are declared, and caisson
-infers nothing from the file layout. If you value minimal ceremony in
-a single project, flakelight gets a working configuration with fewer
-lines. caisson is for when you want to trace any library attribute
-to the registration that added it, especially across repositories
-that depend on each other.
+caisson leans the other way. Namespaces are explicit, and
+dependencies between overlays are declared. By default, caisson reads
+each registry from one directory, and a project can name each
+registration by path instead. caisson generates no outputs from the
+files. A package is published because a module defines it, and a
+configuration is evaluated because another configuration declares
+it. If you value minimal ceremony in a single project, flakelight
+gets a working configuration with fewer lines. caisson is for when
+you want to trace any library attribute to the registration that
+added it, especially across repositories that depend on each other.
 
 ## snowfall-lib
 
@@ -67,9 +70,9 @@ and nix-darwin setups. Its repository currently describes it as
 seeking new maintainers.
 
 The contrast with flakelight holds here more strongly, since snowfall
-infers the most from the layout and caisson infers nothing from it.
-caisson's integrations also differ from a generator. Each integration
-is a thin adapter that calls the evaluator for a tool. The
+generates the most from the layout and caisson generates nothing from
+it. caisson's integrations also differ from a generator. Each
+integration is a thin adapter that calls the evaluator for a tool. The
 integration takes the source as an argument and pins nothing.
 
 ## The dendritic pattern
@@ -84,9 +87,9 @@ Files are commonly imported automatically with import-tree, and values
 that more than one file uses are read from the shared top-level `config`
 instead of being passed through `specialArgs`.
 
-caisson agrees with more of this than with the generators above. Dendritic
-and caisson build on flake-parts. They avoid passing values through
-`specialArgs`: dendritic reads them from the shared top-level
+caisson agrees with more of this than with the generators above.
+Dendritic and caisson build on flake-parts. They avoid passing values
+through `specialArgs`: dendritic reads them from the shared top-level
 `config`, and caisson reads them from the arguments it passes to each
 file and from the library. They group modules by the
 module system they belong to: dendritic by option path, and caisson by
@@ -94,15 +97,15 @@ module class.
 
 The differences are scope and mechanism. Dendritic organizes
 configurations by feature, and with import-tree it derives the
-imports from the file tree. caisson registers modules and overlays
-explicitly and infers nothing from the layout. Dendritic keeps
-everything in a single module evaluation. caisson builds the library
-before any module is evaluated, and it can export modules and
-overlays, so that a repository can publish them and import modules
-and overlays from other repositories. Use dendritic to structure the
-configurations in a flake by aspect with almost no machinery. Use
-caisson when the unit of reuse is a repository and the conventions
-need to hold across repositories.
+imports from the file tree. caisson reads modules and overlays into
+registries, and a configuration imports the ones it selects by name.
+Dendritic keeps everything in a single module evaluation. caisson
+builds the library before any module is evaluated. It can export
+modules and overlays, so that a repository can publish them and
+import modules and overlays from other repositories. Use dendritic
+to structure the configurations in a flake by aspect with almost no
+machinery. Use caisson when the unit of reuse is a repository and
+the conventions need to hold across repositories.
 
 ## What is caisson-specific
 
@@ -128,9 +131,9 @@ in conventions above:
   package configs, and record the same manifest. A NixOS configuration
   can declare home-manager configurations nested in it, a colmena
   configuration can declare NixOS configurations as its nodes, and the
-  caisson top, the outermost configuration, publishes them.
-- **Uniform integration interface**: a configuration nested in the caisson
-  top behaves the same way whether an integration that caisson
+  caisson top publishes them.
+- **Uniform integration interface**: a configuration nested in the
+  caisson top behaves the same way whether an integration that caisson
   provides evaluates it or an integration written by following
   [Writing an integration](guides/writing-an-integration.md) does.
   - A configuration given no module takes the one registered in

@@ -3790,8 +3790,9 @@ output `configurations`, as `configurations.<integration>.<name>`.
 
 `only` takes the manifest and says whether the configuration is
 published at all. A configuration that it leaves out is still exported
-to the parent. The treefmt-nix integration uses `only` to publish only
-the configuration named `formatter`.
+to the parent. The NixOps4 composite integration uses `only` to leave
+out a composite nested in another composite, which is a member of that
+composite.
 
 `upstream` is the integration's upstream mapping. It names the
 compatibility output, which is the output where the ecosystem's tools
@@ -3808,8 +3809,9 @@ alone.
 `single` says that the compatibility output holds a single value, not
 values by name, as `colmenaHive` does. The output's value is the
 value of the one configuration published there, whatever name it is
-declared under. A second configuration for that output is refused,
-with the paths of both.
+declared under. A second configuration for that output is refused.
+The refusal gives the paths of both and names
+`caisson.exported.<integration>`, which chooses the one to export.
 
 `bySystem` says that the compatibility output is keyed by system
 first, as flakes key `packages` and `formatter`. Each configuration
@@ -6814,8 +6816,8 @@ For a resource, `outputValues` holds its outputs. No component is
 evaluated at flake time, so a NixOS configuration deployed through
 NixOps4 is not published as `nixosConfigurations`.
 
-The root is the composite declared under the name `nixops4` where no
-composite holds it. Its members are the composites and resources
+The root is a composite that no composite holds, here declared under
+the name `nixops4`. Its members are the composites and resources
 nested in the root. A resource may hold the caisson configurations it
 deploys, such as a NixOS configuration. A caisson top declares the
 root with
@@ -6848,9 +6850,10 @@ The NixOS configuration nested in the resource takes its module from
 These files are the flake
 [`examples/nixops4`](https://github.com/nix-caisson/nix-caisson.github.io/tree/main/examples/nixops4).
 
-The root is published as the flake output `nixops4`, which the NixOps4
-command reads. The output holds a single value, so a composite
-declared under another name where no composite holds it is refused
+The root is published in `configurations.caisson-nixops4-composite`,
+and from there as the flake output `nixops4`, which the NixOps4
+command reads. The output holds a single value, so a caisson top
+publishes one root, under any name, and a second one is refused
 there. A composite nested in another composite is a member and is not
 published. The output holds `_type = "nixops4Component"`,
 `rootFunction`, and `getProviders`, as NixOps4's `mkRoot` returns them.
@@ -7785,9 +7788,12 @@ modules need are read from the type that the treefmt-nix
 A flake registers the configuration as `configs/treefmt-nix/formatter/default.nix`
 and declares it with
 `caisson.children.treefmt-nix.formatter = lib.caisson.treefmt-nix.mkConfiguration { };`.
-A caisson top publishes only the configuration named `formatter`. It
-publishes its wrapper in `configurations.treefmt-nix`, and from there
-as `formatter.<system>`, which `nix fmt` runs.
+A caisson top publishes the wrapper of each exported treefmt-nix
+configuration in `configurations.treefmt-nix`. From there it derives
+`formatter.<system>`, which `nix fmt` runs. That output holds one
+configuration, so a caisson top that exports a second treefmt-nix
+configuration chooses one with `caisson.exported.treefmt-nix`, and
+`formatter` refuses the two otherwise.
 
 Its `rootCheck` is the `treefmt` check, in the `format` category. The
 caisson top gathers it into its `checks`, as `checks.<system>.treefmt`
@@ -8012,9 +8018,12 @@ lists caisson in `projects`. `ecosystemSrc` is the nix-topology flake or
 source tree, resolved under the name `nix-topology`.
 
 The outputs are `output`, the rendered diagram, and `ecosystemSrc`, the
-nix-topology source. A caisson top publishes the configuration named
-for that output, `topology`, as `topology.<system>`. The value is the
-evaluation result, where the nix-topology flake module publishes it,
+nix-topology source. A caisson top publishes each exported
+nix-topology configuration in `configurations.nix-topology`, and
+derives `topology.<system>` from the one exported configuration. A
+second one is refused there, and `caisson.exported.nix-topology`
+chooses one. The value is the evaluation result, where the
+nix-topology flake module publishes it,
 so `nix build '.#topology.x86_64-linux.config.output'` builds the
 diagram. The NixOS configurations nested in a nix-topology
 configuration are published as `nixosConfigurations` like any NixOS

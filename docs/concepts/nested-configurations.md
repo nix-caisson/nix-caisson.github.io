@@ -333,7 +333,11 @@ for each integration whose ecosystem's tools read one, such as
 declares the output's name. The laptop is also published as
 `nixosConfigurations.laptop`, and alice's configuration as
 `homeConfigurations."alice@laptop"`, each the same value as its entry
-in `configurations`. An integration whose ecosystem reads no output
+in `configurations`. Some compatibility outputs hold a single value,
+such as `colmenaHive` and `formatter`. Such an output takes the
+integration's one exported configuration, under any name, and refuses
+a second one. `caisson.exported.<integration>` chooses the one to
+export. An integration whose ecosystem reads no output
 publishes its configurations in `configurations` alone. A configuration is published under
 its name alone when that name is unique in the project. Names that
 collide gain the path segments that tell them apart, from the segment

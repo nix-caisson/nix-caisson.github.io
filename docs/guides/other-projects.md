@@ -1,22 +1,51 @@
 # Using another caisson project
 
-In this example, a homelab flake uses a library function, a
-package, and a NixOS module from another caisson project called
-`acme`. The homelab's package sets apply acme's package overlay. The
-laptop's NixOS configuration gets a message of the day from acme's
-module:
+One caisson project can use the library functions, packages, and
+modules that another caisson project registers. The project that
+uses them lists the other project in the `projects` argument to
+`mkLib`, and the files that the other project exports join the
+registries of the project that lists it.
+
+This guide builds two projects. `acme` provides a library function,
+a package, and a NixOS module. A homelab flake uses all three. The
+package sets of the homelab apply the package overlay from acme. The
+laptop's NixOS configuration gets a message of the day from the
+module that acme registers:
 
 ```console
 $ nix eval .#nixosConfigurations.laptop.config.users.motd
 "Welcome to laptop, managed by acme."
 ```
 
+The guide uses these caisson terms:
+
+- A registry is an attribute set of the files a project registers
+  from one directory, keyed by name. caisson keeps one for library
+  overlays, one for package overlays, and one for the modules of
+  each module class.
+  [Getting started](../getting-started.md#the-files) introduces the
+  directories.
+- A library overlay adds functions to `lib`, and a package overlay
+  adds packages to `pkgs`.
+  [Library overlays](../concepts/library-overlays.md) describes how
+  library overlays combine.
+- The closure is the first argument set that caisson passes to each
+  registered file. Its `closure-lib` is the library of the project
+  that registered the file.
+  [Closed-over dependencies](../concepts/closed-over-dependencies.md)
+  describes the closure.
+- The caisson top is the outermost configuration, which caisson
+  evaluates into the flake's outputs. The manifest is the data
+  caisson records about each configuration, and the caisson top
+  publishes it.
+  [Getting started](../getting-started.md#the-caisson-top-configsflake-partsmy-project)
+  introduces both.
+
 The example is
 [`examples/projects`](https://github.com/nix-caisson/nix-caisson.github.io/tree/main/examples/projects),
 and CI evaluates it against caisson's main branch. Its `provider/`
 directory is the `acme` project, and its root directory is the
-`homelab` project, which uses `acme`. The examples are flakes, but
-caisson works without flakes too:
+`homelab` project, which uses `acme`. The examples are flakes.
 [Without flakes](../getting-started.md#without-flakes) shows `mkLib`
 pinned with npins, and a project pinned that way lists `acme` in
 `projects` in the same way.
@@ -62,11 +91,9 @@ module:
 
 By default, a project exports the library overlays, package overlays,
 and modules it registers. The exports are recorded in the manifest
-that the caisson top publishes. The manifest is the data caisson
-keeps about a configuration, and the caisson top is the outermost
-configuration, here `provider/configs/flake-parts/acme/default.nix`.
-In a project
-that uses acme, `mkLib` reads the exports from that manifest.
+that the caisson top publishes. acme's caisson top is
+`provider/configs/flake-parts/acme/default.nix`. In a project that
+uses acme, `mkLib` reads the exports from that manifest.
 caisson's flake-parts support also publishes the exports as flake
 outputs:
 
@@ -81,10 +108,10 @@ outputs:
   lists acme in `projects`.
 
 For each registry, a selector option chooses what the project exports.
-The default selection is the entries the project registers, without
-the entries it took from projects it uses. acme's caisson top writes
-out the selector for NixOS modules, which returns the same module as
-the default:
+By default, the selector returns the entries the project registers,
+without the entries it took from projects it uses. acme's caisson top
+writes out the selector for NixOS modules, which returns the same
+module as the default:
 
 ```nix
 {{#include ../../examples/projects/provider/configs/flake-parts/acme/default.nix}}
@@ -99,10 +126,10 @@ it, so a project that uses acme does not publish `acme/motd` again. The
 selectors on the caisson top decide what the project exports. A
 configuration nested in the caisson top, such as a NixOS configuration
 that keeps the modules under test, exports none of the registry entries.
-The [Options](../reference/options.md) reference describes the selectors.
-It also describes `caisson.<integration>.exported`, which selects the
-child configurations that a configuration exports to its parent, for
-the caisson top to publish.
+The [Options](../reference/options.md) reference describes the
+selectors. It also describes `caisson.<integration>.exported`, which
+selects the nested configurations that a configuration passes up to
+its parent, for the caisson top to publish.
 
 ## Using acme from the homelab
 
@@ -114,23 +141,27 @@ The homelab's `flake.nix`:
 
 `projects = dependencies: { inherit (dependencies) caisson acme; }`
 adds acme's entries to the homelab's registries, each named
-`acme/<name>`:
+`acme/<name>`.
 
-- the `acme/default` library overlay applies to the homelab's
-  library, so `lib.acme.motd` is available;
-- the `acme/default` package overlay joins the package overlay
-  registry;
-- the `acme/motd` module joins the NixOS module registry.
+- The `acme/default` library overlay applies to the homelab's
+  library, so `lib.acme.motd` is available.
+- The `acme/default` package overlay joins the package overlay
+  registry.
+- The `acme/motd` module joins the NixOS module registry.
 
 `libOverlayImports` on `mkLib` selects which library overlays apply.
 Each configuration selects its modules from the registry.
 
-`mkLib` declares the homelab's package config `default`. By default,
-that package config applies the `acme/default` package overlay.
+A package config describes how caisson imports nixpkgs for each
+system, with the overlays it applies. `mkLib` declares the homelab's
+package config `default`. By default, that package config applies the
+`acme/default` package overlay.
 [Package configs](package-configs.md) shows how a package config
 selects its overlays.
 
-`topside dependencies` lists the pins, acme among them:
+[topside](checks-and-topside.md) is the command-line tool for a
+caisson project. `topside dependencies` lists the pins, acme among
+them:
 
 ```console
 $ topside dependencies
@@ -167,10 +198,10 @@ children.system.x86_64-linux.children.nixos.laptop  (nixos)
 ```
 
 `caisson/default` is caisson's default NixOS module, and the
-homelab registers no NixOS module named `default`. `extraModuleImports`
-at line number 5 of the caisson top appends `acme/motd` to the
-modules the laptop imports by default. Here the laptop imports
-`caisson/default` alone by default.
+homelab registers no NixOS module named `default`. So the laptop
+imports `caisson/default` alone when it lists no modules. The
+`extraModuleImports` on line number 5 of the caisson top appends
+`acme/motd` to those modules.
 
 The laptop's NixOS configuration, `configs/nixos/laptop/default.nix`,
 declares the boot loader and the root file system:

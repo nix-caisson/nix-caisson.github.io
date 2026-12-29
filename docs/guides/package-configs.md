@@ -1,7 +1,16 @@
 # Package configs
 
-In this example, a homelab flake declares the package config that its
-package sets are built from. The package config applies two homelab
+A flake usually calls `import nixpkgs { overlays = …; config = …; }`
+for each system, and passes the result to each NixOS configuration
+and each `perSystem` module. In a caisson project, a package config
+declares that call once. A package config describes how caisson
+imports nixpkgs. It names the overlays that caisson applies and the
+`config` that caisson passes. For each system, caisson builds a
+package set from the package config, and each configuration in the
+project runs on one of those package sets.
+
+This guide builds a homelab flake that declares the package config
+its package sets come from. The package config applies two homelab
 package overlays and sets a nixpkgs option. The homelab publishes a
 package from each overlay:
 
@@ -10,28 +19,40 @@ $ nix eval .#packages.x86_64-linux.tools.name
 "homelab-tools"
 ```
 
+The guide uses these caisson terms:
+
+- A package overlay is a file under `pkg-overlays/<name>/` that holds
+  a nixpkgs overlay.
+  [Getting started](../getting-started.md#a-package-overlay) writes
+  one.
+- A configuration is a file under `configs/<integration>/<name>/`
+  that caisson evaluates with one tool.
+  [Configurations and modules](../concepts/configurations-and-modules.md)
+  describes configurations. A package config is itself a
+  configuration of the `nixpkgs` integration.
+- The caisson top is the outermost configuration, which caisson
+  evaluates into the flake's outputs, as
+  [Getting started](../getting-started.md#the-caisson-top-configsflake-partsmy-project)
+  shows.
+
 The example is
 [`examples/package-configs`](https://github.com/nix-caisson/nix-caisson.github.io/tree/main/examples/package-configs),
 and CI evaluates it against caisson's main branch.
 
-## What a package config is
+## The package config a project gets without declaring one
 
-A package config describes how caisson imports nixpkgs. It names the
-overlays that caisson applies and the `config` that caisson passes.
-For each system, caisson builds a package set from the package config.
-
-A project can leave `pkgSets` out of its `mkLib` call. If the call
-declares `systems` and a `nixpkgs` source resolves, the project still
-gets a package config named `default`. `mkLib` then behaves as if the
-call declared this:
+The `pkgSets` argument to `mkLib` declares a project's package
+configs. A project can leave `pkgSets` out of its `mkLib` call. If
+the call declares `systems` and a `nixpkgs` source resolves, the
+project still gets a package config named `default`. `mkLib` then
+behaves as if the call declared this:
 
 ```nix
 pkgSets = lib: { default = lib.caisson.nixpkgs.mkConfiguration { }; };
 ```
 
 `mkLib` also declares that package config when `pkgSets` declares no
-package config. The `pkgSets` that `conventions` gives declares none
-for a project that registers nothing in `configs/nixpkgs`.
+package config.
 
 ## Declaring package configs
 
@@ -42,10 +63,15 @@ The homelab's `flake.nix` calls `mkLib`:
 ```
 
 The homelab gives `mkLib` a root, so by default `mkLib` takes
-`lib.caisson.conventions` as `conventions`. `lib.caisson.conventions`
-gives `pkgSets` as `lib: lib.caisson.nixpkgs.mkConfigurations { }`.
-`mkConfigurations` declares a package config for each configuration
-registered in `configs/nixpkgs`.
+`lib.caisson.conventions` as `conventions`. `conventions` gives the
+`mkLib` arguments that the directory layout decides, as
+[Getting started](../getting-started.md#flakenix) describes.
+`lib.caisson.conventions` gives `pkgSets` as
+`lib: lib.caisson.nixpkgs.mkConfigurations { }`. `mkConfigurations`
+declares a package config for each configuration registered in
+`configs/nixpkgs`. For a project that registers nothing in
+`configs/nixpkgs`, it declares none, and `mkLib` declares the
+`default` package config above.
 
 `configs/nixpkgs/default/default.nix` is a module whose options are
 the options that `import nixpkgs { config = …; }` takes. caisson's
@@ -56,9 +82,10 @@ options are under `caisson.nixpkgs`:
 ```
 
 - `caisson.nixpkgs.overlays` selects the package overlays that the
-  package sets apply. It defaults to the overlays named `default` and
-  `<project>/default`. A definition replaces that default. Here the
-  default selects the homelab overlay `default`, which adds
+  package sets apply. It defaults to the overlays named `default`
+  and, for each project listed in `projects` on `mkLib`, the overlay
+  named `<project>/default`. A definition replaces that default. Here
+  the default selects the homelab overlay `default`, which adds
   `pkgs.homelab.status`:
 
 ```nix
@@ -96,9 +123,9 @@ config named `default`:
 
 By default, a configuration runs on the package set from the package
 config named `default`. To run on another package set, a
-configuration passes `defaultPkgs` to its `mkConfiguration`. A parent
-configuration sets the default for its child configurations with
-`caisson.forChildren.defaultPkgs`:
+configuration passes `defaultPkgs` to its `mkConfiguration`. A
+configuration sets the default for the configurations nested in it
+with `caisson.forChildren.defaultPkgs`:
 
 ```nix
 caisson.forChildren.defaultPkgs = pkgSets: pkgSets.stable;
@@ -121,6 +148,10 @@ pkgSets =
   };
 ```
 
+`ecosystemSrc` names the nixpkgs source tree that the package config
+imports, here the `nixpkgs-stable` dependency.
+[Ecosystem sources](../concepts/ecosystem-sources.md) describes how
+caisson picks a source when `ecosystemSrc` is left out.
 `configModule = { };` declares the package config with no config
 module. Without it, `mkConfiguration` takes the configuration
 registered as `configs/nixpkgs/stable`. If none is registered, the
@@ -130,8 +161,9 @@ in caisson's nixpkgs support.
 
 ## Listing the package configs
 
-`topside pkgsets` prints the package configs and the overlays each
-one applies:
+[topside](checks-and-topside.md) is the command-line tool for a
+caisson project. `topside pkgsets` prints the package configs and the
+overlays each one applies:
 
 ```console
 $ topside pkgsets

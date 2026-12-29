@@ -4,13 +4,26 @@ A caisson project can unit-test its library with nix-unit, test
 itself from the point of view of another flake with nested flakes,
 and keep its test-only pins out of its `flake.lock`. The test suite
 in the caisson repository, under `tests/`, does each of these with
-the conventions and tools below.
+the conventions and tools below. The last section lists the checks
+that caisson declares for a project's configurations.
+
+The page uses these caisson terms:
+
+- The library is the `lib` that `mkLib` builds for a project, with
+  the functions that the project's library overlays add.
+  [Getting started](getting-started.md#flakenix) builds one.
+- A configuration is a file under `configs/<integration>/<name>/`
+  that caisson evaluates with one tool. The caisson top is the
+  outermost configuration, which caisson evaluates into the flake
+  outputs.
+  [Configurations and modules](concepts/configurations-and-modules.md)
+  describes configurations.
 
 ## Unit tests
 
 `tests/unit/` holds pure evaluation tests, wired into `checks`. The
-caisson repository runs them with nix-unit. Anything that can be tested by
-evaluating `lib` belongs here.
+caisson repository runs them with nix-unit. A test that needs only an
+evaluation of `lib` goes in `tests/unit/`.
 
 When nix-unit runs as a flake check, it runs inside a Nix build. The
 check is a derivation. Its builder runs nix-unit, and nix-unit
@@ -58,10 +71,13 @@ behaves as documented. They are written as ordinary flakes:
 `eval-data-dirs/flake-pins/dev-dependencies/` is a small flake with a
 `flake.lock`. It pins the inputs that the tests and the formatter need,
 so the main `flake.lock` has no test-only pins. It is an eval data
-directory (see [the layout](./layout.md#eval-data-dirs)),
-which the library holds as
+directory. An eval data directory is a directory under
+`eval-data-dirs/<kind>/<name>/` that holds files evaluation reads,
+and the library holds each one by kind and name.
+[Repository layout](layout.md#eval-data-dirs) describes them. The
+library holds this one as
 `lib.caisson.evalDataDirs.flake-pins.dev-dependencies`. The checks
-live in a flake-parts partition. The partition takes its inputs as
+are in a flake-parts partition. The partition takes its inputs as
 `lib.caisson.pins.flake-compat lib.caisson.evalDataDirs.flake-pins.dev-dependencies`.
 `pins.flake-compat` reads the lock file without evaluating the flake.
 
@@ -69,8 +85,8 @@ live in a flake-parts partition. The partition takes its inputs as
 
 To evaluate a nested flake from a check, the check has to call the
 `outputs` function in the nested flake with `self`, which refers back
-to those outputs, and with each of its inputs resolved. Doing that by
-hand is the hard part, and `callConsumerFlake` does it. In
+to those outputs, and with each of its inputs resolved.
+`lib.caisson.callConsumerFlake` makes that call. In
 `examples/testing`, the flake under test declares its checks in a
 flake-parts partition:
 
@@ -88,17 +104,17 @@ by name: from `overrides` first, then through `follows`, then from the
 pool. An input that it cannot resolve throws an error that names the
 input and says what to do. Nothing is fetched and no lock file is
 read, so the test sees exactly the inputs you pass. The outputs from
-a nested flake can be passed in the `overrides` for another, so a
-test can chain them: a flake that uses a flake that uses the flake under
-test.
+a nested flake can be passed in the `overrides` for another. A test
+can chain them that way, to test a flake that uses a flake that uses
+the flake under test.
 
 See [`callConsumerFlake`](reference/lib.md#callflake-callconsumerflake)
 for the full signature.
 
 ## Checks in a caisson top
 
-The caisson top, the outermost configuration, collects the checks
-from the configurations nested in it. By default, it publishes them
+The caisson top collects the checks from the configurations nested
+in it. By default, it publishes them
 as its `checks` output, keyed by system and then by name. Each check
 has a category and a sentence saying what it checks. The categories are
 `build`, `eval`, `unit`, `vm`, `qemu`, `format`, and any category that
@@ -115,8 +131,10 @@ a configuration declares in `caisson.checkCategories`.
 caisson top publishes. `caisson.checkStages` selects the checks that a
 stage builds. The [options reference](reference/options.md) describes
 these options.
+[Checks, upgrades, and topside](guides/checks-and-topside.md#checks)
+shows how to list and build the checks.
 
 ## Gating evaluation cost
 
-Checks can also limit what evaluation costs; see
-[Evaluation weight](eval-weight.md).
+A check can also fail when evaluation costs more than a committed
+baseline. [Evaluation weight](eval-weight.md) describes that check.

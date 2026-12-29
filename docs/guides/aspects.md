@@ -1,39 +1,63 @@
 # Aspects
 
-An aspect is a name with a module per class, in the manner of
-[den](https://github.com/denful/den). Each part is a module registered
-in its class, and the aspect ties those modules together. A NixOS
-configuration that selects the aspect gets its NixOS part, and by
-default its child home-manager configurations get its home-manager
-part. caisson
-writes aspects with the `denish` lib overlay.
+A feature such as gaming often needs settings in more than one tool.
+The computer needs NixOS settings, and its user needs home-manager
+settings. An aspect is a name with a module for each module system,
+in the manner of [den](https://github.com/denful/den). A NixOS
+configuration that selects the aspect gets its NixOS part. By
+default, the home-manager configurations nested in that NixOS
+configuration get its home-manager part.
+
+This guide writes a `gaming` aspect with a NixOS part and a
+home-manager part, and selects it in a laptop's NixOS configuration.
+It uses these caisson terms:
+
+- A module class is the module system a module is written for, such
+  as `nixos` or `homeManager`. A module is registered as
+  `modules/<class>/<name>/default.nix`.
+  [Module classes](../concepts/module-classes.md) describes
+  registering modules.
+- The default selection is the set of modules a configuration imports
+  without listing them.
+  [Modules and default selections](modules.md) shows how a
+  configuration gets its default selection.
+- A nested configuration is a configuration that another
+  configuration declares.
+  [Nested configurations](../concepts/nested-configurations.md)
+  describes what the outer configuration gives it.
+- A library overlay adds functions to `lib`.
+  [Library overlays](../concepts/library-overlays.md) describes
+  library overlays.
+
+caisson writes aspects with the `denish` library overlay.
 
 The example project is
 [`examples/aspects`](https://github.com/nix-caisson/nix-caisson.github.io/tree/main/examples/aspects)
 in the site repository. CI evaluates it against caisson's main
-branch. It is a flake. caisson does not require flakes, and
-[Without flakes](../getting-started.md#without-flakes) sets up the same
-`mkLib` call with npins.
+branch. It is a flake.
+[Without flakes](../getting-started.md#without-flakes) sets up the
+same `mkLib` call with npins.
 
 ## Enabling `denish`
 
-A composition that lists caisson in `projects` composes caisson's lib
-overlay named `default`, and that entry does not import `denish`. The
-`mkLib` call names it in `extraLibOverlayImports`, which adds it to the
-entries named `default`:
+A project that lists caisson in `projects` applies caisson's library
+overlay named `default`, and that overlay does not import `denish`.
+The `mkLib` call names `denish` in `extraLibOverlayImports`, which
+adds it to the library overlays named `default`:
 
 ```nix
 {{#include ../../examples/aspects/flake.nix:19:25}}
 ```
 
-The composition and every configuration nested in it then have
-`lib.caisson.denish.mkAspect` in their libraries.
+The project's library, and so the library of every configuration in
+the project, then has `lib.caisson.denish.mkAspect`.
 
 ## Writing an aspect
 
-The `gaming` aspect is registered in the `generic` class. Its NixOS
-part and its home-manager part are registered under the same name in
-their classes:
+The `gaming` aspect is registered in the `generic` class. A `generic`
+module may be imported in a configuration of any class. The aspect's
+NixOS part and its home-manager part are registered under the same
+name in their classes:
 
 ```
 modules/generic/gaming/default.nix
@@ -67,9 +91,8 @@ project that registered the aspect
 `mkAspect` refuses a part that is not a registered module of its class.
 The error names the class.
 
-A `generic` module may be imported in a configuration of any class.
-In a NixOS configuration, the aspect imports its NixOS part, and in a
-home-manager configuration its home-manager part.
+In a NixOS configuration, the aspect imports its NixOS part. In a
+home-manager configuration, it imports its home-manager part.
 
 The aspect reads the configuration class from the `_class` module
 argument. Every caisson integration gives the modules it evaluates
@@ -87,7 +110,8 @@ the aspect to its selection from the `generic` registry:
 {{#include ../../examples/aspects/configs/flake-parts/homelab/default.nix}}
 ```
 
-topside shows the aspect in the selection for the laptop as
+[topside](checks-and-topside.md), the command-line tool for a caisson
+project, shows the aspect in the selection for the laptop as
 `modules.generic.gaming`. The laptop adds defaults for the
 configurations declared inside it, and topside lists the aspect file
 among them:
@@ -126,10 +150,10 @@ children.system.x86_64-linux.children.nixos.laptop.children.system.x86_64-linux.
   ...
 ```
 
-`bob` passes `moduleImports`, which replaces the default selection.
-`bob` therefore does not get the home-manager part. It names caisson's modules
-for a home-manager configuration declared inside a NixOS
-configuration.
+`bob` passes `moduleImports`, a list of the modules to import, which
+replaces the default selection. `bob` therefore does not get the
+home-manager part. Its list names caisson's modules for a
+home-manager configuration declared inside a NixOS configuration.
 
 ## nix-darwin and system-manager
 
@@ -137,17 +161,20 @@ A nix-darwin configuration or a system-manager configuration selects
 the same aspect from the `generic` registry. The aspect gives the
 home-manager and hjem parts to the configurations declared inside it.
 With a `darwin` part, registered as `modules/darwin/gaming`, the
-aspect also gives that part to the nix-darwin configuration. With a `systemManager` part, registered as
-`modules/systemManager/gaming`, it also gives that part to the
-system-manager configuration.
+aspect also gives that part to the nix-darwin configuration. With a
+`systemManager` part, registered as `modules/systemManager/gaming`,
+it also gives that part to the system-manager configuration.
 
 ## Selecting an aspect from another project
 
 A project that registers aspects is listed in `projects` like any
-other project. The consumer selects the `gaming` aspect from `acme`
-as `modules.generic."acme/gaming"`. The aspect calls
+other project, as
+[Using another caisson project](other-projects.md) shows. The project
+that lists `acme` selects the `gaming` aspect from `acme` as
+`modules.generic."acme/gaming"`. The aspect calls
 `closure-lib.caisson.denish.mkAspect`, and `closure-lib` is the
-`acme` library. `acme` therefore composes `denish` as in
-[Enabling `denish`](#enabling-denish). The consumer selects the aspect
-whether or not it composes `denish`. The aspect names its parts through
-`closure-lib`, so they are the parts `acme` registers.
+`acme` library. `acme` therefore applies `denish` as in
+[Enabling `denish`](#enabling-denish). The project that lists `acme`
+selects the aspect whether or not it applies `denish`. The aspect
+names its parts through `closure-lib`, so they are the parts `acme`
+registers.

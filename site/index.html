@@ -228,17 +228,20 @@
           irregular boilerplate.
         </p>
       </div>
-<pre><code><span class="c"># configs/flake-parts/homelab/default.nix</span>
-{ ... }: { lib, ... }: {
-  <span class="a">caisson.home-manager.configurations.alice</span> =
-    lib.caisson.home-manager.mkConfiguration { };
-}
+<pre><code><span class="c"># the same nixvim configuration, configs/nixvim/editor,</span>
+<span class="c"># nested in three frameworks</span>
 
-<span class="c"># configs/home-manager/alice/default.nix</span>
-{ ... }: { lib, ... }: {
-  <span class="a">caisson.nixvim.configurations.editor</span> =
-    lib.caisson.nixvim.mkConfiguration { };
-}</code></pre>
+<span class="c"># in a NixOS configuration</span>
+<span class="a">caisson.nixvim.configurations.editor</span> =
+  lib.caisson.nixvim.mkConfiguration { };
+
+<span class="c"># in a Home Manager configuration</span>
+<span class="a">caisson.nixvim.configurations.editor</span> =
+  lib.caisson.nixvim.mkConfiguration { };
+
+<span class="c"># in a nix-darwin configuration</span>
+<span class="a">caisson.nixvim.configurations.editor</span> =
+  lib.caisson.nixvim.mkConfiguration { };</code></pre>
     </article>
   </section>
 

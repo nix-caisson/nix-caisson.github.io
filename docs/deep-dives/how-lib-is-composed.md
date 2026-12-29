@@ -2,7 +2,12 @@
 
 In a caisson flake, `lib` is the result of a call to
 `lib.caisson.mkLib`, which composes the library with the functions
-from caisson-core.
+from caisson-core. This page follows that call from its arguments to
+the finished library.
+[Library overlays](../concepts/library-overlays.md) describes the
+overlays it applies, and
+[Closed-over Dependencies](../concepts/closed-over-dependencies.md)
+describes the closure each registered file receives.
 
 ## What goes in
 
@@ -30,10 +35,11 @@ arguments:
   when `projects` lists caisson. When a flake declares no source, the
   evaluation fails where the entry is composed, with a message that
   names the declaration.
-- `libOverlays` holds the overlay registrations. Each is built with
-  `lib.caisson.mkLibOverlay` from the core lib that the function
-  receives, or registered directly when it is already built, such as
-  an export from another flake.
+- `libOverlays` holds the overlay registrations. The function
+  receives the core lib, the first of the stages that
+  [The stages](#the-stages) describes. Each registration is built with
+  `lib.caisson.mkLibOverlay` from that lib, or registered directly
+  when it is already built, such as an export from another flake.
 - `modules` holds the module registrations, keyed by class.
 - `projects` is a function of the `dependencies` that returns the
   upstream projects by name. The overlays and modules that a
@@ -118,8 +124,8 @@ Each registered overlay has a key, its name in the registry, and a
 key is applied once. It takes the position where the key first
 occurs, and the value of its last occurrence, so a registration under
 the same key replaces the entry. An overlay that more than one
-registration imports is therefore applied once. An overlay built in place in
-`imports` gets a key made from its importer and its position, so it is
+registration imports is therefore applied once. An overlay built in
+place in `imports` gets a key made from its importer and its position, so it is
 applied once for each overlay that imports it. An overlay with no key
 that is selected directly is applied each time it is listed.
 Entries built from different files under the same key are refused.
@@ -211,8 +217,8 @@ registry name,
 
 ## Where the composed `lib` goes
 
-`lib.caisson.flake-parts.mkTopConfiguration` passes the composed library to flake-parts as
-`specialArgs.lib`, so modules receive it as their ordinary `lib`
+`lib.caisson.flake-parts.mkTopConfiguration` passes the composed
+library to flake-parts as `specialArgs.lib`, so modules receive it as their ordinary `lib`
 argument.
 
 The `lib` output is the composed library. By convention, the

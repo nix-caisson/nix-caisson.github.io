@@ -2844,7 +2844,7 @@ activation.
   `modules/homeManager/activation-drift/`, and `activatingAncestorOf`,
   `markerOf`, `checkedAncestorsOf`, `activatedApartOf`, `checksMarkerOf`,
   `driftCheckOf`, and `standaloneActivationOf` in
-  `lib-overlays/integrations/default.nix`
+  `lib-overlays/integrations/activation.nix`
 
 The NixOS configuration activates the home-manager configurations
 nested in it. The user can also activate such a home-manager
@@ -3154,7 +3154,7 @@ that activation each time that configuration is activated.
   `modules/homeManager/profile-activation/`,
   `modules/hjem/profile-activation/`, and `profileOf`,
   `profilesActivatedBy`, and `profileClashAssertionOf` in
-  `lib-overlays/integrations/default.nix`
+  `lib-overlays/integrations/activation.nix`
 
 **The profile.** The configuration has the outputs `activationPackage`,
 `standaloneActivationPackage`, and `profile`. The `activate` script
@@ -3368,7 +3368,9 @@ uses them, as
 [Writing an integration](../guides/writing-an-integration.md)
 describes.
 
-- **Source:** `lib-overlays/integrations/default.nix`
+- **Source:** `lib-overlays/integrations/`. `default.nix` holds the
+  overlay and the list of exported names, and the functions are in the
+  files beside it, by subject.
 
 Each integration overlay imports this overlay by key, so
 composing any integration composes this overlay as well, and the
@@ -3479,7 +3481,7 @@ no exports. A NixOS module that reads a source imports
 the source modules. That module refuses the NixOS
 configuration that imports it.
 
-#### `coreModules`, `defaultModuleImports`
+#### `coreModules`, `defaultModuleImports`, `select`, `named`
 
 An integration uses these functions to find the modules that every
 evaluation of a class imports, and the class's default selection. See
@@ -3488,6 +3490,8 @@ evaluation of a class imports, and the class's default selection. See
 ```
 coreModules          : attrsOf module -> listOf module
 defaultModuleImports : attrsOf module -> listOf module
+select               : str -> attrsOf a -> listOf a
+named                : str -> str -> bool
 ```
 
 `coreModules` and `defaultModuleImports` take a class registry,
@@ -3500,7 +3504,16 @@ entry named `default` in the same way. That list is the default
 selection, which an evaluation gets when it passes no
 `moduleImports`.
 
-#### `integrationsIn`, `childrenOf`, `configurationsModuleFor`, `nearestOf`, `configurationClasses`
+`select leaf registry` is the general form: `coreModules` is
+`select "core"`, and `defaultModuleImports` is `select "default"`. It
+returns the entries of `registry` whose names name `leaf`, in the order
+of their names. `named leaf name` says whether a registry name names
+`leaf`. The name is `leaf`, for an entry the library registers itself,
+or ends in `/<leaf>`, for the entry `<project>/<leaf>` of a listed
+project. So `named "core" "caisson/core"` is true, and
+`named "core" "hardcore"` is false.
+
+#### `integrationsIn`, `childrenOf`, `childrenModuleFor`, `nearestOf`, `configurationClasses`
 
 An integration uses these functions to find the configurations
 [nested](../concepts/nested-configurations.md) in a configuration,
@@ -3509,7 +3522,7 @@ and the configurations above it.
 ```
 integrationsIn          : options -> listOf str
 childrenOf              : { options; config } -> attrsOf (attrsOf manifest)
-configurationsModuleFor : listOf str -> module
+childrenModuleFor       : listOf str -> module
 nearestOf               : listOf str -> manifest -> manifest or null
 integrationsDeclaringIn : options -> listOf str
 configurationClasses    : listOf str
@@ -3543,15 +3556,17 @@ configuration above a configuration with
 
 `integrationsIn` takes `options` from an evaluation result. It lists
 the integrations whose configurations the configuration can declare.
-Those are the integrations whose `configurationsModule` the
+Those are the integrations whose `childrenModule` the
 configuration imports. That module declares
 `caisson.children.<integration>`, `caisson.exported.<integration>`, and
 `caisson.exportNote.<integration>`. `integrationsIn` reads the names
 under `caisson.children`.
 
-`configurationsModuleFor` takes a list of integration names and returns
-a single module that declares those options for each of them.
-The caisson `core` module imports it for the integrations in caisson.
+`childrenModuleFor` takes a list of integration names and returns
+a single module, keyed `caisson-children:<names>`, that declares those
+options for each of them. The caisson `core` module imports
+`childrenModuleOfLib`, which is `childrenModuleFor` applied to the
+integrations of the composed library.
 
 `childrenOf` takes the options and `config` from an evaluated
 configuration, and returns its child configurations by integration and
@@ -4239,6 +4254,38 @@ top name is left out of each, because the file
 that returns the caisson top stands for it. A single evaluation result
 is the value, and more than one give the values by system.
 
+#### `publicationOf`, `namedByPath`, `exportsOf`
+
+These functions are the parts of `publish` and `recordOf`, for an
+integration or a tool that publishes or records entries in another
+way.
+
+```
+publicationOf : (entry -> a) -> listOf entry -> attrsOf (attrsOf a)
+namedByPath   : listOf { path; ... } -> listOf { name : str; entry; }
+exportsOf     : manifest -> listOf exportsTo
+```
+
+`publicationOf of entries` applies `of` to each entry and keys the
+results as `publish` keys the values: by output attribute set, then by
+system for an output whose entries say `bySystem`, then by name. It
+refuses what `publish` refuses. `publish` is
+`publicationOf (entry: entry.value)`, and `recordOf` applies
+`publicationOf` to the record fields of each entry.
+
+`namedByPath members` pairs each member with the name it is published
+under. Each member has a `path` of `{ type; name; }` segments. The
+names are `lib.caisson-core.elide` over the paths, written by
+`displayName`. A name that is alone stays bare, and names that collide
+gain the segments that tell them apart. A member that appears with the
+same path more than once gets the same name each time.
+
+`exportsOf manifest` is the list of exports that the manifest records
+in `exportsTo`. An integration may record one export or a list of
+them. An export with `only` applies to the manifests for which `only`
+returns true. A configuration that is not published under a name,
+such as a structural or flake-parts configuration, has none.
+
 #### `inlineModuleFile`, `showDefinitionFile`
 
 These functions name the file of a module that has none, so that
@@ -4261,6 +4308,41 @@ refusals that caisson raises.
 `showDefinitionFile file` is a file as a caisson message shows it. A
 path is shown in backticks. An inline module file is shown as it
 reads, since it holds backticks.
+
+#### `classOfModule`, `showNamePath`, `checkNodesOf`
+
+These functions read a module and the configurations nested in a
+configuration, for an integration that checks modules or walks
+configurations, and write the messages about them.
+
+```
+classOfModule : module -> str | null
+showNamePath  : listOf { type; name; } -> str
+checkNodesOf  : manifest -> listOf { manifest; namePath; }
+```
+
+`classOfModule module` is the class that a module states, or null for
+a module that states none. A module with `_class` states that class.
+A registered configuration has the class of its integration as its
+`_class`. A module read from the registry states the class in its
+key, `modules.<class>.<name>@<project>`. A module registered in the
+class `generic` states no class, since a module of any class may
+import it. A function or a path states no class, since reading one
+would call the function or import the file.
+
+`showNamePath namePath` writes a path by the attribute names of
+configurations as an address under the `children` of the manifests,
+such as `children.structural.rack.children.nixos.nas-1`. The empty
+path is written as "the caisson top".
+
+`checkNodesOf manifest` lists the configurations whose checks the
+configuration of `manifest` gathers. The list starts with that
+configuration, with an empty `namePath`, and goes on with the
+configurations nested in it at any depth, each with its `namePath`
+from `manifest`. A configuration evaluated per system has the system
+as a segment of type `system` above its name. A deferred configuration
+and a package config are left out, with the configurations nested in
+them.
 
 #### `mkIntegration`
 
@@ -4289,7 +4371,7 @@ declaration. The result has the attribute `namespace`.
 
 `namespace` is the value to publish as `lib.caisson.<name>`. It holds
 `class`, `mkConfiguration`, `mkConfigurationWithEcosystemArgs`,
-`mkModule`, `types`, and `configurationsModule`. It also holds
+`mkModule`, `types`, and `childrenModule`. It also holds
 `mkConfigurations` when `mkConfiguration` takes `configModule` as
 optional, `mkTopConfiguration` when the declaration gives `top`, and
 each attribute of `extra`.
@@ -4324,14 +4406,14 @@ each attribute of `extra`.
   such as a variant entry point, an adapter, or the composition that
   an alternative integration over this class builds on.
 
-`configurationsModule` is the module that lets a configuration declare
+`childrenModule` is the module that lets a configuration declare
 child configurations of this integration. It declares
 `caisson.children.<name>`, `caisson.exported.<name>`, and
 `caisson.exportNote.<name>`. An integration written outside caisson
 registers a module that imports it where its configurations may be
 declared. The caisson integrations have their options declared by
-the `core` module, through `configurationsModuleFor`, so importing
-the `configurationsModule` of one of them into a caisson evaluation
+the `core` module, through `childrenModuleOfLib`, so importing
+the `childrenModule` of one of them into a caisson evaluation
 declares its options a second time.
 
 `top` is what a configuration of the integration returns when it has
@@ -4388,7 +4470,7 @@ which are pattern functions as for an owner, and the `class` and the
 `types` from the owner.
 It also holds `mkTopConfiguration` when the declaration gives `top`,
 and `extra`. It has no `mkModule`, because modules of the class are
-registered through the owner. It has no `configurationsModule`,
+registered through the owner. It has no `childrenModule`,
 because its configurations belong to the owner.
 
 The composition that its entry points evaluate over should build on

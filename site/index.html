@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>caisson: the foundation framework for composable Nix</title>
-<meta name="description" content="caisson is a structural framework for composing Nix libraries, modules, and configurations across ecosystems: closed-over dependencies, library overlays, class-keyed module composition, and integrations for NixOS, nix-darwin, Home Manager, and more.">
+<meta name="description" content="caisson is a structural framework for composing Nix libraries, modules, and configurations across ecosystems: closed-over dependencies, library overlays, and a uniform interface to integrations for NixOS, nix-darwin, Home Manager, and more.">
 <meta property="og:title" content="caisson">
 <meta property="og:description" content="The foundation framework for composable Nix.">
 <meta property="og:image" content="assets/social-card.png">
@@ -58,8 +58,7 @@
     configurations in separate files, and evaluates them the same way
     for NixOS, nix-darwin, Home Manager, and other tools. Each file
     reads the dependencies pinned by the project that defines it,
-    library functions live under the project name, and modules are
-    registered by the module system they belong to.
+    and library functions live under the project name.
   </p>
   <p class="hero-actions">
     <a class="button" href="#get-started">Get started</a>
@@ -218,29 +217,6 @@
 
     <article class="feature">
       <div class="feature-text">
-        <h2>Module classes</h2>
-        <p>
-          A module is registered under the module system it belongs
-          to, its class: <code>flake</code> for flake-parts modules,
-          <code>nixos</code> for NixOS modules, and so on. caisson
-          supports each tool through an integration, which knows the
-          class of modules that tool evaluates. The class keeps a NixOS
-          module out of a Home Manager configuration, which could not
-          evaluate it.
-        </p>
-      </div>
-<pre><code><span class="a">modules</span> = lib: {
-  <span class="a">flake</span> = {
-    <span class="a">default</span> = lib.caisson.flake-parts.mkModule
-      <span class="p">./modules/flake/default</span>;
-  };
-};
-<span class="c"># exportable to consumers,</span>
-<span class="c"># closed over the flake's dependencies</span></code></pre>
-    </article>
-
-    <article class="feature">
-      <div class="feature-text">
         <h2>Uniform integration interface</h2>
         <p>
           The authors of each framework wrapped module evaluation in
@@ -256,9 +232,13 @@
           <code>home-manager.sharedModules</code>, an option written
           for that one pairing. Every other pairing of frameworks is
           wired by hand, differently each time, or not at all.
-          With caisson, a configuration for any framework is declared
-          with a <code>mkConfiguration</code> function that takes the
-          same arguments. A nested configuration reads the
+          caisson supports each framework through an integration. A
+          configuration for any framework is declared with its
+          integration's <code>mkConfiguration</code> function, which
+          takes the same arguments in every integration. Modules are
+          registered under the module system they belong to, so a
+          configuration of any framework picks the modules it imports
+          by name. A nested configuration reads the
           configuration it is nested in the same way, whichever two
           frameworks they are. A configuration adds default modules to
           the configurations nested in it the same way, too. The

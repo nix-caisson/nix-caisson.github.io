@@ -2,17 +2,18 @@
 
 ### What goes wrong without caisson that this fixes?
 
-Caisson addresses failure patterns seen in poly-flake setups.
+caisson addresses three problems that come up in projects made of
+several flakes.
 
-A flake-parts module that uses `inputs.foo`
-works only if every downstream flake also pulls in `foo`.  This ends
-up meaning that each level of a dependency tree has to re-mention all
-of its transitive dependencies, either directly or in the form of a
-bunch of "follow" pins, or else you get an explosion of flake
-versions.
+A flake-parts module that uses `inputs.foo` works only if every flake
+that imports it also has an input named `foo`. Each flake in a chain
+of dependencies then has to name the inputs of the flakes below it,
+as inputs or as `follows` lines. Without the `follows` lines, the
+lock holds a separate copy of each shared input for each flake that
+pins it.
 
-Overlays that write top-level attributes tend to collide in the same
-flat namespace.
+Overlays that write top-level attributes collide when two of them
+write the same name.
 
 A NixOS configuration, a
 home-manager configuration, a nix-darwin configuration, and
@@ -25,12 +26,13 @@ each of these tools. The integrations take the same arguments, read
 the same module registry and package configs, and record the
 configurations they evaluate in the same manifest, which topside
 prints. Because of this, a NixOS configuration can declare
-home-manager configurations nested in it, and the caisson top, the
-outermost configuration, publishes them.
+home-manager configurations nested in it, and the caisson top
+publishes them.
 
 ### Where does a registered file find its dependencies?
 
-A registered file reads them as `closure-lib.caisson.dependencies.<name>`:
+A registered file reads them as
+`closure-lib.caisson.dependencies.<name>`:
 
 ```nix
 { closure-lib, ... }:
@@ -118,13 +120,16 @@ sources.
 
 ### What does this cost at evaluation time?
 
-Measurements show that it costs relatively little. The eval-weight harness runs in
-CI and holds caisson's overhead (a minimal caisson consumer minus a
-raw flake-parts flake) to ceilings on deterministic counters:
-thunks, values, allocations, and full nixpkgs, nixpkgs-lib, and
-module-system evaluation counts. The overhead is orders of magnitude
-below a single nixpkgs evaluation.  [Evaluation
-weight](eval-weight.md) documents the harness and the current numbers.
+caisson's CI measures the cost that caisson adds to an evaluation.
+The cost is a minimal caisson project's evaluation minus the
+evaluation of a plain flake-parts flake. The check fails when a
+deterministic counter rises above its committed limit. The counters
+are thunks, values, allocations, and the number of nixpkgs,
+nixpkgs-lib, and module-system evaluations. The committed baseline in
+caisson's `tests/eval-weight/baseline.json` puts the cost at about
+71,000 thunks and 4.5 MB of allocations. It adds no nixpkgs or
+nixpkgs-lib evaluation. [Evaluation weight](eval-weight.md) documents
+the check.
 
 ### How mature is this?
 

@@ -6,12 +6,20 @@
 #   python3 tests/module-names.py <root> <caisson source>
 #
 # The names checked are in the prose of the Markdown files under docs/,
-# outside fenced code blocks, in three forms:
+# outside fenced code blocks, in four forms:
 #
 # - A registry entry `modules.<class>."caisson/<name>"` must be a
 #   directory modules/<class>/<name> in the caisson source. caisson
 #   registers each directory under modules/<class>/ as the module
 #   `<name>` of that class.
+# - A registry entry `modules.<class>.<name>` written without the
+#   project, where modules/<class>/<name> is a module of caisson, must
+#   share its paragraph with the entry `modules.<class>."caisson/<name>"`.
+#   A flake that lists caisson keys the module by its project, so the
+#   unqualified name holds only in the library of the caisson flake,
+#   which the paragraph then tells apart. The name `default` is left
+#   out: every project registers modules named `default`, which its
+#   default selection imports.
 # - A bare name `caisson/<name>` in backticks must be a module of some
 #   class, a library overlay under lib-overlays/, or an input of the
 #   caisson flake. Each of these is written `caisson/<name>` in a flake
@@ -46,6 +54,7 @@ input_names = set(lock["nodes"][lock["root"]]["inputs"])
 bare_names = module_names | overlay_names | input_names
 
 ENTRY = re.compile(r'modules\.([A-Za-z0-9_-]+)\."caisson/([A-Za-z0-9_-]+)"')
+UNQUALIFIED = re.compile(r"modules\.([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)")
 BARE = re.compile(r"`caisson/([A-Za-z0-9_-]+)`")
 PATH = re.compile(r"`(modules/[A-Za-z0-9_.{},/-]+)`")
 BRACES = re.compile(r"\{([^{}]*)\}")
@@ -68,7 +77,35 @@ def prose(path):
             yield number, line
 
 
+def paragraphs(path):
+    """The prose of `path` as paragraphs, each a list of (number, line)."""
+    paragraph = []
+    for number, line in prose(path):
+        if line.strip():
+            paragraph.append((number, line))
+        elif paragraph:
+            yield paragraph
+            paragraph = []
+    if paragraph:
+        yield paragraph
+
+
 failures = []
+for md in sorted((root / "docs").rglob("*.md")):
+    name = md.relative_to(root)
+    for paragraph in paragraphs(md):
+        text = " ".join(line for _, line in paragraph)
+        for number, line in paragraph:
+            for cls, module in UNQUALIFIED.findall(line):
+                if (
+                    module != "default"
+                    and (modules / cls / module).is_dir()
+                    and f'modules.{cls}."caisson/{module}"' not in text
+                ):
+                    failures.append(
+                        f'{name}:{number}: modules.{cls}.{module} is the module registered as modules.{cls}."caisson/{module}"'
+                    )
+
 for md in sorted((root / "docs").rglob("*.md")):
     name = md.relative_to(root)
     reference = name.parts[:2] == ("docs", "reference")

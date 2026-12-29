@@ -61,8 +61,8 @@ configurations
 A configuration of any caisson integration can declare configurations
 of every caisson integration. The
 `caisson.<integration>.configurations` option exists in an evaluation
-when a module in that evaluation declares it. caisson's options
-module, `lib.caisson.modules.generic.caisson`, imports a module that
+when a module in that evaluation declares it. caisson's options module,
+`lib.caisson.modules.generic."caisson/caisson"`, imports a module that
 declares the option for every integration in `lib.caisson`, the
 project's library. Every configuration of a caisson integration
 imports that options module. The `core` module for its class

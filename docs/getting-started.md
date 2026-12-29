@@ -151,9 +151,14 @@ a module:
 
 caisson calls the first argument set the closure. `closure-lib` is
 the library that `mkLib` builds for the project that registered the
-file, and `mkModule` is the function that registers a module of the
-file's class. A file that uses neither writes `{ ... }:` for it, as
-the files in this example do.
+file. `mkModule` is bound to the registry key that the file is
+registered under. That key is the first directory level that
+`mkModules` reads, such as `flake-parts` for a file under
+`configs/flake-parts`. It applies the closure to a module given as a
+function, or as a path to a file that holds the function, and returns
+the module ([`mkModule`](reference/lib.md#mkmodule)). A file that uses
+neither argument writes `{ ... }:` for the closure, as the files in
+this example do.
 [Closed-over dependencies](concepts/closed-over-dependencies.md)
 explains the closure.
 

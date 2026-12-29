@@ -285,9 +285,15 @@ unexpected argument is a Nix error at the call site, which names
   refuses a `conventions` that is not a function, or that returns
   something other than an attribute set, and names what it found.
 - `pkgSets` receives the registered lib and returns the package
-  configs by name. Each is a configuration that an integration
-  constructor built. A `conventions` that gives no `pkgSets` gives no
-  package configs.
+  configs by name. Each is a configuration of the nixpkgs
+  integration, as `lib.caisson.nixpkgs.mkConfiguration` builds it.
+  `lib.caisson.mkLib` refuses an entry of another integration. Its
+  message names the entry as `pkgSets.<name>` and names the integration
+  that the entry holds. `mkLib` reads a configuration's integration from
+  its `type` before finalizing it. A plain function of
+  `{ name, parent }` holds no `type`, so `mkLib` reads its integration
+  from what calling it returns. A `conventions` that gives no `pkgSets`
+  gives no package configs.
   `pkgSets = lib: lib.caisson.nixpkgs.mkConfigurations { };` declares
   a package config for each configuration in `configs/nixpkgs` (see
   `caisson.nixpkgs` below). `conventions` gives that function for a
@@ -362,6 +368,15 @@ unexpected argument is a Nix error at the call site, which names
     system to move it. A bare path or string has no `pin`. An
     attribute set may have none, such as a flake input passed to
     `mkLib` as it is.
+  - an entry for a dependency whose `pin.follows` is set. Such a
+    dependency is a flake input declared as a `follows`, such as
+    `nixpkgs-lib.follows = "nixpkgs"`. The message names the dependency
+    and the input it follows. The dependency has the followed input's
+    tree and no lock entry to move. `pins.flake` reads `pin.follows`
+    from the lock in `self`, which a flake's outputs cannot read while
+    they are computed. So `mkLib` raises this refusal where a field of
+    the dependency's `upgrade` is read. The set of names in `upgrade`
+    is fixed.
 
   A function, a path, a derivation, a list, or a string with a store
   path in it could hold code for the workstation to run, and the
@@ -855,12 +870,14 @@ in the Nix store is written relative to that source, so the
 A dependency that has a `pin` and that `upgrades` does not name
 carries `{ updater = "native"; args = { }; position = null; }`. The
 null `position` tells that default apart from a declared `native`. A
-flake-parts configuration nested in the caisson top can add
-dependencies with its `dependencies` argument. Such a dependency with
-a `pin` carries the same default. A dependency given as a bare path
-or string, or as an attribute set with no `pin`, is recorded as it
-is, without `upgrade`. There is no pin system to move it. `mkLib`
-refuses an `upgrades` entry that names it.
+flake input declared as a `follows` carries that default too. `mkLib`
+refuses an `upgrades` entry that names such an input. A flake-parts
+configuration nested in the caisson top can add dependencies with its
+`dependencies` argument. Such a dependency with a `pin` carries the
+same default. A dependency given as a bare path or string, or as an
+attribute set with no `pin`, is recorded as it is, without `upgrade`.
+There is no pin system to move it. `mkLib` refuses an `upgrades` entry
+that names it.
 
 `_type = "caisson-manifest"` marks the attribute set as a manifest.
 `manifestOf` recognizes a manifest by it.
@@ -1132,10 +1149,13 @@ of `{ name, parent }`. `finalizeChild` first reads the pattern of
 either and requires exactly `name` and `parent`. Any other value
 declared where a configuration belongs is refused there, with a
 message saying what a configuration is. `what` names the declaration
-in those messages.
-`mkLib` finalizes each `pkgSets` entry this way, and the
-`caisson.<integration>.configurations` options finalize each entry
-this way. They hold a deferred configuration as an entry instead
+in those messages. A per-system configuration returns its evaluation
+results by system. `finalizeChild` gives `{ }` for such a configuration
+called where no system is in force
+([`mkConfiguration`](#mkconfiguration)). `mkLib` finalizes each
+`pkgSets` entry this way, and the `caisson.<integration>.configurations`
+options finalize each entry this way. They hold a deferred configuration
+as an entry instead
 ([Deferred configurations](#deferred-configurations)).
 
 ### `mkConfiguration`
@@ -1145,9 +1165,17 @@ lib.caisson-core.mkConfiguration :
   { type     : str                        # the name of the integration
   , evaluate : { lib, manifest } ->
                { value; outputs ? { }; children ? { }; forChildren ? { };
+                 forNearestChildren ? { }; forDirectChildren ? { };
                  argsNeeded ? { };
-                 discoverArgs ? { system } -> nullOr derivation; }
+                 discoverArgs ? { system } -> nullOr derivation;
+                 record ? { }; events ? [ ]; }
+  , class    ? null                       # the module class of the evaluation
   , record   ? { }                        # plain data added to the manifest
+    # names of manifest fields read from the `record` evaluate returns
+  , recordFromEvaluation ? [ ]
+  , perSystem ? false                     # evaluated once per system
+    # the system of a configuration evaluated once
+  , system   ? null
   } -> configuration
 ```
 
@@ -1160,13 +1188,51 @@ configuration. Nothing is evaluated when it is called; the manifest
 the configuration returns reads `value`, `outputs`, and `children`
 from `evaluate` when they are read.
 
+The other arguments are these:
+
+- `class` is the evaluation's module class, or null for an evaluation
+  that has none. The manifest records it as `class`. The additions
+  that `forNearestChildren` and `forDirectChildren` make for a class
+  connect where a configuration of that class is.
+- `record` is plain data that the integration adds to the manifest.
+- `recordFromEvaluation` lists the names of fields that the evaluation
+  adds to the manifest. Each is read from the `record` that `evaluate`
+  returns. A field is null where that `record` leaves it out. The
+  names are given beside `evaluate` because a manifest's fields are
+  known before anything evaluates. caisson's integrations record a
+  configuration's checks and the account of how it selected its
+  modules this way.
+- `perSystem` is described below.
+- `system` is the system that a configuration evaluated once is
+  evaluated for, or null for none. The manifest holds it as `system`.
+  The configurations nested in it are evaluated for that system only,
+  unless it returns `forChildren.systems`. It has to be among the
+  systems in force where the configuration is declared. A per-system
+  configuration takes its system from there and states none.
+
+A name in `record` or in `recordFromEvaluation` that names a field
+that `mkConfiguration` writes is refused.
+
 `evaluate` calls the evaluator on `lib` and returns these attributes:
 
 - `value`, the evaluation result as the evaluator returned it;
 - `outputs`, the references that the integration makes into that
   result;
 - `children`, the finalized child configurations, by integration and
-  then attribute name.
+  then attribute name;
+- `forChildren`, `forNearestChildren`, and `forDirectChildren`, what
+  the evaluation gives the configurations nested in it (see below and
+  [`unsafeCrossChildReferences`](#manifest));
+- `record`, the fields that `recordFromEvaluation` names;
+- `events`, the events the evaluation records, in the order they
+  happened. Each has an `operation`, a `key`, and an `origin` of the
+  form `{ project, file }`. One operation is `declaration`, for what
+  is handed to the evaluator. The events are read from the childless
+  evaluation. The manifest's `history` is its parent's history
+  followed by these events. Each event there also carries the
+  manifest's name path, the manifest's type, and the event's index
+  within its operation. The full manifest's history continues with
+  what the configurations nested in it add.
 The manifest carries `argsNeeded` and `discoverArgs` from `evaluate`
 as well. A configuration whose `evaluate` returns neither takes no
 args, and its manifest has an empty `argsNeeded` and a `discoverArgs`
@@ -1229,8 +1295,7 @@ attributes:
 - `inputs`;
 - the `dependencies`, `root`, `systems`, `projects`,
   `defaultEcosystemSrc`, `pkgSets`, and registries, taken from the
-  parent. A `record` that names a field `mkConfiguration` writes is
-  refused.
+  parent.
 
 An integration that evaluates a configuration per system passes
 `perSystem = true`. caisson then evaluates a declared configuration
@@ -1248,11 +1313,19 @@ flake
 ```
 
 There are as many evaluation results as there are systems its parent
-evaluates its children for, also for a single system, and none where
-the parent evaluates its children for no system. A configuration
-declared under the `configurations` option of another integration is
-refused there too, because the option reads `type` from the
-configuration ([`mkConfiguration`](#mkconfiguration)).
+evaluates its children for, also for a single system. Where the parent
+evaluates its children for no system, calling the configuration
+evaluates nothing. It returns
+`{ _type = "caisson-no-evaluations"; type = <integration>; }`, which
+`lib.caisson-core.isNoEvaluations` recognizes. `finalizeChild` gives
+`{ }` for it, so the configuration adds no outputs and no children to
+its parent. A configuration declared under another integration's
+`configurations` option is refused whatever systems are in force, none
+included. The option reads `type` from the configuration
+([`mkConfiguration`](#mkconfiguration)). A plain function of
+`{ name, parent }` holds no `type`, so the option reads the
+integration from what calling it returns. That result holds `type`
+whatever systems are in force.
 Each evaluation result is a manifest as described above. It is named
 by its attribute name, such as `hostname2` for
 `caisson.nixos.configurations.hostname2`, and carries its system as
@@ -3942,6 +4015,21 @@ nixos owns, and `caisson.home-manager-minimal` the class that
 home-manager owns. Each overlay file holds the composition, the
 evaluator step, the patterns, and the extras for its integration, and
 nothing else.
+
+#### `typeOfFinalized`
+
+```
+typeOfFinalized : value -> nullOr str
+```
+
+Returns the integration of what calling a configuration returned. That
+integration is the `type` of a manifest, of a deferred entry, of a
+per-system configuration's evaluation results, or of what a per-system
+configuration returns where no system is in force
+([`mkConfiguration`](#mkconfiguration)). It returns null for any other
+value. The configuration option type uses it to read the integration
+of a plain function of `{ name, parent }`. `lib.caisson.mkLib` uses it
+the same way for a `pkgSets` entry.
 
 ### `eval-weight`
 

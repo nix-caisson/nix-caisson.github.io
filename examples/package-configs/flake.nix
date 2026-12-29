@@ -14,9 +14,9 @@
     let
       lib = caisson.lib.caisson.mkLib {
         dependencies = caisson.lib.caisson.pins.flake inputs;
-        # The `pkgSets` that mkLib reads under the root declares a
-        # package config for each configuration registered in
-        # configs/nixpkgs, here `default`.
+        # With a root, mkLib takes `lib.caisson.conventions`. Its
+        # `pkgSets` declares a package config for each configuration
+        # registered in configs/nixpkgs, here `default`.
         root = caisson.lib.caisson.roots.flake inputs ./.;
         name = "homelab";
         systems = [ "x86_64-linux" ];

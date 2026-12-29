@@ -27,8 +27,8 @@ configs = lib: lib.caisson.mkModules ./configs;
 ```
 
 `lib.caisson.conventions` gives these registrations for the
-conventional directories under a root, and `lib.caisson.mkLib` takes
-it in a call with a root (see
+conventional directories under a root. By default,
+`lib.caisson.mkLib` takes it in a call that gives a root (see
 [`conventions`](../reference/lib.md#conventions)).
 
 The first directory level of `modules` is the class, whatever its

@@ -83,15 +83,15 @@ explains how a configuration and a module differ.
   the flake input itself. Listing caisson adds its integrations to
   the library, as `lib.caisson.<integration>`, and its modules to the
   module registry, as `caisson/<name>`.
-- With a `root`, `mkLib` gives itself the arguments that the layout
-  decides, so `flake.nix` does not write them by hand: `modules`,
-  `configs`, `libOverlays`, `pkgOverlays`, `evalDataDirs`,
-  `sourceDirs`, and `pkgSets`. They come from
-  `lib.caisson.conventions`, which `mkLib` calls with `root.path`.
-  Each of those arguments that the call leaves out comes from the
-  result. An argument the call gives wins. Each of them is a function
-  that takes the library being built. Each but `pkgSets` reads the
-  directory named after it under `root.path`, such as
+- The call gives a `root`, so by default `mkLib` takes
+  `lib.caisson.conventions` as `conventions` and calls it with
+  `root.path`. The result holds the arguments that the layout decides,
+  so `flake.nix` does not write them by hand: `modules`, `configs`,
+  `libOverlays`, `pkgOverlays`, `evalDataDirs`, `sourceDirs`, and
+  `pkgSets`. Each of those arguments that the call leaves out comes
+  from the result. An argument the call gives wins. Each of them is a
+  function that takes the library being built. Each but `pkgSets`
+  reads the directory named after it under `root.path`, such as
   `eval-data-dirs` for `evalDataDirs`. `modules`, `configs`,
   `libOverlays`, and `pkgOverlays` therefore read the directories
   above.

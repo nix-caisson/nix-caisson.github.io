@@ -274,14 +274,14 @@ unexpected argument is a Nix error at the call site, which names
   conventional layout.
 - `conventions`, such as `lib.caisson.conventions`, is a function of
   `root.path` that returns registry arguments by name. This `mkLib`
-  takes `conventions` only where the call gives it.
-  `lib.caisson.mkLib` gives `lib.caisson.conventions` to a call with a
-  root that leaves it out (see
+  has no default for `conventions`. `lib.caisson.mkLib` gives
+  `lib.caisson.conventions` to a call that gives a root with a path
+  and leaves `conventions` out (see
   [the caisson namespace](#functions-and-registries-under-libcaisson)).
-  Each of
-  `modules`, `configs`, `libOverlays`, `pkgOverlays`, `evalDataDirs`,
-  `sourceDirs`, and `pkgSets` that the call leaves out or passes as
-  null takes the field of the same name from `conventions root.path`.
+  Each of `modules`, `configs`, `libOverlays`, `pkgOverlays`,
+  `evalDataDirs`, `sourceDirs`, and `pkgSets` that the call leaves out
+  or passes as null takes the field of the same name from
+  `conventions root.path`.
   An argument that the call gives wins. A field that the result does
   not give registers nothing. A field that names no registry argument
   is ignored, so a `conventions` written for another version of
@@ -1966,9 +1966,10 @@ lib.caisson.roots.mkRoot : attrs -> path -> root
 It names the source tree being built and where it is.
 
 - `path` is the location, as a path value, such as `./.` written in
-  the file that calls `mkLib`. `lib.caisson.mkLib` reads the
-  registrations under it with `conventions`. When a directory pin reader reads a directory under it,
-  `mkLib` writes the pin files of that reader relative to the root.
+  the file that calls `mkLib`. `mkLib` reads the registrations under
+  it with `conventions`. When a directory pin reader reads a directory
+  under it, `mkLib` writes the pin files of that reader relative to
+  the root.
 - `outPath` is the store path that holds the tree, or the directory
   when `roots.git` reads a directory outside any git working tree.
   `outPath` is required and is never null.
@@ -2056,11 +2057,12 @@ that does not compose the nixpkgs integration, it returns the empty
 set.
 
 `mkLib` applies `conventions` to `root.path`, so a call that passes
-`conventions` also passes a `root`. `conventions` is the default of
-`lib.caisson.mkLib`: a call that gives a root whose `path` is not null
-and leaves `conventions` out gets it. The root can be any directory,
-whatever pins it: a flake, a `default.nix` reading `pins.npins`, or a
-plain path. A flake calls `mkLib` like this:
+`conventions` also passes a `root`. `lib.caisson.conventions` is the
+default `conventions` of `lib.caisson.mkLib`. A call that gives a root
+whose `path` is not null and leaves `conventions` out gets it. The
+root can be any directory, whatever pins it: a flake, a `default.nix`
+reading `pins.npins`, or a plain path. A flake calls `mkLib` like
+this:
 
 ```nix
 lib = caisson.lib.caisson.mkLib {
@@ -2080,8 +2082,8 @@ projects, which only evaluating each dependency would show.
 `conventions = null` turns the default off, and the call then
 registers only what its registry arguments give. A project that holds
 a directory unrelated to caisson whose name is the name of a registry,
-such as a `modules` directory of another tool, turns it off or gives
-that registry argument itself. The `mkLib` of caisson-core has no
+such as a `modules` directory of another tool, can turn it off or
+give that registry argument itself. The `mkLib` of caisson-core has no
 default, so a call to it passes `conventions` to read the layout.
 
 Each function takes its reader from the lib `mkLib` hands it, as the

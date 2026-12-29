@@ -478,8 +478,35 @@ class wins. A false setting wins the same way a true one does. The
 child's `crossChildLevel` is the chosen configuration's full
 manifest. The child's `crossChildLevelPath` is the chosen
 configuration's name path. A configuration of a class that no
-setting names gets null for both. It can still read the full manifest
-as the `crossChildLevel` of an ancestor that a setting applies to.
+setting names gets null for both. A configuration with no class has
+neither field.
+
+`view` sets both fields to null in the childless manifest. Only the
+full manifest of the child, and the lib of its full evaluation, hold
+the chosen configuration. The configurations nested in the child get
+the childless manifest as `parent`, and their descendants find it in
+`ancestors` and `nearest`. The lib of the childless evaluation, which
+a reader reaches through the value of the childless manifest, has
+that manifest as `evalManifest`. Only the configurations of the
+classes a setting names get the full manifest from caisson. A
+configuration of a class that no setting names finds it neither on
+the manifest of an ancestor nor in the lib that the value of that
+manifest carries. The childless evaluation of the child reads null as
+its `crossChildLevel`, so what the configurations nested in the child
+read of its result is built without the full manifest.
+
+An integration that passes the evaluated value of a configuration to
+other configurations passes what that value holds. The `nodes`
+argument of colmena holds the values of the nodes. The childless
+value of an upstream NixOps4 composite holds the values of its
+members as `members`. The value of a full evaluation holds the lib of
+that evaluation, and a module evaluation holds its manifest as
+`config.caisson.manifest`. A reader of such a value can read the
+`crossChildLevel` of the configuration it comes from, whatever the
+class of the reader. A structural configuration nested in a member
+of an upstream composite reads the full manifest of the composite as
+`members.<member>.caisson.manifest.crossChildLevel` in the childless
+value of the composite.
 
 The setting does not change `parent` or `nearest`. `osConfig` and
 `nearestOf` read the childless manifest. A child that the setting

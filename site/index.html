@@ -219,15 +219,10 @@
       <div class="feature-text">
         <h2>Uniform integration interface</h2>
         <p>
-          Each framework wraps module evaluation differently, and the
-          differences break down when one is nested in another. Extra
-          module arguments are <code>specialArgs</code> in NixOS and
-          <code>extraSpecialArgs</code> in Home Manager, and
-          <code>home-manager.extraSpecialArgs</code> for Home Manager
-          inside NixOS. In caisson, a configuration of any framework
-          is declared with the same <code>mkConfiguration</code>, and
-          a nested configuration reads its parent the same way
-          whichever frameworks the two are.
+          Each framework wraps module evaluation differently, so
+          nesting one inside another means wiring the two together by
+          hand. In caisson, configurations of every framework are
+          declared, nested, and read the same way.
         </p>
       </div>
 <pre><code><span class="c"># configs/flake-parts/homelab/default.nix</span>

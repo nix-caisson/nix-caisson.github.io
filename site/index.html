@@ -240,25 +240,24 @@
         <h2>Frameworks behave uniformly</h2>
         <p>
           Each framework wraps module evaluation in whatever way its
-          authors chose. NixOS takes extra module arguments as
-          <code>specialArgs</code>. Standalone Home Manager takes them
-          as <code>extraSpecialArgs</code>, beside a <code>pkgs</code>
-          you build yourself. Home Manager inside NixOS takes them
-          through a NixOS option,
-          <code>home-manager.extraSpecialArgs</code>. Where modules
-          come from, how one configuration nests in another, and how
-          a configuration is tested differ in the same way, so what
-          you learn for one framework does not apply to the next.
-          With caisson, a configuration for any of them is declared
+          authors chose, and the differences matter most when one
+          framework is nested in another. Home Manager inside NixOS
+          gets the NixOS configuration as <code>osConfig</code>, and
+          inside nix-darwin it gets the nix-darwin configuration as
+          <code>darwinConfig</code>. It takes extra module arguments
+          through <code>home-manager.extraSpecialArgs</code> and
+          modules for every user through
+          <code>home-manager.sharedModules</code>, options written for
+          that one pairing. Every other pairing of frameworks is wired
+          by hand, differently each time, or not at all.
+          With caisson, a configuration for any framework is declared
           with a <code>mkConfiguration</code> function that takes the
-          same arguments. Given no module, it
-          reads one from a directory named after the tool and the
-          configuration, such as <code>configs/nixos/laptop</code>. It
-          picks the modules it imports by name from the project's
-          <code>modules</code> directory. One configuration can be
-          declared inside another, such as a Home Manager configuration
-          inside a NixOS one. The checks that each configuration
-          declares are published together as the project's checks.
+          same arguments. A nested configuration reads the
+          configuration it is nested in the same way, whichever two
+          frameworks they are. A configuration adds default modules to
+          the configurations nested in it the same way, too. The
+          checks that each configuration declares are published
+          together as the project's checks.
         </p>
       </div>
 <pre><code><span class="c"># configs/flake-parts/homelab/default.nix</span>

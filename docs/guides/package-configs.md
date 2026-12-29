@@ -42,8 +42,8 @@ The homelab's `flake.nix` calls `mkLib`:
 ```
 
 The homelab gives `mkLib` a root, so by default `mkLib` takes
-`lib.caisson.conventions` as `conventions`. It gives
-`pkgSets` as `lib: lib.caisson.nixpkgs.mkConfigurations { }`.
+`lib.caisson.conventions` as `conventions`. `lib.caisson.conventions`
+gives `pkgSets` as `lib: lib.caisson.nixpkgs.mkConfigurations { }`.
 `mkConfigurations` declares a package config for each configuration
 registered in `configs/nixpkgs`.
 

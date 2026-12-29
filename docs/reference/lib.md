@@ -513,8 +513,8 @@ registration by hand.
 `pkgOverlays`, `evalDataDirs`, and `sourceDirs` as above, for the
 directories under `path`. It is a `conventions` for `mkLib`.
 [`lib.caisson.conventions`](#conventions) gives the same functions and
-`pkgSets` beside them, and `lib.caisson.mkLib` takes it by default in
-a call with a root.
+`pkgSets` beside them. By default, `lib.caisson.mkLib` takes
+`lib.caisson.conventions` when the call gives a root.
 
 ### `evalDataDirs`, `sourceDirs`, `mkEvalDataDir`, `mkSourceDir`
 
@@ -1788,8 +1788,8 @@ lib = caisson.lib.caisson.mkLib {
   `libOverlays` and `libOverlayImports` receive a library that holds
   only the caisson-core names. `lib.caisson.mkLib` adds the names above,
   under `lib.caisson`, to the library each of those functions receives.
-- `lib.caisson.mkLib` takes the same arguments as the `mkLib` of
-  caisson-core, with one default added. A call that gives a `root`
+- `lib.caisson.mkLib` takes the same arguments as caisson-core's
+  `mkLib`, with one default added. A call that gives a `root`
   whose `path` is not null and leaves `conventions` out gets
   `conventions = lib.caisson.conventions`. A call with no `root`, or
   with a root whose `path` is null, gets no `conventions`. A registry
@@ -1991,10 +1991,10 @@ The outputs cannot read `self.outPath` while they are computed.
 
 `roots.flake inputs ./.` is the root of a flake, from the `outputs`
 function of the `flake.nix` in the directory `./.`. `inputs` is the
-set that `outputs` receives, as in `outputs = inputs@{ ... }: ...`,
-the set that `pins.flake` takes. `path` is the path given. The other
+set that `outputs` receives, as in `outputs = inputs@{ ... }: ...`.
+`pins.flake` takes the same set. `path` is the path given. The other
 fields are read from `inputs.self` when they are read. `roots.flake`
-refuses a set without `self`, and its message names `inputs.self`.
+refuses a set without `self`. Its error names `inputs.self`.
 The location comes from `./.`, not from `self`. In a flake, `self` is
 the outputs with the source information beside them. A Nix attribute
 set is strict in its names, so reading any attribute of `self` needs
@@ -2057,12 +2057,12 @@ that does not compose the nixpkgs integration, it returns the empty
 set.
 
 `mkLib` applies `conventions` to `root.path`, so a call that passes
-`conventions` also passes a `root`. `lib.caisson.conventions` is the
-default `conventions` of `lib.caisson.mkLib`. A call that gives a root
-whose `path` is not null and leaves `conventions` out gets it. The
-root can be any directory, whatever pins it: a flake, a `default.nix`
-reading `pins.npins`, or a plain path. A flake calls `mkLib` like
-this:
+`conventions` also passes a `root`. `lib.caisson.conventions` is
+`lib.caisson.mkLib`'s default `conventions`. A call that gives a root
+whose `path` is not null and leaves `conventions` out gets
+`lib.caisson.conventions`. The root can be any directory, whatever
+pins it: a flake, a `default.nix` reading `pins.npins`, or a plain
+path. A flake calls `mkLib` like this:
 
 ```nix
 lib = caisson.lib.caisson.mkLib {
@@ -2079,12 +2079,12 @@ call: `dependencies` from a pin reader, `root` from a root reader, and
 selections. `projects` selects the dependencies that are caisson
 projects, which only evaluating each dependency would show.
 
-`conventions = null` turns the default off, and the call then
-registers only what its registry arguments give. A project that holds
-a directory unrelated to caisson whose name is the name of a registry,
-such as a `modules` directory of another tool, can turn it off or
-give that registry argument itself. The `mkLib` of caisson-core has no
-default, so a call to it passes `conventions` to read the layout.
+`conventions = null` turns the default off. The call then registers
+only what its registry arguments give. A project can hold a directory
+that is unrelated to caisson but has a registry's name, such as
+another tool's `modules` directory. That project can turn the default
+off or give that registry argument itself. caisson-core's `mkLib` has
+no default, so a call to it passes `conventions` to read the layout.
 
 Each function takes its reader from the lib `mkLib` hands it, as the
 hand-written form does. Every name is present whatever the root

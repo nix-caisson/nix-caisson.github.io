@@ -1,28 +1,34 @@
 # colmena, NixOS, and home-manager
 
-The examples below build a small homelab flake step by step:
-
-1. a NixOS configuration for a laptop;
-2. a home-manager configuration for the user `alice`, nested in the
-   laptop's NixOS configuration, so that switching the laptop also
-   activates alice's home-manager configuration;
-3. a colmena hive with the laptop and a server as its nodes.
+This guide builds a homelab flake in three steps. The first step
+declares a NixOS configuration for a laptop. The second step adds a
+home-manager configuration for the user `alice`, so that switching
+the laptop also activates alice's home-manager configuration. The
+third step deploys the laptop and a server with colmena. Each tool
+keeps its usual commands: `nixos-rebuild`, `home-manager`, and
+`colmena` read the outputs that the flake publishes.
 
 Each step is a complete example in
 [`examples/`](https://github.com/nix-caisson/nix-caisson.github.io/tree/main/examples)
 (`nixos`, `nixos-home-manager`, and `colmena`), and CI evaluates each
-of them against caisson's main branch. The examples are flakes, but
-caisson works without flakes too:
+of them against caisson's main branch. The examples are flakes.
 [Without flakes](../getting-started.md#without-flakes) shows the same
 setup pinned with npins, and every file below except `flake.nix` stays
 the same.
 
 ## How the files are organized
 
-caisson expects you to keep each configuration in a separate file, at
-`configs/<kind>/<name>/default.nix`. The laptop's NixOS configuration
-is `configs/nixos/laptop/default.nix`, alice's home-manager
-configuration is `configs/home-manager/alice/default.nix`, and so on.
+A configuration, in caisson, is a file that caisson evaluates with
+one tool, such as the NixOS configuration for a computer.
+[Configurations and modules](../concepts/configurations-and-modules.md)
+describes configurations. caisson expects you to keep each
+configuration in a separate file, named
+`configs/<integration>/<name>/default.nix`. The integration is the
+part of caisson that evaluates that kind of configuration, such as
+`nixos`. [Choosing an integration](integrations.md) lists the
+integrations. The laptop's NixOS configuration is
+`configs/nixos/laptop/default.nix`. The home-manager configuration
+for alice is `configs/home-manager/alice/default.nix`.
 
 Each file is a function of the arguments caisson passes in, and it
 returns an ordinary module:
@@ -35,15 +41,19 @@ returns an ordinary module:
 }
 ```
 
-The first argument set is explained in
-[Closed-over dependencies](../concepts/closed-over-dependencies.md);
-the files in these examples don't use it, so they write `{ ... }:`.
+caisson calls the first argument set the closure. It holds the
+project's library and pins.
+[Closed-over dependencies](../concepts/closed-over-dependencies.md)
+describes it. The files in these examples don't use it, so they write
+`{ ... }:`.
 
 The outermost configuration is the flake-parts configuration named
 after the project, here `configs/flake-parts/homelab/default.nix`.
-caisson calls it the caisson top. Every other configuration is
-declared in it, or in a configuration declared in it, and the call
-`lib.caisson.flake-parts.mkTopConfiguration { }` at the end of
+caisson calls it the caisson top, as
+[Getting started](../getting-started.md#the-caisson-top-configsflake-partsmy-project)
+shows. Every other configuration is declared in it, or in a
+configuration declared in it. The call
+`lib.caisson.flake-parts.mkTopConfiguration { }` in the last line of
 `flake.nix` evaluates it into the flake's outputs.
 
 ## Step 1: a NixOS configuration
@@ -55,9 +65,14 @@ declared in it, or in a configuration declared in it, and the call
 ```
 
 This is the `mkLib` call from [Getting started](../getting-started.md)
-with `defaultEcosystemSrc` added. `defaultEcosystemSrc` says where
-the NixOS modules come from (`nixos = dependencies.nixpkgs`), because
-a NixOS configuration needs them.
+with `defaultEcosystemSrc` added. An ecosystem source is the upstream
+source tree that an integration evaluates, such as nixpkgs for the
+package sets. `defaultEcosystemSrc` names the source for each
+ecosystem. Here `nixos = dependencies.nixpkgs` says that the NixOS
+modules come from the `nixpkgs` input, because a NixOS configuration
+needs them.
+[Ecosystem sources](../concepts/ecosystem-sources.md) describes how
+an integration finds its source.
 
 The caisson top declares a NixOS configuration, `laptop`:
 
@@ -92,7 +107,9 @@ by default finds home-manager through the input with that name:
 ```
 
 The laptop's NixOS configuration declares alice's home-manager
-configuration, the same way the caisson top declared the laptop:
+configuration, the same way the caisson top declared the laptop.
+alice's home-manager configuration is then nested in the laptop's
+NixOS configuration, and the laptop is its parent:
 
 ```nix
 {{#include ../../examples/nixos-home-manager/configs/nixos/laptop/default.nix}}
@@ -122,8 +139,7 @@ without setting them:
   laptop's `nix.package`.
 
 [Nested configurations](../concepts/nested-configurations.md#using-settings-from-the-parent)
-explains how a nested configuration uses settings from the
-configuration it is nested in.
+explains how a nested configuration uses settings from its parent.
 
 Switching the laptop activates alice's configuration: caisson adds a
 systemd service, `home-manager-alice`, that runs her activation script
@@ -136,8 +152,9 @@ nixos-rebuild switch --flake .#laptop
 home-manager switch --flake .#alice@laptop
 ```
 
-`topside tree` shows which configuration is nested in which, and the
-flake output each one is published as:
+[topside](checks-and-topside.md) is the command-line tool for a
+caisson project. `topside tree` shows which configuration is nested
+in which, and the flake output each one is published as:
 
 ```console
 $ topside tree
@@ -222,9 +239,11 @@ caisson adds a flake check for each configuration that builds
 something: the system closure for each NixOS configuration, and the
 activation package for each home-manager configuration. The hive
 builds nothing, so it declares the
-[`evaluation`](checks-and-topside.md#checks) check. That check fails
-when a module in the hive misspells an option. `nix flake check`
-builds the checks, and `topside checks` lists them:
+[`evaluation`](checks-and-topside.md#the-evaluation-check) check.
+That check fails when a module in the hive misspells an option. The
+caisson top adds the `registries` check, which reads each file the
+project registers. `nix flake check` builds the checks, and
+`topside checks` lists them:
 
 ```console
 $ topside checks
@@ -240,9 +259,10 @@ server-1/toplevel   build                       the system closure of the NixOS 
 
 ## If you already have a colmena hive
 
-caisson-colmena, used above, declares each node as a NixOS
-configuration. To bring over a hive written for colmena's `makeHive`
-(with `meta` and `defaults`), use the `colmena` integration instead.
+The `caisson-colmena` integration, used above, declares each node as
+a NixOS configuration. To bring over a hive written for colmena's
+`makeHive`, with `meta` and `defaults`, use the `colmena` integration
+instead.
 [Choosing an integration](integrations.md) lists the other tools that
 have a caisson-native integration and an integration compatible with
 the upstream interface.

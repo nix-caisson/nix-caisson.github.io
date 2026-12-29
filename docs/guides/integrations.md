@@ -1,18 +1,26 @@
 # Choosing an integration
 
-An integration is the part of caisson that evaluates a kind of
-configuration, such as NixOS or home-manager. A configuration for the
-`nixos` integration is registered in `configs/nixos/<name>/` in the
-conventional layout and declared with
-`lib.caisson.nixos.mkConfiguration`. The other integrations follow
-the same pattern with their names. The table below lists the
-integrations.
+This page lists the tools that caisson evaluates configurations for,
+and what caisson publishes and checks for each. An integration is the
+part of caisson that evaluates one kind of configuration, such as
+NixOS or home-manager. A configuration is a file that caisson
+evaluates with one tool, as
+[Configurations and modules](../concepts/configurations-and-modules.md)
+describes. A configuration for the `nixos` integration is registered
+in `configs/nixos/<name>/` in the conventional layout and declared
+with `lib.caisson.nixos.mkConfiguration`. The other integrations
+follow the same pattern with their names.
 
-- **Module class** is the class the configurations import modules
-  from, as in `modules/<class>/<name>/`.
-- **Ecosystem key** is the name the integration looks up the source it
-  evaluates by, such as `nix-darwin` for `darwin`. Without an
-  `ecosystemSrc` argument, the source is the
+The table below lists the integrations.
+
+- **Module class** is the module system that each configuration's
+  modules are written for. A configuration imports modules
+  registered as `modules/<class>/<name>/`.
+  [Module classes](../concepts/module-classes.md) describes classes.
+- **Ecosystem key** is the name the integration looks up its source
+  by, such as `nix-darwin` for `darwin`. An ecosystem is an upstream
+  project that an integration evaluates code from, such as nixpkgs or
+  nix-darwin. Without an `ecosystemSrc` argument, the source is the
   `defaultEcosystemSrc` entry with that name, or else the dependency
   with that name. [Ecosystem sources](../concepts/ecosystem-sources.md)
   describes the keys.
@@ -20,8 +28,8 @@ integrations.
 - **Check** is the check that the integration declares for each
   configuration. `topside checks` lists it, and `nix flake check`
   builds it. A configuration that has no check enabled for a system
-  declares the [`evaluation`](checks-and-topside.md#checks) check for
-  that system.
+  declares the [`evaluation`](checks-and-topside.md#the-evaluation-check)
+  check for that system.
 
 | Integration | Module class | Ecosystem key | Published as | Check |
 | --- | --- | --- | --- | --- |
@@ -62,10 +70,12 @@ under `caisson.<integration>`.
 ## Native and upstream-compatible integrations
 
 Some tools have two integrations. The integration with the `caisson-`
-prefix is native: the configurations it acts on are caisson
+prefix is native. The configurations it acts on are caisson
 configurations nested in a configuration that the native integration
 evaluates, the same way a home-manager configuration is nested in a
-NixOS configuration. We recommend the native integration for new
+NixOS configuration.
+[Nested configurations](../concepts/nested-configurations.md)
+describes nesting. We recommend the native integration for new
 configurations. The integration without the prefix takes the
 configuration in the form that the tool documents. Use it to bring
 over an existing configuration together with the modules written for

@@ -1,11 +1,17 @@
 # Evaluation Weight
 
-With `lib.caisson.eval-weight`, a flake check measures what an
-evaluation costs and fails when the cost rises above a committed
-baseline. A change that makes evaluation slower then fails in CI,
-before anyone notices the slowness. caisson uses it to limit the cost
+A change to a flake can make every evaluation of it slower, and
+nothing fails when that happens. With `lib.caisson.eval-weight`, a
+flake check measures what an evaluation costs and fails when the cost
+rises above a committed baseline. A change that makes evaluation
+slower then fails in CI. caisson uses the check to limit the cost
 that caisson adds to an evaluation, and the numbers quoted in these
 docs come from it.
+
+In a project that lists caisson in the `projects` argument to
+`mkLib`, `lib.caisson` is the part of the project's library that
+caisson adds. [Getting started](getting-started.md#flakenix) sets up
+such a project.
 
 ## How it measures
 
@@ -20,22 +26,23 @@ so the check reports them and never fails on them.
 
 The same run also counts how often some known pieces of code are
 evaluated. The check finds those pieces by stable markers in the
-evaluated source, not by line numbers:
+evaluated source, not by line numbers.
 
-- `nixpkgsEvals`: full nixpkgs instantiations, counted as stdenv
-  bootstraps in `pkgs/stdenv/booter.nix`. `import nixpkgs` and a
-  package set built from a caisson package config each boot the
-  stdenv once.
-- `nixpkgsLibEvals`: how many times the nixpkgs library is built from
-  `lib/default.nix`. Nix imports a file from the same source only
-  once, so this counts the different library sources that the
-  evaluation uses.
-- `moduleSystemEvals`: `evalModules` runs, including submodules
+- `nixpkgsEvals` counts full nixpkgs instantiations, as stdenv
+  bootstraps in `pkgs/stdenv/booter.nix`. `import nixpkgs` boots the
+  stdenv once. So does the package set that caisson builds from a
+  [package config](guides/package-configs.md), a description of how
+  caisson imports nixpkgs.
+- `nixpkgsLibEvals` counts how many times the nixpkgs library is
+  built from `lib/default.nix`. Nix imports a file from the same
+  source only once, so this counts the different library sources
+  that the evaluation uses.
+- `moduleSystemEvals` counts `evalModules` runs, including
+  submodules.
 
-These counts may not rise above the baseline. An extra nixpkgs
-instantiation is the regression the check is there to catch. A count
-below the baseline passes, and the check prints a note suggesting a
-tighter baseline.
+These counts may not rise above the baseline, so an extra nixpkgs
+instantiation fails the check. A count below the baseline passes, and
+the check prints a note suggesting a tighter baseline.
 
 ## mkCheck
 
@@ -75,23 +82,24 @@ checks.eval-weight = lib.caisson.eval-weight.mkCheck {
 };
 ```
 
-- **scenarios**: `entry` is a self-contained file. The check imports
-  it inside the sandbox and applies it to `args`, where store paths
-  are absolute-path strings. The check forces the result strictly, so
-  the entry decides exactly which evaluation is measured. An entry
-  that evaluates a flake imports `call-flake.nix` from a store path in
-  `args`. `call-flake.nix` is the file that
+- Each entry in `scenarios` has an `entry`, a self-contained file.
+  The check imports it inside the sandbox and applies it to `args`,
+  where store paths are absolute-path strings. The check forces the
+  result strictly, so the entry decides exactly which evaluation is
+  measured. An entry that evaluates a flake imports `call-flake.nix`
+  from a store path in `args`. `call-flake.nix` is the file that
   [`callConsumerFlake`](reference/lib.md#callflake-callconsumerflake)
   uses too.
-- **gates**: the limits the check enforces. By default each scenario
-  has a gate. A subtraction gate measures the *difference* between
-  two scenarios. A 2× regression in caisson is invisible in a total
-  that includes nixpkgs, but obvious in the difference.
-- **baseline**: with `null`, the check only measures. It prints the
-  metrics and a baseline ready to paste, and passes. Commit the
-  baseline (the caisson repository keeps it in
-  `tests/eval-weight/baseline.json`), and later runs compare against
-  it. A deterministic metric may increase by up to `maxGrowth`, 10% by
+- `gates` lists the limits the check enforces. By default each
+  scenario has a gate. A subtraction gate measures the difference
+  between two scenarios. When the cost that caisson adds doubles, a
+  total that includes nixpkgs changes little. The difference between
+  the two scenarios doubles.
+- `baseline` holds the committed metrics. With `null`, the check only
+  measures. It prints the metrics and a baseline ready to paste, and
+  passes. Commit the baseline, and later runs compare against it. The
+  caisson repository keeps it in `tests/eval-weight/baseline.json`. A
+  deterministic metric may increase by up to `maxGrowth`, 10% by
   default. The nixpkgs, nixpkgs-lib, and module-system evaluation
   counts may not increase. When a metric drops by a clear margin,
   the check prints a note suggesting a tighter baseline.

@@ -1,0 +1,3 @@
+homelab (flake-parts)   path:…/examples/nixos-home-manager?lastModified=…&narHash=…
+└── laptop (nixos, x86_64-linux)             configurations.nixos.laptop, nixosConfigurations.laptop
+    └── alice (home-manager, x86_64-linux)   configurations.home-manager."alice@laptop", homeConfigurations."alice@laptop"

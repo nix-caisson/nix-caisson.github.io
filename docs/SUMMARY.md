@@ -38,6 +38,7 @@
 - [Library](reference/lib.md)
   - [lib.caisson.integrations](reference/lib-caisson-integrations.md)
 - [Options](reference/options.md)
+- [topside](reference/topside.md)
 
 # Questions and comparisons
 

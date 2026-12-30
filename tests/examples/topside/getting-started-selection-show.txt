@@ -1,0 +1,9 @@
+path:…/examples/getting-started?lastModified=…&narHash=…  (flake-parts)
+  moduleImports   default   modules.flake."caisson/default" modules.flake.default
+  default selection here
+    modules.flake."caisson/default"   the registry entry named default
+    modules.flake.default             the registry entry named default
+  added above, by class
+    (none)
+  added to the defaults of its descendants
+    (none)

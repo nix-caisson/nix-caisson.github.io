@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT
 #
-# Fails when a position in caisson that the `topside checks` sample of
+# Fails when a position in caisson that the `topside check list` sample of
 # docs/guides/checks-and-topside.md shows is not a line that declares
 # the check it names in the caisson of the checks.
 #
@@ -25,7 +25,7 @@ guide="$root/docs/guides/checks-and-topside.md"
 
 rows=$(awk '/^declared$/ { table = 1; next } table && /^```/ { table = 0 } table' "$guide")
 if [ -z "$rows" ]; then
-  echo "$guide: no \`declared\` table in a \`topside checks\` sample"
+  echo "$guide: no \`declared\` table in a \`topside check list\` sample"
   exit 1
 fi
 

@@ -2,7 +2,8 @@
 #
 # The website as GitHub Pages serves it: the landing page and the other
 # files of site/, the book that mdBook builds from docs/ into
-# site/docs/ with the files of examples/ that its guides include, and
+# site/docs/ with the files of examples/ and tests/examples/topside/
+# that its pages include, and
 # the brand sources of assets/brand/ under
 # site/assets/brand/, so other repositories can reference them by URL.
 # The pages of the library reference that `lib-reference` generates
@@ -25,8 +26,10 @@ stdenvNoCC.mkDerivation {
     fileset = lib.fileset.unions [
       (root + "/book.toml")
       (root + "/docs")
-      # The guides include the files of the examples.
+      # The guides include the files of the examples, and the samples
+      # of topside's output that the examples check compares.
       (root + "/examples")
+      (root + "/tests/examples/topside")
       (root + "/theme")
       (root + "/site")
       (root + "/assets/brand")

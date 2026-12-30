@@ -154,20 +154,14 @@ nixos-rebuild switch --flake .#laptop
 home-manager switch --flake .#alice@laptop
 ```
 
-[topside](checks-and-topside.md) is the command-line tool for a
-caisson project. `topside tree` shows which configuration is nested
-in which, and the flake output each one is published as:
+[topside](../reference/topside.md) is the command-line tool for a
+caisson project. `topside configuration tree` shows which
+configuration is nested in which, and the flake output each one is
+published as:
 
 ```console
-$ topside tree
-...  (flake-parts)   homelab
-
-package configs
-  default   x86_64-linux
-
-configurations
-  nixos            laptop   x86_64-linux   nixosConfigurations.laptop
-    home-manager   alice    x86_64-linux   homeConfigurations."alice@laptop"
+$ topside configuration tree
+{{#include ../../tests/examples/topside/nixos-home-manager-configuration-tree.txt}}
 ```
 
 ## Step 3: a colmena hive
@@ -225,17 +219,8 @@ colmena apply --on @servers
 ```
 
 ```console
-$ topside tree
-...  (flake-parts)   homelab
-
-package configs
-  default   x86_64-linux
-
-configurations
-  caisson-colmena    colmenaHive                  colmenaHive, configurations.caisson-colmena.colmenaHive
-    nixos            laptop        x86_64-linux   configurations.nixos.laptop, nixosConfigurations.laptop
-      home-manager   alice         x86_64-linux   configurations.home-manager."alice@laptop", homeConfigurations."alice@laptop"
-    nixos            server-1      x86_64-linux   configurations.nixos.server-1, nixosConfigurations.server-1
+$ topside configuration tree
+{{#include ../../tests/examples/topside/colmena-configuration-tree.txt}}
 ```
 
 ## Checks
@@ -248,18 +233,11 @@ builds nothing, so it declares the
 That check fails when a module in the hive misspells an option. The
 caisson top adds the `registries` check, which reads each file the
 project registers. `nix flake check` builds the checks, and
-`topside checks` lists them:
+`topside check list` lists them:
 
 ```console
-$ topside checks
-...   5 checks for x86_64-linux
-
-name                category   needs   stages   description
-activation          build                       the activation package of the home-manager configuration builds
-evaluation          eval                        the configuration defines no option that does not exist, its assertions hold, and caisson refuses none of its arguments
-laptop/toplevel     build                       the system closure of the NixOS configuration builds
-registries          eval                        every registry entry can be read, and every registry entry that defines an option under `caisson` imports a module that declares it
-server-1/toplevel   build                       the system closure of the NixOS configuration builds
+$ topside check list
+{{#include ../../tests/examples/topside/colmena-check-list.txt}}
 ```
 
 ## Existing colmena hives

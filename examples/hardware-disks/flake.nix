@@ -19,8 +19,8 @@
         projects = dependencies: { inherit (dependencies) caisson; };
         defaultEcosystemSrc = dependencies: { nixos = dependencies.nixpkgs; };
 
-        # `topside upgrade` moves disko to its newest release, and the
-        # other dependencies as `nix flake update` moves them.
+        # `topside dependency upgrade` moves disko to its newest release,
+        # and the other dependencies as `nix flake update` moves them.
         upgrades.disko = {
           updater = "release";
         };

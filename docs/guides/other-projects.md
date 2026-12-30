@@ -147,19 +147,13 @@ package config `default`. By default, that package config applies the
 [Package configs](package-configs.md) shows how a package config
 selects its overlays.
 
-[topside](checks-and-topside.md) is the command-line tool for a
-caisson project. `topside dependencies` lists the pins, acme among
+[topside](../reference/topside.md) is the command-line tool for a
+caisson project. `topside dependency list` lists the pins, acme among
 them:
 
 ```console
-$ topside dependencies
-pins from flake   (refs in flake.nix, revisions in flake.lock)
-root   homelab   ...   no revision
-  acme          native   path:./provider                       rev null                                       narHash null
-  caisson       native   github:nix-caisson/caisson            rev 4d2e343f3fd4a117349fe1a9242ee9243cf7587a   narHash sha256-…
-  flake-parts   native   github:hercules-ci/flake-parts        rev 31729ca8cbdb4fa927b34e5f4353e6a83f39e993   narHash sha256-…
-  nixpkgs       native   github:NixOS/nixpkgs/nixos-unstable   rev 20b1ddd1aa5ace70c9468305030aa4f9ef79671b   narHash sha256-…
-  nixpkgs-lib   native   github:NixOS/nixpkgs/nixos-unstable   rev 20b1ddd1aa5ace70c9468305030aa4f9ef79671b   narHash sha256-…   (follows [ "nixpkgs" ])
+$ topside dependency list
+{{#include ../../tests/examples/topside/projects-dependency-list.txt}}
 ```
 
 acme is a `path:` input, so it has no revision.
@@ -173,16 +167,12 @@ adds the module `acme/motd` to the laptop's NixOS configuration:
 {{#include ../../examples/projects/configs/flake-parts/homelab/default.nix}}
 ```
 
-`topside selections` shows where each module in the laptop's NixOS
-configuration came from:
+`topside selection show` shows where each module in the laptop's
+NixOS configuration came from:
 
 ```console
-$ topside selections nixosConfigurations.laptop
-children.system.x86_64-linux.children.nixos.laptop  (nixos)
-  moduleImports   appended   modules.nixos."caisson/default" modules.nixos."acme/motd"   homelab: configs/flake-parts/homelab/default.nix:5
-  default selection here
-    modules.nixos."caisson/default"   the registry entry named default
-  ...
+$ topside selection show nixosConfigurations.laptop
+{{#include ../../tests/examples/topside/projects-selection-show-laptop.txt}}
 ```
 
 `caisson/default` is caisson's default NixOS module, and the

@@ -44,6 +44,8 @@ caisson = pathlib.Path(sys.argv[2])
 ELSEWHERE = {
     # hjem
     "modules/nixos/systemd.nix",
+    # topside
+    "modules/homeManager/topside",
 }
 
 modules = caisson / "modules"

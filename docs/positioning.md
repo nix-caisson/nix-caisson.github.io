@@ -170,7 +170,7 @@ with `lib.evalModules`. caisson's example without flakes reads its
 npins pins with `pins.npins` and reads its repository's revision
 with `roots.git`. The example is evaluated with `--file`.
 
-## What is caisson-specific
+## caisson-specific features
 
 These features are distinctive to caisson, apart from the trade-offs
 in conventions above:

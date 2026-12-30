@@ -45,7 +45,7 @@ of its inputs back to inputs it already lists. The
 [reference entry](reference/lib.md#realizeinputs) says when to give
 the function fewer inputs.
 
-## Integration tests: using the project from another flake
+## Integration tests
 
 Integration tests check what a flake that uses the project sees. They
 are nested flakes in `tests/integration/`.
@@ -109,7 +109,7 @@ describes. The caisson top is the outermost configuration, which
 caisson evaluates into the flake outputs. It collects the checks from
 the configurations nested in it. By default, it publishes them
 as its `checks` output, keyed by system and then by name. Each check
-has a category and a sentence saying what it checks. The categories are
+has a category and a description of what it checks. The categories are
 `build`, `eval`, `unit`, `vm`, `qemu`, `format`, and any category that
 a configuration declares in `caisson.checkCategories`.
 

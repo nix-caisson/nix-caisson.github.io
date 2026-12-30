@@ -69,11 +69,24 @@ check it declares.
 | `kubenix` | `kubenix` | `kubenix` |
 | `nixidy` | `nixidy` | `nixidy` |
 
-[What each integration reads from its source](#what-each-integration-reads-from-its-source)
+[Source use by integration](#source-use-by-integration)
 says what an integration with two keys reads from the second one,
 and how the integrations without a key evaluate.
 
-| Integration | Published as | Check |
+A caisson top publishes each configuration it exports in its
+`configurations` output, as `configurations.<integration>.<name>`.
+`<integration>` is the integration whose `caisson.children` option
+declares the configuration. A configuration of an integration that
+evaluates another integration's class is declared under that
+integration, so a microvm guest is in `configurations.nixos`. The
+table names each integration's compatibility output, which the caisson
+top derives from `configurations` through the integration's upstream
+mapping. The values in a compatibility output are the values
+in `configurations`. A configuration whose integration publishes no
+output, such as a nixos-test or nix-unit configuration, is not in
+`configurations` either.
+
+| Integration | Compatibility output | Check |
 | --- | --- | --- |
 | `flake-parts` | the flake outputs | `<package>-package` |
 | `structural` | see below | |
@@ -99,11 +112,11 @@ and how the integrations without a key evaluate.
 | `nixops4` | `nixops4` | |
 | `terranix` | `terranixConfigurations.<name>` | `json` |
 | `treefmt-nix` | `formatter.<system>` | `treefmt` |
-| `nvf` | `nvfConfigurations.<system>.<name>` | `activation` |
+| `nvf` | `configurations.nvf.<name>` | `activation` |
 | `nixvim` | `nixvimConfigurations.<system>.<name>` | `activation` |
-| `nemacs` | `nemacsConfigurations.<system>.<name>` | `activation` |
+| `nemacs` | `configurations.nemacs.<name>` | `activation` |
 | `nix-topology` | `topology.<system>` | `output` |
-| `kubenix` | `kubenixConfigurations.<system>.<name>` | `result` |
+| `kubenix` | `configurations.kubenix.<name>` | `result` |
 | `nixidy` | `nixidyEnvs.<system>.<name>` | `environment` |
 
 A structural configuration publishes the outputs of the configurations
@@ -119,7 +132,12 @@ configuration nested in a NixOS configuration is also published as
 caisson-microvm configuration publishes no output. Its guests are
 published as `nixosConfigurations.<guest>`. A
 caisson-nixops4-resource configuration publishes no output. The
-composite it is nested in deploys it.
+composite it is nested in deploys it. nvf, nemacs, and kubenix define
+no flake output, so a caisson top publishes their configurations in
+its `configurations` output alone, which holds them by integration and
+then by name. The
+name of a configuration evaluated for more than one system starts
+with its system, as in `configurations.nvf."x86_64-linux/editor"`.
 
 The [Library](lib.md) reference describes each integration under
 `caisson.<integration>`. For a tool that no caisson integration
@@ -204,7 +222,7 @@ of one module, evaluates only the modules it imports.
 
 An ecosystem source is an ecosystem's source tree or flake.
 [Ecosystem sources](../concepts/ecosystem-sources.md) describes them.
-[Where caisson finds an ecosystem source](../concepts/ecosystem-sources.md#where-caisson-finds-an-ecosystem-source)
+[Resolution order](../concepts/ecosystem-sources.md#resolution-order)
 gives the places a key resolves its source from. Integrations can
 share a key, each with a different evaluator over the same source.
 Each key takes a source of one shape.
@@ -236,7 +254,10 @@ The nixpkgs library that the integrations call is loaded by caisson's
 `nixpkgs-lib` integration, from the source resolved under the
 `nixpkgs-lib` key.
 
-### What each integration reads from its source
+### Source use by integration
+
+The integrations read the following from their sources. The last
+entry lists the integrations that resolve no source:
 
 - `caisson.nixos` takes the NixOS module collection under the `nixos`
   key. It evaluates `nixos/lib/eval-config.nix` from that source.
@@ -281,9 +302,11 @@ The nixpkgs library that the integrations call is loaded by caisson's
   from `modules/top-level`. Neither evaluates the flake, so the nixpkgs
   and the other inputs that flake pins are not part of the
   configuration's closure.
-- `caisson.system-manager` takes the system-manager flake and calls
-  the flake's `lib.makeSystemConfig`. It also takes the `nixos` key,
-  for the NixOS module collection that it mixes into the evaluation.
+- `caisson.system-manager` takes the system-manager flake and
+  reproduces its `makeSystemConfig` against the flake's source tree.
+  It imports the flake's `nix/lib.nix` for `printAttrPos` alone.
+  It also takes the `nixos` key, for the NixOS module collection that
+  it mixes into the evaluation.
 - `caisson.flake-parts` takes a flake-parts source tree and calls its
   `flake.nix` with the composed library as `nixpkgs-lib`.
 - `caisson.treefmt-nix` takes the treefmt-nix flake or source tree
@@ -315,12 +338,12 @@ The nixpkgs library that the integrations call is loaded by caisson's
   The flake registers it when the nemacs project is listed in
   `projects`.
 
-### What each source must hold
+### Source requirements
 
 Each integration checks the source it resolves before its evaluator
 reads it. It refuses a source that lacks a file or attribute in this
 list.
-[A source of the wrong kind](../concepts/ecosystem-sources.md#a-source-of-the-wrong-kind)
+[Refused sources](../concepts/ecosystem-sources.md#refused-sources)
 describes the refusal.
 
 - The `nixpkgs-lib` entry needs `lib/default.nix` and

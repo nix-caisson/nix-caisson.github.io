@@ -81,7 +81,7 @@ Each value the selector returns is one of the configurations it receives, under 
 }
 ```
 
-The selected configurations are exported to the parent, each with its path. The caisson top publishes them under the output attribute set that their integration declares, with names made from the paths:
+The selected configurations are exported to the parent, each with its path. The caisson top publishes them in its `configurations` output, as `configurations.<integration>.<name>`, with names made from the paths. The `configurations` output holds configurations by integration and name, as the `modules` output holds modules by class and name. The caisson top then derives a compatibility output from `configurations` for each integration that declares one, such as `nixosConfigurations`, which `nixos-rebuild` reads. Each value in a compatibility output is the value in `configurations` that it is derived from. An integration declares its compatibility output in its upstream mapping, `upstream` in its [`exportsTo`](./lib.md#frameworkmodules-mkmoduleconfiguration-ecosystemunit-inecosystem). An integration with no upstream mapping publishes its configurations in `configurations` alone. For example, this declaration
 
 ```nix
 { lib, ... }:
@@ -91,17 +91,19 @@ The selected configurations are exported to the parent, each with its path. The 
 }
 ```
 
-publishes `nixosConfigurations.laptop` from a flake-parts or structural caisson top. A name that is alone stays bare. Names that collide gain the segments that tell them apart, from the segment nearest the caisson top: `host-1` declared in the structural configurations `a` and `b` is published as `a/host-1` and `b/host-1`, and a configuration evaluated for more than one system as `x86_64-linux/laptop` and `aarch64-linux/laptop`. Configurations that still share a name are refused, with their paths. An integration may give its configurations a different name first: a home-manager configuration declared as `caisson.children.home-manager.alice` in the NixOS configuration `laptop` is published as `homeConfigurations."alice@laptop"`.
+publishes `configurations.nixos.laptop` from a flake-parts or structural caisson top, and `nixosConfigurations.laptop` as the same value. This selector decides what both outputs hold. No other selector applies to configurations, since the caisson top's outputs are the only place a configuration is published. A name that is alone stays bare. Names that collide gain the segments that tell them apart, from the segment nearest the caisson top: `host-1` declared in the structural configurations `a` and `b` is published as `a/host-1` and `b/host-1`, and a configuration evaluated for more than one system as `x86_64-linux/laptop` and `aarch64-linux/laptop`. Configurations that still share a name are refused, with their paths. An integration may give its configurations a different name first: a home-manager configuration declared as `caisson.children.home-manager.alice` in the NixOS configuration `laptop` is published as `configurations.home-manager."alice@laptop"` and `homeConfigurations."alice@laptop"`.
 
 An error in a nested configuration fails only some outputs, and an error in the structure of the configuration tree fails them all. [Which outputs an error fails](#which-outputs-an-error-fails) lists the errors of each kind.
 
-`caisson.exported.structural = _: { };` exports none of the structural child configurations, and a selector returning a subset exports those. The selection is made in the full evaluation, which holds the configurations. It is absent from the result of the childless evaluation, and from an evaluation result that has no manifest.
+`caisson.exported.structural = _: { };` exports none of the structural child configurations, and a selector returning a subset exports those. The selection is made in the full evaluation, which holds the configurations. It is absent from the result of the childless evaluation, and from an evaluation result that has no manifest. Some compatibility outputs hold a single value, such as `colmenaHive`, `formatter`, `topology`, and `nixops4`. Such an output takes the one configuration exported to it and refuses a second one. `caisson.exported.treefmt-nix = cs: { inherit (cs) formatter; };` chooses the treefmt-nix configuration that `formatter` holds.
 
-The caisson top records what it published in the export record. The export record is the `exportRecord` attribute in the manifest that the caisson top publishes as `caisson.manifest`, and it is keyed as the outputs are. The entry for a published name holds:
+The caisson top records what it published in the export record. The export record is the `exportRecord` attribute in the manifest that the caisson top publishes as `caisson.manifest`, and it is keyed as the outputs are. The entry for a name in `configurations` holds:
 
 - the path to the configuration, as attribute names from the caisson top down;
 - the sentences that say how the name came about;
 - the positions of the code that made the name, including the file that defines this selector when it is not left at its default. For a module imported from a directory, that file is `default.nix` in the directory. The position for a selector has no line number, since Nix gives no position for a function. [`recordOf`](./lib.md#entriesof-publish-recordof-displayname-topvalue) says more.
+
+The entry for a name in a compatibility output holds the same path to the configuration and the path in `configurations` that its value is derived from, such as `[ "configurations" "nixos" "laptop" ]` for `nixosConfigurations.laptop`.
 
 ### `caisson.exportNote.<integration>`
 
@@ -111,7 +113,7 @@ This option holds a sentence for the export record that says what this configura
 - **Default:** `null`
 - **Source:** `lib.caisson.<integration>.childrenModule`, generated by `mkIntegration` in `lib-overlays/integrations/integration.nix`
 
-It is for a selector that does more than export every configuration unchanged. The caisson top adds it to the notes in the export record entry for each name published from those configurations, after the notes from their child configurations:
+It is for a selector that does more than export every configuration unchanged. The caisson top adds it to the notes in the export record entry for each name in `configurations` published from those configurations, after the notes from their child configurations:
 
 ```nix
 { lib, ... }:
@@ -132,7 +134,7 @@ It is for a selector that does more than export every configuration unchanged. T
 }
 ```
 
-publishes `nixosConfigurations.office-nas-1`, and its entry in the export record holds the note.
+publishes `configurations.nixos.office-nas-1` and `nixosConfigurations.office-nas-1`, and the export record entry for `configurations.nixos.office-nas-1` holds the note.
 
 ### `caisson.home-manager.activation.usersDeclaredElsewhere`
 

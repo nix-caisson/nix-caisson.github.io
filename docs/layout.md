@@ -11,8 +11,9 @@ A project that uses this layout registers all of its files by giving
 then calls `lib.caisson.conventions` with `root.path`, the directory
 of `flake.nix`. `conventions` returns the registry arguments to
 `mkLib`: `modules`, `configs`, `libOverlays`, `pkgOverlays`,
-`evalDataDirs`, and `sourceDirs`. Each of them reads the directory
-named after it, such as `eval-data-dirs` for `evalDataDirs`. For each
+`evalDataDirs`, `sourceDirs`, and `packages`. Each of them reads the
+directory named after it, such as `eval-data-dirs` for
+`evalDataDirs`. For each
 of these arguments that the call leaves out, `mkLib` takes the one
 that `conventions` returns. `conventions`
 also gives `pkgSets`, which declares a package config for each
@@ -76,6 +77,92 @@ A library overlay holds functions. A module that a function needs
 stays in `modules/`, and the overlay reads it from the module
 registry as `closure-lib.caisson.modules.<class>.<name>`.
 
+## packages/
+
+```
+packages/<attr.path>/package.nix
+```
+
+The project's packages, one directory per package, read into the
+`packages` argument to `mkLib` by `lib.caisson.packagesFromDirectory`.
+A `package.nix` is the function that `callPackage` calls, as in
+nixpkgs. Its `lib` is the project's library, so it reads
+`lib.caisson.sourceDirs` and the project's library functions.
+
+The directory name is the attribute path of the package, split on
+dots. A segment that holds a dot is written in double quotes, as in
+Nix: `nodePackages."foo.js"`. The path places the package in the
+package set:
+
+| Directory | Package |
+| --- | --- |
+| `packages/topside/` | `pkgs.topside.topside` |
+| `packages/kdePackages.qtTopside/` | `pkgs.topside.kdePackages.topside-kdePackages.qtTopside` |
+| `packages/tools.x/` | `pkgs.topside.tools.topside-tools.x` |
+
+The table is for a project named `topside`.
+
+- `pkgs.<project>` is a `makeScope` scope that holds the root
+  packages.
+- A package at `L.<name>` is in the subscope `<project>-<last segment
+  of L>`. Where nixpkgs has a scope at `L`, `pkgs.<project>.L` is that
+  scope with the subscope added through its `overrideScope`, or its
+  `extend` where it has no `overrideScope`, as in Haskell package
+  sets. Where nixpkgs has no scope at `L`, the subscope is a fresh
+  `makeScope` scope. A misspelled scope name is therefore a scope of
+  the project alone, and the package's dependencies on the scope's
+  members fail at build time.
+- A segment that is not a scope, such as `haskell` and
+  `haskell.packages` in `haskell.packages.ghc96`, adds no subscope
+  when no package lies directly under it.
+
+`callPackage` in a subscope is built from the `callPackage` of the
+scope it is in, so `mkDerivation` in a Haskell package set works as in
+nixpkgs. It looks
+a name up in this order, and the first match wins:
+
+1. the project's packages at `L`;
+2. the nixpkgs scope at `L`;
+3. the same lookup for the parent of `L`;
+4. the project's root packages;
+5. the package set.
+
+For `kdePackages`, a package gets the other members of
+`topside-kdePackages`, then the members of `kdePackages`, then
+topside's root packages, so `topside` is the package, then the
+top level of nixpkgs. A package of nixpkgs never sees the project's
+packages, so its derivation does not change. A project's package
+shadows a nixpkgs package of the same name for the project's
+packages, and caisson refuses no collision.
+
+caisson registers the overlay that places the packages as the package
+overlay `default`, so every package config that applies the overlays
+named `default` holds them, and a project that lists this one does
+too. A `pkg-overlays/default/` that the project writes takes the
+place of that overlay. The flake's `packages.<system>` output holds every
+package, keyed by its attribute path, such as
+`packages.x86_64-linux."kdePackages.qtTopside"`, read back from the
+package set. `nix build '.#"kdePackages.qtTopside"'` builds it.
+
+A project with many packages shards the directory as nixpkgs' by-name
+does: `packages/<shard>/<attr.path>/package.nix`, where the shard is
+the first two characters of the last segment, lowercased, as in
+`packages/qt/kdePackages.qtTopside/`. The project passes the sharded
+reader in its `conventions`:
+
+```nix
+conventions =
+  root:
+  caisson.lib.caisson.conventions root
+  // {
+    packages =
+      caisson.lib.caisson.packagesFromShardedDirectory (root + "/packages");
+  };
+```
+
+The reader does not check the shard. A package under the wrong shard
+is read under its directory name.
+
 ## pkg-overlays/
 
 ```
@@ -87,8 +174,10 @@ argument to `mkLib`. An overlay file is a function that takes the
 arguments caisson passes, `{ closure-lib, ... }:`, and returns
 `{ imports ? [ ], overlay }`, where `overlay` is a nixpkgs overlay. A
 package config that selects no overlays applies the overlays named
-`default`. The package definitions that an overlay calls go beside it,
-as `pkg-overlays/default/packages/<package>/default.nix`.
+`default`. A package belongs in `packages/`. An overlay changes what
+the package set holds, such as a nixpkgs package built with other
+options, or adds packages that a package config selects, as the
+`tools` overlay in [Package configs](guides/package-configs.md) does.
 
 ## modules/
 

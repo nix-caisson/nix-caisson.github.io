@@ -52,7 +52,7 @@ The commands on this site write `topside` for
 `nix run github:nix-caisson/topside --`.
 
 The topside flake publishes the program as `packages.<system>.topside`
-and `packages.<system>.default`, and as `pkgs.topside` through its
+and `packages.<system>.default`, and as `pkgs.topside.topside` through its
 overlay `overlays.default`. A flake that lists topside as an input
 installs the package like any other, such as in
 `environment.systemPackages` of a NixOS configuration or in

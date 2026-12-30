@@ -154,6 +154,9 @@ mkLib :
     # package configs by name, given the registered lib
   , pkgSets           ? (lib: { })
                       : lib -> attrsOf configuration
+    # attribute path, in Nix syntax -> package.nix
+  , packages          ? { }
+                      : attrsOf (path | function)
     # the tree's default source per ecosystem key, as a function of
     # dependencies
   , defaultEcosystemSrc ? (dependencies: { })
@@ -316,6 +319,11 @@ unexpected argument is a Nix error at the call site, which names
   end up in the store, keyed by kind and then name. An entry is made
   with `lib.caisson.mkSourceDir`.
   `lib: lib.caisson.mkSourceDirs ./source-dirs` reads the layout.
+- `packages` is an attribute set from the attribute path of each
+  package, written as a string in Nix syntax, to its `package.nix`.
+  It is not a function of a library.
+  `lib.caisson.packagesFromDirectory ./packages` reads the layout
+  (see `packages` below).
 
   `modules`, `configs`, `libOverlays`, `pkgOverlays`, `evalDataDirs`,
   and `sourceDirs` take exactly the function shape shown, and any
@@ -751,6 +759,52 @@ entries named `default` (`default`, `<project>/default`) are the
 default selection, as for modules. [`namedKeys`](#namedkeys) gives
 their keys. The code that builds package sets applies that default,
 and caisson-core applies nothing itself.
+
+### `packages`, `mkPackage`, `mkPackages`
+
+The `packages` registry holds the project's packages. caisson-core
+records them as package entries, and the nixpkgs integration places
+the entries in the package sets
+([`packagesOverlay`](#packagesoverlay-packagesoutput)).
+
+```nix
+packages = {
+  topside = ./packages/topside/package.nix;
+  "kdePackages.qtTopside" = ./packages/kdePackages.qtTopside/package.nix;
+};
+```
+
+```
+mkPackage :
+  { attrPath : listOf str; package : path | function; project : str | null; }
+  -> { _type = "caisson-package"; attrPath; package; file; project; }
+mkPackages : str | null -> attrsOf (path | function) -> listOf package
+```
+
+- `mkPackage` makes one entry: the attribute path as a list, the
+  `package.nix` as a path or a function, `file` (the path, or null
+  for a function), and the project that registers it. An entry holds
+  no scope and no package set.
+- `mkPackages project registry` makes one entry per key, in the order
+  of the keys. A key is split on dots. A segment in double quotes
+  keeps its dots, so `nodePackages."foo.js"` is
+  `[ "nodePackages" "foo.js" ]`, and a backslash in quotes escapes the
+  byte after it. A key with an empty unquoted segment or a quote left
+  open is refused when its entry is read.
+
+`mkLib` reads no directory for `packages`. It records
+`mkPackages name packages` as `lib.caisson-core.libManifest.packages`,
+in every stage, so the function of a registry argument reads the
+entries from the library it receives. A `packages` that is not an
+attribute set, or a value that is neither a path nor a function, is
+refused, and the error names the argument. A project that lists this
+one gets its packages through its package overlay `default`, not as
+entries.
+
+`lib.caisson.mkLib` registers the overlay that places the entries as
+the package overlay `default` where the project has packages. An
+entry `default` that the call or `conventions` registers takes its
+place, and a project without packages gets no such entry.
 
 ### `mkLibOverlay`
 
@@ -2014,13 +2068,15 @@ lib = caisson.lib.caisson.mkLib {
 | Group | Names under `lib.caisson` |
 | --- | --- |
 | composing | `mkLib`, `pins`, `roots`, `conventions`, `callFlake`, `callConsumerFlake`, `realizeInputs` |
-| making and reading entries | `mkModule`, `mkModules`, `mkLibOverlay`, `mkLibOverlays`, `mkPkgOverlay`, `mkPkgOverlays`, `mkEvalDataDir`, `mkEvalDataDirs`, `mkSourceDir`, `mkSourceDirs`, `importApply` |
+| making and reading entries | `mkModule`, `mkModules`, `mkLibOverlay`, `mkLibOverlays`, `mkPkgOverlay`, `mkPkgOverlays`, `mkEvalDataDir`, `mkEvalDataDirs`, `mkSourceDir`, `mkSourceDirs`, `mkPackage`, `mkPackages`, `packagesFromDirectory`, `packagesFromShardedDirectory`, `importApply` |
 | registries | `modules`, `configs`, `libOverlays`, `pkgOverlays`, `evalDataDirs`, `sourceDirs`, `pkgOverlaysFor` |
 | manifests | `libManifest`, `pkgsManifest`, `evalManifest`, `manifestOf`, `dependencies`, `root` |
 | for an integration written outside caisson | `finalizeTop`, `elide`, `ecosystemSrc` |
 
 - `pins`, `roots`, `conventions`, `callFlake`, `callConsumerFlake`,
-  and `realizeInputs` are defined in caisson and documented below.
+  `realizeInputs`, `packagesFromDirectory`, and
+  `packagesFromShardedDirectory` are defined in caisson and documented
+  below.
 - `modules`, `configs`, `libOverlays`, `pkgOverlays`, `evalDataDirs`,
   and `sourceDirs` are read from the library manifest
   (`lib.caisson-core.libManifest`). They are empty in a library that
@@ -2050,7 +2106,9 @@ lib = caisson.lib.caisson.mkLib {
   with a root whose `path` is null, gets no `conventions`. A registry
   argument that the call gives wins over the field of the same name, as
   with any `conventions`. `conventions = null` turns the default off
-  (see [`conventions`](#conventions)).
+  (see [`conventions`](#conventions)). Where the project has packages,
+  it also registers the package overlay `default` that places them
+  (see [`packages`](#packages-mkpackage-mkpackages)).
 
 ### Overlay imports
 
@@ -2304,7 +2362,7 @@ layout need not pass those arguments by hand.
 
 ```
 conventions : path -> { modules; configs; libOverlays; pkgOverlays;
-                        evalDataDirs; sourceDirs; pkgSets; }
+                        evalDataDirs; sourceDirs; pkgSets; packages; }
 ```
 
 `conventions path` returns the `mkLib` arguments that the layout
@@ -2320,6 +2378,7 @@ settles for the tree under `path`. Each value is the function that a
 | `evalDataDirs` | `lib: lib.caisson-core.mkEvalDataDirs (path + "/eval-data-dirs")` |
 | `sourceDirs` | `lib: lib.caisson-core.mkSourceDirs (path + "/source-dirs")` |
 | `pkgSets` | `lib: lib.caisson.nixpkgs.mkConfigurations { }` |
+| `packages` | `lib.caisson.packagesFromDirectory (path + "/packages")` |
 
 `pkgSets` declares a package config for each configuration registered
 in `configs/nixpkgs`. Where that directory registers nothing, it
@@ -2382,6 +2441,44 @@ caisson.lib.caisson.mkLib {
 `lib.caisson.root` is in every library that a `mkLib` argument
 receives, the core lib that `libOverlays` receives as well as the
 bootstrap lib that `modules` receives.
+
+### `packagesFromDirectory`, `packagesFromShardedDirectory`
+
+The readers of a packages directory. Each returns the `packages`
+argument to `mkLib`, an attribute set from attribute path to
+`package.nix`.
+
+```
+packagesFromDirectory        : path -> attrsOf path
+packagesFromShardedDirectory : path -> attrsOf path
+```
+
+- `packagesFromDirectory dir` reads `dir/<attr.path>/package.nix`.
+  `conventions` uses it for `packages/`.
+- `packagesFromShardedDirectory dir` reads
+  `dir/<shard>/<attr.path>/package.nix`, where the shard is the first
+  two characters of the last segment of the attribute path,
+  lowercased, as in `qt/kdePackages.qtTopside`. A package under the
+  wrong shard is read under its directory name.
+
+A directory name is an attribute path in Nix syntax: a segment that
+holds a dot is quoted, as in `nodePackages."foo.js"`, and
+[`mkPackages`](#packages-mkpackage-mkpackages) reads the quotes.
+Neither reader probes for files. Each lists the directories at a fixed
+depth and builds the path of the `package.nix` in each. A file at
+that depth is not listed, and a directory that does not exist gives
+the empty set. A project shards its packages by replacing the field
+of `conventions`:
+
+```nix
+conventions =
+  root:
+  caisson.lib.caisson.conventions root
+  // {
+    packages =
+      caisson.lib.caisson.packagesFromShardedDirectory (root + "/packages");
+  };
+```
 
 ### `callFlake`, `callConsumerFlake`
 
@@ -3436,9 +3533,12 @@ below). The module exports from their package sets:
   entries it imports composed in, so a consumer that does not use
   caisson gets a working overlay.
 - `pkgs.export.enabled` says whether to export `legacyPackages`.
-  `packages.export.enabled` says whether to export the flake package
-  scope as `packages`. The scope is `pkgs.<name>`, where `<name>` is
-  the `name` given to `mkLib`.
+- The `packages` output holds each package of the `packages` registry,
+  keyed by its attribute path in Nix syntax, as
+  `packages.x86_64-linux."kdePackages.qtTopside"`. Each is read back
+  from `pkgs` with `lib.caisson.nixpkgs.packagesOutput`, so it is the
+  derivation a consumer gets. A project without packages has an empty
+  `packages` output.
 
 ### `integrations`
 
@@ -6787,6 +6887,68 @@ lib.caisson.nixpkgs.pkgSets : attrsOf manifest # the package configs, by name
 `pkgSets` is read from the manifest. It holds the package configs
 `mkLib` recorded, by name.
 
+#### `packagesOverlay`, `packagesOutput`
+
+The assembly of package entries
+([`mkPackages`](#packages-mkpackage-mkpackages)) into a package set,
+and the flat `packages` output read back from it.
+
+```
+packagesOverlay : listOf package -> overlay
+packagesOutput  : listOf package -> pkgs -> attrsOf derivation
+```
+
+`packagesOverlay entries` places each entry under `pkgs.<project>`,
+for the project of the entry. The attribute paths of a project form a
+tree, whose leaves are packages and whose inner nodes are scope paths:
+
+- `pkgs.<project>` is a `makeScope` scope, merged over what earlier
+  overlays put under `pkgs.<project>`. It holds the root packages.
+- A package at `L.<name>` is a member of the subscope
+  `<project>-<last segment of L>` in `pkgs.<project>.L`.
+- Where nixpkgs holds a scope at `L`, an attribute set with
+  `callPackage`, `pkgs.<project>.L` is that scope with the subscope
+  added as one attribute through its `overrideScope`, or its `extend`
+  where it has no `overrideScope`, as Haskell package sets have. A
+  scope with neither is refused, and the error names its path.
+- Where nixpkgs holds no attribute at `L`, or an attribute set without
+  `callPackage`, the subscope is a fresh `makeScope` scope with no
+  nixpkgs layer. A segment with no package directly under it, such as
+  `haskell` in `haskell.packages.ghc96.foo`, is nested through with
+  `//` and adds no subscope.
+- A node beneath `L` replaces its attribute in the node of `L` with
+  `//`, after the fixed point of the nixpkgs scope, so no member of
+  the scope sees it.
+
+`callPackage` in a subscope is built from the scope it is in: its
+`newScope`, or its `callPackage` where it has no `newScope`, with the
+project's layers added. A name is looked up in the packages of the
+subscope, then in the nixpkgs scope at `L`, then the same way for the
+parent of `L`, then in the root packages, and last in the package set.
+No package of nixpkgs sees the project's packages, so each keeps its
+`drvPath`. A project's package shadows a nixpkgs name for the
+project's packages, and no collision is refused. An entry without a
+project is refused.
+
+`packagesOutput entries pkgs` reads each package back from `pkgs`, a
+set that `packagesOverlay entries` was applied to, under its attribute
+path written in Nix syntax, as `"kdePackages.qtTopside"`. The
+flake-parts integration publishes it as the `packages` output.
+
+```nix
+pkgs.extend (
+  lib.caisson.nixpkgs.packagesOverlay (
+    lib.caisson.mkPackages "topside" {
+      topside = ./packages/topside/package.nix;
+      "kdePackages.qtTopside" = ./packages/kdePackages.qtTopside/package.nix;
+    }
+  )
+)
+```
+
+The set holds `topside.topside` and
+`topside.kdePackages.topside-kdePackages.qtTopside`.
+
 #### Overlay constructors and types
 
 These functions build the nixpkgs overlays that a project registers
@@ -6794,13 +6956,6 @@ as package overlays.
 
 - `mkScope : pkgs -> (callPackage -> attrs) -> scope` calls
   `makeScope`, and passes the scope function its `callPackage`.
-- `mkPackagesOverlay : pkgsFn -> name -> overlayFn` turns a scope
-  function, or the path of a file that holds one, into an overlay. The
-  function takes `callPackage`, or named arguments from
-  `{ callPackage, lib }`, and gets the ones it names. The
-  overlay merges the scope under the attribute `name`. The function
-  reads the sources that the composition pins as
-  `lib.caisson.dependencies.<name>`.
 - `mkPolyfillOverlay : overlayFn -> name -> overlayFn` wraps an
   overlay, or the path of a file that holds one, for registration
   beside package overlays. The overlay can take the named argument

@@ -7,13 +7,16 @@
 # the brand sources of assets/brand/ under
 # site/assets/brand/, so other repositories can reference them by URL.
 # The output is the directory that .github/workflows/pages.yml uploads.
+# flake.nix registers the repository as the source directory
+# `websites.nix-caisson-site`.
+{ closure-lib, ... }:
 {
   lib,
   stdenvNoCC,
   mdbook,
 }:
 let
-  root = ../../../..;
+  root = closure-lib.caisson.sourceDirs.websites.nix-caisson-site;
 in
 stdenvNoCC.mkDerivation {
   name = "nix-caisson-site";

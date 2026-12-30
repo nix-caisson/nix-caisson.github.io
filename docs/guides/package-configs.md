@@ -15,15 +15,15 @@ describes. A package config is a configuration of the `nixpkgs`
 integration, the part of caisson that evaluates package configs.
 
 This guide builds a homelab flake that declares the package config
-its package sets come from. The package config applies two homelab
-package overlays and sets a nixpkgs option. A package overlay is a
-file under `pkg-overlays/<name>/` that holds a nixpkgs overlay, as
-[Getting started](../getting-started.md#a-package-overlay) shows. The
-homelab publishes a package from each overlay:
+its package sets come from. The homelab has a package in `packages/`,
+as [Getting started](../getting-started.md#a-package) shows, and a
+package overlay, a file under `pkg-overlays/<name>/` that holds a
+nixpkgs overlay. The package config applies the overlay and sets a
+nixpkgs option. The flake publishes the package:
 
 ```console
-$ nix eval .#packages.x86_64-linux.tools.name
-"homelab-tools"
+$ nix eval .#packages.x86_64-linux.status.name
+"homelab-status"
 ```
 
 The example is
@@ -76,16 +76,18 @@ options are under `caisson.nixpkgs`:
   package sets apply. It defaults to the overlays named `default`
   and, for each project listed in `projects` on `mkLib`, the overlay
   named `<project>/default`. A definition replaces that default. Here
-  the default selects the homelab overlay `default`, which adds
-  `pkgs.homelab.status`:
+  the default selects the homelab overlay `default`, which caisson
+  makes from the homelab's `packages/`. It adds
+  `pkgs.homelab.status`, from `packages/status/package.nix`:
 
 ```nix
-{{#include ../../examples/package-configs/pkg-overlays/default/default.nix}}
+{{#include ../../examples/package-configs/packages/status/package.nix}}
 ```
 
 - `caisson.nixpkgs.extraOverlays` applies overlays in addition to that
   selection. Here it adds `tools`, a homelab package overlay with a
-  name other than `default`:
+  name other than `default`. It adds `pkgs.homelab.tools` to the sets
+  of the package configs that select it:
 
 ```nix
 {{#include ../../examples/package-configs/pkg-overlays/tools/default.nix}}
@@ -101,18 +103,17 @@ suggests `caisson.nixpkgs.extraOverlays`.
 
 ## The packages
 
-The homelab's caisson top, `configs/flake-parts/homelab/default.nix`,
-publishes a package from each overlay. The caisson top is the
-outermost configuration, which caisson evaluates into the flake's
-outputs, as the
-[Overview](../overview.md#terms) defines. The
-caisson top's `perSystem` module receives `pkgs`. For
-each system, `pkgs` is the package set from the package
-config named `default`:
-
-```nix
-{{#include ../../examples/package-configs/configs/flake-parts/homelab/default.nix}}
-```
+The flake's `packages` output holds each package in `packages/`, read
+from the package set of the package config named `default`, so
+`packages.x86_64-linux.status` is `pkgs.homelab.status`. The homelab's
+caisson top, `configs/flake-parts/homelab/default.nix`, lists no
+package. The caisson top is the outermost configuration, which
+caisson evaluates into the flake's outputs, as the
+[Overview](../overview.md#terms) defines. Its `perSystem` module
+receives `pkgs`, the package set from the package config named
+`default` for each system, which holds `pkgs.homelab.tools` as well.
+The `tools` overlay is not in `packages/`, so the `packages` output
+does not hold it.
 
 ## Selecting another package set
 

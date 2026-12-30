@@ -20,7 +20,7 @@ commands that the docs show with the files under
 `.github/workflows/examples.yml` runs it on pull requests, on pushes
 to `main`, and daily.
 
-`flake.nix`, `configs/`, and `pkg-overlays/` make up the caisson flake
+`flake.nix`, `configs/`, and `packages/` make up the caisson flake
 that builds the website as its `site` package.
 `eval-data-dirs/flake-pins/dev-dependencies/` pins the inputs that the
 checks and the formatter use.

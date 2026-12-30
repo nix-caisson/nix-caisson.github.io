@@ -22,13 +22,9 @@ in
 
   imports = [ inputs.flake-parts.flakeModules.partitions ];
 
-  # The website's package is the `default` entry of this flake's package
-  # overlay registry (pkg-overlays/, registered on mkLib). The package
-  # set applies it by default, and the flake exports its scope as the
-  # `packages` output, so `nix build '.#site'` builds the website.
-  caisson.nixpkgs = {
-    packages.export.enabled = true;
-  };
+  # The website's package is packages/site/package.nix. caisson places
+  # it in the package sets and publishes it as `packages.<system>.site`,
+  # so `nix build '.#site'` builds the website.
 
   partitionedAttrs.checks = "checks";
   partitionedAttrs.formatter = "formatter";

@@ -1,4 +1,4 @@
-# How `lib` is composed
+# Composing `lib`
 
 In a caisson flake, `lib` is the result of a call to
 `lib.caisson.mkLib`, which composes the library with the functions
@@ -9,7 +9,7 @@ overlays it applies, and
 [Closed-over Dependencies](../concepts/closed-over-dependencies.md)
 describes the closure each registered file receives.
 
-## What goes in
+## Arguments
 
 `mkLib` starts from the empty attribute set. The nixpkgs library is
 composed as an entry, like the other overlays. `mkLib` takes these
@@ -32,9 +32,11 @@ arguments:
   a project. The caisson integrations import the entry. An overlay
   outside caisson that calls nixpkgs library functions imports the
   entry by its registry name, `imports = [ "caisson/nixpkgs-lib" ];`,
-  when `projects` lists caisson. When a flake declares no source, the
-  evaluation fails where the entry is composed, with a message that
-  names the declaration.
+  when `projects` lists caisson. When a flake declares no source, or a
+  source that holds no library, the evaluation fails where the entry is
+  composed. The message names the two declarations that supply the
+  source: the `nixpkgs-lib` that the `defaultEcosystemSrc` function of
+  the `mkLib` call returns, and the dependency named `nixpkgs-lib`.
 - `libOverlays` holds the overlay registrations. The function
   receives the core lib, the first of the stages that
   [The stages](#the-stages) describes. Each registration is built with
@@ -69,22 +71,26 @@ of a library, and such a function can see only what was built before
 it:
 
 - The core lib is the `caisson-core` entries with the lib overlay
-  registry recorded on its manifest. `libOverlayImports` receives it
-  and picks entries from that registry.
+  registry recorded on its manifest. `libOverlays` receives it and
+  returns that registry. `libOverlayImports` and
+  `extraLibOverlayImports` receive it and pick entries from that
+  registry.
 - The bootstrap lib is the `caisson-core` entries plus the selected
   overlays: the sequence below without the module registrations.
-  `modules` and `configs` receive it, so they can use the integration
+  `modules`, `configs`, `pkgOverlays`, `evalDataDirs`, and
+  `sourceDirs` receive it, so they can use the integration
   constructors. Its manifest lacks what they register.
 - The registered lib is the whole sequence below, with the module,
-  configuration, and package overlay registries on its manifest.
+  configuration, package overlay, `evalDataDirs`, and `sourceDirs`
+  registries on its manifest.
   `pkgSets` receives it, because a package config selects from those
-  registries, and its manifest lacks `pkgSets`.
+  registries. Its manifest lacks `pkgSets`.
 - The full lib adds the package configs to the manifest, and `mkLib`
   returns it.
 
-Each stage records a manifest at `lib.caisson-core.libManifest`, and
-the history in each manifest begins with the history of the stage
-before it. For an entry registered in an earlier stage, `closure-lib`
+Each stage records a manifest in `lib.caisson-core.libManifest`. The
+history in each manifest begins with the history of the stage before
+it. For an entry registered in an earlier stage, `closure-lib`
 is still the full lib. So a module reads the other modules in its
 flake from `closure-lib.caisson.modules`, which reads the registry
 from the manifest in the full lib.
@@ -176,8 +182,10 @@ Keys change the rules:
   because replacement works by key. Entries without a key are a
   place for a consumer to patch the composition.
 - An import cycle ends: a key that is already on the path being
-  walked is skipped. The entries in a cycle get no order relative to
-  each other.
+  walked is skipped. The members of a cycle are placed in the same
+  post-order as other entries. A member follows the members that the
+  walk visits through its imports, so the member the walk visits first
+  comes last.
 
 Keys make patching a dependency reliable. A polyfill imports the entry
 it patches, so the patched entry is present and has applied when the
@@ -216,7 +224,7 @@ calls nixpkgs library functions imports the `nixpkgs-lib` entry by its
 registry name,
 `imports = [ "caisson/nixpkgs-lib" ];`, when `projects` lists caisson.
 
-## Where the composed `lib` goes
+## Using the composed `lib`
 
 `lib.caisson.flake-parts.mkTopConfiguration` passes the composed
 library to flake-parts as `specialArgs.lib`, so modules receive it as

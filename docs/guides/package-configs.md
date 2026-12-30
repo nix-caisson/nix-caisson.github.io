@@ -30,7 +30,7 @@ The example is
 [`examples/package-configs`](https://github.com/nix-caisson/nix-caisson.github.io/tree/main/examples/package-configs),
 and CI evaluates it against caisson's main branch.
 
-## The package config a project gets without declaring one
+## The default package config
 
 The `pkgSets` argument to `mkLib` declares a project's package
 configs. A project can leave `pkgSets` out of its `mkLib` call. If
@@ -105,7 +105,7 @@ The homelab's caisson top, `configs/flake-parts/homelab/default.nix`,
 publishes a package from each overlay. The caisson top is the
 outermost configuration, which caisson evaluates into the flake's
 outputs, as the
-[Overview](../overview.md#the-terms-these-pages-use) defines. The
+[Overview](../overview.md#terms) defines. The
 caisson top's `perSystem` module receives `pkgs`. For
 each system, `pkgs` is the package set from the package
 config named `default`:
@@ -126,7 +126,7 @@ with `caisson.forChildren.defaultPkgs`:
 caisson.forChildren.defaultPkgs = pkgSets: pkgSets.stable;
 ```
 
-## A package config on another nixpkgs revision
+## Other nixpkgs revisions
 
 To declare a package config on another nixpkgs revision, add it to
 `pkgSets` beside the package configs that `mkConfigurations` declares:

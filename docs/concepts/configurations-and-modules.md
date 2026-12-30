@@ -25,8 +25,9 @@ in this site's repository, the example project for
 [Modules and default selections](../guides/modules.md). The site's CI
 evaluates that example against caisson's main branch.
 
-## A configuration file and a module file look alike
+## Configuration and module files
 
+A configuration file and a module file look alike.
 `configs/nixos/laptop/default.nix` is the laptop's configuration:
 
 ```nix
@@ -51,7 +52,7 @@ registries.
 `lib.caisson.configs` holds the configurations, and
 `lib.caisson.modules` holds the modules.
 
-## A configuration exists when a module declares it
+## Declaring a configuration
 
 A configuration exists when a module declares it. The outermost
 configuration is the caisson top, the configuration that `flake.nix`
@@ -73,9 +74,9 @@ A configuration that the caisson top declares can declare more
 configurations in turn. The caisson top above also declares the
 configuration `workstations`, which declares the laptop's NixOS
 configuration as `caisson.children.nixos.laptop`
-([Which modules a configuration evaluates, in order](#which-modules-a-configuration-evaluates-in-order)
-shows that file). The NixOS integration finds the laptop's file,
-`configs/nixos/laptop/default.nix`, under the name `laptop`. The
+([Module order](#module-order) shows that file). The NixOS
+integration finds the laptop's file, `configs/nixos/laptop/default.nix`,
+under the name `laptop`. The
 laptop's configuration declares an installer and a home-manager
 configuration. [Nested configurations](nested-configurations.md)
 describes what a configuration gives the configurations declared in
@@ -87,11 +88,12 @@ under another name passes it as `configModule`.
 `lib.caisson.nixos.mkConfigurations { }` declares a configuration for
 each file registered for the integration, each under its file name.
 
-## A module is registered by class and imported by configurations
+## Module registration
 
-A module is registered as `modules/<class>/<name>/default.nix`. The
-class is the module system the module is written for: `nixos` for
-NixOS, `homeManager` for home-manager, and `flake` for flake-parts.
+A module is registered by class, and configurations import it. Its
+file is `modules/<class>/<name>/default.nix`. The class is the module
+system the module is written for: `nixos` for NixOS, `homeManager`
+for home-manager, and `flake` for flake-parts.
 The desktop module above is `lib.caisson.modules.nixos.desktop`.
 
 Any number of configurations can import the same module. A project
@@ -106,7 +108,7 @@ project exports its modules, library overlays, and package overlays,
 and a project that lists it gets those. The listing project gets none
 of the exporting project's configurations.
 
-## Which modules a configuration evaluates, in order
+## Module order
 
 The integration hands the module system a list of modules, in this
 order:
@@ -120,7 +122,7 @@ order:
    configuration declared in another configuration's module is nested
    in it. The outer configuration can add modules to the defaults of
    the configurations nested in it
-   ([Nested configurations](nested-configurations.md#adding-modules-to-the-configurations-nested-in-a-parent)).
+   ([Nested configurations](nested-configurations.md#modules-for-nested-configurations)).
    With `moduleImports`, the selection is what `moduleImports` returns.
    `extraModuleImports` appends to whichever it is.
 3. The configuration file.
@@ -159,7 +161,7 @@ laptop and not on `server-1`.
 [Modules and default selections](../guides/modules.md) shows each way
 of selecting.
 
-## When a setting belongs in a module instead of a configuration
+## Placing a setting
 
 A setting goes in the configuration file when it describes that
 computer, user, or deployment alone, such as the laptop's file
@@ -180,7 +182,7 @@ As a module named `default`, it is imported by every NixOS
 configuration in the project that selects nothing itself. A module
 with any other name is imported by the configurations that select it.
 
-## Why configurations are grouped by integration
+## Grouping by integration
 
 Modules are grouped by class, and configurations are grouped by
 integration, because integrations can share a class. `nixos` and

@@ -28,9 +28,9 @@
 
 # Deep dives
 
-- [How `lib` is composed](deep-dives/how-lib-is-composed.md)
-- [How dependencies are closed over](deep-dives/how-dependencies-are-closed-over.md)
-- [How nested configurations are evaluated](deep-dives/how-nested-configurations-are-evaluated.md)
+- [Composing `lib`](deep-dives/how-lib-is-composed.md)
+- [Closing over dependencies](deep-dives/how-dependencies-are-closed-over.md)
+- [Evaluating nested configurations](deep-dives/how-nested-configurations-are-evaluated.md)
 
 # Reference
 

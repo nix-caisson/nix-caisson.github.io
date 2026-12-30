@@ -3,7 +3,7 @@
 A feature such as gaming often needs settings in more than one tool.
 The computer needs NixOS settings, and its user needs home-manager
 settings. An aspect is a name with a module for each module system,
-in the manner of [den](https://github.com/denful/den). A NixOS
+in the manner of [Den](https://github.com/denful/den). A NixOS
 configuration that selects the aspect gets the aspect's NixOS part.
 By default, the home-manager configurations declared inside the NixOS
 configuration get the aspect's home-manager part. A configuration
@@ -95,7 +95,7 @@ may write an integration that calls `lib.evalModules` without
 
 The caisson top is the outermost configuration, which caisson
 evaluates into the flake's outputs, as the
-[Overview](../overview.md#the-terms-these-pages-use) defines. It
+[Overview](../overview.md#terms) defines. It
 declares the NixOS configuration `laptop` and appends the aspect to
 the modules the laptop selects from the `generic` registry:
 
@@ -118,7 +118,7 @@ The laptop gets the NixOS part. The aspect adds the home-manager part
 to the default selection for the home-manager configurations declared
 inside it. The default selection is the set of modules a
 configuration imports without listing them, as
-[Modules and default selections](modules.md#modules-a-configuration-imports-without-listing-them)
+[Modules and default selections](modules.md#default-selections)
 shows:
 
 ```nix
@@ -149,7 +149,7 @@ aspect also gives that part to the nix-darwin configuration. With a
 `systemManager` part, registered as `modules/systemManager/gaming`,
 it also gives that part to the system-manager configuration.
 
-## Selecting an aspect from another project
+## Aspects from other projects
 
 A project that registers aspects is listed in `projects` like any
 other project, as

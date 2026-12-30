@@ -410,7 +410,7 @@ A direct child that passes no `moduleImports` gets every entry named `default`, 
 
 ### `caisson.forDirectChildren.excludedDefaultModuleImports`
 
-With this option, a configuration removes modules from the default selection of the child configurations it declares directly.
+With this option, a configuration removes modules from the default selection of its direct child configurations.
 
 - **Type:** `attrsOf (functionTo (listOf module))`, by class
 - **Default:** `{ }`

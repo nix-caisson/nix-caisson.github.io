@@ -533,8 +533,8 @@ and overridden flag of each pinned dependency by name.
 `tag list [<path>]` lists the child configurations that the
 configuration declares, by integration and name, with the tags of
 each, as [Tags](../guides/modules.md#tags) describes. It reads the
-tags from `childDeclarations`, the declarations that the manifest of
-the configuration records, so it evaluates no child. A child
+tags from `childDeclarations`, the declarations that the
+configuration's manifest records, so it evaluates no child. A child
 evaluated per system has a line for each system. A child whose
 manifest records no declaration, such as a deferred child, shows as
 `(no declaration)`. For the caisson top of the modules example:

@@ -410,7 +410,7 @@ With this option, a configuration adds tags to the default tags of the nearest c
 - **Default:** `{ }`
 - **Source:** `modules/generic/caisson/forNearestChildren.nix`
 
-The tags reach the same configurations as the additions of `caisson.forNearestChildren.extraDefaultModuleImports`. They are applied as those of [`caisson.forChildren.extraDefaultTags`](#caissonforchildrenextradefaulttags) are.
+The tags apply to the same configurations as the additions of `caisson.forNearestChildren.extraDefaultModuleImports`. They are applied as those of [`caisson.forChildren.extraDefaultTags`](#caissonforchildrenextradefaulttags) are.
 
 ### `caisson.forNearestChildren.excludedDefaultTags`
 
@@ -420,7 +420,7 @@ With this option, a configuration removes tags from the default tags of the near
 - **Default:** `{ }`
 - **Source:** `modules/generic/caisson/forNearestChildren.nix`
 
-The exclusions reach the same configurations as the additions of `caisson.forNearestChildren.extraDefaultModuleImports`. They are applied as those of [`caisson.forChildren.excludedDefaultTags`](#caissonforchildrenexcludeddefaulttags) are.
+The exclusions apply to the same configurations as the additions of `caisson.forNearestChildren.extraDefaultModuleImports`. They are applied as those of [`caisson.forChildren.excludedDefaultTags`](#caissonforchildrenexcludeddefaulttags) are.
 
 ### `caisson.forNearestChildren.unsafeCrossChildReferences`
 
@@ -473,7 +473,7 @@ With this option, a configuration adds tags to the default tags of its direct ch
 - **Default:** `{ }`
 - **Source:** `modules/generic/caisson/forDirectChildren.nix`
 
-The tags reach the same direct children as the additions of `caisson.forDirectChildren.extraDefaultModuleImports`, through structural configurations. They are applied as those of [`caisson.forChildren.extraDefaultTags`](#caissonforchildrenextradefaulttags) are.
+The tags apply to the same direct children as the additions of `caisson.forDirectChildren.extraDefaultModuleImports`, through structural configurations. They are applied as those of [`caisson.forChildren.extraDefaultTags`](#caissonforchildrenextradefaulttags) are.
 
 ### `caisson.forDirectChildren.excludedDefaultTags`
 
@@ -483,7 +483,7 @@ With this option, a configuration removes tags from the default tags of its dire
 - **Default:** `{ }`
 - **Source:** `modules/generic/caisson/forDirectChildren.nix`
 
-The exclusions reach the same direct children as the additions of `caisson.forDirectChildren.extraDefaultModuleImports`, through structural configurations. They are applied as those of [`caisson.forChildren.excludedDefaultTags`](#caissonforchildrenexcludeddefaulttags) are.
+The exclusions apply to the same direct children as the additions of `caisson.forDirectChildren.extraDefaultModuleImports`, through structural configurations. They are applied as those of [`caisson.forChildren.excludedDefaultTags`](#caissonforchildrenexcludeddefaulttags) are.
 
 ### `caisson.forDirectChildren.unsafeCrossChildReferences`
 

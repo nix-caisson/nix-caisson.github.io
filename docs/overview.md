@@ -187,8 +187,8 @@ The pages are in the order of the table of contents:
 - The [FAQ](faq.md) answers questions that come up when reading the
   concept pages.
   [Compared with flake tools](positioning.md) compares caisson with
-  plain flake-parts, flakelight, snowfall-lib, and the dendritic
-  pattern.
+  plain flake-parts, flakelight, snowfall-lib, the dendritic pattern,
+  and Den.
 
 For a complete working flake with comments, see
 `examples/literate-flake/` in the caisson repository. The caisson

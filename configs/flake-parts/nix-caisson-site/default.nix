@@ -163,12 +163,9 @@ in
               lib-reference-filter =
                 let
                   fixture = import ../../../tests/lib-reference-filter;
-                  reference =
-                    pkgs.callPackage
-                      ../../../packages/lib-reference/generate.nix
-                      {
-                        inherit (fixture) pages library repositories;
-                      };
+                  reference = pkgs.callPackage ../../../packages/lib-reference/generate.nix {
+                    inherit (fixture) pages library repositories;
+                  };
                 in
                 pkgs.runCommand "lib-reference-filter" { nativeBuildInputs = [ pkgs.python3 ]; }
                   ''

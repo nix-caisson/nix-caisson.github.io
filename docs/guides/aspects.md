@@ -3,7 +3,7 @@
 A feature such as gaming often needs settings in more than one tool.
 The computer needs NixOS settings, and its user needs home-manager
 settings. An aspect is a name with a module for each module system,
-in the manner of [den](https://github.com/denful/den). A NixOS
+in the manner of [Den](https://github.com/denful/den). A NixOS
 configuration that selects the aspect gets the aspect's NixOS part.
 By default, the home-manager configurations declared inside the NixOS
 configuration get the aspect's home-manager part. A configuration

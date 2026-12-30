@@ -15,5 +15,9 @@
     lib.caisson.modules.nixos.backup
   ];
 
+  # Every NixOS configuration nested in workstations, at any depth, has
+  # the tag workstation.
+  caisson.forChildren.extraDefaultTags.nixos = [ "workstation" ];
+
   caisson.children.nixos.laptop = lib.caisson.nixos.mkConfiguration { };
 }

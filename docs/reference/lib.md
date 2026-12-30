@@ -5063,15 +5063,20 @@ each attribute of `extra`.
 - `types` holds `module`, the option type of a module of `class`, and
   `configuration`, the option type of a configuration of `name`. They
   come from `lib.caisson.integrations.typesOf`, described under
-  [Integration namespaces](#integration-namespaces).
+  [Integration namespaces](#integration-namespaces). The types that
+  `extra.types` holds are added beside them.
 - The entry points come from the declaration. Each is a pattern
   function that hands the admitted arguments to the integration's
   configuration constructor, such as one built with
   `mkModuleConfiguration`. The `mkConfiguration` pattern names the
-  arguments that each entry point takes (`ecosystemSrc`,
-  `configModule`, `moduleImports`, `extraModuleImports`, and
-  `defaultPkgs`), and the few arguments its ecosystem adds. The
-  required arguments are bare, and the others default to `null`. A
+  arguments that the entry point takes. They are drawn from
+  `ecosystemSrc`, `configModule`, `moduleImports`,
+  `extraModuleImports`, and `defaultPkgs`, plus the few arguments its
+  ecosystem adds. An integration that resolves no ecosystem source
+  (`structural`, `nemacs`, `caisson-facter`, and `nix-unit`) takes no
+  `ecosystemSrc`. colmena takes its hive as `hive` and has no
+  `configModule`. A package config runs on no package set, so
+  `nixpkgs` takes no `defaultPkgs`. The required arguments are bare, and the others default to `null`. A
   comment beside each argument says what it is, and the `at` line of
   the Nix argument error points at that block.
 - The `WithEcosystemArgs` variant repeats the entry point pattern and
@@ -5117,17 +5122,21 @@ file writes the key itself:
 overlay = final: prev:
   let
     integration = final.caisson.integrations.mkIntegration { ... };
+    prevNs = (prev.caisson or { }).nixos or { };
   in
   {
     caisson = (prev.caisson or { }) // {
-      nixos = ((prev.caisson or { }).nixos or { }) // integration.namespace;
+      nixos = prevNs // integration.namespace // {
+        types = (prevNs.types or { }) // integration.namespace.types;
+      };
     };
   };
 ```
 
 The namespace merges over what an earlier overlay put under its name,
 so an attribute that the earlier overlay added stays beside the
-integration's attributes.
+integration's attributes. Its `types` merges the same way, so a type
+an earlier overlay added stays beside `module` and `configuration`.
 
 #### `mkAltIntegration`
 
@@ -5631,6 +5640,9 @@ An integration resolves its ecosystem source in this order:
    the manifest carries;
 3. the source named exactly `<name>` in the `dependencies` passed to
    `mkLib`.
+
+A selection that returns null, and a `defaultEcosystemSrc` entry that
+is null, give no source, and the next place is used.
 
 The name is the ecosystem that the integration wraps, and
 integrations can share an ecosystem. The table in
@@ -6804,7 +6816,8 @@ as package overlays.
   beside package overlays. The overlay can take the named argument
   `{ lib }`, and reads the pinned sources as
   `lib.caisson.dependencies.<name>`. The name is ignored.
-- `types.nixpkgsOverlay` and `types.nixpkgs` are option types.
+- `types.nixpkgsOverlay` and `types.nixpkgs` are option types. They
+  sit beside `types.module` and `types.configuration`.
 
 ### `caisson.caisson-colmena` (module class `caisson-colmena`)
 

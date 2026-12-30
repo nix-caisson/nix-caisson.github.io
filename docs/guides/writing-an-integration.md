@@ -196,7 +196,7 @@ point.
 
 The overlay merges the `namespace` that `mkIntegration` returns over
 `lib.caisson.git-hooks`, so an attribute that an earlier overlay put
-there stays. The namespace holds `mkConfiguration`,
+there stays. Its `types` merges the same way. The namespace holds `mkConfiguration`,
 `mkConfigurationWithEcosystemArgs`, the `class`, and what
 `mkIntegration` adds:
 

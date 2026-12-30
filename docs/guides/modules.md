@@ -258,5 +258,5 @@ A parent excludes modules for the configurations nested in it with
 `caisson.forChildren.excludedDefaultModuleImports.<class>`,
 `caisson.forNearestChildren.excludedDefaultModuleImports.<class>`,
 and `caisson.forDirectChildren.excludedDefaultModuleImports.<class>`.
-Each reaches the configurations that the matching
-`extraDefaultModuleImports` option reaches.
+Each applies to the configurations that the matching
+`extraDefaultModuleImports` option adds modules to.

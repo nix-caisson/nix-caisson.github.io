@@ -279,7 +279,7 @@ With this option, a configuration removes modules from the default selection of 
 - **Default:** `{ }`
 - **Source:** `modules/generic/caisson/forChildren.nix`
 
-The exclusions are keyed by class, as the additions of `caisson.forChildren.extraDefaultModuleImports` are, and the same keys are accepted. Each exclusion is a function of the lib that the nested configuration runs on, and it returns registered modules. caisson matches each module by its registry key and removes it from the default selection: the entries named `default` and the additions of the `forChildren` family. The module never enters the evaluation. Excluding a module that the default selection does not hold is not an error. caisson refuses a module with no registry key, as it refuses such an addition.
+The exclusions are keyed by class, as the additions of `caisson.forChildren.extraDefaultModuleImports` are, and the same keys are accepted. Each exclusion is a function of the lib that the nested configuration runs on, and it returns registered modules. caisson matches each module by its registry key and removes it from the default selection: the entries named `default` and the additions of `caisson.forChildren`, `caisson.forNearestChildren`, and `caisson.forDirectChildren`. The module never enters the evaluation. Excluding a module that the default selection does not hold is not an error. caisson refuses a module with no registry key, as it refuses such an addition.
 
 ```nix
 { ... }:
@@ -373,7 +373,7 @@ With this option, a configuration removes modules from the default selection of 
 - **Default:** `{ }`
 - **Source:** `modules/generic/caisson/forNearestChildren.nix`
 
-The exclusions reach the same configurations as the additions of `caisson.forNearestChildren.extraDefaultModuleImports`, and they are matched and applied as those of [`caisson.forChildren.excludedDefaultModuleImports`](#caissonforchildrenexcludeddefaultmoduleimports) are.
+The exclusions apply to the same configurations as the additions of `caisson.forNearestChildren.extraDefaultModuleImports`, and they are matched and applied as those of [`caisson.forChildren.excludedDefaultModuleImports`](#caissonforchildrenexcludeddefaultmoduleimports) are.
 
 ### `caisson.forNearestChildren.unsafeCrossChildReferences`
 
@@ -416,7 +416,7 @@ With this option, a configuration removes modules from the default selection of 
 - **Default:** `{ }`
 - **Source:** `modules/generic/caisson/forDirectChildren.nix`
 
-The exclusions reach the same direct children as the additions of `caisson.forDirectChildren.extraDefaultModuleImports`, through structural configurations, and they are matched and applied as those of [`caisson.forChildren.excludedDefaultModuleImports`](#caissonforchildrenexcludeddefaultmoduleimports) are.
+The exclusions apply to the same direct children as the additions of `caisson.forDirectChildren.extraDefaultModuleImports`, through structural configurations, and they are matched and applied as those of [`caisson.forChildren.excludedDefaultModuleImports`](#caissonforchildrenexcludeddefaultmoduleimports) are.
 
 ### `caisson.forDirectChildren.unsafeCrossChildReferences`
 

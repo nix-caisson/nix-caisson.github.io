@@ -5109,14 +5109,14 @@ each attribute of `extra`.
   arguments that the entry point takes. They are drawn from
   `ecosystemSrc`, `configModule`, `moduleImports`,
   `extraModuleImports`, `excludedDefaultModuleImports`, and
-  `defaultPkgs`, plus the few arguments its ecosystem adds. An integration that resolves no ecosystem source
-  (`structural`, `nemacs`, `caisson-facter`, and `nix-unit`) takes no
-  `ecosystemSrc`. colmena takes its hive as `hive` and has no
-  `configModule`. A package config runs on no package set, so
-  `nixpkgs` takes no `defaultPkgs`. The required arguments are bare,
-  and the others default to `null`. A comment beside each argument
-  says what it is, and the `at` line of the Nix argument error points
-  to that block.
+  `defaultPkgs`, plus the few arguments its ecosystem adds. An
+  integration that resolves no ecosystem source (`structural`,
+  `nemacs`, `caisson-facter`, and `nix-unit`) takes no `ecosystemSrc`.
+  colmena takes its hive as `hive` and has no `configModule`. A
+  package config runs on no package set, so `nixpkgs` takes no
+  `defaultPkgs`. The required arguments are bare, and the others
+  default to `null`. A comment beside each argument says what it is,
+  and the `at` line of the Nix argument error points to that block.
 - The `WithEcosystemArgs` variant repeats the entry point pattern and
   adds `ecosystemArgs`. `ecosystemArgs` is merged over the composed call
   before evaluating, so the caller can set or replace anything that the

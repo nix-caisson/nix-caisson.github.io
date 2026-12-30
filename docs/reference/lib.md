@@ -2665,8 +2665,9 @@ nothing there.
 
 ### `modules.generic."caisson/home-manager-activation"`
 
-This NixOS module activates the home-manager configurations nested in
-a NixOS configuration when the NixOS system is activated.
+This module activates the home-manager configurations nested in a
+NixOS or system-manager configuration when that configuration is
+activated.
 
 - **Source:** `modules/generic/home-manager-activation/`
 
@@ -2772,8 +2773,8 @@ evaluation result, and a system built from it cannot run units.
 
 ### `modules.generic."caisson/hjem-activation"`
 
-This NixOS module activates the hjem configurations nested in a NixOS
-configuration when the NixOS system is activated.
+This module activates the hjem configurations nested in a NixOS or
+system-manager configuration when that configuration is activated.
 
 - **Source:** `modules/generic/hjem-activation/`
 
@@ -3047,8 +3048,8 @@ evaluation only when the NixOS configuration writes its marker.
 `caisson/default` is the `default` darwin module caisson registers. A
 nix-darwin configuration imports every registered module named `default`
 unless it passes `moduleImports`. It holds the modules a nix-darwin
-configuration needs for its nested home-manager and hjem
-configurations. It imports
+configuration needs for its nested home-manager, hjem, nvf, nixvim,
+and nemacs configurations. It imports
 [`caisson/home-manager-activation`](#modulesdarwincaissonhome-manager-activation)
 and [`caisson/hjem-activation`](#modulesdarwincaissonhjem-activation)
 in the `darwin` class, the darwin module `caisson/profile-activation`,
@@ -3330,12 +3331,14 @@ The modules `caisson/home-manager-activation`,
 `caisson/hjem-activation`, `caisson/profile-activation`, and
 `caisson/activation-marker` are registered in the `generic` class
 because they apply to a NixOS configuration and to a system-manager
-configuration alike. system-manager declares `users.users` and the
-systemd options. It starts the units that ask for `multi-user.target`
-with `system-manager.target`. So `system-manager switch` applies the
-home-manager configurations and the hjem configurations.
-system-manager has no `system.extraDependencies`, so the hjem module
-keeps no extra dependencies in the system there.
+configuration alike. The darwin `caisson/default` imports
+`caisson/activation-marker` too. system-manager declares `users.users`
+and the systemd options. It starts the units that ask for
+`multi-user.target` with `system-manager.target`. So
+`system-manager switch` applies the home-manager configurations and
+the hjem configurations. system-manager has no
+`system.extraDependencies`, so the hjem module keeps no extra
+dependencies in the system there.
 
 The home-manager and hjem modules `caisson/nixos-parent` get the
 settings of the nearest NixOS or system-manager configuration above
@@ -6255,7 +6258,7 @@ or system-manager configuration that activates it.
   activation prints a warning when it is activated on a system other
   than the system it was built for. The
   NixOS configuration activates the home-manager configuration with
-  the NixOS module `home-manager-activation`. See
+  the `generic` module `home-manager-activation`. See
   [`modules.nixos."caisson/default"`](#modulesnixoscaissondefault-moduleshomemanagercaissonnixos-parent).
 
   A home-manager configuration that passes `moduleImports` selects all
@@ -8300,10 +8303,10 @@ another Linux distribution.
 
 - **Source:** `lib-overlays/system-manager/default.nix`
 
-It is evaluated with the system-manager `makeSystemConfig`, for each
-system that its parent evaluates its children for. A flake registers
-it as `configs/system-manager/default/default.nix` and declares it
-with
+It is evaluated as the system-manager `makeSystemConfig` evaluates
+it, for each system that its parent evaluates its children for. A
+flake registers it as `configs/system-manager/default/default.nix`
+and declares it with
 `caisson.children.system-manager.default = lib.caisson.system-manager.mkConfiguration { };`.
 Its value and its output `toplevel` are the system, with the evaluated
 configuration under `passthru.config`. A caisson top publishes it as
@@ -8321,9 +8324,11 @@ the `nixos` key, as a NixOS configuration does (see
 [Ecosystem sources](../concepts/ecosystem-sources.md)). The
 system-manager flake publishes `makeSystemConfig` from its
 `nix/lib.nix`, called with the nixpkgs that the flake pins. caisson
-calls the same file with the source resolved under the `nixos` key
-and the composed library, as the NixOS integration calls
-`nixos/lib/eval-config.nix`.
+reproduces `makeSystemConfig` against the flake's source tree. The
+reproduction runs with the source resolved under the `nixos` key and
+the composed library, as the NixOS integration calls
+`nixos/lib/eval-config.nix` with them. caisson imports `nix/lib.nix`
+for `printAttrPos` alone.
 The library and the evaluation come from the composed library. The
 NixOS modules that system-manager imports come from the source
 resolved under the `nixos` key.
@@ -8373,7 +8378,8 @@ sources need it.
   configuration in a caisson top, and returns its system, or the
   systems by system when it is evaluated for more than one system.
 - `mkConfigurationWithEcosystemArgs` is the variant with
-  `ecosystemArgs`, merged over the `makeSystemConfig` call. It can
-  set `modules` and `allowUnsupportedNixpkgs`, and it is refused when
-  it sets `overlays`. Its `specialArgs` join the special arguments
+  `ecosystemArgs`, merged over the arguments of caisson's reproduction
+  of `makeSystemConfig`. It can set `modules` and
+  `allowUnsupportedNixpkgs`, and it is refused when it sets
+  `overlays`. Its `specialArgs` join the special arguments
   that caisson supplies, which are `lib`, `pkgs`, and `userborn`.

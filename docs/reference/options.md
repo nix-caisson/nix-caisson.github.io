@@ -143,7 +143,7 @@ This option lists the users whose account something other than `users.users` pro
 - **Type:** `listOf str`
 - **Default:** `[ ]`
 - **Source:** `modules/generic/home-manager-activation/`
-- **Declared in:** a NixOS configuration that imports `caisson/home-manager-activation`, which `caisson/default` for the `nixos` class does
+- **Declared in:** a NixOS or system-manager configuration that imports `caisson/home-manager-activation`, which the `nixos` and `systemManager` modules `caisson/default` import
 
 A NixOS configuration activates the home-manager configurations nested in it under `caisson.children.home-manager`. It expects the user of each home-manager configuration to have an account in `users.users`, and it refuses a home-manager configuration whose user has no account there. Such a home-manager configuration is usually a mistake: a misspelled user name, or a home-manager configuration nested in the wrong NixOS configuration.
 
@@ -517,7 +517,7 @@ With this option, a configuration declares its checks, or changes its integratio
 - **Default:** `{ }`
 - **Source:** `modules/generic/top-level-checks/default.nix`
 
-The option holds the checks of this evaluation result, by name, for its system. The option exists in a class whose evaluation result has a system, such as a NixOS or home-manager configuration. An entry with a `derivation` declares a check, and it names its `category`. An entry without a `derivation` changes the default check that the integration declares under the same name. It can turn the check off with `enable = false`, give it another `description`, or put it in another `category`. An entry with a `top` holds a test caisson top: a flake that `lib.caisson.callConsumerFlake` evaluates, or any value with a `checks` output. Each of its checks for this system is a check here, named `<name>-<check>` after the entry.
+The option holds the checks of this evaluation result, by name, for its system. The option exists in a class whose evaluation result has a system, such as a NixOS or home-manager configuration. An entry with a `derivation` declares a check, and it names its `category`. An entry without a `derivation` changes the default check that the integration declares under the same name. It can turn the check off with `enable = false`, give it another `description`, or put it in another `category`. A `description` is a clause that completes "which checks this:", such as `the system closure of the NixOS configuration builds`. It begins in lowercase and has no final period. An entry with a `top` holds a test caisson top: a flake that `lib.caisson.callConsumerFlake` evaluates, or any value with a `checks` output. Each of its checks for this system is a check here, named `<name>-<check>` after the entry.
 
 The evaluators of terranix and nixidy return the configuration and not its options, so caisson passes the options through the configuration to read them (see [`caisson.terranix`](lib.md#caissonterranix-module-class-terranix) and [`caisson.nixidy`](lib.md#caissonnixidy-module-class-nixidy)). `caisson.checks.json.enable = false;` in a terranix configuration turns off its default `json` check.
 

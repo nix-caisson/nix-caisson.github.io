@@ -112,7 +112,7 @@ under `caisson-core`. The last records the manifest in
 `lib.caisson-core.libManifest`. The manifest is an
 attribute set that describes the composition. Beside it are
 `pkgsManifest` and `evalManifest`, which are null until a package set
-or a module evaluation fills them in. The manifest holds the
+or a module evaluation fills them in. The manifest contains the
 registries. The modules, overlays, and data directories in them come
 from the flake and its listed projects. The configurations in them
 come from the flake alone.

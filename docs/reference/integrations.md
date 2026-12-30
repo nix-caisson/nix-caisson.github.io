@@ -170,10 +170,9 @@ for example, is in the form that colmena's `makeHive` takes.
 - In a `caisson-colmena` configuration, the nodes are NixOS
   configurations nested in the colmena configuration. They get the
   `deployment` options from the `colmena-deployment` module, which
-  imports them from the colmena source of the caisson-colmena
-  configuration. The
-  `colmena` integration takes a hive in the form that colmena's
-  `makeHive` takes, with `meta`, `defaults`, and the nodes.
+  imports them from the caisson-colmena configuration's colmena
+  source. The `colmena` integration takes a hive in the form that
+  colmena's `makeHive` takes, with `meta`, `defaults`, and the nodes.
 - A `caisson-disko` configuration is a disk layout. The disk layout
   declares the NixOS configurations installed on its disks in
   `caisson.children.nixos`. The `disko` integration takes a
@@ -190,8 +189,8 @@ for example, is in the form that colmena's `makeHive` takes.
   configuration that runs them. That NixOS configuration gets the
   `microvm-host` module. The `microvm` integration takes a guest in
   the form that microvm.nix reads. The `microvm-host` module imports
-  microvm.nix's host module from the `microvm` source of the
-  composition. It refuses a host with a guest on another microvm.nix
+  microvm.nix's host module from the composition's `microvm` source.
+  It refuses a host with a guest on another microvm.nix
   source.
 - `caisson-nixops4-composite` and `caisson-nixops4-resource` evaluate
   composites and resources with caisson configurations nested in them.
@@ -294,8 +293,8 @@ entry lists the integrations that resolve no source:
   NixOps4 flake. They evaluate components with NixOps4's component
   modules under `nix/component`. The NixOS adapter reads the `local`
   provider from the `modules` of the NixOps4 flake that the resource
-  resolves. caisson's `nixops4-apply` NixOS module takes the nixops4-nixos flake, for the `apply` NixOS module
-  in its `modules`.
+  resolves. caisson's `nixops4-apply` NixOS module takes the
+  nixops4-nixos flake, for the `apply` NixOS module in its `modules`.
 - `caisson.caisson-disko` and `caisson.disko` take the disko flake or
   source tree. They build disko's type library from its
   `lib/default.nix`. `caisson.disko` gives its NixOS configurations
@@ -387,8 +386,8 @@ describes the refusal.
 - The `colmena-deployment` NixOS module reads the colmena source of
   the caisson-colmena configuration that its NixOS configuration is
   nested in. A NixOS configuration nested in no caisson-colmena
-  configuration reads the `colmena` source of the composition, and
-  needs the four `nixosModules` attributes above from it.
+  configuration reads the composition's `colmena` source, and needs
+  the `nixosModules` attributes above from it.
 - `caisson.caisson-nixops4-composite`,
   `caisson.caisson-nixops4-resource`, and `caisson.nixops4` need
   `nix/component/base-modules.nix`, `nix/component/resource.nix`,
@@ -404,10 +403,10 @@ describes the refusal.
   `nixos-modules/microvm/default.nix` and
   `nixos-modules/host/default.nix` from the `microvm` source.
 - The `microvm-host` NixOS module needs
-  `nixos-modules/host/default.nix` from the `microvm` source of the
-  composition. It refuses a host with a guest whose microvm.nix source
-  is another source. The source of a guest is the source of its
-  caisson-microvm configuration, or the source that a microvm
+  `nixos-modules/host/default.nix` from the composition's `microvm`
+  source. It refuses a host with a guest on another microvm.nix
+  source. A guest's source is the source of its caisson-microvm
+  configuration, or the source that a microvm
   configuration resolves under the `microvm` key.
 - `caisson.terranix` needs `core/default.nix` from the `terranix`
   source.

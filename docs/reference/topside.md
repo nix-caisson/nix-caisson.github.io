@@ -214,14 +214,13 @@ a manifest path. No path, or `.`, is the caisson top.
 The output is Nix syntax. A name that is not an identifier is quoted
 the way `lib.strings.escapeNixIdentifier` quotes it. An attribute path
 topside prints can be given back to it, except a path with a name that
-holds a control character other than newline, carriage return, and
-tab. The caisson
-top prints as the flake reference Nix locked it to, such as
-`path:/home/alice/homelab?lastModified=…&narHash=…`, or as the flags
-that named the file, such as `--file ./default.nix`. A file prints as
-the project that holds it and the file within that project, such as
-`nixpkgs: nixos/modules/module-list.nix`. A position in a file adds
-its line number after a colon, and its column after another colon
+contains a control character other than newline, carriage return, and
+tab. The caisson top prints as the flake reference Nix locked it to,
+such as `path:/home/alice/homelab?lastModified=…&narHash=…`, or as the
+flags that named the file, such as `--file ./default.nix`. A file
+prints as the project that holds it and the file within that project,
+such as `nixpkgs: nixos/modules/module-list.nix`. A position in a file
+adds its line number after a colon, and its column after another colon
 where the position records one. A parenthesis beside a column is an
 annotation and not data.
 
@@ -498,9 +497,9 @@ selections](../guides/modules.md) describes. The command prints the
 applied `moduleImports` and whether it is the default selection, the
 default selection appended to, or a replacement. It then prints the
 default selection, with the configuration and file that added each
-entry, each file with the project that holds it, and what the configuration adds to the defaults of its
-descendants. For the installer nested in the laptop of the modules
-example:
+entry, each file with its project, and what the configuration adds to
+the defaults of its descendants. For the installer nested in the
+laptop of the modules example:
 
 ```console
 $ topside selection show nixosConfigurations.laptop.laptop-installer

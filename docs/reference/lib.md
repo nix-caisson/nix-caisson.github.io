@@ -317,15 +317,13 @@ unexpected argument is a Nix error at the call site, which names
   data that packages build from, keyed by kind and then name. An entry is made
   with `lib.caisson.mkSourceDir`.
   `lib: lib.caisson.mkSourceDirs ./source-dirs` reads the layout.
-- `packages` is an attribute set from the attribute path of each
-  package, written as a string in Nix syntax, to its `package.nix`.
-  It is not a function of a library.
-  `lib.caisson.packagesFromDirectory ./packages` reads the layout
+- `packages` receives the bootstrap lib and returns a list of package
+  entries. `lib: lib.caisson.mkPackages ./packages` reads the layout
   (see `packages` below).
 
   `modules`, `configs`, `libOverlays`, `pkgOverlays`, `evalDataDirs`,
-  and `sourceDirs` take exactly the function shape shown, and any
-  other value is an error. `evalDataDirs` and `sourceDirs` also return
+  `sourceDirs`, and `packages` take exactly the function shape shown,
+  and any other value is an error. `evalDataDirs` and `sourceDirs` also return
   an attribute set of kinds, each an attribute set of entries. When
   caisson-core reads `evalDataDirs` or `sourceDirs`, it checks every
   entry, local or from a listed project. Each must be a path or a
@@ -748,7 +746,7 @@ default selection, as for modules. [`namedKeys`](#namedkeys) gives
 their keys. The code that builds package sets applies that default,
 and caisson-core applies nothing itself.
 
-### `packages`, `mkPackage`, `mkPackages`
+### `packages`, `mkPackage`, `mkPackages`, `mkShardedPackages`
 
 The `packages` registry holds the project's packages. caisson-core
 records them as package entries, and the nixpkgs integration places
@@ -756,10 +754,9 @@ the entries in the package sets
 ([`packagesOverlay`](#packagesoverlay-packagesoutput)).
 
 ```nix
-packages = {
-  topside = ./packages/topside/package.nix;
-  "kdePackages.qtTopside" = ./packages/kdePackages.qtTopside/package.nix;
-};
+# packages/topside/package.nix
+# packages/kdePackages.qtTopside/package.nix
+packages = lib: lib.caisson.mkPackages ./packages;
 ```
 
 A package file takes the closure as its first argument list, as a
@@ -777,8 +774,9 @@ It is no argument of `callPackage`, so `.override` cannot replace it,
 and `lib` is the `lib` of the package set.
 
 ```
-mkPackage  : (path | function) -> function
-mkPackages : str | null -> attrsOf (path | function) -> listOf package
+mkPackage         : (path | function) -> function
+mkPackages        : path -> listOf package
+mkShardedPackages : path -> listOf package
 # package:
 #   { _type = "caisson-package"; attrPath; package; file; project; }
 ```
@@ -789,22 +787,31 @@ mkPackages : str | null -> attrsOf (path | function) -> listOf package
   without the closure layer is refused. A package file calls
   `mkPackage` from its closure on another file to declare a
   sub-package.
-- `mkPackages project registry` makes one entry per key, in the order
-  of the keys: the attribute path as a list, `package`, which is
-  `mkPackage` of the value, `file` (the path, or null for a
-  function), and the project. An entry holds no scope and no package
-  set. A key is split on dots. A segment in double quotes
-  keeps its dots, so `nodePackages."foo.js"` is
-  `[ "nodePackages" "foo.js" ]`, and a backslash in quotes escapes the
-  byte after it. A key with an empty unquoted segment or a quote left
-  open is refused when its entry is read.
+- `mkPackages dir` reads `dir/<attr.path>/package.nix` into one entry
+  per directory, in the order of the names: the attribute path as a
+  list, `package`, which is `mkPackage` of the file, `file`, and the
+  project, the `name` the manifest of the library records. An entry
+  holds no scope and no package set. A name is split on dots. A
+  segment in double quotes keeps its dots, so `nodePackages."foo.js"`
+  is `[ "nodePackages" "foo.js" ]`, and a backslash in quotes escapes
+  the byte after it. A name with an empty unquoted segment or a quote
+  left open is refused when its entry is read.
+- `mkShardedPackages dir` reads `dir/<shard>/<attr.path>/package.nix`
+  into the same entries. The shard is the first two characters of the
+  last segment, lowercased, as in `qt/kdePackages.qtTopside`, as
+  nixpkgs' by-name shards. The reader does not check the shard: a
+  package under the wrong shard is read under its directory name.
+- Both readers list the directories at a fixed depth and leave out a
+  file beside them. A directory without a `package.nix` fails where
+  its package is called. A directory that does not exist holds no
+  packages.
 
-`mkLib` reads no directory for `packages`. It records
-`mkPackages name packages` as `lib.caisson-core.libManifest.packages`,
-in every stage, so the function of a registry argument reads the
-entries from the library it receives. A `packages` that is not an
-attribute set, or a value that is neither a path nor a function, is
-refused, and the error names the argument. A project that lists this
+`mkLib` records the entries `packages` returns as
+`lib.caisson-core.libManifest.packages`, in every stage, so the
+function of a registry argument reads the entries from the library
+it receives. A `packages` that is not a function, a return value that
+is not a list, or an item that is not a package entry is refused,
+and the error names the argument. A project that lists this
 one gets its packages through its package overlay `default`, not as
 entries.
 
@@ -2157,15 +2164,13 @@ lib = caisson.lib.caisson.mkLib {
 | Group | Names under `lib.caisson` |
 | --- | --- |
 | composing | `mkLib`, `pins`, `roots`, `conventions`, `callFlake`, `callConsumerFlake`, `realizeInputs` |
-| making and reading entries | `mkModule`, `mkModules`, `mkLibOverlay`, `mkLibOverlays`, `mkPkgOverlay`, `mkPkgOverlays`, `mkEvalDataDir`, `mkEvalDataDirs`, `mkSourceDir`, `mkSourceDirs`, `mkPackage`, `mkPackages`, `packagesFromDirectory`, `packagesFromShardedDirectory`, `importApply` |
+| making and reading entries | `mkModule`, `mkModules`, `mkLibOverlay`, `mkLibOverlays`, `mkPkgOverlay`, `mkPkgOverlays`, `mkEvalDataDir`, `mkEvalDataDirs`, `mkSourceDir`, `mkSourceDirs`, `mkPackage`, `mkPackages`, `mkShardedPackages`, `importApply` |
 | registries | `modules`, `configs`, `libOverlays`, `pkgOverlays`, `evalDataDirs`, `sourceDirs`, `pkgOverlaysFor` |
 | manifests | `libManifest`, `pkgsManifest`, `evalManifest`, `manifestOf`, `dependencies`, `root` |
 | for an integration written outside caisson | `finalizeTop`, `elide`, `ecosystemSrc` |
 
 - `pins`, `roots`, `conventions`, `callFlake`, `callConsumerFlake`,
-  `realizeInputs`, `packagesFromDirectory`, and
-  `packagesFromShardedDirectory` are defined in caisson and documented
-  below.
+  and `realizeInputs` are defined in caisson and documented below.
 - `modules`, `configs`, `libOverlays`, `pkgOverlays`, `evalDataDirs`,
   and `sourceDirs` are read from the library manifest
   (`lib.caisson-core.libManifest`). They are empty in a library that
@@ -2197,7 +2202,7 @@ lib = caisson.lib.caisson.mkLib {
   with any `conventions`. `conventions = null` turns the default off
   (see [`conventions`](#conventions)). Where the project has packages,
   it also registers the package overlay `default` that places them
-  (see [`packages`](#packages-mkpackage-mkpackages)).
+  (see [`packages`](#packages-mkpackage-mkpackages-mkshardedpackages)).
 
 ### Overlay imports
 
@@ -2467,7 +2472,7 @@ settles for the tree under `path`. Each value is the function that a
 | `evalDataDirs` | `lib: lib.caisson-core.mkEvalDataDirs (path + "/eval-data-dirs")` |
 | `sourceDirs` | `lib: lib.caisson-core.mkSourceDirs (path + "/source-dirs")` |
 | `pkgSets` | `lib: lib.caisson.nixpkgs.mkConfigurations { }` |
-| `packages` | `lib.caisson.packagesFromDirectory (path + "/packages")` |
+| `packages` | `lib: lib.caisson-core.mkPackages (path + "/packages")` |
 
 `pkgSets` declares a package config for each configuration registered
 in `configs/nixpkgs`. Where that directory registers nothing, it
@@ -2530,44 +2535,6 @@ caisson.lib.caisson.mkLib {
 `lib.caisson.root` is in every library that a `mkLib` argument
 receives, the core lib that `libOverlays` receives as well as the
 bootstrap lib that `modules` receives.
-
-### `packagesFromDirectory`, `packagesFromShardedDirectory`
-
-The readers of a packages directory. Each returns the `packages`
-argument to `mkLib`, an attribute set from attribute path to
-`package.nix`.
-
-```
-packagesFromDirectory        : path -> attrsOf path
-packagesFromShardedDirectory : path -> attrsOf path
-```
-
-- `packagesFromDirectory dir` reads `dir/<attr.path>/package.nix`.
-  `conventions` uses it for `packages/`.
-- `packagesFromShardedDirectory dir` reads
-  `dir/<shard>/<attr.path>/package.nix`, where the shard is the first
-  two characters of the last segment of the attribute path,
-  lowercased, as in `qt/kdePackages.qtTopside`. A package under the
-  wrong shard is read under its directory name.
-
-A directory name is an attribute path in Nix syntax: a segment that
-holds a dot is quoted, as in `nodePackages."foo.js"`, and
-[`mkPackages`](#packages-mkpackage-mkpackages) reads the quotes.
-Neither reader probes for files. Each lists the directories at a fixed
-depth and builds the path of the `package.nix` in each. A file at
-that depth is not listed, and a directory that does not exist gives
-the empty set. A project shards its packages by replacing the field
-of `conventions`:
-
-```nix
-conventions =
-  root:
-  caisson.lib.caisson.conventions root
-  // {
-    packages =
-      caisson.lib.caisson.packagesFromShardedDirectory (root + "/packages");
-  };
-```
 
 ### `callFlake`, `callConsumerFlake`
 
@@ -6888,7 +6855,7 @@ lib.caisson.nixpkgs.pkgSets : attrsOf manifest # the package configs, by name
 #### `packagesOverlay`, `packagesOutput`
 
 The assembly of package entries
-([`mkPackages`](#packages-mkpackage-mkpackages)) into a package set,
+([`mkPackages`](#packages-mkpackage-mkpackages-mkshardedpackages)) into a package set,
 and the flat `packages` output read back from it.
 
 ```
@@ -6934,17 +6901,14 @@ path written in Nix syntax, as `"kdePackages.qtTopside"`. The
 flake-parts integration publishes it as the `packages` output.
 
 ```nix
+# packages/topside/package.nix
+# packages/kdePackages.qtTopside/package.nix
 pkgs.extend (
-  lib.caisson.nixpkgs.packagesOverlay (
-    lib.caisson.mkPackages "topside" {
-      topside = ./packages/topside/package.nix;
-      "kdePackages.qtTopside" = ./packages/kdePackages.qtTopside/package.nix;
-    }
-  )
+  lib.caisson.nixpkgs.packagesOverlay (lib.caisson.mkPackages ./packages)
 )
 ```
 
-The set holds `topside.topside` and
+With `lib` the library of the project `topside`, the set holds `topside.topside` and
 `topside.kdePackages.topside-kdePackages.qtTopside`.
 
 #### Overlay constructors and types

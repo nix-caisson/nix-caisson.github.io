@@ -84,7 +84,7 @@ packages/<attr.path>/package.nix
 ```
 
 The project's packages, one directory per package, read into the
-`packages` argument to `mkLib` by `lib.caisson.packagesFromDirectory`.
+`packages` argument to `mkLib` by `lib.caisson.mkPackages`.
 A `package.nix` takes the closure as its first argument list, as a
 module file does, and returns the function that `callPackage` calls,
 as a `package.nix` in nixpkgs is:
@@ -175,8 +175,7 @@ conventions =
   root:
   caisson.lib.caisson.conventions root
   // {
-    packages =
-      caisson.lib.caisson.packagesFromShardedDirectory (root + "/packages");
+    packages = lib: lib.caisson.mkShardedPackages (root + "/packages");
   };
 ```
 

@@ -51,6 +51,30 @@ in
         imports = [ inputs.treefmt-nix.flakeModule ];
         perSystem =
           { system, pkgs, ... }:
+          let
+            libReference = self.packages.${system}.lib-reference;
+            # A copy of the site source in which each include of a
+            # generated page is replaced by the generated text.
+            # docs/reference/<page>.md includes generated/<page>.md.
+            # A link in the generated text is relative to the page
+            # that includes it.
+            source = pkgs.runCommand "nix-caisson-site-source" { } ''
+              cp -r ${../../../.} "$out"
+              chmod -R u+w "$out"
+              for generated in ${libReference}/*.md; do
+                name=$(basename "$generated")
+                page="$out/docs/reference/$name"
+                awk -v wanted="{{#include generated/$name}}" \
+                  -v generated="$generated" '
+                  $0 == wanted {
+                    while ((getline line < generated) > 0) print line
+                    next
+                  }
+                  { print }' "$page" > "$page.expanded"
+                mv "$page.expanded" "$page"
+              done
+            '';
+          in
           {
             # `checks.treefmt`, from the module: every Nix file
             # formatted.
@@ -79,9 +103,10 @@ in
                   touch $out
                 '';
               # No line of code in examples/ or docs/ is wider than
-              # the docs show without scrolling.
+              # the docs show without scrolling, including the pages
+              # generated into docs/reference/generated/.
               code-width = pkgs.runCommand "code-width" { } ''
-                bash ${../../../tests/code-width.sh} ${../../../.}
+                bash ${../../../tests/code-width.sh} ${source}
                 touch $out
               '';
               # Every line-range include in docs/ shows lines whose
@@ -102,11 +127,56 @@ in
                   '';
               # The anchor of every relative link in docs/ is an id
               # that mdBook generates on the page the link names.
+              # Links in the generated pages are checked too.
               doc-anchors =
                 pkgs.runCommand "doc-anchors" { nativeBuildInputs = [ pkgs.python3 ]; }
                   ''
                     python3 -I ${../../../tests/doc-anchors.py} \
-                      ${../../../.} ${self.packages.${system}.site}/docs
+                      ${source} ${self.packages.${system}.site}/docs
+                    touch $out
+                  '';
+              # Each function in a namespace that a generated library
+              # reference page shows has either a doc comment or a
+              # section in docs/reference/lib.md, and not both. A
+              # function has a lib.md section when the page's
+              # `handWritten` lists it and a heading in the namespace's
+              # lib.md section names it. The functions are read from
+              # the evaluated namespace.
+              lib-reference-coverage =
+                pkgs.runCommand "lib-reference-coverage"
+                  {
+                    nativeBuildInputs = [ pkgs.python3 ];
+                    namespaces = builtins.toJSON (
+                      import ../../../tests/lib-reference-exports.nix {
+                        inherit lib;
+                        inherit (libReference) library pages;
+                      }
+                    );
+                    passAsFile = [ "namespaces" ];
+                  }
+                  ''
+                    python3 -I ${../../../tests/lib-reference-coverage.py} \
+                      ${libReference}/entries.json "$namespacesPath" \
+                      ${../../../docs/reference/lib.md}
+                    touch $out
+                  '';
+              # The library reference keeps an entry only when the
+              # evaluated library has the entry's attribute path. This
+              # check runs the filter on the fixture in
+              # tests/lib-reference-filter/.
+              lib-reference-filter =
+                let
+                  fixture = import ../../../tests/lib-reference-filter;
+                  reference =
+                    pkgs.callPackage
+                      ../../../pkg-overlays/default/packages/lib-reference/generate.nix
+                      {
+                        inherit (fixture) pages library repositories;
+                      };
+                in
+                pkgs.runCommand "lib-reference-filter" { nativeBuildInputs = [ pkgs.python3 ]; }
+                  ''
+                    python3 -I ${../../../tests/lib-reference-filter/check.py} ${reference}
                     touch $out
                   '';
               # Each position in caisson that the `topside check list`

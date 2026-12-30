@@ -3536,208 +3536,17 @@ Each integration overlay imports this overlay by key, so
 composing any integration composes this overlay as well, and the
 integration reads these functions through `final`.
 
-#### `mkEvaluation`
-
-`mkEvaluation` turns an integration's composition and evaluator into
-its `mkConfiguration` entry point.
-
-```
-mkEvaluation : { compose, evaluate } -> args -> result
-```
-
-`mkEvaluation` is the body of the integration entry points
-`mkConfiguration` and `mkConfigurationWithEcosystemArgs`. It passes
-the arguments that the entry point pattern admitted to `compose`.
-`compose` returns an attribute set that holds `ecosystemArgs`, the
-arguments to the evaluator call, as the integration composed them.
-The set also holds anything that `evaluate` needs, such as the
-resolved source. `mkEvaluation` then calls `evaluate` with that set
-and the call to make. When the arguments carry `ecosystemArgs`, which
-only the `WithEcosystemArgs` variant admits in its pattern, they are
-merged over the composed call as they are, last.
-
-The pattern is the whole check. Each entry point is a function of an
-attribute set pattern with no `...`. So Nix matches the call against
-the pattern before the body runs. A missing or unexpected argument is
-a Nix error, named after the entry point and raised at the call site,
-with no caisson frame above it. Required arguments are bare in the
-pattern, and optional arguments default to `null`. The composition
-supplies a value for an omitted argument.
-`builtins.functionArgs` reads a signature back as data.
-
-#### `ecosystemSpecialArgsOf`, `ecosystemArgsBeside`
-
-An integration whose evaluator takes special arguments composes them
-with `ecosystemSpecialArgsOf`. It merges the rest of `ecosystemArgs`
-over the evaluator's call with `ecosystemArgsBeside`.
-
-```
-ecosystemSpecialArgsOf :
-  { context : str; attr ? "specialArgs"; }
-  -> attrs -> args -> { value : attrs; modules : listOf module; }
-ecosystemArgsBeside : { attr ? "specialArgs"; } -> args -> attrs
-```
-
-`ecosystemSpecialArgsOf { context, attr } supplied args` joins
-`supplied`, the special arguments that the integration hands the
-modules of its ecosystem, with the special arguments that the
-`WithEcosystemArgs` variant gives in `args.ecosystemArgs.${attr}`.
-`attr` is the name the evaluator takes them under: `specialArgs` for
-eval-config, and `extraSpecialArgs` for home-manager. `supplied` holds
-`lib` among its names. The result holds `value`, the special arguments
-to hand the evaluator, and `modules`, the modules to add to the
-evaluation.
-
-A name in `ecosystemArgs.${attr}` that `supplied` also holds is
-refused. `specialArgs.lib`, for example, would take the constructors
-away from every module while it looks like a lib. For a refused name,
-`value` holds what the integration supplies, and `modules` holds a
-`refusalModule`. Its message names the entry point, which `context`
-gives, and the refused names, and it says how else to pass the value.
-The configuration is evaluated as it would be without the name. That
-is enough to find its child configurations, and its outputs alone
-fail. `modules` is empty when nothing is refused.
-
-`ecosystemArgsBeside { attr } args` is `args.ecosystemArgs` without
-`attr`, the special arguments that `ecosystemSpecialArgsOf` has
-joined. The integration merges it over the evaluator's call, last. It
-is `{ }` when the configuration gave no `ecosystemArgs`. The
-treefmt-nix integration passes `value` as the `specialArgs` of its
-`lib.evalModules` call, adds `modules` to its modules, and merges
-`ecosystemArgsBeside { } args` over the call.
-
-#### `selectedEcosystemSrc`
-
-`selectedEcosystemSrc` gives the
-[ecosystem source](../concepts/ecosystem-sources.md) that a
-configuration's selection argument selects, such as its
-`ecosystemSrc`, or null when it selects none.
-
-```nix
-lib.caisson.integrations.selectedEcosystemSrc ecosystem manifest explicit
-```
-
-`ecosystem` is the first argument of `resolveEcosystemSrc`, below.
-`manifest` is the configuration's manifest. `explicit` is the
-selection that the configuration was given, a function of
-`dependencies`, or null. `selectedEcosystemSrc` applies `explicit` to
-`manifest.dependencies`. It returns null for a null `explicit`, and
-refuses an `explicit` that is not a function. The refusal names the
-caller with `ecosystem.context` and the argument with
-`ecosystem.argument`.
-
-#### `resolveEcosystemSrc`, `ecosystemSrcRefusalOf`
-
-An integration finds its ecosystem's source tree, such as the nixpkgs
-checkout for NixOS, with `resolveEcosystemSrc`. It refuses a source of
-the wrong kind with the message that `ecosystemSrcRefusalOf` gives.
-
-```nix
-resolveEcosystemSrc ecosystem selection
-ecosystemSrcRefusalOf ecosystem selection
-```
-
-`resolveEcosystemSrc` returns the source.
-`ecosystemSrcRefusalOf` returns a string or null. `ecosystem` is this
-attribute set:
-
-```nix
-ecosystem = {
-  # string: the key, such as "nixos"
-  name,
-  # string: the caller the messages name, such as
-  # "lib.caisson.microvm.mkConfiguration"
-  context,
-  # string or null: the configuration argument that selects the
-  # source, such as "microvmSrc"; "ecosystemSrc" when absent, and
-  # null when no argument selects it
-  argument ? "ecosystemSrc",
-  # list of paths, each a string or a list of strings: the files the
-  # source holds
-  holds,
-  # list of lists of strings: the attributes the source publishes
-  publishes ? [ ],
-}
-```
-
-`selection` is this attribute set:
-
-```nix
-selection = {
-  # a function of dependencies, or null: the value of the argument
-  # that `ecosystem.argument` names
-  explicit ? null,
-  # attribute set: the manifest whose dependencies and declarations
-  # are read, the manifest of the library when absent
-  manifest ? libManifest,
-}
-```
-
-`resolveEcosystemSrc` finds an ecosystem source in the order
-that [Ecosystem sources](../concepts/ecosystem-sources.md) describes:
-
-1. `selectedEcosystemSrc` applied to the explicit argument, the
-   argument that `argument` names;
-2. the source that `defaultEcosystemSrc dependencies` returns for the
-   name;
-3. the pinned source named exactly `<name>`.
-
-The first argument set names the ecosystem and the caller, and says
-what the integration reads from the source. `holds` lists the files
-the source holds, each a path relative to its root, such as
-`"nixos/lib/eval-config.nix"`. An entry that is a list of paths is
-satisfied by any one of them. `publishes` lists the attributes the
-source publishes, each a list of names, such as
-`[ "lib" "makeHive" ]` for `lib.makeHive` in a colmena flake. The
-second argument set gives the explicit argument, and the manifest to
-read the dependencies and the declarations from. When none of these
-provides a source, the function throws a message that names the
-caller and the places it looked. That message, and the refusal below,
-name `argument` as the first place. Where `argument` is null, they
-name `defaultEcosystemSrc` and the dependency named by the key alone.
-
-The function refuses a source that lacks a file listed in `holds` or
-an attribute listed in `publishes`. The refusal names the caller, the
-key, the configuration that `manifest` describes, the source, how it
-was selected, and each file or attribute it lacks. An integration
-lists in `holds` every file it reads directly from the source. It lists
-in `publishes` every attribute it reads from the source. A source for
-another ecosystem is therefore refused before the evaluator reads it.
-A file that a listed file loads is not listed, such as a module that
-nixpkgs lists in `module-list.nix`.
-
-`ecosystemSrcRefusalOf` takes the same arguments and returns that
-refusal message, or null for a source that holds and
-publishes everything listed. It throws where `resolveEcosystemSrc`
-finds no source. `ecosystemAccountOf` called with `holds` returns the
-refusal as `refusal` beside the account. A configuration whose
-`evaluate` returns such an account under `ecosystems` is refused
-whole when the refusal is not null. Its value, its outputs, and its
-checks fail with the refusal, and it has no nested configurations and
-no exports. A NixOS module that reads a source imports
-`lib.caisson.integrations.refusalModule` with the refusal in place of
-the source modules. That module refuses the NixOS
-configuration that imports it.
-
-#### `flakeSourceOf`
-
-`flakeSourceOf` tells a flake apart from any other source, for an
-evaluator that adds what Nix records about the flake it is called
-from.
-
-```
-flakeSourceOf : src -> flake | null
-```
-
-`flakeSourceOf src` is `src` when it is a flake, as Nix hands a flake
-input over and as `pins.flake-compat` makes one. It is null for any
-other source: a path, a `flake = false` input, or a tree that another
-pin system fetched. A flake carries the source information of its tree
-beside `outPath`: `rev` and `shortRev` for a clean git tree,
-`dirtyRev` and `dirtyShortRev` for a dirty one, and
-`lastModifiedDate`. The nixos and nix-darwin integrations apply it to
-their resolved ecosystem sources, and add what `nixosSystem` and
-`darwinSystem` add from the flake they are called from.
+The functions that build an evaluator call and resolve an ecosystem
+source are documented on a separate page,
+[`lib.caisson.integrations`](lib-caisson-integrations.md):
+[`mkEvaluation`](lib-caisson-integrations.md#lib.caisson.integrations.mkEvaluation),
+[`ecosystemSpecialArgsOf`](lib-caisson-integrations.md#lib.caisson.integrations.ecosystemSpecialArgsOf),
+[`ecosystemArgsBeside`](lib-caisson-integrations.md#lib.caisson.integrations.ecosystemArgsBeside),
+[`selectedEcosystemSrc`](lib-caisson-integrations.md#lib.caisson.integrations.selectedEcosystemSrc),
+[`resolveEcosystemSrc`](lib-caisson-integrations.md#lib.caisson.integrations.resolveEcosystemSrc),
+[`ecosystemSrcRefusalOf`](lib-caisson-integrations.md#lib.caisson.integrations.ecosystemSrcRefusalOf),
+and
+[`flakeSourceOf`](lib-caisson-integrations.md#lib.caisson.integrations.flakeSourceOf).
 
 #### `coreModules`, `defaultModuleImports`, `select`, `named`
 
@@ -5107,22 +4916,41 @@ segment of type `system` above its name. A deferred configuration and
 a package config are left out, with the configurations nested in
 them.
 
-#### `checksOf`, `checksOutputOf`, `checkRecordOf`
+#### `checksOf`, `checksOutputOf`, `checkRecordOf`, `checkCategoryRecordOf`
 
-A caisson top publishes its checks and its check record with these
-functions. The structural and flake-parts integrations use them for
-their caisson tops.
+A caisson top publishes its checks, its check record, and its check
+category record with these functions. The structural and flake-parts
+integrations use them for their caisson tops.
 
 ```
-checksOf       : manifest -> attrsOf (attrsOf derivation)
+checksOf : manifest -> attrsOf (attrsOf derivation)
 checksOutputOf :
-  { gathered : attrsOf (attrsOf derivation);
-    published : attrsOf (attrsOf derivation); }
+  {
+    gathered : attrsOf (attrsOf derivation);
+    published : attrsOf (attrsOf derivation);
+  }
   -> attrsOf (attrsOf derivation)
-checkRecordOf  : manifest -> attrsOf (attrsOf checkEntry)
-checkEntry = { name; system; from = { namePath; check; }; category;
-               description; volatile : bool; requiredFeatures : listOf str;
-               code : listOf position; top; }
+checkRecordOf : manifest -> attrsOf (attrsOf checkEntry)
+checkCategoryRecordOf :
+  manifest
+  -> attrsOf {
+    description : str;
+    volatile : bool;
+  }
+checkEntry = {
+  name;
+  system;
+  from = {
+    namePath;
+    check;
+  };
+  category;
+  description;
+  volatile : bool;
+  requiredFeatures : listOf str;
+  code : listOf position;
+  top;
+}
 ```
 
 `checksOf manifest` is the checks gathered in the configuration of
@@ -5177,6 +5005,18 @@ declare no `outputHash`. Build such a check with
 category and not this field, so it does not refuse such a check. The
 flake-parts and structural caisson tops publish the record in their
 manifest as `checkRecord`.
+
+`checkCategoryRecordOf manifest` is a caisson top's check category
+record, keyed by category name. It holds the categories that the
+caisson top and the configurations nested in it record
+(`checkNodesOf`). It also holds the categories that the test caisson
+tops in their `caisson.checks` declare. These are the categories
+declared for the checks that the caisson top gathers. Each entry is
+`{ description; volatile; }`, the shape that a manifest's
+`checkCategories` uses. A category declared with different properties
+is refused when its entry is read, and the other entries can be read.
+The flake-parts and structural caisson tops publish the record in
+their manifest as `checkCategoryRecord`.
 
 #### `mkIntegration`
 

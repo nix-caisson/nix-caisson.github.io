@@ -135,19 +135,42 @@ and the entries of `den.homes` into `homeConfigurations`. The
 `home-manager.users.<user>`. Den's flake has no inputs. Den runs with
 or without flakes and with or without flake-parts.
 
-caisson's [aspects](guides/aspects.md) are modeled on Den's aspects.
-A caisson aspect is a name with a module for each class. A NixOS
-configuration that selects the aspect gets the aspect's NixOS part.
-By default, the home-manager configurations declared inside that
-NixOS configuration get the aspect's home-manager part. Each part of
-a caisson aspect is a module registered in its class. `mkAspect`
-refuses any other value. A caisson aspect has no includes and takes
-no context such as a host or a user. caisson has nothing that
-corresponds to Den's entity schemas or Den attributes.
-`caisson.forChildren` does part of what Den's policies do. With
-`caisson.forChildren`, a parent adds modules to the default
-selections of the configurations nested in it. An aspect gives its
-home-manager part to the nested home-manager configurations this way.
+caisson's registry groups the modules of each class by name. A
+feature such as gaming is a module of the same name in each class it
+configures, such as `modules/nixos/gaming` and
+`modules/homeManager/gaming`. A module passes its counterpart in
+another class to the configurations nested in its configuration
+through the `caisson.forChildren` family of options.
+`modules/nixos/gaming/default.nix` adds the home-manager module to
+the default selection of the home-manager configurations that its
+NixOS configuration declares:
+
+```nix
+{ lib, ... }:
+{
+  programs.gamemode.enable = true;
+  caisson.forDirectChildren.extraDefaultModuleImports.homeManager = lib: [
+    lib.caisson.modules.homeManager.gaming
+  ];
+}
+```
+
+The function receives the library of each home-manager configuration
+that gets the module. A home-manager configuration that passes
+`moduleImports` selects its modules itself and does not get it.
+`caisson.forDirectChildren` gives the module only to the
+configurations that the NixOS configuration declares itself.
+`caisson.forNearestChildren` also passes through the configurations
+of other classes in between, such as a structural group or a NixOS
+configuration nested in it. It gives the module to the nearest
+home-manager configurations on each path down.
+[Nested configurations](concepts/nested-configurations.md#modules-for-nested-configurations)
+compares the options.
+
+caisson has no includes that take a context such as a host or a
+user. caisson has nothing that corresponds to Den's entity schemas or
+Den attributes. The `caisson.forChildren` family does part of what
+Den's policies do.
 
 Den derives configurations from the declared hosts and the entries of
 `den.homes`. Den nests other configurations through policies, as its

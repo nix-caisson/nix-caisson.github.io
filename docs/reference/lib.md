@@ -4624,11 +4624,10 @@ results as `publish` keys the values: by output attribute set, then by
 system for an output whose entries say `bySystem`, then by name. An
 output whose entry says `single` holds what `of` gives for that one
 entry with no name key, under each system for an output keyed by
-system, and the entry's path ends in the name of the output. It
-refuses what `publish` refuses: an output keyed by system with an
-entry that lacks `bySystem` or a system, an output with `single` that
-would hold more than one entry or an entry of another name, and
-entries that would share a name in one output. `publish` is
+system. It refuses what `publish` refuses: an output keyed by system
+with an entry that lacks `bySystem` or a system, an output with
+`single` that would hold more than one entry, and entries that would
+share a name in one output. `publish` is
 `publicationOf (entry: entry.value)`, and `recordOf` applies
 `publicationOf` to the record fields of each entry.
 

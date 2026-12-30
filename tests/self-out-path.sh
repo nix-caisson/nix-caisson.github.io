@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT
 #
-# Fails when Nix code reads the source tree of a flake through `self`,
-# as `self.outPath` or as `self + "/..."`. Nix parses `"${self}/..."` to
+# Fails when Nix code reads a flake's source tree through `self`, as
+# `self.outPath` or as `self + "/..."`. Nix parses `"${self}/..."` to
 # the second form, so the check refuses it too.
 #
 #   tests/self-out-path.sh [<root>]
 #
-# Reading `self` needs the names of the flake's outputs. caisson
-# computes those names from the registries, so a read of `self` that
-# a registry depends on recurses. A read in the value of a check does
-# not, but the script does not tell the two apart and refuses both.
+# Reading `self` needs the flake's output names. caisson computes those
+# names from the registries, so a read of `self` that a registry
+# depends on recurses. A read in a check's value does not, but the
+# script does not tell the two apart and refuses both.
 # Code reads the tree through path values relative to the file, such
 # as `../../../tests`, or under `lib.caisson.root.path`, the path that
 # flake.nix gives the root reader.
@@ -20,8 +20,8 @@
 # the script empties each string literal but for a leading `/`, so a
 # mention of `self.outPath` in a comment or in a message passes. It
 # also reads each line of a fenced code block marked `nix` in a
-# Markdown file under docs/, as text, since a block is often a part of
-# a file that does not parse.
+# Markdown file under docs/, as text, since a block is often an excerpt
+# of a file and does not parse alone.
 set -euo pipefail
 
 root=${1:-$(cd "$(dirname "$0")/.." && pwd)}

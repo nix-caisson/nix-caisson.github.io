@@ -156,8 +156,10 @@ configurations nested in it import by default with these options:
   them. Here `backup` goes to `laptop`. `laptop` declares
   `laptop-installer`, which does not get `backup`.
 - `caisson.forDirectChildren.extraDefaultModuleImports.<class>` adds
-  modules to the configurations that the configuration declares
-  directly.
+  modules to the direct children of the configuration: the first
+  configuration on each path down that is not structural. A
+  structural configuration only groups the configurations in it, so
+  the modules pass through it to the configurations it declares.
 
 The value is a function, and caisson calls it with the library of
 each configuration that receives the modules. The function names a

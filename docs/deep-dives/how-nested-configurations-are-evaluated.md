@@ -254,10 +254,15 @@ caisson-core passes the records down in three ways:
   manifest pass the additions on unchanged.
 - For the configuration's class, `connectNearest` appends the
   `nearestPending` additions and then the `forDirectChildren`
-  additions of `directParent`. `directParent` is the configuration
-  that declared this one. For a configuration evaluated per system,
-  `directParent` is the configuration above the `system` manifest.
-  The entries added here carry `nearest = true` or `direct = true`.
+  additions of the levels that `directLevelsOf` gives. The level is
+  the configuration that declared this one. For a configuration
+  evaluated per system, it is `directParent`, the configuration above
+  the `system` manifest. A manifest whose integration passes
+  `structural = true` to `mkConfiguration` records `structural`, and
+  is no level either: `directLevelsOf` goes on to the level above it,
+  and lists the levels nearest the caisson top first. A structural
+  configuration gets no `forDirectChildren` additions. The entries
+  added here carry `nearest = true` or `direct = true`.
   `inheritedFrom` leaves them out of what the configuration passes
   on.
 
@@ -476,9 +481,10 @@ the configuration makes. The `forNearestChildren` set passes on what
 was passed down to the configuration, less the setting for the
 configuration's class, which connects there. It adds the settings
 the configuration makes. The `forDirectChildren` set holds the
-settings the configuration makes through that option and nothing
-else. A system between a configuration and those it evaluates per
-system adds nothing.
+settings the configuration makes through that option. A structural
+configuration passes on the settings passed down to it, replaced by
+those it makes. A system between a configuration and those it
+evaluates per system adds nothing.
 
 No manifest holds these sets. `view` builds the full evaluation's lib
 with `withEvaluation`, which binds that lib's `finalizeChild` and

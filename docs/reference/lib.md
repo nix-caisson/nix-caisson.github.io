@@ -1444,6 +1444,7 @@ lib.caisson-core.mkConfiguration :
   , perSystem ? false                     # evaluated once per system
     # the system of a configuration evaluated once
   , system   ? null
+  , structural ? false                    # no level for forDirectChildren
   } -> configuration
 ```
 
@@ -1476,6 +1477,14 @@ The other arguments are these:
   unless it returns `forChildren.systems`. It has to be among the
   systems in force where the configuration is declared. A per-system
   configuration takes its system from there and states none.
+- `structural` is true for a configuration that groups the
+  configurations nested in it, as caisson's structural integration
+  does. The manifest records it as `structural`. Such a configuration
+  is no direct child. It gets no `forDirectChildren` additions or
+  settings, and it passes them on to the configurations declared in
+  it, as a system does. The additions it gives through
+  `forDirectChildren` follow those it passes on, and the settings it
+  makes there replace those passed down to it.
 
 A name in `record` or in `recordFromEvaluation` that names a field
 that `mkConfiguration` writes is refused.
@@ -3693,8 +3702,8 @@ walks through one.
 ```
 frameworkModules      : str -> attrsOf module -> listOf module
 mkModuleConfiguration :
-  { type : str; perSystem ? false; defaultPkgs ? null; exportsTo ? null;
-    selection ? null;
+  { type : str; perSystem ? false; structural ? false; defaultPkgs ? null;
+    exportsTo ? null; selection ? null;
     checks ? { outputs, system, pkgs, pkgSets, name, root } -> attrsOf check;
     evaluate : { lib, manifest } -> evaluated; }
   -> configuration
@@ -3717,8 +3726,9 @@ upstream  = { attrset : str; single ? false : bool; bySystem ? false : bool;
 ```
 
 `mkModuleConfiguration` builds a configuration that caisson evaluates
-with the module system. `type` and `perSystem` are what
-`lib.caisson-core.mkConfiguration` takes. `evaluate` is the
+with the module system. `type`, `perSystem`, and `structural` are what
+`lib.caisson-core.mkConfiguration` takes. The structural integration
+passes `structural = true`. `evaluate` is the
 integration step that calls its evaluator. It takes the
 `{ lib, manifest }` for the current evaluation, which is the childless
 or the full evaluation. It returns `value`, the evaluation result as

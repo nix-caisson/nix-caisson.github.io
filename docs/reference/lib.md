@@ -3653,8 +3653,8 @@ of their names. `named leaf name` says whether the registry name
 `name` names `leaf` in this library. It is true for two forms of
 `name`. The name `leaf` is the entry the library registers. The name
 `<project>/<leaf>` is the entry of a project that the library lists
-directly in `projects`. These are the keys that caisson-core's
-`namedKeys` gives over the library's manifest. In a library that
+directly in `projects`. These are the keys that
+[`namedKeys`](#namedkeys) gives over the library's manifest. In a library that
 lists `caisson` and `a`, `named "core" "caisson/core"` is true.
 `named "core" "hardcore"` is false, and so is
 `named "core" "a/b/core"`, an entry that `a` re-exports from a

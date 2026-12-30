@@ -32,9 +32,17 @@ stdenvNoCC.mkDerivation {
 
   nativeBuildInputs = [ mdbook ];
 
+  # mdBook logs an error, such as an include of a missing file, and
+  # still exits 0, so the build fails on any ERROR or WARN line in its
+  # log and shows those lines.
   buildPhase = ''
     runHook preBuild
-    mdbook build
+    mdbook build 2>&1 | tee mdbook.log
+    if grep -E '^ *(ERROR|WARN) ' mdbook.log > mdbook-problems.log; then
+      echo "mdBook reported these errors and warnings:"
+      cat mdbook-problems.log
+      exit 1
+    fi
     cp -r assets/brand site/assets/brand
     runHook postBuild
   '';

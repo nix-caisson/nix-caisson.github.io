@@ -27,7 +27,7 @@ and CI evaluates it against caisson's main branch. It is a flake.
 [Without flakes](../getting-started.md#without-flakes) shows the same
 `mkLib` call pinned with npins.
 
-## Registering modules with caisson
+## Module registration
 
 A module in caisson is a file under `modules/` that configurations
 import. A configuration is a file under `configs/` that caisson
@@ -97,7 +97,7 @@ a listed project gets the project's name as a prefix. This project
 lists caisson, so caisson's default NixOS module is
 `lib.caisson.modules.nixos."caisson/default"`.
 
-## Modules a configuration imports without listing them
+## Default selections
 
 A configuration imports some registered modules without listing them.
 `mkConfiguration` declares a configuration. Its `moduleImports`
@@ -114,7 +114,7 @@ every configuration in its class, even by a configuration that passes
 [Module classes](../concepts/module-classes.md) explains `core` and
 `default`.
 
-## Adding modules to the configurations nested in a parent
+## Modules for nested configurations
 
 A configuration can declare other configurations. A configuration
 that another configuration declares is nested in it, and the
@@ -123,7 +123,7 @@ declaring configuration is its parent.
 describes what a parent gives the configurations nested in it. The
 outermost configuration is the caisson top, which caisson evaluates
 into the flake's outputs, as the
-[Overview](../overview.md#the-terms-these-pages-use) defines.
+[Overview](../overview.md#terms) defines.
 
 A structural configuration builds nothing. It groups the
 configurations declared in it and publishes their outputs. The
@@ -162,7 +162,7 @@ configurations nested in it import by default with these options:
 The value is a function, and caisson calls it with the library of
 each configuration that receives the modules. The function names a
 module from this project as `lib.caisson.modules.<class>.<name>`.
-[Nested configurations](../concepts/nested-configurations.md#adding-modules-to-the-configurations-nested-in-a-parent)
+[Nested configurations](../concepts/nested-configurations.md#modules-for-nested-configurations)
 covers what else a configuration gives the configurations nested in it.
 
 The laptop's NixOS configuration declares an installer for the laptop
@@ -197,11 +197,12 @@ children.structural.workstations.children.system.x86_64-linux.children.nixos.lap
   ...
 ```
 
-## Choosing exactly which modules a configuration imports
+## `moduleImports`
 
-`server-1` passes `moduleImports`, a function that receives the lib
-and returns the modules to import. It reads them from the registered
-NixOS modules in `lib.caisson.modules.nixos`:
+A configuration chooses exactly which modules it imports with
+`moduleImports`. `server-1` passes `moduleImports`, a function that
+receives the lib and returns the modules to import. It reads them
+from the registered NixOS modules in `lib.caisson.modules.nixos`:
 
 ```nix
 moduleImports = lib: [ lib.caisson.modules.nixos."caisson/default" ];
@@ -214,9 +215,10 @@ The list replaces the modules `server-1` would import by default, so
 a NixOS configuration, `caisson/default` activates the home-manager
 configurations that the NixOS configuration declares.
 
-## Importing more modules on top of the defaults
+## `extraModuleImports`
 
-Alice's home-manager configuration passes `extraModuleImports`
+With `extraModuleImports`, a configuration imports more modules on top
+of the defaults. Alice's home-manager configuration passes it
 instead:
 
 ```nix

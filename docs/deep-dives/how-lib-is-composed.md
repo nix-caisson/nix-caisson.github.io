@@ -1,4 +1,4 @@
-# How `lib` is composed
+# Composing `lib`
 
 In a caisson flake, `lib` is the result of a call to
 `lib.caisson.mkLib`, which composes the library with the functions
@@ -9,7 +9,7 @@ overlays it applies, and
 [Closed-over Dependencies](../concepts/closed-over-dependencies.md)
 describes the closure each registered file receives.
 
-## What goes in
+## Arguments
 
 `mkLib` starts from the empty attribute set. The nixpkgs library is
 composed as an entry, like the other overlays. `mkLib` takes these
@@ -71,22 +71,26 @@ of a library, and such a function can see only what was built before
 it:
 
 - The core lib is the `caisson-core` entries with the lib overlay
-  registry recorded on its manifest. `libOverlayImports` receives it
-  and picks entries from that registry.
+  registry recorded on its manifest. `libOverlays` receives it and
+  returns that registry. `libOverlayImports` and
+  `extraLibOverlayImports` receive it and pick entries from that
+  registry.
 - The bootstrap lib is the `caisson-core` entries plus the selected
   overlays: the sequence below without the module registrations.
-  `modules` and `configs` receive it, so they can use the integration
+  `modules`, `configs`, `pkgOverlays`, `evalDataDirs`, and
+  `sourceDirs` receive it, so they can use the integration
   constructors. Its manifest lacks what they register.
 - The registered lib is the whole sequence below, with the module,
-  configuration, and package overlay registries on its manifest.
+  configuration, package overlay, `evalDataDirs`, and `sourceDirs`
+  registries on its manifest.
   `pkgSets` receives it, because a package config selects from those
-  registries, and its manifest lacks `pkgSets`.
+  registries. Its manifest lacks `pkgSets`.
 - The full lib adds the package configs to the manifest, and `mkLib`
   returns it.
 
-Each stage records a manifest at `lib.caisson-core.libManifest`, and
-the history in each manifest begins with the history of the stage
-before it. For an entry registered in an earlier stage, `closure-lib`
+Each stage records a manifest in `lib.caisson-core.libManifest`. The
+history in each manifest begins with the history of the stage before
+it. For an entry registered in an earlier stage, `closure-lib`
 is still the full lib. So a module reads the other modules in its
 flake from `closure-lib.caisson.modules`, which reads the registry
 from the manifest in the full lib.
@@ -220,7 +224,7 @@ calls nixpkgs library functions imports the `nixpkgs-lib` entry by its
 registry name,
 `imports = [ "caisson/nixpkgs-lib" ];`, when `projects` lists caisson.
 
-## Where the composed `lib` goes
+## Using the composed `lib`
 
 `lib.caisson.flake-parts.mkTopConfiguration` passes the composed
 library to flake-parts as `specialArgs.lib`, so modules receive it as

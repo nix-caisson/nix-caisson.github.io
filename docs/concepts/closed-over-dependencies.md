@@ -154,10 +154,10 @@ exports. The entry is in the registry when `projects` lists
 
 ## Further reading
 
-- [How dependencies are closed over](../deep-dives/how-dependencies-are-closed-over.md):
+- [Closing over dependencies](../deep-dives/how-dependencies-are-closed-over.md):
   when caisson applies the closure, and what each kind of registered
   file receives
-- [How `lib` is composed](../deep-dives/how-lib-is-composed.md): the
+- [Composing `lib`](../deep-dives/how-lib-is-composed.md): the
   whole composition pass
 - [Module classes](./module-classes.md): class-keyed module
   registration and export

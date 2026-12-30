@@ -22,15 +22,15 @@ different nixpkgs revisions.
 caisson finds each source by a key, the ecosystem name, such as
 `nixos` or `home-manager`. By default, the key resolves to the
 dependency pinned under the same name.
-[Where caisson finds an ecosystem source](#where-caisson-finds-an-ecosystem-source)
-gives the other places a source can come from. Integrations can share
-a key, each with a different evaluator over the same source.
+[Resolution order](#resolution-order) gives the other places a source
+can come from. Integrations can share a key, each with a different
+evaluator over the same source.
 [Ecosystem sources](../reference/integrations.md#ecosystem-sources)
 in the Integrations reference lists each integration's keys and the
 source each key takes. It also lists what each integration reads from
 its source.
 
-## The library, the package set, and NixOS from a nixpkgs checkout
+## The nixpkgs keys
 
 caisson reads the nixpkgs library, package set, and NixOS modules from
 separate keys. A key does not fall back to another key:
@@ -86,7 +86,7 @@ A project pinned with npins, which has no `follows`, names its
 nixpkgs pin under the `nixpkgs-lib` key in `defaultEcosystemSrc` as
 well.
 
-### The library of a project that other flakes list
+### The nixpkgs.lib mirror
 
 We recommend that a project other flakes list in `projects` take its
 library from the nixpkgs.lib mirror, a repository that holds only the
@@ -141,7 +141,7 @@ The module system still comes from `nixpkgs-lib`. A NixOS
 configuration whose `nixos` key names a stable release runs that
 module collection on the module system from the nixpkgs.lib mirror.
 
-## Where caisson finds an ecosystem source
+## Resolution order
 
 caisson looks for a source in these places, in priority order:
 
@@ -174,7 +174,7 @@ configuration are read from its evaluation. A nested configuration
 with no source for the ecosystem its evaluator comes from, such as a
 NixOS configuration with no `nixos` source, therefore fails every
 output of the caisson top, `lib` and `packages` included
-([Which outputs an error fails](../reference/options.md#which-outputs-an-error-fails)).
+([Error scope](../reference/options.md#error-scope)).
 A nested configuration with no `nixpkgs` source for its package set
 fails only the outputs built from that configuration.
 
@@ -182,13 +182,14 @@ A NixOS configuration that selects another module collection with
 `ecosystemSrc` is still evaluated on the flake's library;
 only the source under the `nixos` key changes.
 
-### A source of the wrong kind
+### Refused sources
 
-Each integration checks the source it resolves before its evaluator
-reads it. The source must hold every file that the integration reads
-directly from it. It must also publish every attribute that the
-integration reads from it. A file that those files load is not
-checked, such as a module that nixpkgs lists in `module-list.nix`.
+caisson refuses a source of the wrong kind. Each integration checks
+the source it resolves before its evaluator reads it. The source must
+hold every file that the integration reads directly from it. It must
+also publish every attribute that the integration reads from it. A
+file that those files load is not checked, such as a module that
+nixpkgs lists in `module-list.nix`.
 caisson refuses any other source, such as the home-manager source
 returned by a NixOS configuration's `ecosystemSrc`:
 
@@ -221,11 +222,11 @@ output, since every configuration runs on that library. A refused
 `nixpkgs` source for a package config fails the package sets built from
 it, wherever they are read.
 
-[What each source must hold](../reference/integrations.md#what-each-source-must-hold)
+[Source requirements](../reference/integrations.md#source-requirements)
 in the Integrations reference lists the files and attributes that
 each integration checks.
 
-### Where each source came from
+### The `ecosystems` attribute
 
 Every configuration manifest has an `ecosystems` attribute. For
 each ecosystem that the configuration used, it records which of the

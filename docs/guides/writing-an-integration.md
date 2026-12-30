@@ -27,7 +27,7 @@ The project is
 in this site's repository, and CI evaluates it against caisson's main
 branch.
 
-## How the files are organized
+## File layout
 
 ```
 flake.nix                                 pins git-hooks.nix
@@ -149,7 +149,10 @@ argument after the check passes and the assertions hold.
   hooks use. Each is read through `confirm`, so a misspelled option or
   a refusal fails it.
 
-## Describing a configuration with `mkModuleConfiguration`
+## `mkModuleConfiguration`
+
+The integration describes a git-hooks configuration with
+`mkModuleConfiguration`:
 
 ```nix
 {{#include ../../examples/git-hooks/lib-overlays/default/default.nix:configuration}}
@@ -170,7 +173,9 @@ caisson evaluates where a module declares it:
   the caisson top publishes the checks from every configuration in its
   `checks` output, so `nix flake check` builds it.
 
-## Declaring the integration with `mkIntegration`
+## `mkIntegration`
+
+The integration is declared with `mkIntegration`:
 
 ```nix
 {{#include ../../examples/git-hooks/lib-overlays/default/default.nix:integration}}
@@ -197,12 +202,12 @@ The overlay sets `lib.caisson.git-hooks` to the `namespace` that
 - `mkConfigurations`, which makes a configuration for every file under
   `configs/git-hooks/`, because `mkConfiguration` takes `configModule`
   as optional;
-- `configurationsModule`, the module that declares
+- `childrenModule`, the module that declares
   `caisson.children.git-hooks`, `caisson.exported.git-hooks`, and
   `caisson.exportNote.git-hooks`.
 
 caisson declares those options for every `lib.caisson` attribute that
-holds a `configurationsModule`. So every homelab configuration has
+holds a `childrenModule`. So every homelab configuration has
 the `caisson.children.git-hooks` option, as it has
 `caisson.children.nixos`.
 
@@ -210,9 +215,11 @@ The overlay imports `caisson/integrations`, the caisson library
 overlay that defines `lib.caisson.integrations`, and sets nothing
 outside `lib.caisson.git-hooks`.
 
-## A module that every git-hooks configuration imports
+## The default module
 
-`modules/gitHooks/default/default.nix`:
+Every git-hooks configuration imports the module
+`modules/gitHooks/default/default.nix`, unless it selects its modules
+itself:
 
 ```nix
 {{#include ../../examples/git-hooks/modules/gitHooks/default/default.nix}}
@@ -235,9 +242,10 @@ The file sets git-hooks.nix options, as a module written for
 git-hooks.nix does. It enables the `nixfmt` hook with the width that
 the formatter in the project uses.
 
-## Declaring the git-hooks configuration in the caisson top
+## The git-hooks configuration
 
-`configs/flake-parts/homelab/default.nix`:
+The caisson top, `configs/flake-parts/homelab/default.nix`, declares
+the git-hooks configuration:
 
 ```nix
 {{#include ../../examples/git-hooks/configs/flake-parts/homelab/default.nix}}
@@ -256,7 +264,7 @@ configuration declares others, caisson evaluates it twice. In the
 first evaluation, the childless one, the git-hooks configuration does
 not exist, so the shell takes them only when
 `lib.caisson.evalManifest.childless` is false.
-[Using a nested configuration's settings in its parent](../concepts/nested-configurations.md#using-a-nested-configurations-settings-in-its-parent)
+[Child settings](../concepts/nested-configurations.md#child-settings)
 explains the two evaluations.
 
 ## Running the hooks
@@ -293,7 +301,7 @@ registries   eval                        every registry entry can be read, and e
 ...
 ```
 
-## Using the integration in another project
+## Other projects
 
 A project that lists the homelab in `projects` on `mkLib`, beside
 caisson, applies the library overlays that the homelab exports. The
@@ -304,7 +312,7 @@ configurations can select the homelab's module, which is named
 `homelab/default` there. They read their files from
 `configs/git-hooks/` in that project.
 
-## Where to read more
+## Further reading
 
 An integration that evaluates a class another integration owns, with
 a different evaluator, is made with `mkAltIntegration`, as

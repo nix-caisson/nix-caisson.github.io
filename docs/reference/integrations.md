@@ -366,8 +366,8 @@ describes the refusal.
 - `caisson.nixos-test` needs `nixos/lib/default.nix` from the `nixos`
   source.
 - `caisson.system-manager` needs `nixos/lib/utils.nix`,
-  `nixos/modules/module-list.nix`, and `nixos/modules/config/nix.nix`
-  from the `nixos` source.
+  `nixos/modules/module-list.nix`, `nixos/modules/config/nix.nix`, and
+  `nixos/modules/services/system/userborn.nix` from the `nixos` source.
 - `caisson.flake-parts` needs `flake.nix` and `lib.nix` from the
   `flake-parts` source.
 - `caisson.home-manager` and `caisson.home-manager-minimal` need

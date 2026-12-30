@@ -4347,10 +4347,10 @@ dependencies, where `dependencies.<name>.pin` records its revision.
 It is null where a selection builds the value in another way, such as
 a directory inside a source. A selection that returns null, and a
 `defaultEcosystemSrc` entry that is null, supply no source, so `from`
-names the next place. A selection that is not a function keeps `from`
-as the `argument` of the record, and reading `source` throws the
-refusal of that selection. The name in `source` is read from the selection
-applied to the sources tagged with their names
+names the next place. For a selection that is not a function, `from`
+is the `argument` that the record names, and reading `source` throws
+that selection's refusal. The name in `source` is read from the
+selection applied to the sources tagged with their names
 (`caisson-core.selectedSourceName`), so reading the account forces no
 source the selection does not read.
 
@@ -5080,9 +5080,10 @@ each attribute of `extra`.
   (`structural`, `nemacs`, `caisson-facter`, and `nix-unit`) takes no
   `ecosystemSrc`. colmena takes its hive as `hive` and has no
   `configModule`. A package config runs on no package set, so
-  `nixpkgs` takes no `defaultPkgs`. The required arguments are bare, and the others default to `null`. A
-  comment beside each argument says what it is, and the `at` line of
-  the Nix argument error points at that block.
+  `nixpkgs` takes no `defaultPkgs`. The required arguments are bare,
+  and the others default to `null`. A comment beside each argument
+  says what it is, and the `at` line of the Nix argument error points
+  to that block.
 - The `WithEcosystemArgs` variant repeats the entry point pattern and
   adds `ecosystemArgs`. `ecosystemArgs` is merged over the composed call
   before evaluating, so the caller can set or replace anything that the
@@ -6821,8 +6822,8 @@ as package overlays.
   beside package overlays. The overlay can take the named argument
   `{ lib }`, and reads the pinned sources as
   `lib.caisson.dependencies.<name>`. The name is ignored.
-- `types.nixpkgsOverlay` and `types.nixpkgs` are option types. They
-  sit beside `types.module` and `types.configuration`.
+- `types.nixpkgsOverlay` and `types.nixpkgs` are option types.
+  `types` also holds `module` and `configuration`.
 
 ### `caisson.caisson-colmena` (module class `caisson-colmena`)
 

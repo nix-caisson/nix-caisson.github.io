@@ -167,7 +167,7 @@ The pages are in the order of the table of contents:
   integration gets nixpkgs, home-manager, or another upstream project.
 - The **Guides** are worked examples, and CI evaluates each of them
   against caisson. They cover nesting home-manager in NixOS and NixOS
-  in colmena, module selection, aspects, package configs, using
+  in colmena, module selection, package configs, using
   another caisson project, hardware and disks, checks and topside, the
   list of integrations, writing an integration, testing, and
   evaluation cost.

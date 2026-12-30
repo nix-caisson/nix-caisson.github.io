@@ -7,11 +7,11 @@
         "nixpkgs-lib": "nixpkgs-lib"
       },
       "locked": {
-        "lastModified": 1798627814,
-        "narHash": "sha256-MMT3OW2G56oTVOYm0ZXrjYEdEV2w4h5phX0cGtg4N70=",
+        "lastModified": 1798637592,
+        "narHash": "sha256-ezEU1QHDlpXDGv/4DCn+K+GFgwilHdVi3SELkrRMfE8=",
         "owner": "nix-caisson",
         "repo": "caisson",
-        "rev": "129243384e2ee02254fc0b4f9812ea245bee4b09",
+        "rev": "6cc5be96a5cf90dc18b0310d79a7da823ca62440",
         "type": "github"
       },
       "original": {

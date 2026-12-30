@@ -7,10 +7,12 @@ All of them produce working configurations. They differ in which
 conventions a tool enforces and which conventions the author has to
 keep by discipline.
 
-These tools organize a flake. caisson organizes a flake too, through
-its flake-parts integration. It also evaluates NixOS, nix-darwin,
-Home Manager, and other configurations, and it nests them in the
-flake-parts configuration that publishes the flake outputs.
+caisson organizes a flake through its flake-parts integration, and it
+also runs without flakes. It evaluates NixOS, nix-darwin, Home
+Manager, and other configurations, and it nests them in the caisson
+top, the configuration that publishes the outputs. Den also runs
+without flakes, and it builds NixOS, nix-darwin, system-manager, and
+Home Manager configurations.
 
 ## Plain flake-parts
 
@@ -130,10 +132,17 @@ entries of `den.homes` typed options. Policies decide which entities
 Den resolves, what context Den passes on, and where content goes.
 Den attributes share data between aspects. Den builds hosts into
 `nixosConfigurations`, `darwinConfigurations`, or `systemConfigs`,
-and the entries of `den.homes` into `homeConfigurations`. The
-`homeManager` module for a user of a host goes into the host's
-`home-manager.users.<user>`. Den's flake has no inputs. Den runs with
-or without flakes and with or without flake-parts.
+and the entries of `den.homes` into `homeConfigurations`. A user of a
+host lists in `classes` the classes Den configures for that user, and
+the default is `[ "user" ]`. When a user lists `homeManager`, Den
+imports Home Manager into the host and puts the `homeManager` module
+of the user's aspect into the host's `home-manager.users.<user>`. Den
+reads nixpkgs, home-manager, and the other tools it builds with from
+the inputs of the user's flake. Den's flake has no inputs. Den takes
+nix-effects and gen from the user's inputs when they are there, and
+otherwise fetches the revisions that its repository locks with
+`builtins.fetchTarball` during evaluation. Den runs with or without
+flakes and with or without flake-parts.
 
 caisson's registry groups the modules of each class by name. A
 feature such as gaming is a module of the same name in each class it
@@ -168,13 +177,22 @@ home-manager configurations on each path down.
 compares the options.
 
 caisson has no includes that take a context such as a host or a
-user. caisson has nothing that corresponds to Den's entity schemas or
-Den attributes. The `caisson.forChildren` family does part of what
-Den's policies do.
+user. caisson has nothing that corresponds to Den's entity schemas.
+Den attributes share data between aspects. In caisson, the modules of
+one configuration share data through options. A module reads the
+settings of a configuration above it with `nearestOf`. A parent reads
+a child's settings from the child's manifest in the parent's full
+evaluation. These readers cover part of what Den attributes are used
+for. The `caisson.forChildren` family does part of what Den's
+policies do.
 
-Den derives configurations from the declared hosts and the entries of
-`den.homes`. Den nests other configurations through policies, as its
-MicroVM template does for guest machines inside a host. A caisson
+Den derives configurations from the declared hosts, the entries of
+`den.homes`, and the entities of custom kinds, which a policy such as
+`policy.instantiate` collects into an output. A custom class can
+produce an output too, as the `vim` class of Den's nvf-standalone
+template produces a Neovim package. Den nests other configurations
+through policies, as its MicroVM template does for guest machines
+inside a host. A caisson
 configuration is declared in its parent's module, as
 `caisson.children.<integration>.<name>`. The integrations for NixOS,
 home-manager, colmena, and others nest in one another the same way.
@@ -206,10 +224,15 @@ in conventions above:
   version of a library, imports the overlay it patches, so it always
   applies after that overlay. caisson-core implements this, and it is a
   flake without dependencies that works without caisson.
-- **Explicit ecosystem sources**: the integrations pin no version of
-  the tools they evaluate. The project passes in each source, so a
-  caisson revision works with any nixpkgs, home-manager, or colmena
-  revision whose evaluator takes the same arguments.
+- **Checked and recorded ecosystem sources**
+  ([concept](concepts/ecosystem-sources.md)): the project passes in the
+  source of each tool that an integration evaluates. caisson resolves
+  each source in a fixed order: the configuration's selection, then
+  mkLib's `defaultEcosystemSrc`, then the dependency pinned under the
+  ecosystem's name. It refuses a selected source that lacks a file
+  listed in the integration's `holds`, before the evaluator reads the
+  source. The configuration's manifest records where each source came
+  from and which pinned dependency it is.
 - **Configurations for different tools nest**: the integrations for
   NixOS, nix-darwin, Home Manager, hjem, colmena, disko, terranix,
   system-manager, microvm.nix, NixOps4, and others take the same

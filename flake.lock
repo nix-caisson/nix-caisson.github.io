@@ -7,11 +7,11 @@
         "nixpkgs-lib": "nixpkgs-lib"
       },
       "locked": {
-        "lastModified": 1798562917,
-        "narHash": "sha256-3Zld1bfL3PhT2eqz7UdmyCaokGo3nr7/aVlbwfhH9aU=",
+        "lastModified": 1798586515,
+        "narHash": "sha256-RPBKp1lAqsVHr9CSOSwZprGLpCP6lE2vPU2suu0z+p0=",
         "owner": "nix-caisson",
         "repo": "caisson",
-        "rev": "dcb0586ccb1fa815af1514f47a195069df5648e7",
+        "rev": "074c6d3ec425232acee8569062a5574cf116d122",
         "type": "github"
       },
       "original": {
@@ -22,11 +22,11 @@
     },
     "caisson-core": {
       "locked": {
-        "lastModified": 1798522486,
-        "narHash": "sha256-n3gY5A6yQnBiE6naqjRO1X7Cqrl6MOzFKT8NIcRHPas=",
+        "lastModified": 1798584103,
+        "narHash": "sha256-RG6lGnSCijJhi+hCkNQl7+/t4MolGoTFbEjj/T8IOMk=",
         "owner": "nix-caisson",
         "repo": "caisson-core",
-        "rev": "cf3679144bf8a0d32f32c715511d96794f57aec9",
+        "rev": "f9f312032149d7b24bccc280b4861a7d9f8074e3",
         "type": "github"
       },
       "original": {

@@ -73,7 +73,20 @@ check it declares.
 says what an integration with two keys reads from the second one,
 and how the integrations without a key evaluate.
 
-| Integration | Published as | Check |
+A caisson top publishes each configuration it exports in its
+`configurations` output, as `configurations.<integration>.<name>`.
+`<integration>` is the integration whose `caisson.children` option
+declares the configuration. A configuration of an integration that
+evaluates another integration's class is declared under that
+integration, so a microvm guest is in `configurations.nixos`. The
+table names each integration's compatibility output, which the caisson
+top derives from `configurations` through the integration's upstream
+mapping. The values in a compatibility output are the values
+in `configurations`. A configuration whose integration publishes no
+output, such as a nixos-test or nix-unit configuration, is not in
+`configurations` either.
+
+| Integration | Compatibility output | Check |
 | --- | --- | --- |
 | `flake-parts` | the flake outputs | `<package>-package` |
 | `structural` | see below | |

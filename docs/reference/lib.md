@@ -5063,8 +5063,8 @@ each attribute of `extra`.
   come from `lib.caisson.integrations.typesOf`, described under
   [Integration namespaces](#integration-namespaces).
 - The entry points come from the declaration. Each is a pattern
-  function that hands the admitted arguments to the configuration
-  constructor of the integration, such as one built with
+  function that hands the admitted arguments to the integration's
+  configuration constructor, such as one built with
   `mkModuleConfiguration`. The `mkConfiguration` pattern names the
   arguments that each entry point takes (`ecosystemSrc`,
   `configModule`, `moduleImports`, `extraModuleImports`, and

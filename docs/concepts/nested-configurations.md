@@ -61,9 +61,9 @@ package configs
 
 configurations
   flake-parts      checks
-  nixos            laptop     x86_64-linux   nixosConfigurations.laptop
-    home-manager   alice      x86_64-linux   homeConfigurations."alice@laptop"
-  nixos            server-1   x86_64-linux   nixosConfigurations.server-1
+  nixos            laptop     x86_64-linux   configurations.nixos.laptop, nixosConfigurations.laptop
+    home-manager   alice      x86_64-linux   configurations.home-manager."alice@laptop", homeConfigurations."alice@laptop"
+  nixos            server-1   x86_64-linux   configurations.nixos.server-1, nixosConfigurations.server-1
 ```
 
 ## Nesting across integrations
@@ -311,8 +311,11 @@ beside the childless one, as
 `lib.caisson-core.evalManifest.crossChildLevel`. `osConfig`,
 `nearestOf`, `parent`, and the other readers of a configuration's
 ancestors give the childless result. The children of other classes do
-not get the full result. The children that get it can use each
-other's settings. A loop between them is an infinite recursion that
+not get the full result. A child declared as a plain function of
+`{ name, parent }` does not get it either. Only a configuration that an
+integration's `mkConfiguration` returns, or a deferred configuration,
+gets the full result. The children that get it can use each other's
+settings. A loop between them is an infinite recursion that
 Nix reports at evaluation time. The `colmena` integration takes a
 colmena hive in the form colmena documents, which makes it an
 [upstream-compatible integration](../reference/integrations.md#native-and-upstream-compatible-integrations).
@@ -326,11 +329,30 @@ setting takes.
 ## Publishing children
 
 By default, a configuration exports its child configurations to its
-parent, which exports them in turn, and the caisson top publishes each
-under the output for its integration:
-`nixosConfigurations.laptop`, and alice's home-manager configuration as
-`homeConfigurations."alice@laptop"`. A configuration is published under
-its name alone when that name is unique in the project. Names that
+parent, which exports them in turn. The caisson top publishes each of
+them in its `configurations` output, under the integration that
+declares it and then under its name. The `modules` output holds
+modules under their class and name in the same way. The NixOS
+configuration `laptop` is `configurations.nixos.laptop`, and alice's
+home-manager configuration is
+`configurations.home-manager."alice@laptop"`.
+
+The caisson top derives a compatibility output from `configurations`
+for each integration whose ecosystem's tools read one, such as
+`nixosConfigurations`, which `nixos-rebuild` reads. The integration
+declares the output's name. The laptop is also published as
+`nixosConfigurations.laptop`, and alice's configuration as
+`homeConfigurations."alice@laptop"`. Each is the same value as its
+entry in `configurations`. Some compatibility outputs hold a single
+value, such as `colmenaHive` and `formatter`. Such an output takes the
+one configuration exported to it, whatever its name. It refuses a
+second one, from the same integration or from another integration
+that maps to the same output. `caisson.exported.<integration>` chooses
+the one to export. An integration whose ecosystem reads no output
+publishes its configurations in `configurations` alone.
+
+A configuration is published under its name alone when that name is
+unique in the project. Names that
 collide gain the path segments that tell them apart, from the segment
 nearest the caisson top. A segment is the name of a
 configuration above or the system of an evaluation. A NixOS

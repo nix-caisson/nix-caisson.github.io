@@ -73,7 +73,20 @@ check it declares.
 says what an integration with two keys reads from the second one,
 and how the integrations without a key evaluate.
 
-| Integration | Published as | Check |
+A caisson top publishes each configuration it exports in its
+`configurations` output, as `configurations.<integration>.<name>`.
+`<integration>` is the integration whose `caisson.children` option
+declares the configuration. A configuration of an integration that
+evaluates another integration's class is declared under that
+integration, so a microvm guest is in `configurations.nixos`. The
+table names each integration's compatibility output, which the caisson
+top derives from `configurations` through the integration's upstream
+mapping. The values in a compatibility output are the values
+in `configurations`. A configuration whose integration publishes no
+output, such as a nixos-test or nix-unit configuration, is not in
+`configurations` either.
+
+| Integration | Compatibility output | Check |
 | --- | --- | --- |
 | `flake-parts` | the flake outputs | `<package>-package` |
 | `structural` | see below | |
@@ -284,9 +297,11 @@ entry lists the integrations that resolve no source:
   from `modules/top-level`. Neither evaluates the flake, so the nixpkgs
   and the other inputs that flake pins are not part of the
   configuration's closure.
-- `caisson.system-manager` takes the system-manager flake and calls
-  the flake's `lib.makeSystemConfig`. It also takes the `nixos` key,
-  for the NixOS module collection that it mixes into the evaluation.
+- `caisson.system-manager` takes the system-manager flake and
+  reproduces its `makeSystemConfig` against the flake's source tree.
+  It imports the flake's `nix/lib.nix` for `printAttrPos` alone.
+  It also takes the `nixos` key, for the NixOS module collection that
+  it mixes into the evaluation.
 - `caisson.flake-parts` takes a flake-parts source tree and calls its
   `flake.nix` with the composed library as `nixpkgs-lib`.
 - `caisson.treefmt-nix` takes the treefmt-nix flake or source tree

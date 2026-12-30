@@ -68,6 +68,11 @@ started shows each of them in a small project.
   is the configuration that `flake.nix` or `default.nix` evaluates,
   and it publishes the outputs. Every other configuration is declared
   in the caisson top or nested in a configuration that it declares.
+  The caisson top publishes the configurations exported to it in the
+  output `configurations`, by integration and name, such as
+  `configurations.nixos.laptop`. It derives a compatibility output
+  from `configurations` for each integration that declares one, such
+  as `nixosConfigurations`, which `nixos-rebuild` reads.
 - A configuration imports every module named `core` in its class. It
   also imports every module named `default` in its class, unless it
   names its modules in the `moduleImports` argument to
@@ -131,10 +136,10 @@ package configs
   default   x86_64-linux
 
 configurations
-  caisson-colmena    colmenaHive                  colmenaHive
-    nixos            laptop        x86_64-linux   nixosConfigurations.laptop
-      home-manager   alice         x86_64-linux   homeConfigurations."alice@laptop"
-    nixos            server-1      x86_64-linux   nixosConfigurations.server-1
+  caisson-colmena    colmenaHive                  colmenaHive, configurations.caisson-colmena.colmenaHive
+    nixos            laptop        x86_64-linux   configurations.nixos.laptop, nixosConfigurations.laptop
+      home-manager   alice         x86_64-linux   configurations.home-manager."alice@laptop", homeConfigurations."alice@laptop"
+    nixos            server-1      x86_64-linux   configurations.nixos.server-1, nixosConfigurations.server-1
 ```
 
 The caisson top is the flake-parts configuration `homelab`. A package

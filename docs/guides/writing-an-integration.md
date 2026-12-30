@@ -202,12 +202,12 @@ The overlay sets `lib.caisson.git-hooks` to the `namespace` that
 - `mkConfigurations`, which makes a configuration for every file under
   `configs/git-hooks/`, because `mkConfiguration` takes `configModule`
   as optional;
-- `configurationsModule`, the module that declares
+- `childrenModule`, the module that declares
   `caisson.children.git-hooks`, `caisson.exported.git-hooks`, and
   `caisson.exportNote.git-hooks`.
 
 caisson declares those options for every `lib.caisson` attribute that
-holds a `configurationsModule`. So every homelab configuration has
+holds a `childrenModule`. So every homelab configuration has
 the `caisson.children.git-hooks` option, as it has
 `caisson.children.nixos`.
 

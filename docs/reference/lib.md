@@ -4239,7 +4239,9 @@ selected its modules. Each configuration manifest records it as
 - `excluded` lists the entries that an exclusion removed from the
   default, in the shape of the entries of `default`. An entry
   excluded by the configuration itself has a null `level`, `file`,
-  and `project`.
+  and `project`. Like `default`, it is recorded whatever the act.
+  An exclusion that matches no entry of the default is not listed,
+  and an entry is listed once.
 - `selected` holds the registry keys of the selected modules, and null
   for a module that is not from the registry. A home-manager
   configuration nested in the NixOS configuration `laptop` records:

@@ -71,10 +71,16 @@ integration: `caisson.children.<integration>`,
 `caisson.children.<integration>` option has this type and `apply`:
 
 ```nix
-type = lib.types.lazyAttrsOf (configurationTypeOf lib name);
+type = lib.types.attrsOf (configurationTypeOf lib name);
 default = { };
 apply = builtins.mapAttrs finalize;
 ```
+
+`attrsOf` leaves out an entry under `mkIf` whose condition is false.
+To tell which entries are present, it evaluates each entry's
+definition to its outermost value and the conditions around it.
+Evaluating what `mkConfiguration` returns that far evaluates no
+configuration.
 
 `configurationTypeOf` accepts a function of exactly `{ name, parent }`.
 It also accepts a deferred configuration, a configuration whose

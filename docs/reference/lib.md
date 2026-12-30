@@ -2333,7 +2333,9 @@ nothing. `roots.mkRoot` refuses `info` that holds no `outPath`. It
 also refuses an `outPath` that is null when it is read. `mkLib`
 refuses a root whose `outPath` is null when it reads the out path. It
 checks no earlier because the root of a flake carries `self.outPath`.
-The outputs cannot read `self.outPath` while they are computed.
+Reading `self.outPath` needs the flake's output names, so a read
+recurses when something that determines those names, such as a
+registry, depends on it. A read in a check's value does not recurse.
 
 `roots.flake inputs ./.` is the root of a flake, from the `outputs`
 function of the `flake.nix` in the directory `./.`. `inputs` is the

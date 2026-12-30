@@ -57,8 +57,27 @@ in
             inherit treefmt;
             checks = {
               # mdBook fails the build on a broken SUMMARY.md, a
-              # missing chapter or a template error.
+              # missing chapter or a template error, and the package
+              # fails it on any error or warning that mdBook logs.
               site = self.packages.${system}.site;
+              # The site's build fails when mdBook logs an error, and
+              # shows the error: an include of a file that the source
+              # lacks fails it.
+              site-missing-include =
+                let
+                  failure = pkgs.testers.testBuildFailure (
+                    self.packages.${system}.site.overrideAttrs {
+                      preBuild = ''
+                        echo '{{#include missing-include.md}}' >> docs/overview.md
+                      '';
+                    }
+                  );
+                in
+                pkgs.runCommand "site-missing-include" { } ''
+                  grep -F 'mdBook reported these errors and warnings:' ${failure}/testBuildFailure.log
+                  grep -E '^ *ERROR .*missing-include\.md' ${failure}/testBuildFailure.log
+                  touch $out
+                '';
               # No line of code in examples/ or docs/ is wider than
               # the docs show without scrolling.
               code-width = pkgs.runCommand "code-width" { } ''

@@ -3584,11 +3584,16 @@ selection, which an evaluation gets when it passes no
 `select leaf registry` is the general form: `coreModules` is
 `select "core"`, and `defaultModuleImports` is `select "default"`. It
 returns the entries of `registry` whose names name `leaf`, in the order
-of their names. `named leaf name` says whether a registry name names
-`leaf`. The name is `leaf`, for an entry the library registers itself,
-or ends in `/<leaf>`, for the entry `<project>/<leaf>` of a listed
-project. So `named "core" "caisson/core"` is true, and
-`named "core" "hardcore"` is false.
+of their names. `named leaf name` says whether the registry name
+`name` names `leaf` in this library. It is true for two forms of
+`name`. The name `leaf` is the entry the library registers. The name
+`<project>/<leaf>` is the entry of a project that the library lists
+directly in `projects`. These are the keys that caisson-core's
+`namedKeys` gives over the library's manifest. In a library that
+lists `caisson` and `a`, `named "core" "caisson/core"` is true.
+`named "core" "hardcore"` is false, and so is
+`named "core" "a/b/core"`, an entry that `a` re-exports from a
+project it lists.
 
 #### `integrationsIn`, `integrationsDeclaringIn`, `childrenOf`, `childrenModuleFor`, `nearestOf`, `configurationClasses`
 

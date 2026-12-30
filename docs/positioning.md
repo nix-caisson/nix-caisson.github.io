@@ -146,33 +146,37 @@ otherwise fetches the revisions that its repository locks with
 `builtins.fetchTarball` during evaluation. Den runs with or without
 flakes and with or without flake-parts.
 
-caisson's registry groups the modules of each class by name. A
-feature such as gaming is a module of the same name in each class it
+caisson's registry groups each class's modules by name. A feature
+such as gaming is a module of the same name in each class it
 configures, such as `modules/nixos/gaming` and
 `modules/homeManager/gaming`. A module passes its counterpart in
 another class to the configurations nested in its configuration
-through the `caisson.forChildren` family of options.
-`modules/nixos/gaming/default.nix` adds the home-manager module to
-the default selection of the home-manager configurations that its
-NixOS configuration declares:
+through `caisson.forDirectChildren`, `caisson.forNearestChildren`, or
+`caisson.forChildren`. `modules/nixos/gaming/default.nix` adds the
+home-manager module to the default selection in each home-manager
+configuration that its NixOS configuration declares:
 
 ```nix
-{ lib, ... }:
+{ closure-lib, ... }:
+{ ... }:
 {
   programs.gamemode.enable = true;
-  caisson.forDirectChildren.extraDefaultModuleImports.homeManager = lib: [
-    lib.caisson.modules.homeManager.gaming
+  caisson.forDirectChildren.extraDefaultModuleImports.homeManager = _lib: [
+    closure-lib.caisson.modules.homeManager.gaming
   ];
 }
 ```
 
 The function receives the library of each home-manager configuration
-that gets the module. A home-manager configuration that passes
-`moduleImports` selects its modules itself and does not get it.
+that gets the module. The module names its counterpart through
+`closure-lib`, the library of the project that registers the module,
+so the reference resolves in a project that lists the registering
+project too. A home-manager configuration that passes `moduleImports`
+selects its modules itself and does not get the module.
 `caisson.forDirectChildren` gives the module only to the
 configurations that the NixOS configuration declares itself.
-`caisson.forNearestChildren` also passes through the configurations
-of other classes in between, such as a structural group or a NixOS
+`caisson.forNearestChildren` also passes through configurations of
+other classes in between, such as a structural group or a NixOS
 configuration nested in it. It gives the module to the nearest
 home-manager configurations on each path down.
 [Nested configurations](concepts/nested-configurations.md#modules-for-nested-configurations)
@@ -185,8 +189,8 @@ one configuration share data through options. A module reads the
 settings of a configuration above it with `nearestOf`. A parent reads
 a child's settings from the child's manifest in the parent's full
 evaluation. These readers cover part of what Den attributes are used
-for. The `caisson.forChildren` family does part of what Den's
-policies do.
+for. `caisson.forChildren`, `caisson.forNearestChildren`, and
+`caisson.forDirectChildren` do part of what Den's policies do.
 
 Den derives configurations from the declared hosts, the entries of
 `den.homes`, and the entities of custom kinds, which a policy such as
@@ -207,7 +211,7 @@ Den publishes a collection of aspects as the `denful.<name>` flake
 output. Another flake imports the collection and extends it. caisson
 exports modules, overlays, and configurations. A project that lists
 another project in `projects` selects that project's modules by name,
-such as `modules.generic."acme/gaming"`. Den's template for use
+such as `modules.nixos."acme/gaming"`. Den's template for use
 without flakes pins its inputs with npins and evaluates its modules
 with `lib.evalModules`. caisson's example without flakes reads its
 npins pins with `pins.npins` and reads its repository's revision

@@ -35,7 +35,7 @@ caisson is a Nix library for such projects. It does the following:
 A project can be a flake. It can also be a plain `default.nix`, with
 its dependencies pinned by another tool, such as npins.
 
-## The terms these pages use
+## Terms
 
 The rest of the documentation uses the following terms. Getting
 started shows each of them in a small project.
@@ -87,7 +87,7 @@ started shows each of them in a small project.
 - **topside** is the command-line tool for a caisson project. It reads
   the manifest.
 
-## What a project gets from these rules
+## Consistency across integrations
 
 Every integration follows the rules that the terms above describe,
 including an integration written by following
@@ -119,7 +119,7 @@ integration evaluates it. This gives a project the following:
   assertion, only the outputs built from that configuration fail.
   This holds for the integrations that caisson provides.
 
-## topside on an example project
+## topside
 
 topside lists the configurations, shows where each module in a
 configuration came from, and lists the pinned dependencies. It also
@@ -148,7 +148,7 @@ named `default`. `colmenaHive` is the colmena configuration that
 deploys the NixOS configurations listed under it. alice's
 home-manager configuration is listed under the laptop's NixOS
 configuration because the laptop's NixOS configuration declares it.
-[Getting started](getting-started.md#running-topside-on-the-project)
+[Getting started](getting-started.md#running-topside)
 shows how to run topside.
 
 ## Reading these pages

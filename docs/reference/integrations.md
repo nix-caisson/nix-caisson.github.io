@@ -69,7 +69,7 @@ check it declares.
 | `kubenix` | `kubenix` | `kubenix` |
 | `nixidy` | `nixidy` | `nixidy` |
 
-[What each integration reads from its source](#what-each-integration-reads-from-its-source)
+[Source use by integration](#source-use-by-integration)
 says what an integration with two keys reads from the second one,
 and how the integrations without a key evaluate.
 
@@ -217,7 +217,7 @@ of one module, evaluates only the modules it imports.
 
 An ecosystem source is an ecosystem's source tree or flake.
 [Ecosystem sources](../concepts/ecosystem-sources.md) describes them.
-[Where caisson finds an ecosystem source](../concepts/ecosystem-sources.md#where-caisson-finds-an-ecosystem-source)
+[Resolution order](../concepts/ecosystem-sources.md#resolution-order)
 gives the places a key resolves its source from. Integrations can
 share a key, each with a different evaluator over the same source.
 Each key takes a source of one shape.
@@ -249,7 +249,10 @@ The nixpkgs library that the integrations call is loaded by caisson's
 `nixpkgs-lib` integration, from the source resolved under the
 `nixpkgs-lib` key.
 
-### What each integration reads from its source
+### Source use by integration
+
+The integrations read the following from their sources. The last
+entry lists the integrations that resolve no source:
 
 - `caisson.nixos` takes the NixOS module collection under the `nixos`
   key. It evaluates `nixos/lib/eval-config.nix` from that source.
@@ -330,12 +333,12 @@ The nixpkgs library that the integrations call is loaded by caisson's
   The flake registers it when the nemacs project is listed in
   `projects`.
 
-### What each source must hold
+### Source requirements
 
 Each integration checks the source it resolves before its evaluator
 reads it. It refuses a source that lacks a file or attribute in this
 list.
-[A source of the wrong kind](../concepts/ecosystem-sources.md#a-source-of-the-wrong-kind)
+[Refused sources](../concepts/ecosystem-sources.md#refused-sources)
 describes the refusal.
 
 - The `nixpkgs-lib` entry needs `lib/default.nix` and

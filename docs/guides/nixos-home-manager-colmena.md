@@ -16,7 +16,7 @@ of them against caisson's main branch. The examples are flakes.
 setup pinned with npins, and every file below except `flake.nix` stays
 the same.
 
-## How the files are organized
+## File layout
 
 A configuration, in caisson, is a file that caisson evaluates with
 one tool, such as the NixOS configuration for a computer.
@@ -50,7 +50,7 @@ describes it. The files in these examples don't use it, so they write
 The outermost configuration is the flake-parts configuration named
 after the project, here `configs/flake-parts/homelab/default.nix`.
 caisson calls it the caisson top, as the
-[Overview](../overview.md#the-terms-these-pages-use) defines. Every
+[Overview](../overview.md#terms) defines. Every
 other configuration is declared in it, or in a configuration
 declared in it. The call
 `lib.caisson.flake-parts.mkTopConfiguration { }` in the last line of
@@ -97,10 +97,12 @@ The flake publishes it as `nixosConfigurations.laptop`, and
 nixos-rebuild build --flake .#laptop
 ```
 
-## Step 2: deploy a home-manager configuration to the laptop
+## Step 2: a home-manager configuration
 
-Add a `home-manager` input to the flake. caisson's home-manager support
-by default finds home-manager through the input with that name:
+This step deploys a home-manager configuration for alice to the
+laptop. Add a `home-manager` input to the flake. caisson's
+home-manager support by default finds home-manager through the input
+with that name:
 
 ```nix
 {{#include ../../examples/nixos-home-manager/flake.nix:2:9}}
@@ -138,7 +140,7 @@ without setting them:
 - `pkgs` is the laptop's package set, and `nix.package` is the
   laptop's `nix.package`.
 
-[Nested configurations](../concepts/nested-configurations.md#using-settings-from-the-parent)
+[Nested configurations](../concepts/nested-configurations.md#parent-settings)
 explains how a nested configuration uses settings from its parent.
 
 Switching the laptop activates alice's configuration: caisson adds a
@@ -168,9 +170,10 @@ configurations
     home-manager   alice    x86_64-linux   homeConfigurations."alice@laptop"
 ```
 
-## Step 3: manage both the laptop and a server with colmena
+## Step 3: a colmena hive
 
-Add a `colmena` input:
+This step manages both the laptop and a server with colmena. Add a
+`colmena` input:
 
 ```nix
 {{#include ../../examples/colmena/flake.nix:2:10}}
@@ -259,7 +262,7 @@ registries          eval                        every registry entry can be read
 server-1/toplevel   build                       the system closure of the NixOS configuration builds
 ```
 
-## If you already have a colmena hive
+## Existing colmena hives
 
 The `caisson-colmena` integration, used above, declares each node as
 a NixOS configuration. To bring over a hive written for colmena's

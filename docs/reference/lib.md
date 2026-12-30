@@ -108,7 +108,7 @@ directories to read. The library it returns holds the project's
 modules, configurations, overlays, and package sets. The caisson
 top's outputs come from it. How `mkLib` composes the library is
 described in
-[How `lib` is composed](../deep-dives/how-lib-is-composed.md).
+[Composing `lib`](../deep-dives/how-lib-is-composed.md).
 Most projects call `lib.caisson.mkLib`, which fills in the
 conventional layout (see
 [the caisson namespace](#functions-and-registries-under-libcaisson)).
@@ -1892,7 +1892,7 @@ the closure.
 `compose` composes entries by key. `resolve` resolves an
 [ecosystem source](../concepts/ecosystem-sources.md). It tries
 `explicit` first, then `defaults`, then `dependencies`. See
-[How `lib` is composed](../deep-dives/how-lib-is-composed.md) and
+[Composing `lib`](../deep-dives/how-lib-is-composed.md) and
 the caisson-core documentation.
 
 ### `mkExtendedLib`
@@ -3729,7 +3729,7 @@ costs the module system less than a module for each.
 
 An integration whose tool uses the module system describes its
 configurations with `mkModuleConfiguration`. The guide
-[Writing an integration](../guides/writing-an-integration.md#describing-a-configuration-with-mkmoduleconfiguration)
+[Writing an integration](../guides/writing-an-integration.md#mkmoduleconfiguration)
 walks through one.
 
 ```
@@ -4126,7 +4126,7 @@ itself.
 `moduleImportsOf` returns the modules that a configuration selects
 from its class registry, so an integration can hand them to its
 evaluator. See
-[Which modules a configuration evaluates](../concepts/configurations-and-modules.md#which-modules-a-configuration-evaluates-in-order).
+[Module order](../concepts/configurations-and-modules.md#module-order).
 
 ```
 moduleImportsOf : str -> { lib, manifest } -> args -> registry -> listOf module
@@ -5003,7 +5003,7 @@ manifest as `checkRecord`.
 `mkIntegration` builds an integration's namespace, such as
 `lib.caisson.nixos`, from a declaration of its module class and its
 entry points. The guide
-[Writing an integration](../guides/writing-an-integration.md#declaring-the-integration-with-mkintegration)
+[Writing an integration](../guides/writing-an-integration.md#mkintegration)
 walks through one.
 
 ```
@@ -6601,7 +6601,7 @@ and each stage builds `stage.nix` on the library for the package set.
 That library is the composed library with `pkgsManifest` filled in
 and with the package-set libraries of the package set's source merged
 over it.
-[Ecosystem sources](../concepts/ecosystem-sources.md#the-library-the-package-set-and-nixos-from-a-nixpkgs-checkout)
+[Ecosystem sources](../concepts/ecosystem-sources.md#the-nixpkgs-keys)
 describes that merge. `pkgs.lib` is that library, and
 `pkgs.lib.caisson-core.pkgsManifest` is the manifest for the package
 set. The derivations are those that

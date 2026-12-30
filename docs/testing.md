@@ -90,9 +90,12 @@ with `callConsumerFlake` too, as `deps`. A nested flake that declares
 partition pins. In the partition, `self` is the flake under test.
 
 The partition reads the nested flake under `lib.caisson.root.path`,
-the source tree of the flake under test, and not under `self.outPath`.
-Reading `self` needs the names of the flake's outputs, and caisson
-computes those from the registries, so a read of `self` can recurse.
+the source tree of the flake under test. It is the `./.` that
+flake.nix gives `roots.flake`, so reading it reads nothing of the
+flake's outputs. Reading `self` needs the names of the flake's
+outputs, and caisson computes those from the registries, so a read of
+`self` that a registry depends on recurses. A read of `self` in the
+value of a check, such as `parent = self` above, does not.
 
 `callConsumerFlake` resolves each input that the nested flake declares
 by name: from `overrides` first, then through `follows`, then from the

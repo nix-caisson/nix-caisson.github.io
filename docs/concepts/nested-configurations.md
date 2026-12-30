@@ -50,20 +50,11 @@ flat. The nesting is in the declarations, so
 `configs/home-manager/alice/` sits beside `configs/nixos/laptop/`, not
 under it.
 
-topside prints the configuration tree:
+[topside](../reference/topside.md) draws the configuration tree:
 
 ```console
-$ topside tree
-...  (flake-parts)   homelab
-
-package configs
-  default   x86_64-linux
-
-configurations
-  flake-parts      checks
-  nixos            laptop     x86_64-linux   configurations.nixos.laptop, nixosConfigurations.laptop
-    home-manager   alice      x86_64-linux   configurations.home-manager."alice@laptop", homeConfigurations."alice@laptop"
-  nixos            server-1   x86_64-linux   configurations.nixos.server-1, nixosConfigurations.server-1
+$ topside configuration tree
+{{#include ../../tests/examples/topside/nested-configuration-tree.txt}}
 ```
 
 ## Nesting across integrations

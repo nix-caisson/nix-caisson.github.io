@@ -156,13 +156,11 @@ in caisson's nixpkgs support.
 
 ## Listing the package configs
 
-[topside](checks-and-topside.md) is the command-line tool for a
-caisson project. `topside pkgsets` prints the package configs and the
-overlays each one applies:
+[topside](../reference/topside.md) is the command-line tool for a
+caisson project. `topside pkgset list` prints the package configs and
+the overlays each one applies:
 
 ```console
-$ topside pkgsets
-...  (flake-parts)
-  pkgSets.default   systems x86_64-linux   overlays default tools
-  runs on no single set: evaluated once for every system
+$ topside pkgset list
+{{#include ../../tests/examples/topside/package-configs-pkgset-list.txt}}
 ```

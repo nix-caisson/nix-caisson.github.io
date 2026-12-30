@@ -180,21 +180,15 @@ The NixOS configurations import these modules:
 | `laptop-installer` | yes | yes | yes | no |
 | `server-1` | yes | no | no | no |
 
-`topside selections` shows the modules a configuration imports and
-where each module comes from. topside is the command-line tool for a
-caisson project, described in
-[Checks, upgrades, and topside](checks-and-topside.md). For
+`topside selection show` shows the modules a configuration imports
+and where each module comes from. topside is the command-line tool
+for a caisson project, described in the
+[topside reference](../reference/topside.md). For
 `laptop-installer`, `desktop` comes from `workstations`:
 
 ```console
-$ topside selections nixosConfigurations.laptop.laptop-installer
-children.structural.workstations.children.system.x86_64-linux.children.nixos.laptop.children.system.x86_64-linux.children.nixos.laptop-installer  (nixos)
-  moduleImports   default   modules.nixos."caisson/default" modules.nixos.default modules.nixos.desktop
-  default selection here
-    modules.nixos."caisson/default"   the registry entry named default
-    modules.nixos.default             the registry entry named default
-    modules.nixos.desktop             from children.structural.workstations   configs/structural/workstations
-  ...
+$ topside selection show nixosConfigurations.laptop.laptop-installer
+{{#include ../../tests/examples/topside/modules-selection-show-installer.txt}}
 ```
 
 ## `moduleImports`
@@ -229,10 +223,8 @@ The list comes after the modules alice's configuration imports by
 default, which stay:
 
 ```console
-$ topside selections nixosConfigurations.laptop.alice
-children.structural.workstations.children.system.x86_64-linux.children.nixos.laptop.children.system.x86_64-linux.children.home-manager.alice  (home-manager)
-  moduleImports   appended   modules.homeManager."caisson/default" modules.homeManager.default modules.homeManager."caisson/nixos-parent" modules.homeManager.dev-tools   homelab: configs/nixos/laptop/default.nix:18
-  ...
+$ topside selection show nixosConfigurations.laptop.alice
+{{#include ../../tests/examples/topside/modules-selection-show-alice.txt}}
 ```
 
 Alice's configuration imports caisson's `caisson/default` and

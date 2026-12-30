@@ -37,6 +37,7 @@
 - [Integrations](reference/integrations.md)
 - [Library](reference/lib.md)
 - [Options](reference/options.md)
+- [topside](reference/topside.md)
 
 # Questions and comparisons
 

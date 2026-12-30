@@ -1,0 +1,11 @@
+children.system.x86_64-linux.children.nixos.laptop.children.system.x86_64-linux.children.home-manager.alice  (home-manager)
+  ancestors, from the caisson top
+    lib           path:…/examples/nested?lastModified=…&narHash=…
+    flake-parts   path:…/examples/nested?lastModified=…&narHash=…
+    system        children.system.x86_64-linux
+    nixos         children.system.x86_64-linux.children.nixos.laptop
+    system        children.system.x86_64-linux.children.nixos.laptop.children.system.x86_64-linux
+  nearest, by integration
+    flake-parts   path:…/examples/nested?lastModified=…&narHash=…
+    nixos         children.system.x86_64-linux.children.nixos.laptop
+    system        children.system.x86_64-linux.children.nixos.laptop.children.system.x86_64-linux

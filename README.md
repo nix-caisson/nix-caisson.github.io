@@ -13,8 +13,12 @@ the other nix-caisson projects, published at <https://nix-caisson.github.io/>.
 `examples/` holds the projects the guides include, as directories a
 reader can copy. `tests/examples/check.sh` evaluates them against
 caisson's main branch and the pins in `tests/examples/flake.lock`,
-and reads them with topside. `.github/workflows/examples.yml` runs it
-on pull requests, on pushes to `main`, and daily.
+and reads them with topside. It compares the output of the topside
+commands that the docs show with the files under
+`tests/examples/topside/`, which the docs include. With
+`TOPSIDE_SAMPLES=update`, it writes those files from the output.
+`.github/workflows/examples.yml` runs it on pull requests, on pushes
+to `main`, and daily.
 
 `flake.nix`, `configs/`, and `pkg-overlays/` make up the caisson flake
 that builds the website as its `site` package.

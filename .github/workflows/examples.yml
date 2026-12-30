@@ -28,9 +28,3 @@ jobs:
       - run: bash tests/examples/check.sh
         env:
           CAISSON_REF: ${{ inputs.caisson-ref || 'github:nix-caisson/caisson' }}
-          # topside is a private repository. With the secret
-          # TOPSIDE_READ_TOKEN, a token that can read it, Nix fetches
-          # topside and the script reads the examples with it; without
-          # the secret the script skips topside and says so.
-          NIX_CONFIG: ${{ secrets.TOPSIDE_READ_TOKEN && format('access-tokens = github.com={0}', secrets.TOPSIDE_READ_TOKEN) || '' }}
-          EXAMPLES_TOPSIDE: ${{ secrets.TOPSIDE_READ_TOKEN && 'run' || 'skip' }}

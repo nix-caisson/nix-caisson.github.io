@@ -1,0 +1,3 @@
+path:…/examples/package-configs?lastModified=…&narHash=…  (flake-parts)
+  pkgSets.default   systems x86_64-linux   overlays default tools
+  runs on no single set: evaluated once for every system

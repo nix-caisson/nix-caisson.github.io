@@ -1,0 +1,10 @@
+children.system.x86_64-linux.children.nixos.server-1  (nixos)
+  moduleImports   reset   modules.nixos."caisson/default"   homelab: configs/flake-parts/homelab/default.nix:12
+  default selection here
+    modules.nixos."caisson/default"   the registry entry named default
+    modules.nixos.default             the registry entry named default
+  added above, by class
+    (none)
+  added to the defaults of its descendants
+    hjem          modules/nixos/default/caisson
+    homeManager   modules/nixos/default/caisson

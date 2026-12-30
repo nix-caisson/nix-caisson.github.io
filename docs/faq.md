@@ -24,10 +24,10 @@ configuration calls each function by hand, and decides which modules
 and which package set each one gets. caisson has an integration for
 each of these tools. The integrations take the same arguments, read
 the same module registry and package configs, and record the
-configurations they evaluate in the same manifest, which topside
-prints. Because of this, a NixOS configuration can declare
-home-manager configurations nested in it, and the caisson top
-publishes them.
+configurations they evaluate in the same manifest, which
+[topside](reference/topside.md) prints. Because of this, a NixOS
+configuration can declare home-manager configurations nested in it,
+and the caisson top publishes them.
 
 ### Where does a registered file find its dependencies?
 

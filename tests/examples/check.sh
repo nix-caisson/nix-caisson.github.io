@@ -23,10 +23,15 @@
 # of the branch CAISSON_REF names (main when CAISSON_REF names none),
 # and it is evaluated with `nix eval --file`.
 #
-# After the expressions of an example, topside reads it with the verbs
-# listed for it, which shows that its manifest is readable. With
-# EXAMPLES_TOPSIDE=skip the script runs no topside verb and says so in
-# its last line.
+# After the expressions of an example, topside reads it with the
+# commands listed for it, which shows that its manifest is readable.
+# Then it runs the commands whose output the docs include, the samples
+# below, and compares what each printed with its file under
+# tests/examples/topside/. With TOPSIDE_SAMPLES=update the script
+# writes those files from the output instead. topside is the program
+# the topside pin of tests/examples/flake.lock builds, or the program
+# $TOPSIDE names. With EXAMPLES_TOPSIDE=skip the script runs no topside
+# command and says so in its last line.
 set -euo pipefail
 
 root=$(cd "$(dirname "$0")/../.." && pwd)
@@ -74,27 +79,33 @@ add_overrides() {
     fi
   done
 }
-topside=(nix run --no-write-lock-file "$(pin topside)" --)
+if [ -n "${TOPSIDE:-}" ]; then
+  topside=("$TOPSIDE")
+else
+  topside=(nix run --no-write-lock-file "$(pin topside)" --)
+fi
 run_topside=${EXAMPLES_TOPSIDE:-run}
+update_samples=${TOPSIDE_SAMPLES:-compare}
 
 # The expressions each example is evaluated with, as attribute paths of
-# the flake, one to a line, and the topside verbs run on it. An expression written
+# the flake, one to a line, and the topside commands run on it, separated
+# by `|`. An expression written
 # `<path>==<json>` must evaluate to that JSON value, which holds a
 # statement of the guide that includes the example. An expression
 # written `<path>|<function>` is the function applied to the value at
 # the path, as `nix eval --apply` applies it.
-declare -A attrs verbs
+declare -A attrs commands
 attrs[getting-started]="
   packages.x86_64-linux.default.drvPath
   checks.x86_64-linux.greeting.drvPath
   devShells.x86_64-linux.default.drvPath
 "
-verbs[getting-started]="tree|selections|pkgsets"
+commands[getting-started]="configuration tree|selection show|pkgset list"
 attrs[nixos]="
   nixosConfigurations.laptop.config.system.build.toplevel.drvPath
   nixosConfigurations.laptop.config.networking.hostName==\"laptop\"
 "
-verbs[nixos]="tree"
+commands[nixos]="configuration tree"
 attrs[nixos-home-manager]="
   nixosConfigurations.laptop.config.system.build.toplevel.drvPath
   nixosConfigurations.laptop.config.systemd.services.home-manager-alice.serviceConfig.User==\"alice\"
@@ -111,7 +122,7 @@ attrs[colmena]="
   nixosConfigurations.laptop.config.systemd.services.home-manager-alice.serviceConfig.User==\"alice\"
   homeConfigurations.alice@laptop.activationPackage.drvPath
 "
-verbs[colmena]="tree|exports|checks"
+commands[colmena]="configuration tree|export list|check list"
 attrs[modules]="
   nixosConfigurations.laptop.config.programs.firefox.enable==true
   nixosConfigurations.laptop-installer.config.programs.firefox.enable==true
@@ -124,7 +135,7 @@ attrs[modules]="
   nixosConfigurations.laptop.config.system.build.toplevel.drvPath
   homeConfigurations.alice@laptop.activationPackage.drvPath
 "
-verbs[modules]="tree|selections nixosConfigurations.laptop|selections nixosConfigurations.laptop.laptop-installer|selections nixosConfigurations.server-1"
+commands[modules]="configuration tree|selection show nixosConfigurations.laptop|selection show nixosConfigurations.laptop.laptop-installer|selection show nixosConfigurations.server-1"
 attrs[aspects]="
   nixosConfigurations.laptop.config.programs.gamemode.enable==true
   homeConfigurations.alice@laptop.config.programs.mangohud.enable==true
@@ -132,22 +143,22 @@ attrs[aspects]="
   nixosConfigurations.laptop.config.system.build.toplevel.drvPath
   homeConfigurations.alice@laptop.activationPackage.drvPath
 "
-verbs[aspects]="tree|selections nixosConfigurations.laptop|selections nixosConfigurations.laptop.alice|selections nixosConfigurations.laptop.bob"
+commands[aspects]="configuration tree|selection show nixosConfigurations.laptop|selection show nixosConfigurations.laptop.alice|selection show nixosConfigurations.laptop.bob"
 attrs[projects/provider]="
   checks.x86_64-linux.registries.drvPath
 "
-verbs[projects/provider]="tree|selections"
+commands[projects/provider]="configuration tree|selection show"
 attrs[projects]="
   nixosConfigurations.laptop.config.users.motd==\"Welcome to laptop, managed by acme.\"
   nixosConfigurations.laptop.config.environment.systemPackages|ps: builtins.elem \"acme-status\" (map (p: p.name) ps)==true
   nixosConfigurations.laptop.config.system.build.toplevel.drvPath
 "
-verbs[projects]="tree|selections nixosConfigurations.laptop|dependencies"
+commands[projects]="configuration tree|selection show nixosConfigurations.laptop|dependency list"
 attrs[package-configs]="
   packages.x86_64-linux.status.name==\"homelab-status\"
   packages.x86_64-linux.tools.name==\"homelab-tools\"
 "
-verbs[package-configs]="tree|pkgsets"
+commands[package-configs]="configuration tree|pkgset list"
 attrs[hardware-disks]="
   nixosConfigurations.box-1.config.fileSystems./.device==\"/dev/disk/by-partlabel/disk-main-root\"
   nixosConfigurations.box-1.config.fileSystems./boot.fsType==\"vfat\"
@@ -157,14 +168,14 @@ attrs[hardware-disks]="
   diskoConfigurations.box-1.disko.devices.disk.main.device==\"/dev/disk/by-id/nvme-EXAMPLE_SSD_0123456789\"
   checks.x86_64-linux.format.drvPath
 "
-verbs[hardware-disks]="tree|checks|ancestors nixosConfigurations.box-1|dependencies|check registries|record nixosConfigurations.box-1"
+commands[hardware-disks]="configuration tree|check list|ancestor list nixosConfigurations.box-1|dependency list|check build registries|manifest show nixosConfigurations.box-1"
 attrs[hardware-disks-colmena]="
   colmenaHive.deploymentConfig.box-1.targetHost==\"box-1\"
   colmenaHive.toplevel.box-1.drvPath
   nixosConfigurations.box-1.config.fileSystems./.device==\"/dev/disk/by-partlabel/disk-main-root\"
 "
-verbs[hardware-disks-colmena]="tree"
-verbs[nixos-home-manager]="tree|ancestors nixosConfigurations.laptop.alice|selections nixosConfigurations.laptop.alice"
+commands[hardware-disks-colmena]="configuration tree"
+commands[nixos-home-manager]="configuration tree|ancestor list nixosConfigurations.laptop.alice|selection show nixosConfigurations.laptop.alice"
 attrs[nested]="
   homeConfigurations.alice@laptop.config.programs.git.settings.user.name==\"Alice Liddell\"
   homeConfigurations.alice@laptop.config.home.homeDirectory==\"/home/alice\"
@@ -176,14 +187,14 @@ attrs[nested]="
   checks.x86_64-linux.treefmt.drvPath
   caisson.manifest.children.flake-parts.checks.shadowedDependencies.nixpkgs.pin.files.revisions==\"eval-data-dirs/flake-pins/dev-dependencies/flake.lock\"
 "
-verbs[nested]="tree|dependencies|ancestors nixosConfigurations.laptop.alice"
+commands[nested]="configuration tree|dependency list|ancestor list nixosConfigurations.laptop.alice"
 attrs[git-hooks]="
   caisson.manifest.children.system.x86_64-linux.children.git-hooks.default.value.config.hooks.nixfmt.enable==true
   caisson.manifest.children.system.x86_64-linux.children.git-hooks.default.value.config.hooks.check-merge-conflicts.enable==true
   checks.x86_64-linux.git-hooks.drvPath
   devShells.x86_64-linux.default.drvPath
 "
-verbs[git-hooks]="tree|checks"
+commands[git-hooks]="configuration tree|check list"
 # A git-hooks configuration with no file is refused. The refusal fails
 # the check of that configuration and no other output.
 attrs[git-hooks-unregistered]="
@@ -192,19 +203,19 @@ attrs[git-hooks-unregistered]="
   checks.x86_64-linux.\"default/git-hooks\".drvPath
   devShells.x86_64-linux.default.drvPath
 "
-verbs[git-hooks-unregistered]="tree"
+commands[git-hooks-unregistered]="configuration tree"
 attrs[volatile-checks]="
   checks.x86_64-linux.mirror-answers.drvPath
   checks.x86_64-linux.mirror-answers.drvAttrs.outputHashMode==\"flat\"
   caisson.manifest.checkRecord.x86_64-linux.mirror-answers.category==\"online\"
   caisson.manifest.checkRecord.x86_64-linux.mirror-answers.volatile==true
 "
-verbs[volatile-checks]="tree|checks"
+commands[volatile-checks]="configuration tree|check list"
 attrs[testing]="
   checks.x86_64-linux.package.drvPath
   packages.x86_64-linux.default.drvPath
 "
-verbs[testing]="tree"
+commands[testing]="configuration tree"
 # NixOps4 evaluates the root when it deploys, so nothing in the
 # deployment is evaluated at flake time. The expressions call the root
 # as NixOps4 does. The last expression reads the toplevel that the
@@ -215,7 +226,7 @@ attrs[nixops4]="
   nixops4|r: builtins.attrNames (r.rootFunction { outputValues = { nas-1 = { }; }; resourceProviderSystem = \"x86_64-linux\"; }).members==[\"nas-1\"]
   nixops4|r: builtins.elemAt (r.rootFunction { outputValues = { nas-1 = { }; }; resourceProviderSystem = \"x86_64-linux\"; }).members.nas-1.resource.inputs.args 3
 "
-verbs[nixops4]="tree"
+commands[nixops4]="configuration tree"
 
 # The examples without flakes: the expressions are attribute paths of
 # the value of their default.nix.
@@ -223,7 +234,107 @@ declare -A file_attrs
 file_attrs[without-flakes]="
   nixosConfigurations.laptop.config.system.build.toplevel.drvPath
 "
-verbs[without-flakes]="tree|ecosystems children.system.x86_64-linux.children.nixos.laptop"
+commands[without-flakes]="configuration tree|ecosystem list children.system.x86_64-linux.children.nixos.laptop"
+
+# The samples of topside's output that the docs include, by the name of
+# their file under tests/examples/topside/ less `.txt`: the example and
+# the command, separated by `|`. A sample in samples_lines keeps the
+# first lines of the output, as many as it gives.
+declare -A samples samples_lines
+samples[aspects-selection-show-laptop]="aspects|selection show nixosConfigurations.laptop"
+samples[aspects-selection-show-alice]="aspects|selection show nixosConfigurations.laptop.alice"
+samples[colmena-check-list]="colmena|check list"
+samples[colmena-configuration-tree]="colmena|configuration tree"
+samples[colmena-export-list]="colmena|export list"
+samples[getting-started-configuration-tree]="getting-started|configuration tree"
+samples[getting-started-package-show]="getting-started|package show pkgSets.default.children.nixpkgs.x86_64-linux hello"
+samples[getting-started-selection-show]="getting-started|selection show"
+samples[git-hooks-check-list]="git-hooks|check list"
+samples[git-hooks-configuration-tree]="git-hooks|configuration tree"
+samples[hardware-disks-ancestor-list]="hardware-disks|ancestor list nixosConfigurations.box-1"
+samples[hardware-disks-check-list]="hardware-disks|check list"
+samples[hardware-disks-configuration-tree]="hardware-disks|configuration tree"
+samples[hardware-disks-dependency-list]="hardware-disks|dependency list"
+samples[hardware-disks-manifest-show]="hardware-disks|manifest show nixosConfigurations.box-1"
+samples[modules-selection-show-alice]="modules|selection show nixosConfigurations.laptop.alice"
+samples[modules-selection-show-laptop]="modules|selection show nixosConfigurations.laptop"
+samples[modules-selection-show-server-1]="modules|selection show nixosConfigurations.server-1"
+samples[projects-dependency-list]="projects|dependency list"
+samples[projects-selection-show-laptop]="projects|selection show nixosConfigurations.laptop"
+samples_lines[hardware-disks-manifest-show]=14
+samples[nested-ancestor-list]="nested|ancestor list nixosConfigurations.laptop.alice"
+samples[nested-configuration-tree]="nested|configuration tree"
+samples[nested-configuration-tree-laptop]="nested|configuration tree nixosConfigurations.laptop --paths"
+samples[nested-configuration-tree-paths]="nested|configuration tree --paths"
+samples[nested-dependency-list]="nested|dependency list"
+samples[nested-ecosystem-list]="nested|ecosystem list nixosConfigurations.laptop"
+samples[nested-history-show]="nested|history show nixosConfigurations.laptop --operation declaration"
+samples[nested-namespace-show]="nested|namespace show nixosConfigurations.laptop"
+samples_lines[nested-namespace-show]=3
+samples[nested-option-list]="nested|option list nixosConfigurations.laptop networking.host"
+samples[nested-option-show]="nested|option show nixosConfigurations.laptop networking.hostName"
+samples[nested-value-show]="nested|value show nixosConfigurations.laptop config.networking.hostName"
+samples[nixos-home-manager-configuration-tree]="nixos-home-manager|configuration tree"
+samples[nixos-home-manager-configuration-tree-json]="nixos-home-manager|--json configuration tree"
+samples[nixos-home-manager-profile-list]="nixos-home-manager|profile list nixosConfigurations.laptop.alice"
+samples[package-configs-pkgset-list]="package-configs|pkgset list"
+samples[modules-selection-show-installer]="modules|selection show nixosConfigurations.laptop.laptop-installer"
+samples[without-flakes-configuration-tree]="without-flakes|configuration tree"
+
+# What changes from one checkout, pin, or caisson revision to the next
+# is cut to `…` before a sample is written or compared: the directory of
+# a flake example and its lastModified and narHash in a flake
+# reference, the hashes of store paths, revisions, narHashes, and the
+# line numbers of positions in the lib-overlays/ of caisson. A row
+# without a revision loses the padding that kept it aligned with the
+# full revisions.
+normalize() {
+  sed -E \
+    -e 's#path:[^?" ]*/examples/([A-Za-z0-9/_-]+)\?lastModified=[0-9]+&narHash=[^ "]*#path:…/examples/\1?lastModified=…\&narHash=…#g' \
+    -e 's#/nix/store/[0-9a-z]{32}-#/nix/store/…-#g' \
+    -e 's#\b[0-9a-f]{40}\b#…#g' \
+    -e 's#rev null +narHash null#rev null narHash null#g' \
+    -e 's#rev [0-9a-f]{4,}…#rev …#g' \
+    -e 's#sha256-[A-Za-z0-9+/=]+…?#sha256-…#g' \
+    -e 's#(lib-overlays/[A-Za-z0-9_./-]+\.nix):[0-9]+(:[0-9]+)?#\1:…#g'
+}
+
+# run_samples <example> <program>...: runs the program, which runs
+# topside on the example, with the command of each sample of the
+# example, and compares the normalized output with the sample's file,
+# or writes the file under TOPSIDE_SAMPLES=update.
+run_samples() {
+  local example=$1 name spec command out file errfile
+  shift
+  [ "$run_topside" = skip ] && return 0
+  for name in $(printf '%s\n' "${!samples[@]}" | sort); do
+    spec=${samples[$name]}
+    [ "${spec%%|*}" = "$example" ] || continue
+    command=${spec#*|}
+    file=$root/tests/examples/topside/$name.txt
+    echo "== $example: topside $command (sample $name)"
+    errfile=$(mktemp)
+    # shellcheck disable=SC2086
+    if ! out=$("$@" $command 2>"$errfile"); then
+      cat "$errfile" >&2
+      rm -f "$errfile"
+      failed+=("$example: sample $name")
+      continue
+    fi
+    rm -f "$errfile"
+    out=$(normalize <<<"$out")
+    if [ -n "${samples_lines[$name]:-}" ]; then
+      out=$(head -n "${samples_lines[$name]}" <<<"$out")
+    fi
+    if [ "$update_samples" = update ]; then
+      mkdir -p "$(dirname "$file")"
+      printf '%s\n' "$out" >"$file"
+    elif ! diff -u "$file" <(printf '%s\n' "$out"); then
+      echo "the output differs from $file; TOPSIDE_SAMPLES=update writes it" >&2
+      failed+=("$example: sample $name")
+    fi
+  done
+}
 
 # Runs the command after the expression; for `<path>==<json>`, compares
 # its output with the JSON value.
@@ -264,17 +375,24 @@ check_flake() {
       failed+=("$example: $attr")
     fi
   done
-  local verb
-  verb_list=()
-  [ "$run_topside" = skip ] || IFS='|' read -ra verb_list <<<"${verbs[$example]:-}"
-  for verb in "${verb_list[@]}"; do
-    echo "== $example: topside $verb"
+  local command
+  command_list=()
+  [ "$run_topside" = skip ] || IFS='|' read -ra command_list <<<"${commands[$example]:-}"
+  for command in "${command_list[@]}"; do
+    echo "== $example: topside $command"
     # shellcheck disable=SC2086
-    if ! "${topside[@]}" --flake "path:$dir" "${overrides[@]}" $verb >/dev/null; then
-      failed+=("$example: topside $verb")
+    if ! "${topside[@]}" --flake "path:$dir" "${overrides[@]}" $command >/dev/null; then
+      failed+=("$example: topside $command")
     fi
   done
+  run_samples "$example" "${topside[@]}" --flake "path:$dir" "${overrides[@]}"
   [ -z "$tmp" ] || rm -rf "$tmp"
+}
+
+# topside on the example without flakes in the temporary directory
+# $tmp, read as `--file ./default.nix` from that directory.
+topside_in_tmp() {
+  (cd "$tmp" && "${topside[@]}" --file ./default.nix "$@")
 }
 
 check_file() {
@@ -296,16 +414,17 @@ check_file() {
       failed+=("$example: $attr")
     fi
   done
-  local verb
-  verb_list=()
-  [ "$run_topside" = skip ] || IFS='|' read -ra verb_list <<<"${verbs[$example]:-}"
-  for verb in "${verb_list[@]}"; do
-    echo "== $example: topside $verb"
+  local command
+  command_list=()
+  [ "$run_topside" = skip ] || IFS='|' read -ra command_list <<<"${commands[$example]:-}"
+  for command in "${command_list[@]}"; do
+    echo "== $example: topside $command"
     # shellcheck disable=SC2086
-    if ! "${topside[@]}" --file "$tmp/default.nix" $verb >/dev/null; then
-      failed+=("$example: topside $verb")
+    if ! topside_in_tmp $command >/dev/null; then
+      failed+=("$example: topside $command")
     fi
   done
+  run_samples "$example" topside_in_tmp
   rm -rf "$tmp"
 }
 

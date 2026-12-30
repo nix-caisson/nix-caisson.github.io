@@ -1,20 +1,22 @@
 # SPDX-License-Identifier: MIT
 #
-# The generated pages of a library reference: one Markdown file for
-# each page of `pages`, in the shape of pages.nix, and `entries.json`,
-# the entries the pages show.
+# The generated pages of a library reference. The output has a
+# Markdown file for each page in `pages`, and `entries.json`, which
+# lists the entries the pages show. `pages` has the shape of
+# pages.nix.
 #
-# nixdoc, in export mode, extracts the doc comments of the files the
-# pages list, at any depth of each file. manifest.nix keeps the
-# entries whose attribute path exists in `library`, the evaluated
-# library. render.py writes each entry as a level-2 heading whose id
-# is its attribute path, such as
-# `lib.caisson.integrations.mkEvaluation`, followed by its doc
-# comment and a link to its source.
+# nixdoc's export mode extracts the doc comments in the files that
+# the pages list, on bindings nested to any depth. manifest.nix keeps
+# the entries whose attribute path exists in `library`. `library` is
+# the evaluated library. render.py writes each entry as a level-2
+# heading, followed by the doc comment and a source link. The heading
+# id is the entry's attribute path, such as
+# `lib.caisson.integrations.mkEvaluation`.
 #
-# `repositories` gives, for each repository the pages name, `src`, its
-# source tree, and `url`, the address that a file's path is appended
-# to for a link to its source, or null for no link.
+# `repositories` has an entry for each repository that the pages
+# name. `src` is the repository's source tree. `url` is the address
+# that a file path is appended to for a source link, or null for no
+# link.
 {
   lib,
   runCommand,

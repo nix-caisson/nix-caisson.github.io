@@ -6,8 +6,8 @@
 # that its pages include, and
 # the brand sources of assets/brand/ under
 # site/assets/brand/, so other repositories can reference them by URL.
-# The pages of the library reference that `lib-reference` generates
-# go under docs/reference/generated/ before mdBook runs.
+# The library reference pages that `lib-reference` generates go under
+# docs/reference/generated/ before mdBook runs.
 # The output is the directory that .github/workflows/pages.yml uploads.
 {
   lib,

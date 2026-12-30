@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: MIT
 #
-# The generated pages of the library reference, from the doc comments
-# of the caisson that this project pins, `caisson`. The pages under
-# docs/reference/ include them from docs/reference/generated/, where
-# the site package puts them.
+# The generated library reference pages, from the doc comments in
+# `caisson`, the caisson that this project pins. Pages under
+# docs/reference/ include them from docs/reference/generated/. The
+# site package puts them there.
 {
   callPackage,
   caisson,

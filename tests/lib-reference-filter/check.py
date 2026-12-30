@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: MIT
 #
-# Fails unless the lib-reference package, built from the fixture of
+# Fails unless the lib-reference package, built from the fixture in
 # this directory, shows exactly the entries whose attribute path the
-# fixture library has: the shared binding under both namespaces that
-# have it, the binding that only `alpha` has under `alpha` alone, and
-# nothing under `gamma`, which the library lacks, or for the helper
-# that no namespace has.
+# fixture library has. Those are the shared binding under both
+# namespaces that have it, and the binding that only `alpha` has,
+# under `alpha` alone. The package shows nothing under `gamma`, which
+# the library lacks, and nothing for the helper that no namespace has.
 #
 #   python3 -I check.py <lib-reference>
 import json

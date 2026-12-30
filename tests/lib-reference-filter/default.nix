@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: MIT
 #
-# The fixture of the `lib-reference-filter` check: a library whose
-# namespaces `alpha` and `beta` are both built from
-# fixture/integration.nix, `alpha` with `mkTop` and `beta` without
-# it, and a page that lists the file under `alpha`, `beta`, and
-# `gamma`, a namespace the library lacks.
+# The fixture for the `lib-reference-filter` check. Its library has
+# the namespaces `alpha` and `beta`, both built from
+# fixture/integration.nix. `alpha` has `mkTop`, and `beta` does not.
+# Its page lists the file under `alpha`, `beta`, and `gamma`. The
+# library lacks the `gamma` namespace.
 let
   integration = import ./fixture/integration.nix;
   source = path: {

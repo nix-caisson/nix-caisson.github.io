@@ -3457,7 +3457,7 @@ composing any integration composes this overlay as well, and the
 integration reads these functions through `final`.
 
 The functions that build an evaluator call and resolve an ecosystem
-source are on their own page,
+source are documented on a separate page,
 [`lib.caisson.integrations`](lib-caisson-integrations.md):
 [`mkEvaluation`](lib-caisson-integrations.md#lib.caisson.integrations.mkEvaluation),
 [`ecosystemSpecialArgsOf`](lib-caisson-integrations.md#lib.caisson.integrations.ecosystemSpecialArgsOf),
@@ -4819,17 +4819,34 @@ category record with these functions. The structural and flake-parts
 integrations use them for their caisson tops.
 
 ```
-checksOf       : manifest -> attrsOf (attrsOf derivation)
+checksOf : manifest -> attrsOf (attrsOf derivation)
 checksOutputOf :
-  { gathered : attrsOf (attrsOf derivation);
-    published : attrsOf (attrsOf derivation); }
+  {
+    gathered : attrsOf (attrsOf derivation);
+    published : attrsOf (attrsOf derivation);
+  }
   -> attrsOf (attrsOf derivation)
-checkRecordOf  : manifest -> attrsOf (attrsOf checkEntry)
+checkRecordOf : manifest -> attrsOf (attrsOf checkEntry)
 checkCategoryRecordOf :
-  manifest -> attrsOf { description : str; volatile : bool; }
-checkEntry = { name; system; from = { namePath; check; }; category;
-               description; volatile : bool; requiredFeatures : listOf str;
-               code : listOf position; top; }
+  manifest
+  -> attrsOf {
+    description : str;
+    volatile : bool;
+  }
+checkEntry = {
+  name;
+  system;
+  from = {
+    namePath;
+    check;
+  };
+  category;
+  description;
+  volatile : bool;
+  requiredFeatures : listOf str;
+  code : listOf position;
+  top;
+}
 ```
 
 `checksOf manifest` is the checks gathered in the configuration of
@@ -4885,17 +4902,17 @@ category and not this field, so it does not refuse such a check. The
 flake-parts and structural caisson tops publish the record in their
 manifest as `checkRecord`.
 
-`checkCategoryRecordOf manifest` is the check category record of a
-caisson top, by category name. It holds the categories that the
+`checkCategoryRecordOf manifest` is a caisson top's check category
+record, keyed by category name. It holds the categories that the
 caisson top and the configurations nested in it record
-(`checkNodesOf`), with those that the test caisson tops of their
-`caisson.checks` declare. These are the categories declared for the
-checks that the caisson top gathers. Each is
-`{ description; volatile; }`, as `checkCategories` holds it in a
-manifest. A category declared with different properties is refused
-when its entry is read, and the other entries can be read. The
-flake-parts and structural caisson tops publish the record in their
-manifest as `checkCategoryRecord`.
+(`checkNodesOf`). It also holds the categories that the test caisson
+tops in their `caisson.checks` declare. These are the categories
+declared for the checks that the caisson top gathers. Each entry is
+`{ description; volatile; }`, the shape that a manifest's
+`checkCategories` uses. A category declared with different properties
+is refused when its entry is read, and the other entries can be read.
+The flake-parts and structural caisson tops publish the record in
+their manifest as `checkCategoryRecord`.
 
 #### `mkIntegration`
 

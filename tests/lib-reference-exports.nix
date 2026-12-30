@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: MIT
 #
-# For each page of pages.nix, and each namespace its sources name, the
-# functions of that namespace in the evaluated library `library`, with
-# the page's `handWritten` and `libMdSection` for the namespace.
-# tests/lib-reference-coverage.py compares the functions with the
-# entries the page shows. A function is a value that `lib.isFunction`
-# accepts, a lambda or a set with `__functor`.
+# For each page in pages.nix and each namespace that its sources
+# name: the namespace's functions in the evaluated library `library`,
+# with the page's `handWritten` and `libMdSection` entries for the
+# namespace. tests/lib-reference-coverage.py compares the functions
+# with the entries the page shows. A function is a value that
+# `lib.isFunction` accepts: a lambda or a set with `__functor`.
 {
   lib,
   library,

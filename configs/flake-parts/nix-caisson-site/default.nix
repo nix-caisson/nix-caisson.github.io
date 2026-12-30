@@ -53,11 +53,11 @@ in
           { system, pkgs, ... }:
           let
             libReference = self.packages.${system}.lib-reference;
-            # The source of the site with each page that nixdoc
-            # generates in place of its include. The page
-            # docs/reference/<page>.md includes
-            # generated/<page>.md, and a link in the generated text
-            # is relative to the page that includes it.
+            # A copy of the site source in which each include of a
+            # generated page is replaced by the generated text.
+            # docs/reference/<page>.md includes generated/<page>.md.
+            # A link in the generated text is relative to the page
+            # that includes it.
             source = pkgs.runCommand "nix-caisson-site-source" { } ''
               cp -r ${../../../.} "$out"
               chmod -R u+w "$out"
@@ -103,8 +103,8 @@ in
                   touch $out
                 '';
               # No line of code in examples/ or docs/ is wider than
-              # the docs show without scrolling, the generated pages
-              # of docs/reference/generated/ included.
+              # the docs show without scrolling, including the pages
+              # generated into docs/reference/generated/.
               code-width = pkgs.runCommand "code-width" { } ''
                 bash ${../../../tests/code-width.sh} ${source}
                 touch $out
@@ -126,8 +126,8 @@ in
                     touch $out
                   '';
               # The anchor of every relative link in docs/ is an id
-              # that mdBook generates on the page the link names. The
-              # links of the generated pages are checked too.
+              # that mdBook generates on the page the link names.
+              # Links in the generated pages are checked too.
               doc-anchors =
                 pkgs.runCommand "doc-anchors" { nativeBuildInputs = [ pkgs.python3 ]; }
                   ''
@@ -135,12 +135,13 @@ in
                       ${source} ${self.packages.${system}.site}/docs
                     touch $out
                   '';
-              # Each function of a namespace that a generated page of
-              # the library reference shows has a doc comment, or is
-              # listed in the page's `handWritten` and named by a
-              # heading of the namespace's section in
-              # docs/reference/lib.md, and not both. The functions are
-              # those of the evaluated namespace.
+              # Each function in a namespace that a generated library
+              # reference page shows has either a doc comment or a
+              # section in docs/reference/lib.md, and not both. A
+              # function has a lib.md section when the page's
+              # `handWritten` lists it and a heading in the namespace's
+              # lib.md section names it. The functions are read from
+              # the evaluated namespace.
               lib-reference-coverage =
                 pkgs.runCommand "lib-reference-coverage"
                   {
@@ -159,9 +160,9 @@ in
                       ${../../../docs/reference/lib.md}
                     touch $out
                   '';
-              # The existence filter of the library reference keeps
-              # an entry only where the evaluated library has its
-              # attribute path, run on the fixture of
+              # The library reference keeps an entry only when the
+              # evaluated library has the entry's attribute path. This
+              # check runs the filter on the fixture in
               # tests/lib-reference-filter/.
               lib-reference-filter =
                 let

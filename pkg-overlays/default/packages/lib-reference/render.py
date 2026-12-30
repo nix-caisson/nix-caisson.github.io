@@ -1,23 +1,23 @@
 # SPDX-License-Identifier: MIT
 #
-# Writes the pages of the library reference from the entries that
-# nixdoc extracts in export mode.
+# Writes the library reference pages from the entries that nixdoc
+# extracts in export mode.
 #
 #   python3 -I render.py <export> <existing> <pages> <urls> <out>
 #
-# <export> is nixdoc's output. <existing> maps each attribute path an
-# entry can have to whether the evaluated library has it, and the
-# entries whose path it does not have are dropped. <pages> describes
-# the pages as pages.nix does, and <urls> gives, for each repository,
-# the address a file's path is appended to for a link to its source,
-# or null. <out> receives `<page>.md` for each page and
-# `entries.json`, the entries kept.
+# <export> is nixdoc's output. <existing> maps each attribute path
+# that an entry can have to whether the evaluated library has the
+# path. Entries whose path the library does not have are dropped.
+# <pages> describes the pages in the shape of pages.nix. <urls> gives,
+# for each repository, the address that a file path is appended to
+# for a source link, or null. <out> receives `<page>.md` for each page
+# and `entries.json`, the entries kept.
 #
-# A page shows its entries in the order of its sources, and each
-# source's entries in the order of the file. Each entry is a level-2
-# heading whose id is the attribute path, then the doc comment with
-# its headings moved down two levels, as nixdoc's file mode writes
-# them, then a link to the source.
+# A page shows its entries in source order, and each source's entries
+# in file order. Each entry is a level-2 heading whose id is the
+# attribute path, followed by the doc comment and a source link. The
+# doc comment headings move down two levels, as nixdoc's file mode
+# writes them.
 import json
 import os
 import re

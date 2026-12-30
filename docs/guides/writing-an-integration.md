@@ -83,9 +83,9 @@ what it was evaluated with. Each call under
 `lib.caisson.integrations` does a part of the work:
 
 - [`resolveEcosystemSrc`](../reference/lib-caisson-integrations.md#lib.caisson.integrations.resolveEcosystemSrc)
-  finds the git-hooks.nix source. It is the
-  `ecosystemSrc` argument to the configuration, the `git-hooks` entry
-  in `defaultEcosystemSrc`, or the dependency named `git-hooks`. `holds`
+  finds the git-hooks.nix source. It is the `ecosystemSrc` argument
+  to the configuration, the `git-hooks` entry in
+  `defaultEcosystemSrc`, or the dependency named `git-hooks`. `holds`
   lists the files the overlay reads from that source. A source that
   lacks one is refused with a message that names the configuration,
   the key, the source, and the file, before the overlay imports it.
@@ -106,8 +106,7 @@ what it was evaluated with. Each call under
 - [`ecosystemSpecialArgsOf`](../reference/lib-caisson-integrations.md#lib.caisson.integrations.ecosystemSpecialArgsOf)
   and
   [`ecosystemArgsBeside`](../reference/lib-caisson-integrations.md#lib.caisson.integrations.ecosystemArgsBeside)
-  merge the
-  `ecosystemArgs` into the call. `ecosystemArgs` is an attribute set
+  merge the `ecosystemArgs` into the call. `ecosystemArgs` is an attribute set
   of arguments to `lib.evalModules`, such as `specialArgs`. A
   configuration made with `mkConfigurationWithEcosystemArgs` passes it
   to the evaluator for the tool. `ecosystemSpecialArgsOf` returns

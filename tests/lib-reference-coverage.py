@@ -1,28 +1,28 @@
 # SPDX-License-Identifier: MIT
 #
-# Fails when a function of a namespace that a generated page of the
-# library reference shows is documented in neither the page nor
-# docs/reference/lib.md, or in both. A function is documented in
-# lib.md when the page's `handWritten` lists it and a heading of the
-# namespace's section in lib.md names it.
+# Fails when a function is documented in neither a generated library
+# reference page nor docs/reference/lib.md, or in both. The functions
+# checked are those in the namespaces that the generated pages show.
+# A function is documented in lib.md when the page's `handWritten`
+# lists it and a heading in the namespace's lib.md section names it.
 #
 #   python3 -I tests/lib-reference-coverage.py <entries> <namespaces> <lib.md>
 #
-# <entries> is the `entries.json` of the lib-reference package, the
-# entries the pages show. <namespaces> is what
-# tests/lib-reference-exports.nix writes: for each page and each of
-# its namespaces, the functions of the evaluated namespace, the
-# functions that lib.md documents (`handWritten`), and the heading of
-# the namespace's section in lib.md (`libMdSection`).
+# <entries> is the lib-reference package's `entries.json`, which
+# lists the entries the pages show. <namespaces> is what
+# tests/lib-reference-exports.nix writes: for each page and each
+# namespace on it, the functions in the evaluated namespace, the
+# functions that lib.md documents (`handWritten`), and the namespace's
+# lib.md section heading (`libMdSection`).
 #
 # For each namespace, it fails on:
 # - a function with no doc comment that `handWritten` does not list;
 # - a function with a doc comment that `handWritten` lists;
-# - a name in `handWritten` that is not a function of the namespace;
-# - a name in `handWritten` that no heading of the namespace's section
-#   in lib.md names;
-# - a function with a doc comment that a heading of the namespace's
-#   section in lib.md names.
+# - a name in `handWritten` that is not a function in the namespace;
+# - a name in `handWritten` that no heading in the namespace's lib.md
+#   section names;
+# - a function with a doc comment that a heading in the namespace's
+#   lib.md section names.
 import json
 import re
 import sys
@@ -47,8 +47,8 @@ for entry in entries:
 
 
 def section_names(heading):
-    """The names in code spans of the headings in lib.md's section
-    under `heading`, up to the next heading of its level or above."""
+    """The code-span names in the headings below `heading` in lib.md,
+    up to the next heading of the same level or higher."""
     level = len(heading) - len(heading.lstrip("#"))
     if heading not in lib_md:
         sys.exit(f"docs/reference/lib.md has no heading {heading!r}")

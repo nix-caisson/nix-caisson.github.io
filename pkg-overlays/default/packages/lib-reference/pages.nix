@@ -1,23 +1,23 @@
 # SPDX-License-Identifier: MIT
 #
-# The pages of the library reference that nixdoc generates from doc
-# comments, by page name.
+# The library reference pages that nixdoc generates from doc
+# comments, keyed by page name.
 #
-# - `sources` lists, in the order the page shows them, the files that
-#   can define the functions of the page. Each source names the
-#   repository the file is in, the path of the file in it, and `path`,
-#   the attribute path of the namespace the file can define. A file
-#   that can define several namespaces is listed once for each of
-#   them. nixdoc finds the doc comments on bindings at any depth of the
-#   file, and the page keeps those whose attribute path exists in the
-#   evaluated library.
-# - `handWritten` lists, for each namespace of the page, the functions
-#   that docs/reference/lib.md documents. A heading of the namespace's
-#   section in lib.md names each of them. Each other function of the
-#   namespace has a doc comment.
-# - `libMdSection` gives, for each namespace of the page, the heading
-#   of its section in docs/reference/lib.md. No heading in that section
-#   names a function that has a doc comment.
+# - `sources` lists the files that can define the page's functions,
+#   in the order the page shows them. Each source names the repository
+#   that has the file, and the file path in that repository. Its
+#   `path` is the attribute path of the namespace that the file can
+#   define. A file that can define several namespaces is listed for
+#   each of them. nixdoc finds the doc comments on bindings nested to
+#   any depth in the file. The page keeps the comments whose attribute
+#   path exists in the evaluated library.
+# - `handWritten` lists the functions that docs/reference/lib.md
+#   documents, for each namespace on the page. A heading in the
+#   namespace's lib.md section names each of these functions. Each
+#   other function in the namespace has a doc comment.
+# - `libMdSection` gives, for each namespace on the page, the
+#   namespace's section heading in docs/reference/lib.md. No heading in
+#   that section names a function that has a doc comment.
 let
   integrations = file: {
     repository = "caisson";

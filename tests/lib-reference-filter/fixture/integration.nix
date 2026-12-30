@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: MIT
 #
-# A file that defines two namespaces of the fixture library, as
+# A file that defines two fixture library namespaces, as
 # integration.nix in caisson defines each integration's namespace.
-# Every namespace it builds has `mkShared`, and only a namespace built
-# with `top` has `mkTop`.
+# Each namespace that the file builds has `mkShared`. Only a namespace
+# built with `top` has `mkTop`.
 { top }:
 let
   /**

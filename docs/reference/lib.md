@@ -5166,10 +5166,11 @@ mkAltIntegration :
 The result is the value to publish as
 `lib.caisson.<name>`. It holds the entry points from the declaration,
 which are pattern functions as for an owner, and the `class` and the
-`types` from the owner.
+`types` from the owner. The types that `extra.types` holds are added
+beside the owner's types, as for `mkIntegration`.
 It also holds `mkConfigurations` when `mkConfiguration` takes
 `configModule` as optional, `mkTopConfiguration` when the declaration
-gives `top`, and `extra`. `mkConfigurations` is built as
+gives `top`, and each other attribute of `extra`. `mkConfigurations` is built as
 `mkIntegration` builds it, keyed by `name`. It returns a configuration
 for each configuration registered for the integration that
 `mkAltIntegration` builds (`lib.caisson.configs.<name>`), such as

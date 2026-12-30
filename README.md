@@ -53,12 +53,29 @@ runs the same mdBook, builds the book into `site/docs/` and serves
 it. Open the landing page from `site/index.html` directly; it links
 to the book by relative path.
 
+Pages of the library reference include sections that nixdoc
+generates from the doc comments in caisson, and the source holds no
+copy of them. `mdbook serve` needs them in
+`docs/reference/generated/` first:
+
+```
+nix build '.#lib-reference'
+mkdir -p docs/reference/generated
+cp result/*.md docs/reference/generated/
+```
+
+`pkg-overlays/default/packages/lib-reference/pages.nix` lists those
+pages and the files of caisson that each one reads.
+
 `nix flake check` builds the website and checks how the Nix files are
 formatted and how wide the code lines are. Against the caisson that
 `eval-data-dirs/flake-pins/dev-dependencies/flake.lock` pins, it
 checks that every caisson module the docs name exists, and that the
 constructors for every integration take the arguments
-`docs/reference/lib.md` gives them.
+`docs/reference/lib.md` gives them. Against the caisson that
+`flake.lock` pins, it checks that each function of a namespace that a
+generated page shows is documented once, by a doc comment or by
+`docs/reference/lib.md`.
 `nix fmt` formats the Nix files.
 
 ## Publishing

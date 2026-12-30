@@ -1,39 +1,29 @@
 # SPDX-License-Identifier: MIT
 #
-# For each file that a page of pages.nix lists, the names of the file
-# that the composed library `lib` exports under the prefix of the
-# page. tests/lib-reference-coverage.py compares them with the names
-# that nixdoc finds documented in the file.
-#
-# A file of `lib-overlays/integrations/` is a function of
-# `{ final, closure-lib, h }` that returns an attribute set of
-# functions, and the names of that set do not depend on the
-# arguments. So the file is applied to empty attribute sets for its
-# arguments, and only the names of the result are read.
+# For each page of pages.nix, and each namespace its sources name, the
+# functions of that namespace in the evaluated library `library`, with
+# the page's `handWritten` and `libMdSection` for the namespace.
+# tests/lib-reference-coverage.py compares the functions with the
+# entries the page shows. A function is a value that `lib.isFunction`
+# accepts, a lambda or a set with `__functor`.
 {
   lib,
-  caisson,
+  library,
   pages,
 }:
-lib.concatLists (
-  lib.mapAttrsToList (
-    _: page:
+lib.mapAttrs (
+  _: page:
+  lib.genAttrs (lib.unique (map (source: source.path) page.sources)) (
+    path:
     let
-      path = lib.drop 1 (lib.splitString "." page.prefix);
-      namespace = lib.attrByPath path { } lib;
+      namespace = lib.attrByPath (lib.drop 1 (lib.splitString "." path)) { } library;
     in
-    map (
-      file:
-      let
-        function = import "${caisson}/${file}";
-        empty = builtins.mapAttrs (_: _: { }) (lib.functionArgs function);
-        defined = builtins.attrNames (function empty);
-      in
-      {
-        inherit file;
-        inherit (page) prefix handWritten;
-        exported = builtins.filter (name: namespace ? ${name}) defined;
-      }
-    ) page.files
-  ) pages
-)
+    {
+      functions = builtins.filter (name: lib.isFunction namespace.${name}) (
+        builtins.attrNames namespace
+      );
+      handWritten = page.handWritten.${path} or [ ];
+      libMdSection = page.libMdSection.${path} or null;
+    }
+  )
+) pages

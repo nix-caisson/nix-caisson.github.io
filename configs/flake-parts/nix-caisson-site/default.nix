@@ -135,29 +135,46 @@ in
                       ${source} ${self.packages.${system}.site}/docs
                     touch $out
                   '';
-              # Each file that a generated page of the library
-              # reference lists documents, with doc comments, the
-              # functions it defines that the library exports, less
-              # those that docs/reference/lib.md documents.
+              # Each function of a namespace that a generated page of
+              # the library reference shows has a doc comment, or a
+              # section in docs/reference/lib.md that the page's
+              # `handWritten` names, and not both. The functions are
+              # those of the evaluated namespace.
               lib-reference-coverage =
                 pkgs.runCommand "lib-reference-coverage"
                   {
-                    nativeBuildInputs = [
-                      pkgs.python3
-                      pkgs.nixdoc
-                    ];
-                    files = builtins.toJSON (
+                    nativeBuildInputs = [ pkgs.python3 ];
+                    namespaces = builtins.toJSON (
                       import ../../../tests/lib-reference-exports.nix {
-                        inherit (inputs.caisson) lib;
-                        caisson = inputs.caisson;
-                        inherit (libReference) pages;
+                        inherit lib;
+                        inherit (libReference) library pages;
                       }
                     );
-                    passAsFile = [ "files" ];
+                    passAsFile = [ "namespaces" ];
                   }
                   ''
                     python3 -I ${../../../tests/lib-reference-coverage.py} \
-                      ${inputs.caisson} "$filesPath"
+                      ${libReference}/entries.json "$namespacesPath" \
+                      ${../../../docs/reference/lib.md}
+                    touch $out
+                  '';
+              # The existence filter of the library reference keeps
+              # an entry only where the evaluated library has its
+              # attribute path, run on the fixture of
+              # tests/lib-reference-filter/.
+              lib-reference-filter =
+                let
+                  fixture = import ../../../tests/lib-reference-filter;
+                  reference =
+                    pkgs.callPackage
+                      ../../../pkg-overlays/default/packages/lib-reference/generate.nix
+                      {
+                        inherit (fixture) pages library repositories;
+                      };
+                in
+                pkgs.runCommand "lib-reference-filter" { nativeBuildInputs = [ pkgs.python3 ]; }
+                  ''
+                    python3 -I ${../../../tests/lib-reference-filter/check.py} ${reference}
                     touch $out
                   '';
               # Each position in caisson that the `topside check list`

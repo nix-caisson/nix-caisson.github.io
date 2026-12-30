@@ -1,63 +1,88 @@
 # SPDX-License-Identifier: MIT
 #
-# Fails when a file that a generated page of the library reference
-# lists does not document exactly the functions it exports.
+# Fails when a function of a namespace that a generated page of the
+# library reference shows is documented in neither the page nor
+# docs/reference/lib.md, or in both.
 #
-#   python3 -I tests/lib-reference-coverage.py <caisson> <files>
+#   python3 -I tests/lib-reference-coverage.py <entries> <namespaces> <lib.md>
 #
-# <caisson> is the caisson source, and <files> a JSON file that
-# tests/lib-reference-exports.nix writes: for each file a page lists,
-# its path in caisson, the prefix of the page, the names of the file
-# that the library exports under that prefix, and the names of the
-# page that docs/reference/lib.md documents by hand. nixdoc, on PATH,
-# reads the doc comments of the file. A name that the library exports
-# and the file defines with no doc comment, and that lib.md does not
-# document, is missing from the reference. A doc comment on a name
-# that the library does not export puts a function that no caller
-# can reach on the page. A name with a doc comment that lib.md also
-# documents is documented twice.
+# <entries> is the `entries.json` of the lib-reference package, the
+# entries the pages show. <namespaces> is what
+# tests/lib-reference-exports.nix writes: for each page and each of
+# its namespaces, the functions of the evaluated namespace, the
+# functions that lib.md documents (`handWritten`), and the heading of
+# the namespace's section in lib.md (`libMdSection`).
+#
+# For each namespace, it fails on:
+# - a function with no doc comment that `handWritten` does not list;
+# - a function with a doc comment that `handWritten` lists;
+# - a name in `handWritten` that is not a function of the namespace;
+# - a function with a doc comment that a heading of the namespace's
+#   section in lib.md names.
 import json
-import subprocess
+import re
 import sys
 
-caisson, files = sys.argv[1], sys.argv[2]
+entries_path, namespaces_path, lib_md_path = sys.argv[1:4]
 
-with open(files, encoding="utf-8") as spec:
-    entries = json.load(spec)
 
-failures = 0
+def load(path):
+    with open(path, encoding="utf-8") as stream:
+        return json.load(stream)
+
+
+entries = load(entries_path)
+pages = load(namespaces_path)
+with open(lib_md_path, encoding="utf-8") as stream:
+    lib_md = stream.read().split("\n")
+
+documented = {}
 for entry in entries:
-    output = subprocess.run(
-        [
-            "nixdoc",
-            "--file",
-            f"{caisson}/{entry['file']}",
-            "--prefix",
-            entry["prefix"],
-            "--category",
-            "",
-            "--description",
-            "",
-            "--json-output",
-        ],
-        check=True,
-        capture_output=True,
-        text=True,
-    ).stdout
-    documented = {e["name"] for e in json.loads(output)["entries"]}
-    exported = set(entry["exported"])
-    hand_written = set(entry["handWritten"])
-    for name in sorted(exported - documented - hand_written):
-        print(f"{entry['file']}: {entry['prefix']}.{name} has no doc comment")
-        failures += 1
-    for name in sorted(documented - exported):
-        print(f"{entry['file']}: {name} has a doc comment, and {entry['prefix']} does not export it")
-        failures += 1
-    for name in sorted(documented & hand_written):
-        print(f"{entry['file']}: {entry['prefix']}.{name} has a doc comment and a section in lib.md")
-        failures += 1
+    namespace = entry["attrPath"][: -len(entry["name"]) - 1]
+    documented.setdefault(namespace, set()).add(entry["name"])
 
+
+def section_names(heading):
+    """The names in code spans of the headings in lib.md's section
+    under `heading`, up to the next heading of its level or above."""
+    level = len(heading) - len(heading.lstrip("#"))
+    if heading not in lib_md:
+        sys.exit(f"docs/reference/lib.md has no heading {heading!r}")
+    names = set()
+    fence = False
+    for line in lib_md[lib_md.index(heading) + 1 :]:
+        if line.lstrip().startswith("```"):
+            fence = not fence
+            continue
+        match = None if fence else re.match(r"(#+) ", line)
+        if match:
+            if len(match.group(1)) <= level:
+                break
+            names |= set(re.findall(r"`([^`]+)`", line))
+    return names
+
+
+failures = []
+for page, namespaces in sorted(pages.items()):
+    for namespace, spec in sorted(namespaces.items()):
+        functions = set(spec["functions"])
+        hand_written = set(spec["handWritten"])
+        commented = documented.get(namespace, set())
+        for name in sorted(functions - commented - hand_written):
+            failures.append(f"{namespace}.{name} has no doc comment, and {page}'s handWritten does not list it")
+        for name in sorted(commented & hand_written):
+            failures.append(f"{namespace}.{name} has a doc comment, and {page}'s handWritten lists it")
+        for name in sorted(hand_written - functions):
+            failures.append(f"{page}'s handWritten lists {namespace}.{name}, which is not a function of {namespace}")
+        if spec["libMdSection"] is not None:
+            for name in sorted(commented & section_names(spec["libMdSection"])):
+                failures.append(
+                    f"{namespace}.{name} has a doc comment and a section under {spec['libMdSection']} in lib.md"
+                )
+
+for failure in failures:
+    print(failure)
 if failures:
-    print(f"{failures} function(s) documented differently from what the library exports")
-    sys.exit(1)
-print(f"{len(entries)} file(s) document exactly the functions they export")
+    sys.exit(f"{len(failures)} function(s) documented in neither or both places")
+count = sum(len(namespaces) for namespaces in pages.values())
+print(f"{count} namespace(s): each function documented once")

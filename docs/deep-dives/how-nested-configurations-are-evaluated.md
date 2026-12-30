@@ -98,8 +98,9 @@ An integration reads a configuration's children with
 `caisson.children.<integration>` for each integration that
 `integrationsDeclaringIn` returns. Those are the integrations whose
 `caisson.children.<integration>` a module defines with a priority
-higher than the option's default. An evaluation that declares no
-NixOS configuration reads no `caisson.children.nixos`.
+higher than the option default's priority, or with the option default's
+priority, which `lib.mkOptionDefault` gives a definition. An evaluation
+that declares no NixOS configuration reads no `caisson.children.nixos`.
 
 ## Two evaluations of the laptop's configuration
 

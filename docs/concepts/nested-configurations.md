@@ -305,8 +305,11 @@ beside the childless one, as
 `lib.caisson-core.evalManifest.crossChildLevel`. `osConfig`,
 `nearestOf`, `parent`, and the other readers of a configuration's
 ancestors give the childless result. The children of other classes do
-not get the full result. The children that get it can use each
-other's settings. A loop between them is an infinite recursion that
+not get the full result. A child declared as a plain function of
+`{ name, parent }` does not get it either. Only a configuration that an
+integration's `mkConfiguration` returns, or a deferred configuration,
+gets the full result. The children that get it can use each other's
+settings. A loop between them is an infinite recursion that
 Nix reports at evaluation time. The `colmena` integration takes a
 colmena hive in the form colmena documents, which makes it an
 [upstream-compatible integration](../reference/integrations.md#native-and-upstream-compatible-integrations).

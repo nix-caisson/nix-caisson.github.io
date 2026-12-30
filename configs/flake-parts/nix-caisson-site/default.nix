@@ -51,6 +51,30 @@ in
         imports = [ inputs.treefmt-nix.flakeModule ];
         perSystem =
           { system, pkgs, ... }:
+          let
+            libReference = self.packages.${system}.lib-reference;
+            # The source of the site with each page that nixdoc
+            # generates in place of its include. The page
+            # docs/reference/<page>.md includes
+            # generated/<page>.md, and a link in the generated text
+            # is relative to the page that includes it.
+            source = pkgs.runCommand "nix-caisson-site-source" { } ''
+              cp -r ${../../../.} "$out"
+              chmod -R u+w "$out"
+              for generated in ${libReference}/*.md; do
+                name=$(basename "$generated")
+                page="$out/docs/reference/$name"
+                awk -v wanted="{{#include generated/$name}}" \
+                  -v generated="$generated" '
+                  $0 == wanted {
+                    while ((getline line < generated) > 0) print line
+                    next
+                  }
+                  { print }' "$page" > "$page.expanded"
+                mv "$page.expanded" "$page"
+              done
+            '';
+          in
           {
             # `checks.treefmt`, from the module: every Nix file
             # formatted.
@@ -79,9 +103,10 @@ in
                   touch $out
                 '';
               # No line of code in examples/ or docs/ is wider than
-              # the docs show without scrolling.
+              # the docs show without scrolling, the generated pages
+              # of docs/reference/generated/ included.
               code-width = pkgs.runCommand "code-width" { } ''
-                bash ${../../../tests/code-width.sh} ${../../../.}
+                bash ${../../../tests/code-width.sh} ${source}
                 touch $out
               '';
               # Every line-range include in docs/ shows lines whose
@@ -101,12 +126,38 @@ in
                     touch $out
                   '';
               # The anchor of every relative link in docs/ is an id
-              # that mdBook generates on the page the link names.
+              # that mdBook generates on the page the link names. The
+              # links of the generated pages are checked too.
               doc-anchors =
                 pkgs.runCommand "doc-anchors" { nativeBuildInputs = [ pkgs.python3 ]; }
                   ''
                     python3 -I ${../../../tests/doc-anchors.py} \
-                      ${../../../.} ${self.packages.${system}.site}/docs
+                      ${source} ${self.packages.${system}.site}/docs
+                    touch $out
+                  '';
+              # Each file that a generated page of the library
+              # reference lists documents, with doc comments, the
+              # functions it defines that the library exports, less
+              # those that docs/reference/lib.md documents.
+              lib-reference-coverage =
+                pkgs.runCommand "lib-reference-coverage"
+                  {
+                    nativeBuildInputs = [
+                      pkgs.python3
+                      pkgs.nixdoc
+                    ];
+                    files = builtins.toJSON (
+                      import ../../../tests/lib-reference-exports.nix {
+                        inherit (inputs.caisson) lib;
+                        caisson = inputs.caisson;
+                        inherit (libReference) pages;
+                      }
+                    );
+                    passAsFile = [ "files" ];
+                  }
+                  ''
+                    python3 -I ${../../../tests/lib-reference-coverage.py} \
+                      ${inputs.caisson} "$filesPath"
                     touch $out
                   '';
               # Each position in caisson that the `topside checks`

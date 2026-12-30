@@ -1,5 +1,9 @@
 # SPDX-License-Identifier: MIT
-{ callPackage, ... }:
+{ callPackage, caisson, ... }:
+let
+  lib-reference = callPackage ./lib-reference { inherit caisson; };
+in
 {
-  site = callPackage ./site { };
+  inherit lib-reference;
+  site = callPackage ./site { inherit lib-reference; };
 }

@@ -121,13 +121,13 @@ contributions of a shared include that is reached by more than one
 path in the same scope.
 
 Hosts are declared as data under `den.hosts.<system>.<name>`, and the
-users of a host under its `users`. A home, Den's term for a
-home-manager configuration without a host, is declared under
-`den.homes`. A host takes the aspect of the same name, such as
-`den.aspects.igloo`. Entity schemas give hosts, users, and homes
-typed options. Policies decide which entities Den resolves, what
-context it passes on, and where content goes. Den attributes share
-data between aspects. Den builds hosts into `nixosConfigurations`,
+users of a host under its `users`. A standalone home, a home-manager
+configuration that is built on its own and not inside a host, is
+declared under `den.homes`. By default, a host takes the aspect of
+the same name, such as `den.aspects.igloo`. Entity schemas give
+hosts, users, and homes typed options. Policies decide which entities
+Den resolves, what context it passes on, and where content goes. Den
+attributes share data between aspects. Den builds hosts into `nixosConfigurations`,
 `darwinConfigurations`, or `systemConfigs`, and homes into
 `homeConfigurations`. The home-manager part for a user of a host goes
 into the host's `home-manager.users.<user>`. Den's flake has no
@@ -141,7 +141,10 @@ get the home-manager part. Each part of a caisson aspect is a module
 registered in its class, and `mkAspect` refuses any other value. A
 caisson aspect has no includes and takes no context such as a host
 or a user. caisson has nothing that corresponds to Den's entity
-schemas, policies, or Den attributes.
+schemas or Den attributes. `caisson.forChildren` does part of what
+Den's policies do: with it, a parent adds modules to the default
+selections of the configurations nested in it, which is how an aspect
+gives its home-manager part to them.
 
 Den derives configurations from the declared hosts and homes. It nests
 other configurations through policies, as its MicroVM template does
@@ -150,8 +153,9 @@ in the module of its parent, as
 `caisson.children.<integration>.<name>`, and the integrations for
 NixOS, home-manager, colmena, and others nest in one another the same
 way. The caisson top publishes each exported configuration under
-`configurations.<integration>.<name>`, and under the output its
-integration names, such as `nixosConfigurations`.
+`configurations.<integration>.<name>`. When its integration names an
+upstream output, such as `nixosConfigurations`, the caisson top also
+publishes it there.
 
 Den publishes a collection of aspects as the `denful.<name>` flake
 output, and another flake imports the collection and adds to its
@@ -159,7 +163,7 @@ aspects. caisson exports modules, overlays, and configurations, and
 a project that lists another in `projects` selects the modules of
 that project by name, such as `modules.generic."acme/gaming"`.
 Without flakes, Den's template pins its inputs with npins and
-evaluates its modules with `lib.evalModules`. A caisson project
+evaluates its modules with `lib.evalModules`. caisson's example
 without flakes reads its npins pins with `pins.npins`, reads the
 revision of its repository with `roots.git`, and is evaluated with
 `--file`.

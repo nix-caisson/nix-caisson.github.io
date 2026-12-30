@@ -41,7 +41,7 @@ in
         };
 
         minimalConsumer = lib.caisson.callConsumerFlake {
-          path = self.outPath + "/tests/integration/minimal-consumer";
+          path = lib.caisson.root.path + "/tests/integration/minimal-consumer";
           pool = consumerPool;
         };
       in

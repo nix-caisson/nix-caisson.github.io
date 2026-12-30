@@ -53,11 +53,11 @@ checks.eval-weight = lib.caisson.eval-weight.mkCheck {
 
   scenarios = {
     raw-flake-parts = {
-      entry = self.outPath + "/tests/eval-weight/raw-flake-parts.nix";
+      entry = lib.caisson.root.path + "/tests/eval-weight/raw-flake-parts.nix";
       args = { /* store paths and system for the entry */ };
     };
     minimal-consumer = {
-      entry = self.outPath + "/tests/eval-weight/minimal-consumer.nix";
+      entry = lib.caisson.root.path + "/tests/eval-weight/minimal-consumer.nix";
       args = { /* ... */ };
     };
   };

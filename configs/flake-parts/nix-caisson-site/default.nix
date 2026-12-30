@@ -116,6 +116,17 @@ in
                 bash ${../../../tests/include-ranges.sh} ${../../../.}
                 touch $out
               '';
+              # No Nix file, and no block of Nix in docs/, reads the
+              # source tree through `self`, as `self.outPath` or
+              # `self + "/..."`.
+              self-out-path =
+                pkgs.runCommand "self-out-path" { nativeBuildInputs = [ pkgs.nix ]; }
+                  ''
+                    export HOME="$(realpath .)"
+                    export NIX_REMOTE="local?root=$HOME/nix-root"
+                    bash ${../../../tests/self-out-path.sh} ${../../../.}
+                    touch $out
+                  '';
               # The flake.nix in the landing page's Get started
               # section is examples/getting-started/flake.nix less its
               # comments. The examples check evaluates that file.

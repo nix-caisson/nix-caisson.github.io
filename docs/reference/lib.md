@@ -6053,10 +6053,11 @@ mkConfiguration :
   with `lib.caisson-core.mkConfiguration`. A parent that declares it
   under `caisson.children.nixos.<name>` finalizes it, and
   `mkTopConfiguration` finalizes it in a caisson top. `ecosystemSrc`
-  resolves under the `nixos` key (see
-  [Ecosystem sources](../concepts/ecosystem-sources.md)), and is a
-  nixpkgs source tree. The evaluator is
-  `<ecosystemSrc>/nixos/lib/eval-config.nix`, over the selected class
+  selects a nixpkgs source tree from the dependencies passed to
+  `mkLib` (`dependencies: dependencies.nixpkgs`). The source resolves
+  under the `nixos` key (see
+  [Ecosystem sources](../concepts/ecosystem-sources.md)). The evaluator
+  is `nixos/lib/eval-config.nix` from that source, over the selected class
   modules and the config module. When `configModule` is absent, the
   config module is the configuration registered under the
   configuration name, `lib.caisson.configs.nixos.<name>`. A
@@ -6154,7 +6155,7 @@ base modules, so its config module declares any options it uses.
 - **Source:** `lib-overlays/nixos-minimal/default.nix`
 
 It is a second integration over the `nixos` class. Its evaluator is
-`evalModules` from `<ecosystemSrc>/nixos/lib`, with no NixOS base
+`evalModules` from `nixos/lib` in its nixpkgs source, with no NixOS base
 modules. So the config module declares any options it uses, and the
 package set is passed as the `pkgs` module argument, not through
 `nixpkgs.pkgs`.
@@ -6260,9 +6261,10 @@ macOS runner. Activation on a running machine is not tested.
 - `mkConfiguration : { configModule?, ecosystemSrc?, defaultPkgs?, moduleImports?, extraModuleImports? } -> configuration`
   takes the same arguments as `caisson.nixos.mkConfiguration`.
   `configModule` defaults to the configuration registered under its name
-  in `configs/nix-darwin`. `ecosystemSrc` is the nix-darwin flake or
-  source tree. When it is absent, it is resolved from the composition
-  under the name `nix-darwin`.
+  in `configs/nix-darwin`. `ecosystemSrc` selects the nix-darwin flake
+  or source tree from the dependencies passed to `mkLib`
+  (`dependencies: dependencies.nix-darwin`). When it is absent, it is
+  resolved from the composition under the name `nix-darwin`.
 - `mkTopConfiguration` takes the same arguments. It finalizes the
   configuration in a caisson top, and returns the evaluation result,
   or the evaluation results by system when it is evaluated for more
@@ -6284,7 +6286,7 @@ or system-manager configuration that activates it.
 
   `mkConfiguration` builds a home-manager configuration. It is
   evaluated with the home-manager evaluator, the modules under
-  `<ecosystemSrc>/modules`. A home-manager configuration is declared
+  `modules` in its home-manager source. A home-manager configuration is declared
   under `caisson.children.home-manager.<name>` in a module in any
   configuration, or finalized as a caisson top.
   `mkConfigurationWithEcosystemArgs` also takes `ecosystemArgs`, which
@@ -6497,8 +6499,10 @@ machine is not tested.
 - `mkConfiguration : { configModule?, ecosystemSrc?, defaultPkgs?, moduleImports?, extraModuleImports? } -> configuration`
   builds a hjem configuration. `configModule` defaults to the
   configuration registered under its name in `configs/hjem`.
-  `ecosystemSrc` is the hjem flake or source tree. When it is absent,
-  it is resolved from the composition under the name `hjem`.
+  `ecosystemSrc` selects the hjem flake or source tree from the
+  dependencies passed to `mkLib` (`dependencies: dependencies.hjem`).
+  When it is absent, it is resolved from the composition under the
+  name `hjem`.
 - `mkTopConfiguration` takes the same arguments. It finalizes the
   configuration in a caisson top, and returns its value, or the values
   by system when it is evaluated for more than one system.
@@ -7193,8 +7197,10 @@ resource. A composite nested in the root gives no discovery program.
   `configModule` defaults to the configuration registered under its
   name in `configs/caisson-nixops4-composite`. `defaultPkgs` selects
   the package set that the composite and its members run on.
-  `ecosystemSrc` is the NixOps4 flake. When it is absent, it is
-  resolved from the composition under the name `nixops4`.
+  `ecosystemSrc` selects the NixOps4 flake from the dependencies
+  passed to `mkLib` (`dependencies: dependencies.nixops4`). When it is
+  absent, it is resolved from the composition under the name
+  `nixops4`.
 - `mkConfigurationWithEcosystemArgs` is the variant with
   `ecosystemArgs`, merged last over the `evalModules` call for the
   composite.
@@ -7799,8 +7805,9 @@ module tells the guest apart from other NixOS configurations by its
 from it. The microvm.nix source is resolved under the name `microvm`,
 or given as `microvmSrc`, a function of `dependencies`. A refusal of
 that source names `microvmSrc` and
-`lib.caisson.microvm.mkConfiguration`. `ecosystemSrc` names the
-nixpkgs source for the guest, as it does for any NixOS configuration.
+`lib.caisson.microvm.mkConfiguration`. `ecosystemSrc` selects the
+nixpkgs source for the guest from the dependencies, as it does for any
+NixOS configuration.
 
 - `mkConfiguration : { configModule?, ecosystemSrc?, microvmSrc?, defaultPkgs?, moduleImports?, extraModuleImports? } -> configuration`
   builds a guest. `configModule` defaults to the configuration
@@ -8100,9 +8107,11 @@ evaluating.
 - `mkModule : freeformModule -> module` is `mkModule` bound to the
   `treefmt` class.
 - `mkConfiguration : { configModule?, ecosystemSrc?, defaultPkgs?, moduleImports?, extraModuleImports? } -> configuration`
-  builds a treefmt-nix configuration. `ecosystemSrc` is the treefmt-nix
-  flake or source tree. When it is absent, it is resolved from the
-  composition under the name `treefmt-nix`.
+  builds a treefmt-nix configuration. `ecosystemSrc` selects the
+  treefmt-nix flake or source tree from the dependencies passed to
+  `mkLib` (`dependencies: dependencies.treefmt-nix`). When it is
+  absent, it is resolved from the composition under the name
+  `treefmt-nix`.
 - `mkTopConfiguration` takes the same arguments. It finalizes the
   configuration in a caisson top, and returns its evaluation result,
   or the evaluation results by system when it is evaluated for more
@@ -8126,9 +8135,10 @@ library extended with the nvf `lib.nvim`. caisson evaluates the same
 module list, `modules/modules.nix`, with the special arguments that
 `neovimConfiguration` passes. It evaluates them on the composed
 library extended with `lib.nvim` from the same nvf source. The nvf
-modules read the nvf flake inputs, so `ecosystemSrc` is the nvf
-flake. When it is absent, it is resolved from the composition under
-the name `nvf`.
+modules read the nvf flake inputs, so `ecosystemSrc` selects the nvf
+flake from the dependencies passed to `mkLib`
+(`dependencies: dependencies.nvf`). When it is absent, it is resolved
+from the composition under the name `nvf`.
 
 The output is `neovim`, the wrapped Neovim that `neovimConfiguration`
 returns. A caisson top publishes the configuration as
@@ -8174,9 +8184,10 @@ over `modules/top-level`, on a library extended with the nixvim
 library overlay. caisson makes the same evaluation on the composed
 library extended with that overlay, imported from `lib/overlay.nix`,
 with `nixpkgs.pkgs` set to the selected package set. That is how
-`evalNixvim` evaluates outside a flake. `ecosystemSrc` is the nixvim
-flake or source tree. When it is absent, it is resolved from the
-composition under the name `nixvim`. caisson does not evaluate the
+`evalNixvim` evaluates outside a flake. `ecosystemSrc` selects the
+nixvim flake or source tree from the dependencies passed to `mkLib`
+(`dependencies: dependencies.nixvim`). When it is absent, it is
+resolved from the composition under the name `nixvim`. caisson does not evaluate the
 nixvim flake, and leaves the nixvim `flake` option unset. So the
 closure that the configuration builds leaves out the nixpkgs and the
 other inputs that the nixvim flake pins. nixvim takes its man pages
@@ -8301,8 +8312,10 @@ imports the nix-topology NixOS module from the nix-topology source
 that the nix-topology configuration resolved. The nix-topology NixOS
 module declares the `topology` options. A NixOS configuration that
 passes `moduleImports` lists it as `caisson/topology` in a flake that
-lists caisson in `projects`. `ecosystemSrc` is the nix-topology flake or
-source tree, resolved under the name `nix-topology`.
+lists caisson in `projects`. `ecosystemSrc` selects the nix-topology
+flake or source tree from the dependencies passed to `mkLib`
+(`dependencies: dependencies.nix-topology`). When it is absent, it is
+resolved under the name `nix-topology`.
 
 The outputs are `output`, the rendered diagram, and `ecosystemSrc`, the
 nix-topology source. A caisson top publishes each exported
@@ -8335,8 +8348,9 @@ evaluation that the kubenix `evalModules` makes, on the composed
 library extended with the kubenix `upstreamables.nix`, with the same
 `kubenix` argument. It does so for each system that its parent
 evaluates its children for, on the selected package set.
-`ecosystemSrc` is the kubenix flake or source tree, resolved under the
-name `kubenix`.
+`ecosystemSrc` selects the kubenix flake or source tree from the
+dependencies passed to `mkLib` (`dependencies: dependencies.kubenix`).
+When it is absent, it is resolved under the name `kubenix`.
 
 The output is `result`, the resources as the JSON file that
 `kubectl apply -f` reads. It is the `kubernetes.result` from the
@@ -8364,7 +8378,9 @@ configuration therefore declares checks in `caisson.checks`, check
 categories, check stages, and configurations nested in it, as a NixOS
 configuration does. `caisson.checks.environment.enable = false;` turns
 off its default check `environment`.
-`ecosystemSrc` is the nixidy flake, resolved under the name `nixidy`.
+`ecosystemSrc` selects the nixidy flake from the dependencies passed
+to `mkLib` (`dependencies: dependencies.nixidy`). When it is absent,
+it is resolved under the name `nixidy`.
 
 caisson sets the environment for a nixidy configuration as `mkEnvs`
 in nixidy sets it for each of its `envs`. `nixidy.env` is the name the

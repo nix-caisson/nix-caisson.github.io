@@ -143,8 +143,9 @@ pkgSets =
   };
 ```
 
-`ecosystemSrc` names the nixpkgs source tree that the package config
-imports, here the `nixpkgs-stable` dependency.
+`ecosystemSrc` is a function of the dependencies passed to `mkLib`
+that returns the nixpkgs source tree the package config imports, here
+the `nixpkgs-stable` dependency.
 [Ecosystem sources](../concepts/ecosystem-sources.md) describes how
 caisson picks a source when `ecosystemSrc` is left out.
 `configModule = { };` declares the package config with no config

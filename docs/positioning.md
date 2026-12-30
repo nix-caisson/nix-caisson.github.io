@@ -35,8 +35,8 @@ caisson adds conventions that its functions enforce:
   them.
 - Modules are registered and exported by module class, such as `nixos`
   or `homeManager`.
-- Integrations can take the source for each tool, such as nixpkgs, as an
-  `ecosystemSrc` argument.
+- Integrations can select the source for each tool, such as nixpkgs,
+  from the dependencies with an `ecosystemSrc` argument.
 - CI measures the evaluation cost that caisson adds and fails above a
   committed limit.
 
@@ -299,7 +299,8 @@ recognized by that key. A project overrides an overlay by replacing
 the entry with that key. A local patch is an overlay entry with
 `key = null`. It cannot be imported, and it is applied after the
 overlays that have a key. Sources for tools such as nixpkgs and
-home-manager are passed in as `ecosystemSrc` arguments, instead of
+home-manager are selected from the dependencies with `ecosystemSrc`
+arguments, instead of
 being pinned again and wired through `follows`.
 
 caisson publishes what it adds through `lib`, the flake output that

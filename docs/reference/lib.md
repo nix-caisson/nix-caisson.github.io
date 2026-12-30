@@ -4345,7 +4345,11 @@ selection, and `dependencies` for the source the flake pins under
 exactly that name. `source` names that source among the pinned flake
 dependencies, where `dependencies.<name>.pin` records its revision.
 It is null where a selection builds the value in another way, such as
-a directory inside a source. The name is read from the selection
+a directory inside a source. A selection that returns null, and a
+`defaultEcosystemSrc` entry that is null, supply no source, so `from`
+names the next place. A selection that is not a function keeps `from`
+as the `argument` of the record, and reading `source` throws the
+refusal of that selection. The name in `source` is read from the selection
 applied to the sources tagged with their names
 (`caisson-core.selectedSourceName`), so reading the account forces no
 source the selection does not read.
@@ -5626,8 +5630,9 @@ Each integration is a library overlay that the caisson flake exports,
 as `libOverlays.<ecosystem>`. Composing an integration adds its
 attribute set `lib.caisson.<ecosystem>`, documented below. The
 flake-parts integration also adds `lib.flake-parts`, a copy of the
-flake-parts library instantiated over the composed lib. Each entry
-point takes its ecosystem as an `ecosystemSrc` argument. Each
+flake-parts library instantiated over the composed lib. An entry
+point of an integration that resolves an ecosystem source takes its
+ecosystem as an `ecosystemSrc` argument. Each
 ecosystem, flake-parts included, is resolved from the consumer's
 composition.
 

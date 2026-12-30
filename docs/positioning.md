@@ -138,7 +138,9 @@ the default is `[ "user" ]`. When a user lists `homeManager`, Den
 imports Home Manager into the host and puts the `homeManager` module
 of the user's aspect into the host's `home-manager.users.<user>`. Den
 reads nixpkgs, home-manager, and the other tools it builds with from
-the inputs of the user's flake. Den's flake has no inputs. Den takes
+the `inputs` the user passes. These are a flake's inputs, or sources
+pinned with a tool such as npins when Den runs without flakes. Den's
+flake has no inputs. Den takes
 nix-effects and gen from the user's inputs when they are there, and
 otherwise fetches the revisions that its repository locks with
 `builtins.fetchTarball` during evaluation. Den runs with or without
@@ -229,10 +231,12 @@ in conventions above:
   source of each tool that an integration evaluates. caisson resolves
   each source in a fixed order: the configuration's selection, then
   mkLib's `defaultEcosystemSrc`, then the dependency pinned under the
-  ecosystem's name. It refuses a selected source that lacks a file
-  listed in the integration's `holds`, before the evaluator reads the
-  source. The configuration's manifest records where each source came
-  from and which pinned dependency it is.
+  ecosystem's name. It refuses the resolved source, whichever of the
+  three supplied it, when the source lacks a file listed in the
+  integration's `holds` or an attribute listed in its `publishes`. The
+  refusal comes before the evaluator reads the source. The
+  configuration's manifest records where each source came from and,
+  when the source is a pinned dependency, which one.
 - **Configurations for different tools nest**: the integrations for
   NixOS, nix-darwin, Home Manager, hjem, colmena, disko, terranix,
   system-manager, microvm.nix, NixOps4, and others take the same

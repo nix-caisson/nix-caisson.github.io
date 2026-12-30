@@ -100,7 +100,7 @@ toplevel     build                       the system closure of the NixOS configu
 declared
   evaluation   caisson-facter box-1                                       caisson: lib-overlays/integrations/module-configuration.nix:504, homelab: configs/flake-parts/homelab/default.nix:7
   format       caisson-facter box-1 / caisson-disko box-1                 caisson: lib-overlays/caisson-disko/default.nix:375, homelab: configs/caisson-facter/box-1/default.nix:9
-  registries   the caisson top                                            caisson: lib-overlays/integrations/registries-check.nix:725
+  registries   the caisson top                                            caisson: lib-overlays/integrations/registries-check.nix:760
   toplevel     caisson-facter box-1 / caisson-disko box-1 / nixos box-1   caisson: lib-overlays/nixos/default.nix:219, homelab: configs/caisson-disko/box-1/default.nix:34
 
 categories

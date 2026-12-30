@@ -146,17 +146,20 @@ the default selection of the home-manager configurations that its
 NixOS configuration declares:
 
 ```nix
-{ lib, ... }:
+{ closure-lib, ... }:
+{ ... }:
 {
   programs.gamemode.enable = true;
-  caisson.forDirectChildren.extraDefaultModuleImports.homeManager = lib: [
-    lib.caisson.modules.homeManager.gaming
+  caisson.forDirectChildren.extraDefaultModuleImports.homeManager = _lib: [
+    closure-lib.caisson.modules.homeManager.gaming
   ];
 }
 ```
 
 The function receives the library of each home-manager configuration
-that gets the module. A home-manager configuration that passes
+that gets the module. The module names its counterpart through
+`closure-lib`, the library of the project that registers it, so the
+addition holds in a project that lists that project. A home-manager configuration that passes
 `moduleImports` selects its modules itself and does not get it.
 `caisson.forDirectChildren` gives the module only to the
 configurations that the NixOS configuration declares itself.
@@ -187,7 +190,7 @@ Den publishes a collection of aspects as the `denful.<name>` flake
 output. Another flake imports the collection and extends it. caisson
 exports modules, overlays, and configurations. A project that lists
 another project in `projects` selects that project's modules by name,
-such as `modules.generic."acme/gaming"`. Den's template for use
+such as `modules.nixos."acme/gaming"`. Den's template for use
 without flakes pins its inputs with npins and evaluates its modules
 with `lib.evalModules`. caisson's example without flakes reads its
 npins pins with `pins.npins` and reads its repository's revision

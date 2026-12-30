@@ -12,8 +12,8 @@ from the line that declares alice's configuration to the
 repositories. A configuration's lifecycle is in
 [caisson-core](https://github.com/nix-caisson/caisson-core), in
 `lib-overlays/lifecycle/default.nix`. The functions that integrations
-share are in [caisson](https://github.com/nix-caisson/caisson), in
-`lib-overlays/integrations/default.nix`. The options under `caisson`
+share are in [caisson](https://github.com/nix-caisson/caisson), in the
+files of `lib-overlays/integrations/`. The options under `caisson`
 are in the same repository, in `modules/generic/caisson/`.
 
 ## A configuration before it has a place
@@ -52,11 +52,11 @@ therefore gives the child the project's composed library.
 ## The option that declares a child
 
 caisson's options module, `modules/generic/caisson/default.nix`,
-imports `lib.caisson.integrations.configurationsModuleOfLib`. That
+imports `lib.caisson.integrations.childrenModuleOfLib`. That
 import declares `caisson.children.home-manager` in the laptop's
-evaluation. `configurationsModuleOfLib` is `configurationsModuleFor`
+evaluation. `childrenModuleOfLib` is `childrenModuleFor`
 applied to `integrationsOfLib`, the names under `lib.caisson` that
-hold a `configurationsModule`. Each integration that `mkIntegration`
+hold a `childrenModule`. Each integration that `mkIntegration`
 builds holds one. A project that adds an integration in a library
 overlay therefore gets the option too.
 
@@ -323,7 +323,7 @@ laptop's evaluation for `x86_64-linux`.
 
 Publishing starts in each configuration's full evaluation and ends in
 the caisson top. In each configuration,
-`modules/generic/caisson/configurations.nix` sets
+`modules/generic/caisson/children.nix` sets
 `caisson.exports.configurations`. In the childless evaluation that list
 is empty. In the full evaluation, `exportedSelectionOf` applies
 `caisson.exported.<integration>` to the configurations declared in
@@ -478,8 +478,35 @@ class wins. A false setting wins the same way a true one does. The
 child's `crossChildLevel` is the chosen configuration's full
 manifest. The child's `crossChildLevelPath` is the chosen
 configuration's name path. A configuration of a class that no
-setting names gets null for both. It can still read the full manifest
-as the `crossChildLevel` of an ancestor that a setting applies to.
+setting names gets null for both. A configuration with no class has
+neither field.
+
+`view` sets both fields to null in the childless manifest. Only the
+full manifest of the child, and the lib of its full evaluation, hold
+the chosen configuration. The configurations nested in the child get
+the childless manifest as `parent`, and their descendants find it in
+`ancestors` and `nearest`. The lib of the childless evaluation, which
+a reader reaches through the value of the childless manifest, has
+that manifest as `evalManifest`. Only the configurations of the
+classes a setting names get the full manifest from caisson. A
+configuration of a class that no setting names finds it neither on
+the manifest of an ancestor nor in the lib that the value of that
+manifest carries. The childless evaluation of the child reads null as
+its `crossChildLevel`, so what the configurations nested in the child
+read of its result is built without the full manifest.
+
+An integration that passes the evaluated value of a configuration to
+other configurations passes what that value holds. The `nodes`
+argument of colmena holds the values of the nodes. The childless
+value of an upstream NixOps4 composite holds the values of its
+members as `members`. The value of a full evaluation holds the lib of
+that evaluation, and a module evaluation holds its manifest as
+`config.caisson.manifest`. A reader of such a value can read the
+`crossChildLevel` of the configuration it comes from, whatever the
+class of the reader. A structural configuration nested in a member
+of an upstream composite reads the full manifest of the composite as
+`members.<member>.caisson.manifest.crossChildLevel` in the childless
+value of the composite.
 
 The setting does not change `parent` or `nearest`. `osConfig` and
 `nearestOf` read the childless manifest. A child that the setting

@@ -416,6 +416,7 @@ describes the refusal.
   the `inputs` attribute from the `nvf` source.
 - `caisson.system-manager` needs `nix/lib.nix`,
   `nix/modules/default.nix`, `nix/modules/upstream/nixpkgs/default.nix`,
+  `nix/modules/upstream/nixpkgs/userborn.nix`,
   `nix/packages/wrapper.nix`, `package.nix`, and the `inputs.userborn`
   attribute from the `system-manager` source.
 - `caisson.treefmt-nix` needs `default.nix` and `module-options.nix`

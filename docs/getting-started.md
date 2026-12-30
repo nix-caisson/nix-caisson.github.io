@@ -239,8 +239,10 @@ combine.
 {{#include ../examples/getting-started/packages/greet/package.nix}}
 ```
 
-The file is a function that `callPackage` calls. Its `lib` is the
-project's library, so it calls `lib.my-project.greeting`. caisson
+The file takes the closure, as a module file does, and returns the
+function that `callPackage` calls. It calls the library function
+through `closure-lib`, the project's library. Its `lib` is the `lib`
+of the package set, the nixpkgs library. caisson
 reads `packages/` into the `packages` registry and places each package
 under `pkgs.my-project`, so `pkgs.my-project.greet` is in the `pkgs`
 that `perSystem` receives. The flake publishes it as

@@ -85,9 +85,29 @@ packages/<attr.path>/package.nix
 
 The project's packages, one directory per package, read into the
 `packages` argument to `mkLib` by `lib.caisson.packagesFromDirectory`.
-A `package.nix` is the function that `callPackage` calls, as in
-nixpkgs. Its `lib` is the project's library, so it reads
-`lib.caisson.sourceDirs` and the project's library functions.
+A `package.nix` takes the closure as its first argument list, as a
+module file does, and returns the function that `callPackage` calls,
+as a `package.nix` in nixpkgs is:
+
+```nix
+{ closure-lib, ... }:
+{ rustPlatform }:
+rustPlatform.buildRustPackage {
+  pname = "topside";
+  version = "0.1.0";
+  src = closure-lib.caisson.sourceDirs.rust-crates.topside;
+  cargoLock.lockFile =
+    closure-lib.caisson.sourceDirs.rust-crates.topside + "/Cargo.lock";
+}
+```
+
+`closure-lib` is the project's library, so a package reads
+`closure-lib.caisson.sourceDirs` and the project's library functions
+in any package set the project's overlay is applied to. It is bound
+when caisson reads the file, so it is no argument of `callPackage`,
+and `.override` cannot replace it. `lib` is the `lib` of the package
+set. A package that reads nothing from the closure starts with
+`{ ... }:`.
 
 The directory name is the attribute path of the package, split on
 dots. A segment that holds a dot is written in double quotes, as in
@@ -247,9 +267,10 @@ level is the name of the entry. `mkLib` reads the tree into its
 `sourceDirs` argument. A configuration gets an entry by name, as
 `lib.caisson.sourceDirs.<kind>.<name>`.
 
-Each entry is copied to a separate store path. A derivation that takes
-it as `src` therefore depends on that directory alone and not on the
-whole project. Do not put secrets in `source-dirs/`, because every
+Each entry is the directory as a path. A derivation that takes it as
+`src` copies that directory alone to the store, so it depends on that
+directory and not on the whole project. `lib.fileset.toSource` takes
+an entry as `root`, to narrow it to the files a build reads. Do not put secrets in `source-dirs/`, because every
 user on the machine can read the Nix store.
 
 [`evalDataDirs`, `sourceDirs`](reference/lib.md#evaldatadirs-sourcedirs-mkevaldatadir-mksourcedir)

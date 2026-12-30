@@ -532,7 +532,7 @@ mkPkgOverlays  : path -> attrsOf pkgOverlay
 # <dir>/<kind>/<name>/
 mkEvalDataDirs : path -> attrsOf (attrsOf path)
 # <dir>/<kind>/<name>/
-mkSourceDirs   : path -> attrsOf (attrsOf str)
+mkSourceDirs   : path -> attrsOf (attrsOf path)
 ```
 
 A reader belongs to the lib it is read from. It takes a directory and
@@ -607,7 +607,7 @@ a package's source.
 
 ```
 mkEvalDataDir : path -> path
-mkSourceDir   : path -> str
+mkSourceDir   : path -> path
 lib.caisson.evalDataDirs : attrsOf (attrsOf path)
 lib.caisson.sourceDirs   : attrsOf (attrsOf (path | str))
 ```
@@ -646,20 +646,12 @@ caisson.children.flake-parts.checks =
 ```
 
 Files meant to end up in the store, such as the source of a package,
-a wallpaper, or a web root, go in `sourceDirs`. `mkSourceDir` copies
-the directory to a separate store path. A derivation that takes it as
-`src` therefore depends on that directory alone and not on the whole
-tree it is in. The store path is named `<name>-source` after the
-directory. In that name, each byte that a store path name may not
-hold is replaced with `-`. A non-ASCII character therefore gives one
-`-` per byte. A store path name may not begin with `.-` or `..-`. In
-a name that would begin that way, the leading dots are replaced with
-`-` too. A store path name may have at most 211 bytes. A directory
-name longer than 204 bytes is therefore cut to 204 bytes. The entry
-keeps the directory name. The copy only flows into derivations, so it
-evaluates under `nix flake check --no-build` too. A read of a file
-through it during evaluation fails there, as any read through a copy
-does.
+a wallpaper, or a web root, go in `sourceDirs`. `mkSourceDir` returns
+the directory as a path. A derivation that takes it as `src` copies
+that directory alone to the store, under the name of the directory,
+so it depends on that directory and not on the whole tree it is in.
+`lib.fileset.toSource` takes an entry as `root`, to narrow it to the
+files a build reads.
 
 ```nix
 packages.app = pkgs.rustPlatform.buildRustPackage {
@@ -672,7 +664,8 @@ packages.app = pkgs.rustPlatform.buildRustPackage {
 
 Both constructors take a path and refuse any other value. Neither
 constructor filters files. Nothing in either registry is for secrets:
-an entry of `sourceDirs` is copied into the store, and an entry of
+an entry of `sourceDirs` is copied into the store by a derivation
+that takes it, and an entry of
 `evalDataDirs` is in the store whenever the tree that holds it is.
 
 An `evalDataDirs` kind that holds pins is named after the pin reader
@@ -772,19 +765,38 @@ packages = {
 };
 ```
 
-```
-mkPackage :
-  { attrPath : listOf str; package : path | function; project : str | null; }
-  -> { _type = "caisson-package"; attrPath; package; file; project; }
-mkPackages : str | null -> attrsOf (path | function) -> listOf package
+A package file takes the closure as its first argument list, as a
+module or a package overlay file does, and returns the function that
+`callPackage` calls:
+
+```nix
+{ closure-lib, ... }:
+{ writeShellScriptBin }:
+writeShellScriptBin "greet" "echo ${closure-lib.my-project.greeting "world"}"
 ```
 
-- `mkPackage` makes one entry: the attribute path as a list, the
-  `package.nix` as a path or a function, `file` (the path, or null
-  for a function), and the project that registers it. An entry holds
-  no scope and no package set.
+`closure-lib` is the project's library, bound when the file is read.
+It is no argument of `callPackage`, so `.override` cannot replace it,
+and `lib` is the `lib` of the package set.
+
+```
+mkPackage  : (path | function) -> function
+mkPackages : str | null -> attrsOf (path | function) -> listOf package
+# package:
+#   { _type = "caisson-package"; attrPath; package; file; project; }
+```
+
+- `mkPackage file` applies the closure,
+  `{ closure-lib, mkPackage, ... }`, to a package file, a path or the
+  function, and returns the function that `callPackage` calls. A file
+  without the closure layer is refused. A package file calls
+  `mkPackage` from its closure on another file to declare a
+  sub-package.
 - `mkPackages project registry` makes one entry per key, in the order
-  of the keys. A key is split on dots. A segment in double quotes
+  of the keys: the attribute path as a list, `package`, which is
+  `mkPackage` of the value, `file` (the path, or null for a
+  function), and the project. An entry holds no scope and no package
+  set. A key is split on dots. A segment in double quotes
   keeps its dots, so `nodePackages."foo.js"` is
   `[ "nodePackages" "foo.js" ]`, and a backslash in quotes escapes the
   byte after it. A key with an empty unquoted segment or a quote left

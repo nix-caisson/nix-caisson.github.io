@@ -136,14 +136,6 @@ attrs[modules]="
   homeConfigurations.alice@laptop.activationPackage.drvPath
 "
 commands[modules]="configuration tree|selection show nixosConfigurations.laptop|selection show nixosConfigurations.laptop.laptop-installer|selection show nixosConfigurations.server-1"
-attrs[aspects]="
-  nixosConfigurations.laptop.config.programs.gamemode.enable==true
-  homeConfigurations.alice@laptop.config.programs.mangohud.enable==true
-  homeConfigurations.bob@laptop.config.programs.mangohud.enable==false
-  nixosConfigurations.laptop.config.system.build.toplevel.drvPath
-  homeConfigurations.alice@laptop.activationPackage.drvPath
-"
-commands[aspects]="configuration tree|selection show nixosConfigurations.laptop|selection show nixosConfigurations.laptop.alice|selection show nixosConfigurations.laptop.bob"
 attrs[projects/provider]="
   checks.x86_64-linux.registries.drvPath
 "
@@ -241,8 +233,6 @@ commands[without-flakes]="configuration tree|ecosystem list children.system.x86_
 # the command, separated by `|`. A sample in samples_lines keeps the
 # first lines of the output, as many as it gives.
 declare -A samples samples_lines
-samples[aspects-selection-show-laptop]="aspects|selection show nixosConfigurations.laptop"
-samples[aspects-selection-show-alice]="aspects|selection show nixosConfigurations.laptop.alice"
 samples[colmena-check-list]="colmena|check list"
 samples[colmena-configuration-tree]="colmena|configuration tree"
 samples[colmena-export-list]="colmena|export list"

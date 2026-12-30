@@ -293,9 +293,8 @@ entry lists the integrations that resolve no source:
   `caisson.caisson-nixops4-resource`, and `caisson.nixops4` take the
   NixOps4 flake. They evaluate components with NixOps4's component
   modules under `nix/component`. The NixOS adapter reads the `local`
-  provider from the `modules` of the flake that the resource selects.
-  caisson's `nixops4-apply` NixOS
-  module takes the nixops4-nixos flake, for the `apply` NixOS module
+  provider from the `modules` of the NixOps4 flake that the resource
+  resolves. caisson's `nixops4-apply` NixOS module takes the nixops4-nixos flake, for the `apply` NixOS module
   in its `modules`.
 - `caisson.caisson-disko` and `caisson.disko` take the disko flake or
   source tree. They build disko's type library from its
@@ -407,8 +406,9 @@ describes the refusal.
 - The `microvm-host` NixOS module needs
   `nixos-modules/host/default.nix` from the `microvm` source of the
   composition. It refuses a host with a guest whose microvm.nix source
-  is another source: the source of the guest's caisson-microvm
-  configuration, or the `microvmSrc` of a microvm configuration.
+  is another source. The source of a guest is the source of its
+  caisson-microvm configuration, or the source that a microvm
+  configuration resolves under the `microvm` key.
 - `caisson.terranix` needs `core/default.nix` from the `terranix`
   source.
 - `caisson.nixvim` needs `lib/overlay.nix` and

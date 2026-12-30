@@ -182,7 +182,7 @@ A NixOS configuration that selects another module collection with
 `ecosystemSrc` is still evaluated on the flake's library;
 only the source under the `nixos` key changes.
 
-`ecosystemSrc` selects one key of each integration. An integration
+`ecosystemSrc` selects one key of a configuration. An integration
 with a second key takes that key from the composition alone, or from
 another argument. A microvm configuration selects its
 microvm.nix source with `microvmSrc`, a function of `dependencies` of

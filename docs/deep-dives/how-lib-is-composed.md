@@ -113,9 +113,10 @@ under `caisson-core`. The last records the manifest in
 attribute set that describes the composition. Beside it are
 `pkgsManifest` and `evalManifest`, which are null until a package set
 or a module evaluation fills them in. The manifest holds the
-registries: the modules, configurations, and overlays that the flake
-and its listed projects register. `lib.caisson.modules` reads the
-module registry from the manifest.
+registries. The modules, overlays, and data directories in them come
+from the flake and its listed projects. The configurations in them
+come from the flake alone.
+`lib.caisson.modules` reads the module registry from the manifest.
 
 Before the overlays apply, the selected overlays are put in order. A
 built overlay is an `{ imports, overlay }` value. An `imports` entry

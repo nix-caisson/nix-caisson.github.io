@@ -4336,20 +4336,22 @@ selected its modules. Each configuration manifest records it as
   has the shape that [`recordOf`](#entriesof-publish-recordof-displayname-topvalue)
   describes.
 - `default` is the default that applies, whatever the act. It lists
-  the registry entries named `default`, with a null `level` and
-  `file`. Then it lists each entry that a configuration above added
-  through `caisson.forChildren.extraDefaultModuleImports` for every
-  configuration of the class nested in it. Each of these entries has
-  the name path to that configuration and the file that defines the
-  entry. Next, it lists each entry that a configuration above added
-  through `caisson.forNearestChildren.extraDefaultModuleImports` for
-  the nearest configurations of the class, when this configuration is
-  one of them. Each of these entries has the name path and the file
-  as well, and `nearest = true`. Last, it lists each entry that the
-  parent added through
+  the registry entries named `default`, with a null `level`, `file`,
+  and `project`. Then it lists each entry that a configuration above
+  added through `caisson.forChildren.extraDefaultModuleImports` for
+  every configuration of the class nested in it. Each of these entries
+  has the name path to that configuration, the file that defines the
+  entry, and the project whose source holds that file, or null where
+  no source holds it. Next, it lists each entry that a configuration
+  above added through
+  `caisson.forNearestChildren.extraDefaultModuleImports` for the
+  nearest configurations of the class, when this configuration is one
+  of them. Each of these entries has the name path, the file, and the
+  project as well, and `nearest = true`. Last, it lists each entry
+  that the parent added through
   `caisson.forDirectChildren.extraDefaultModuleImports` for its direct
-  children of the class. Each of these entries has the name path and
-  the file as well, and `direct = true`. Only the entries from
+  children of the class. Each of these entries has the name path, the
+  file, and the project as well, and `direct = true`. Only the entries from
   `caisson.forNearestChildren` have `nearest`. Only the entries from
   `caisson.forDirectChildren` have `direct`.
 - `selected` holds the registry keys of the selected modules, and null
@@ -4361,13 +4363,27 @@ selected its modules. Each configuration manifest records it as
   act = "default";
   position = null;
   default = [
-    { key = "modules.homeManager.caisson/default"; level = null; file = null; }
-    { key = "modules.homeManager.caisson/nixos-parent";
+    {
+      key = "modules.homeManager.caisson/default";
+      level = null;
+      file = null;
+      project = null;
+    }
+    {
+      key = "modules.homeManager.caisson/nixos-parent";
       level = [
-        { type = "system"; name = "x86_64-linux"; }
-        { type = "nixos"; name = "laptop"; }
+        {
+          type = "system";
+          name = "x86_64-linux";
+        }
+        {
+          type = "nixos";
+          name = "laptop";
+        }
       ];
-      file = "modules/nixos/default/caisson"; }
+      file = "modules/nixos/default/caisson";
+      project = "caisson";
+    }
   ];
   selected = [
     "modules.homeManager.caisson/default"
@@ -4384,6 +4400,7 @@ library. The library that holds the record lists caisson as
 `caisson`, so the key is
 `modules.homeManager.caisson/nixos-parent`. `file` is the directory
 holding the NixOS module that adds it, relative to its source root.
+`project` is `caisson`, the project whose source holds that directory.
 
 When no entry in the library registry holds a module, the record
 names it as `registered.modules.<class>.<name>@<project>`. `<name>`
@@ -4502,7 +4519,8 @@ lib.caisson.integrations.ecosystemAccountOf ecosystem selection
 #   from = "ecosystemSrc";
 #   # the name of the pinned source, or null
 #   source = "nixpkgs";
-#   # the message of the refusal, or null
+#   # the message of the refusal, or null; present where `ecosystem`
+#   # has `holds`
 #   refusal = null;
 # }
 ```
@@ -7045,8 +7063,8 @@ published as
   flake from the dependencies passed to `mkLib`
   (`dependencies: dependencies.colmena`). When it is absent, it is
   resolved from the composition. The NixOS configurations nested in the
-  colmena configuration use the colmena source from the caisson top
-  for their `deployment` options. `colmena eval` hands its expression
+  colmena configuration take their `deployment` options from that
+  colmena source. `colmena eval` hands its expression
   (`introspect`) a package set. The `defaultPkgs` selection that
   applies to the colmena configuration picks it for the system that
   the colmena configuration is evaluated for. A colmena configuration
@@ -7351,8 +7369,9 @@ from the configurations the resource exports, so the
 `caisson.exported.<integration>` selectors in the resource decide
 which it sees. It makes the resource an `exec` resource of the
 NixOps4 `local` provider, unless the resource sets `type` itself. The
-provider comes from the NixOps4 source of the resource, the source
-that its `ecosystemSrc` selects. The
+provider comes from the NixOps4 source of the resource. That source
+is the source its `ecosystemSrc` selects, or else the source that the
+composition declares or pins under the name `nixops4`. The
 adapter gives that resource inputs that copy the toplevel with
 `nix copy` to the computer that the configuration describes, and run
 its `bin/apply switch` over SSH.

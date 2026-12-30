@@ -198,8 +198,9 @@ one directory, such as `modules/nixos/`, as
 [Getting started](../getting-started.md#the-files) describes. The
 check reads each registry entry. It fails on an entry that throws
 when it is read, such as a stray file in a directory that caisson
-reads into a registry. Another such entry is a module that the
-project itself registers whose file throws when it is imported.
+reads into a registry. It also fails on a module that the project
+itself registers whose file throws when it is imported, though
+reading that module's entry does not throw.
 
 The check evaluates each registry module that a configuration
 selects, in that configuration. It also evaluates each module that

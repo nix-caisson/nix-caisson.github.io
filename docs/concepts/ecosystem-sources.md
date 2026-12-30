@@ -198,8 +198,10 @@ error: caisson.nixos: the `nixos` ecosystem source of the nixos configuration `h
 The source is the dependency `home-manager`, which `ecosystemSrc` selects (`/nix/store/…-source`).
 The `nixos` key takes a source that holds `nixos/lib/default.nix`, `nixos/lib/eval-config.nix`, and `nixos/modules/module-list.nix`.
 Select such a source with `ecosystemSrc = dependencies: dependencies.<name>;` on the
-configuration, return it as `nixos` from the `defaultEcosystemSrc` function of the mkLib
-call, or pin it under the name `nixos` in the `dependencies` passed to mkLib.
+configuration. Where the configuration sets no `ecosystemSrc`, returning the source as
+`nixos` from the `defaultEcosystemSrc` function of the mkLib call also selects it.
+Where that function returns no `nixos`, pinning the source under the name `nixos` in
+the `dependencies` passed to mkLib selects it.
 ```
 
 The message names the configuration, the key, the source, the place

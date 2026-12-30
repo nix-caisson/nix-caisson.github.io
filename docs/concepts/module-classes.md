@@ -103,6 +103,14 @@ caisson and for each other project that a composition lists:
   default. caisson's `default` for the `flake` class holds the module
   for the nixpkgs integration.
 
+`<project>` is a project the composition lists in `projects`. A listed
+project that re-exports the `default` of a project it lists
+contributes `<project>/<other>/default`. That entry is not named
+`default` in the composition. It applies when a selection names it or
+an applied entry imports it. Library overlays, modules, and package
+overlays follow the same rule, and `lib.caisson-core.namedKeys` gives
+its keys.
+
 caisson's core module is the `caisson` entry in `generic`. Most
 classes have a `core` entry that imports it, such as
 `modules/nixos/core`. A class without one, such as `nixpkgsConfig`,

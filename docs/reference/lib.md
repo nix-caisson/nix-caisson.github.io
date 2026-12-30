@@ -747,8 +747,9 @@ once, where it first occurs. A key found through more than one path
 is a single entry when each carries the same origin. Entries with
 different origins under the same key are refused. By convention, the
 entries named `default` (`default`, `<project>/default`) are the
-default selection, as for modules. The code that builds package sets
-applies that default, and caisson-core applies nothing itself.
+default selection, as for modules. [`namedKeys`](#namedkeys) gives
+their keys. The code that builds package sets applies that default,
+and caisson-core applies nothing itself.
 
 ### `mkLibOverlay`
 
@@ -1258,6 +1259,30 @@ projectOf ./configs/nixos/laptop/default.nix   # "my-project"
 
 caisson writes this project in every position that it records in a
 manifest, beside `file` and `line`.
+
+### `namedKeys`
+
+`namedKeys` gives the registry keys that name an entry, by the rule
+that gives the entries named `core` and `default` their meaning.
+
+```
+namedKeys : libManifest -> str -> listOf str
+```
+
+`namedKeys manifest name` is `<project>/<name>` for each project in
+the manifest's `projects`, in the order of their names, followed by
+`name`. Each registry holds the ones registered in it. The default
+selection of library overlays reads its keys from `namedKeys`, and so
+do caisson's module selections and package overlay selections. A key
+with more than one `/` is not among them. A listed
+project `p` that re-exports the `default` of a project `u` it lists
+contributes `p/u/default`, and that entry is not named `default` in
+the composition that lists `p`.
+
+```nix
+lib.caisson-core.namedKeys { projects = { caisson = caisson; }; } "default"
+# [ "caisson/default" "default" ]
+```
 
 ### `libOverlays`, `pkgOverlays`
 
@@ -3610,12 +3635,15 @@ named                : str -> str -> bool
 
 `coreModules` and `defaultModuleImports` take a class registry,
 `lib.caisson.modules.<class>`, and select entries by name.
-`coreModules` returns each entry named `core`, including the
-`<project>/core` entries of listed projects. These entries form the
-framework module of the class, and each integration applies them to
-each evaluation. `defaultModuleImports` returns each
-entry named `default` in the same way. That list is the default
-selection, which an evaluation gets when it passes no
+`coreModules` returns each entry named `core`: `core` and the
+`<project>/core` entry of each listed project. These are the keys
+that [`namedKeys`](#namedkeys) gives over the manifest of the library
+that the functions are read from. An entry that a listed project
+re-exports, such as `<project>/<other>/core`, is not among them. The
+entries named `core` form the framework module of the class, and each
+integration applies them to each evaluation. `defaultModuleImports`
+returns each entry named `default` in the same way. That list is the
+default selection, which an evaluation gets when it passes no
 `moduleImports`.
 
 `select leaf registry` is the general form: `coreModules` is
@@ -3625,8 +3653,8 @@ of their names. `named leaf name` says whether the registry name
 `name` names `leaf` in this library. It is true for two forms of
 `name`. The name `leaf` is the entry the library registers. The name
 `<project>/<leaf>` is the entry of a project that the library lists
-directly in `projects`. These are the keys that caisson-core's
-`namedKeys` gives over the library's manifest. In a library that
+directly in `projects`. These are the keys that
+[`namedKeys`](#namedkeys) gives over the library's manifest. In a library that
 lists `caisson` and `a`, `named "core" "caisson/core"` is true.
 `named "core" "hardcore"` is false, and so is
 `named "core" "a/b/core"`, an entry that `a` re-exports from a
@@ -4681,7 +4709,16 @@ from the attribute set that holds it, through
 position of a function. A selector is a function, so the position
 for a `caisson.exported.<integration>` selector has a null `line`. The
 flake-parts and structural caisson tops publish their manifest as
-`caisson.manifest`, with the record as `exportRecord`.
+`caisson.manifest`, with the record as `exportRecord`. The manifest
+also holds `checkRecord`, the check record of the checks the caisson
+top gathers, and `checkCategoryRecord`. `checkCategoryRecord` holds
+the categories declared for those checks, by name. They are the
+categories that the caisson top, every configuration nested in it,
+and the test caisson tops of their `caisson.checks` declare. Each is
+`{ description; volatile; }`, as `checkCategories` holds it. The
+functions `checkRecordOf` and `checkCategoryRecordOf` of
+`lib.caisson.integrations` give the two records from the caisson
+top's manifest.
 
 `displayName` writes the segments that `elide` keeps as a name, in path order,
 separated by `/`. Each name that caisson publishes is written by it.

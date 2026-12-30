@@ -2,11 +2,11 @@ children.system.x86_64-linux.children.nixos.laptop.children.system.x86_64-linux.
   moduleImports   default   modules.homeManager."caisson/default" modules.homeManager."caisson/nixos-parent" modules.homeManager.gaming
   default selection here
     modules.homeManager."caisson/default"        the registry entry named default
-    modules.homeManager."caisson/nixos-parent"   from children.system.x86_64-linux.children.nixos.laptop   modules/nixos/default/caisson
-    modules.homeManager.gaming                   from children.system.x86_64-linux.children.nixos.laptop   modules/generic/gaming
+    modules.homeManager."caisson/nixos-parent"   from children.system.x86_64-linux.children.nixos.laptop   caisson: modules/nixos/default/caisson
+    modules.homeManager.gaming                   from children.system.x86_64-linux.children.nixos.laptop   homelab: modules/generic/gaming
   added above, by class
-    hjem          from children.system.x86_64-linux.children.nixos.laptop   modules/nixos/default/caisson
-    homeManager   from children.system.x86_64-linux.children.nixos.laptop   modules/nixos/default/caisson
-    homeManager   from children.system.x86_64-linux.children.nixos.laptop   modules/generic/gaming
+    hjem          from children.system.x86_64-linux.children.nixos.laptop   caisson: modules/nixos/default/caisson
+    homeManager   from children.system.x86_64-linux.children.nixos.laptop   caisson: modules/nixos/default/caisson
+    homeManager   from children.system.x86_64-linux.children.nixos.laptop   homelab: modules/generic/gaming
   added to the defaults of its descendants
     (none)

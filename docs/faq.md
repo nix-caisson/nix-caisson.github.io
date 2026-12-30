@@ -111,7 +111,8 @@ defaultEcosystemSrc = dependencies: { nixos = dependencies.nixpkgs; };
 ```
 
 A caisson call can also take `ecosystemSrc`, a function of
-`dependencies` of the same shape, and that argument wins over the
+`dependencies` that returns a single source for that call, such as
+`dependencies: dependencies.nixpkgs`. That argument wins over the
 default. When neither names a tool, caisson uses the dependency named
 after the tool, such as the `home-manager` input for home-manager.
 [Ecosystem sources](concepts/ecosystem-sources.md) covers these

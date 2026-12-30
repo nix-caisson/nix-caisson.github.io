@@ -6,6 +6,8 @@
 # that its pages include, and
 # the brand sources of assets/brand/ under
 # site/assets/brand/, so other repositories can reference them by URL.
+# The library reference pages that `lib-reference` generates go under
+# docs/reference/generated/ before mdBook runs.
 # The output is the directory that .github/workflows/pages.yml uploads.
 # flake.nix registers the repository as the source directory
 # `websites.nix-caisson-site`.
@@ -14,6 +16,7 @@
   lib,
   stdenvNoCC,
   mdbook,
+  lib-reference,
 }:
 let
   root = closure-lib.caisson.sourceDirs.websites.nix-caisson-site;
@@ -37,6 +40,15 @@ stdenvNoCC.mkDerivation {
   };
 
   nativeBuildInputs = [ mdbook ];
+
+  postPatch = ''
+    mkdir -p docs/reference/generated
+    cp ${lib-reference}/*.md docs/reference/generated/
+  '';
+
+  passthru = {
+    inherit lib-reference;
+  };
 
   # mdBook logs an error, such as an include of a missing file, and
   # still exits 0, so the build fails on any ERROR or WARN line in its

@@ -129,7 +129,7 @@ mkLib :
     # class -> name -> module
   , modules           ? (lib: { })
                       : lib -> attrsOf (attrsOf module)
-    # class -> name -> configuration
+    # integration -> name -> configuration
   , configs           ? (lib: { })
                       : lib -> attrsOf (attrsOf module)
     # given the core lib
@@ -180,9 +180,7 @@ applies these overlays in order:
    `caisson-core/<name>` keys, so a registration under one of those keys
    replaces that entry;
 2. the selected registered overlays;
-3. the local module registrations, so a local name wins over an entry
-   of the same name from an overlay;
-4. the manifest.
+3. the manifest, which contains the registries.
 
 In a flake that uses caisson, the selected overlays include the
 `nixpkgs-lib` entry. That entry is the nixpkgs `lib`, loaded from
@@ -1975,6 +1973,88 @@ the closure.
 [Composing `lib`](../deep-dives/how-lib-is-composed.md) and
 the caisson-core documentation.
 
+### `coreEntries`
+
+`coreEntries` gives the caisson-core entries for a composition that
+calls `compose` directly, in place of `mkLib`.
+
+```nix
+lib.caisson-core.coreEntries {
+  # attribute set: the dependencies of the composition
+  dependencies ? { },
+  # attribute set: the default source per ecosystem key
+  defaultEcosystemSrc ? { },
+}
+```
+
+It returns the entries by key, `caisson-core/<name>`, bound to those
+arguments. `mkLib` composes the same entries into every library it
+builds.
+
+### `isManifest`, `isNoEvaluations`
+
+`isManifest` and `isNoEvaluations` tell apart the values that
+finalizing a configuration gives.
+
+```nix
+lib.caisson-core.isManifest value
+lib.caisson-core.isNoEvaluations value
+```
+
+`isManifest` is true for a manifest, an attribute set with
+`_type = "caisson-manifest"`. `isNoEvaluations` is true for what a
+configuration evaluated for each system returns where no system is in
+force, an attribute set with `_type = "caisson-no-evaluations"`
+([`mkConfiguration`](#mkconfiguration)).
+
+### `selectedSourceName`
+
+`selectedSourceName` gives the name of the dependency that a
+selection of an ecosystem source returns.
+
+```nix
+lib.caisson-core.selectedSourceName {
+  # function of the dependencies: the selection, such as
+  # `dependencies: dependencies.nixpkgs`
+  selection,
+  # attribute set: the dependencies the selection reads
+  dependencies,
+}
+```
+
+It applies `selection` to a copy of `dependencies` in which each
+dependency carries its name, and returns the name the result carries.
+It returns null for a selection that builds its value in another way,
+such as a directory inside a dependency. The copy forces a dependency
+only where the selection reads it.
+[`ecosystemAccountOf`](#ecosystemaccountof) reads the name of a source
+this way.
+
+### `lists`, `attrsets`, `strings`, `functions`
+
+These helpers are what code written on caisson-core needs and
+`builtins` lacks. Each behaves as the function with the same name in
+the nixpkgs library. With them, such code can be composed in a
+library that contains no other library.
+
+- `lists.unique list` is `list` without repeats, each element where
+  it first occurs.
+- `lists.zipListsWith f first second` applies `f` to the elements of
+  the two lists pairwise, as far as the shorter list goes.
+- `lists.init list` is `list` without its last element, and
+  `lists.last list` is that element. Both refuse the empty list.
+- `attrsets.genAttrs names f` is the attribute set with an attribute
+  for each name in `names`, whose value is `f` applied to the name.
+- `attrsets.filterAttrs predicate set` is `set` with the attributes
+  for which `predicate name value` is true.
+- `strings.hasInfix infix string` is true when `infix` occurs in
+  `string`.
+- `functions.functionArgs f` gives the arguments of the pattern of
+  `f`, as `builtins.functionArgs` does, and the arguments that
+  `functions.setFunctionArgs` recorded on a functor.
+- `functions.setFunctionArgs f args` is `f` as a functor whose
+  `functionArgs` are `args`.
+
 ### `mkExtendedLib`
 
 `mkExtendedLib` composes a list of library overlay entries into a
@@ -3556,171 +3636,17 @@ Each integration overlay imports this overlay by key, so
 composing any integration composes this overlay as well, and the
 integration reads these functions through `final`.
 
-#### `mkEvaluation`
-
-`mkEvaluation` turns an integration's composition and evaluator into
-its `mkConfiguration` entry point.
-
-```
-mkEvaluation : { compose, evaluate } -> args -> result
-```
-
-`mkEvaluation` is the body of the integration entry points
-`mkConfiguration` and `mkConfigurationWithEcosystemArgs`. It passes
-the arguments that the entry point pattern admitted to `compose`.
-`compose` returns an attribute set that holds `ecosystemArgs`, the
-arguments to the evaluator call, as the integration composed them.
-The set also holds anything that `evaluate` needs, such as the
-resolved source. `mkEvaluation` then calls `evaluate` with that set
-and the call to make. When the arguments carry `ecosystemArgs`, which
-only the `WithEcosystemArgs` variant admits in its pattern, they are
-merged over the composed call as they are, last.
-
-The pattern is the whole check. Each entry point is a function of an
-attribute set pattern with no `...`. So Nix matches the call against
-the pattern before the body runs. A missing or unexpected argument is
-a Nix error, named after the entry point and raised at the call site,
-with no caisson frame above it. Required arguments are bare in the
-pattern, and optional arguments default to `null`. The composition
-supplies a value for an omitted argument.
-`builtins.functionArgs` reads a signature back as data.
-
-#### `ecosystemSpecialArgsOf`, `ecosystemArgsBeside`
-
-An integration whose evaluator takes special arguments composes them
-with `ecosystemSpecialArgsOf`. It merges the rest of `ecosystemArgs`
-over the evaluator's call with `ecosystemArgsBeside`.
-
-```
-ecosystemSpecialArgsOf :
-  { context : str; attr ? "specialArgs"; }
-  -> attrs -> args -> { value : attrs; modules : listOf module; }
-ecosystemArgsBeside : { attr ? "specialArgs"; } -> args -> attrs
-```
-
-`ecosystemSpecialArgsOf { context, attr } supplied args` joins
-`supplied`, the special arguments that the integration hands the
-modules of its ecosystem, with the special arguments that the
-`WithEcosystemArgs` variant gives in `args.ecosystemArgs.${attr}`.
-`attr` is the name the evaluator takes them under: `specialArgs` for
-eval-config, and `extraSpecialArgs` for home-manager. `supplied` holds
-`lib` among its names. The result holds `value`, the special arguments
-to hand the evaluator, and `modules`, the modules to add to the
-evaluation.
-
-A name in `ecosystemArgs.${attr}` that `supplied` also holds is
-refused. `specialArgs.lib`, for example, would take the constructors
-away from every module while it looks like a lib. For a refused name,
-`value` holds what the integration supplies, and `modules` holds a
-`refusalModule`. Its message names the entry point, which `context`
-gives, and the refused names, and it says how else to pass the value.
-The configuration is evaluated as it would be without the name. That
-is enough to find its child configurations, and its outputs alone
-fail. `modules` is empty when nothing is refused.
-
-`ecosystemArgsBeside { attr } args` is `args.ecosystemArgs` without
-`attr`, the special arguments that `ecosystemSpecialArgsOf` has
-joined. The integration merges it over the evaluator's call, last. It
-is `{ }` when the configuration gave no `ecosystemArgs`. The
-treefmt-nix integration passes `value` as the `specialArgs` of its
-`lib.evalModules` call, adds `modules` to its modules, and merges
-`ecosystemArgsBeside { } args` over the call.
-
-#### `selectedEcosystemSrc`
-
-`selectedEcosystemSrc` gives the
-[ecosystem source](../concepts/ecosystem-sources.md) that a
-configuration's `ecosystemSrc` argument selects, or null when it
-selects none.
-
-```
-lib.caisson.integrations.selectedEcosystemSrc :
-  context -> manifest -> explicit -> src | null
-```
-
-`selectedEcosystemSrc` applies the `ecosystemSrc` argument that a
-configuration was given to `manifest.dependencies`. That argument,
-`explicit`, is a function of `dependencies`, or null. The function
-returns null for a null `explicit`, and refuses an `explicit` that is
-not a function. `context` names the caller in the refusal message.
-
-#### `resolveEcosystemSrc`, `ecosystemSrcRefusalOf`
-
-An integration finds its ecosystem's source tree, such as the nixpkgs
-checkout for NixOS, with `resolveEcosystemSrc`. It refuses a source of
-the wrong kind with the message that `ecosystemSrcRefusalOf` gives.
-
-```
-resolveEcosystemSrc :
-  { name, context, holds, publishes ? [ ] }
-  -> { explicit ? null, manifest ? libManifest } -> src
-ecosystemSrcRefusalOf :
-  { name, context, holds, publishes ? [ ] }
-  -> { explicit ? null, manifest ? libManifest } -> nullOr str
-```
-
-`resolveEcosystemSrc` finds an ecosystem source in the order
-that [Ecosystem sources](../concepts/ecosystem-sources.md) describes:
-
-1. `selectedEcosystemSrc` applied to the explicit argument;
-2. the source that `defaultEcosystemSrc dependencies` returns for the
-   name;
-3. the pinned source named exactly `<name>`.
-
-The first argument set names the ecosystem and the caller, and says
-what the integration reads from the source. `holds` lists the files
-the source holds, each a path relative to its root, such as
-`"nixos/lib/eval-config.nix"`. An entry that is a list of paths is
-satisfied by any one of them. `publishes` lists the attributes the
-source publishes, each a list of names, such as
-`[ "lib" "makeHive" ]` for `lib.makeHive` in a colmena flake. The
-second argument set gives the explicit argument, and the manifest to
-read the dependencies and the declarations from. When none of these
-provides a source, the function throws a message that names the
-caller and the places it looked.
-
-The function refuses a source that lacks a file listed in `holds` or
-an attribute listed in `publishes`. The refusal names the caller, the
-key, the configuration that `manifest` describes, the source, how it
-was selected, and each file or attribute it lacks. An integration
-lists in `holds` every file it reads directly from the source. It lists
-in `publishes` every attribute it reads from the source. A source for
-another ecosystem is therefore refused before the evaluator reads it.
-A file that a listed file loads is not listed, such as a module that
-nixpkgs lists in `module-list.nix`.
-
-`ecosystemSrcRefusalOf` takes the same arguments and returns that
-refusal message, or null for a source that holds and
-publishes everything listed. It throws where `resolveEcosystemSrc`
-finds no source. `ecosystemAccountOf` called with `holds` returns the
-refusal as `refusal` beside the account. A configuration whose
-`evaluate` returns such an account under `ecosystems` is refused
-whole when the refusal is not null. Its value, its outputs, and its
-checks fail with the refusal, and it has no nested configurations and
-no exports. A NixOS module that reads a source imports
-`lib.caisson.integrations.refusalModule` with the refusal in place of
-the source modules. That module refuses the NixOS
-configuration that imports it.
-
-#### `flakeSourceOf`
-
-`flakeSourceOf` tells a flake apart from any other source, for an
-evaluator that adds what Nix records about the flake it is called
-from.
-
-```
-flakeSourceOf : src -> flake | null
-```
-
-`flakeSourceOf src` is `src` when it is a flake, as Nix hands a flake
-input over and as `pins.flake-compat` makes one. It is null for any
-other source: a path, a `flake = false` input, or a tree that another
-pin system fetched. A flake carries the source information of its tree
-beside `outPath`: `rev` and `shortRev` for a clean git tree,
-`dirtyRev` and `dirtyShortRev` for a dirty one, and
-`lastModifiedDate`. The nixos and nix-darwin integrations apply it to
-their resolved ecosystem sources, and add what `nixosSystem` and
-`darwinSystem` add from the flake they are called from.
+The functions that build an evaluator call and resolve an ecosystem
+source are documented on a separate page,
+[`lib.caisson.integrations`](lib-caisson-integrations.md):
+[`mkEvaluation`](lib-caisson-integrations.md#lib.caisson.integrations.mkEvaluation),
+[`ecosystemSpecialArgsOf`](lib-caisson-integrations.md#lib.caisson.integrations.ecosystemSpecialArgsOf),
+[`ecosystemArgsBeside`](lib-caisson-integrations.md#lib.caisson.integrations.ecosystemArgsBeside),
+[`selectedEcosystemSrc`](lib-caisson-integrations.md#lib.caisson.integrations.selectedEcosystemSrc),
+[`resolveEcosystemSrc`](lib-caisson-integrations.md#lib.caisson.integrations.resolveEcosystemSrc),
+[`ecosystemSrcRefusalOf`](lib-caisson-integrations.md#lib.caisson.integrations.ecosystemSrcRefusalOf),
+and
+[`flakeSourceOf`](lib-caisson-integrations.md#lib.caisson.integrations.flakeSourceOf).
 
 #### `coreModules`, `defaultModuleImports`, `select`, `named`
 
@@ -4319,20 +4245,22 @@ selected its modules. Each configuration manifest records it as
   has the shape that [`recordOf`](#entriesof-publish-recordof-displayname-topvalue)
   describes.
 - `default` is the default that applies, whatever the act. It lists
-  the registry entries named `default`, with a null `level` and
-  `file`. Then it lists each entry that a configuration above added
-  through `caisson.forChildren.extraDefaultModuleImports` for every
-  configuration of the class nested in it. Each of these entries has
-  the name path to that configuration and the file that defines the
-  entry. Next, it lists each entry that a configuration above added
-  through `caisson.forNearestChildren.extraDefaultModuleImports` for
-  the nearest configurations of the class, when this configuration is
-  one of them. Each of these entries has the name path and the file
-  as well, and `nearest = true`. Last, it lists each entry that the
-  parent added through
+  the registry entries named `default`, with a null `level`, `file`,
+  and `project`. Then it lists each entry that a configuration above
+  added through `caisson.forChildren.extraDefaultModuleImports` for
+  every configuration of the class nested in it. Each of these entries
+  has the name path to that configuration, the file that defines the
+  entry, and the project whose source holds that file, or null where
+  no source holds it. Next, it lists each entry that a configuration
+  above added through
+  `caisson.forNearestChildren.extraDefaultModuleImports` for the
+  nearest configurations of the class, when this configuration is one
+  of them. Each of these entries has the name path, the file, and the
+  project as well, and `nearest = true`. Last, it lists each entry
+  that the parent added through
   `caisson.forDirectChildren.extraDefaultModuleImports` for its direct
-  children of the class. Each of these entries has the name path and
-  the file as well, and `direct = true`. Only the entries from
+  children of the class. Each of these entries has the name path, the
+  file, and the project as well, and `direct = true`. Only the entries from
   `caisson.forNearestChildren` have `nearest`. Only the entries from
   `caisson.forDirectChildren` have `direct`.
 - `selected` holds the registry keys of the selected modules, and null
@@ -4344,13 +4272,27 @@ selected its modules. Each configuration manifest records it as
   act = "default";
   position = null;
   default = [
-    { key = "modules.homeManager.caisson/default"; level = null; file = null; }
-    { key = "modules.homeManager.caisson/nixos-parent";
+    {
+      key = "modules.homeManager.caisson/default";
+      level = null;
+      file = null;
+      project = null;
+    }
+    {
+      key = "modules.homeManager.caisson/nixos-parent";
       level = [
-        { type = "system"; name = "x86_64-linux"; }
-        { type = "nixos"; name = "laptop"; }
+        {
+          type = "system";
+          name = "x86_64-linux";
+        }
+        {
+          type = "nixos";
+          name = "laptop";
+        }
       ];
-      file = "modules/nixos/default/caisson"; }
+      file = "modules/nixos/default/caisson";
+      project = "caisson";
+    }
   ];
   selected = [
     "modules.homeManager.caisson/default"
@@ -4367,6 +4309,7 @@ library. The library that holds the record lists caisson as
 `caisson`, so the key is
 `modules.homeManager.caisson/nixos-parent`. `file` is the directory
 holding the NixOS module that adds it, relative to its source root.
+`project` is `caisson`, the project whose source holds that directory.
 
 When no entry in the library registry holds a module, the record
 names it as `registered.modules.<class>.<name>@<project>`. `<name>`
@@ -4477,17 +4420,24 @@ is a module that the configuration was given as a value.
 an [ecosystem](../concepts/ecosystem-sources.md), so a reader of its
 manifest can see which pin each part of the stack came from.
 
-```
-ecosystemAccountOf : { name : str; context : str;
-                       holds ? listOf path; publishes ? listOf names; }
-                   -> { explicit ? null; manifest ? libManifest; } -> account
-account = { from : "ecosystemSrc" | "defaultEcosystemSrc" | "dependencies";
-            source : nullOr str; refusal ? nullOr str; }
+```nix
+lib.caisson.integrations.ecosystemAccountOf ecosystem selection
+# => {
+#   # "ecosystemSrc" or the record's `argument`, "defaultEcosystemSrc",
+#   # or "dependencies"
+#   from = "ecosystemSrc";
+#   # the name of the pinned source, or null
+#   source = "nixpkgs";
+#   # the refusal message, or null; present where `ecosystem`
+#   # has `holds`
+#   refusal = null;
+# }
 ```
 
-It gives the account for the ecosystem `name`. It takes the arguments
-`resolveEcosystemSrc` takes and follows the same order. `from` names
-the declaration that supplied the source: `ecosystemSrc` for the
+It gives the account for the ecosystem `ecosystem.name`. It takes the
+arguments `resolveEcosystemSrc` takes and follows the same order.
+`from` names the declaration that supplied the source: the record's
+`argument` (`ecosystemSrc` unless the record names another) for the
 configuration's selection, `defaultEcosystemSrc` for the flake's
 selection, and `dependencies` for the source the flake pins under
 exactly that name. `source` names that source among the pinned flake
@@ -5066,22 +5016,41 @@ segment of type `system` above its name. A deferred configuration and
 a package config are left out, with the configurations nested in
 them.
 
-#### `checksOf`, `checksOutputOf`, `checkRecordOf`
+#### `checksOf`, `checksOutputOf`, `checkRecordOf`, `checkCategoryRecordOf`
 
-A caisson top publishes its checks and its check record with these
-functions. The structural and flake-parts integrations use them for
-their caisson tops.
+A caisson top publishes its checks, its check record, and its check
+category record with these functions. The structural and flake-parts
+integrations use them for their caisson tops.
 
 ```
-checksOf       : manifest -> attrsOf (attrsOf derivation)
+checksOf : manifest -> attrsOf (attrsOf derivation)
 checksOutputOf :
-  { gathered : attrsOf (attrsOf derivation);
-    published : attrsOf (attrsOf derivation); }
+  {
+    gathered : attrsOf (attrsOf derivation);
+    published : attrsOf (attrsOf derivation);
+  }
   -> attrsOf (attrsOf derivation)
-checkRecordOf  : manifest -> attrsOf (attrsOf checkEntry)
-checkEntry = { name; system; from = { namePath; check; }; category;
-               description; volatile : bool; requiredFeatures : listOf str;
-               code : listOf position; top; }
+checkRecordOf : manifest -> attrsOf (attrsOf checkEntry)
+checkCategoryRecordOf :
+  manifest
+  -> attrsOf {
+    description : str;
+    volatile : bool;
+  }
+checkEntry = {
+  name;
+  system;
+  from = {
+    namePath;
+    check;
+  };
+  category;
+  description;
+  volatile : bool;
+  requiredFeatures : listOf str;
+  code : listOf position;
+  top;
+}
 ```
 
 `checksOf manifest` is the checks gathered in the configuration of
@@ -5136,6 +5105,18 @@ declare no `outputHash`. Build such a check with
 category and not this field, so it does not refuse such a check. The
 flake-parts and structural caisson tops publish the record in their
 manifest as `checkRecord`.
+
+`checkCategoryRecordOf manifest` is a caisson top's check category
+record, keyed by category name. It holds the categories that the
+caisson top and the configurations nested in it record
+(`checkNodesOf`). It also holds the categories that the test caisson
+tops in their `caisson.checks` declare. These are the categories
+declared for the checks that the caisson top gathers. Each entry is
+`{ description; volatile; }`, the shape that a manifest's
+`checkCategories` uses. A category declared with different properties
+is refused when its entry is read, and the other entries can be read.
+The flake-parts and structural caisson tops publish the record in
+their manifest as `checkCategoryRecord`.
 
 #### `mkIntegration`
 
@@ -5635,6 +5616,23 @@ evaluation scenarios in a sandbox. The check fails when a
 deterministic metric exceeds a baseline committed to the repository.
 See [Evaluation weight](../eval-weight.md).
 
+`eval-weight.mkReportApp` builds a shell program that measures the
+live flake attributes on the machine it runs on and reports where the
+evaluation weight goes. Its numbers, especially the CPU and wall
+clock columns, compare only between runs on the same machine and
+store.
+
+```nix
+lib.caisson.eval-weight.mkReportApp {
+  # package set: the set the program is built from
+  pkgs,
+  # string: the name of the program
+  name ? "eval-weight-report",
+  # package: the Nix the program runs
+  nix ? pkgs.nix,
+}
+```
+
 ### `mkMemoizedDerivationRead`
 
 `mkMemoizedDerivationRead` builds functions that read the content of
@@ -5726,19 +5724,10 @@ An integration resolves its ecosystem source in this order:
    `mkLib`.
 
 The name is the ecosystem that the integration wraps, and
-integrations can share an ecosystem:
-
-- `nixos` for the nixos, nixos-minimal, and nixos-test integrations;
-- `nixpkgs` for the nixpkgs integration;
-- `colmena` for the caisson-colmena and colmena integrations;
-- `disko` for the caisson-disko and disko integrations;
-- `microvm` for the caisson-microvm and microvm integrations;
-- `nix-darwin` for the nix-darwin integration;
-- `home-manager`, `hjem`, `terranix`, `system-manager`, and
-  `flake-parts` for the integration of the same name.
-
-[Ecosystem sources](../concepts/ecosystem-sources.md) has the same
-list as a table. The integrations `structural`, `nemacs`,
+integrations can share an ecosystem. The table in
+[Integrations](integrations.md) gives each integration's ecosystem
+keys, and [Ecosystem sources](integrations.md#ecosystem-sources) gives
+the source each key takes. The integrations `structural`, `nemacs`,
 `caisson-facter`, and `nix-unit` resolve no ecosystem source. When
 none of these places gives a source, the entry point throws an error
 that names them. A composition built without `mkLib` has no manifest,
@@ -7009,11 +6998,14 @@ module in the class adds the NixOS module `colmena-deployment` from
 caisson to the default selection of the NixOS configurations nested in
 the colmena configuration. That module declares the colmena
 `deployment` options. It imports the colmena modules for assertions
-and keys, from the
-colmena source that the composition declares or pins under the name
-`colmena`. A NixOS configuration that passes `moduleImports` lists
-the module itself, as `caisson/colmena-deployment` in a flake that
-lists caisson in `projects`.
+and keys, from the colmena configuration's colmena source, which
+builds the hive. The colmena configuration publishes that source as
+the `ecosystemSrc` output. A NixOS configuration nested in no
+caisson-colmena configuration takes the colmena source that the
+composition declares or pins under the name `colmena`. A NixOS
+configuration that passes `moduleImports` lists the module itself, as
+`caisson/colmena-deployment` in a flake that lists caisson in
+`projects`.
 
 The module `colmena-deployment` defaults `deployment.targetHost` to
 `networking.fqdnOrHostName` in the node. The node `nas-1` has the
@@ -7067,8 +7059,8 @@ published as
   flake from the dependencies passed to `mkLib`
   (`dependencies: dependencies.colmena`). When it is absent, it is
   resolved from the composition. The NixOS configurations nested in the
-  colmena configuration use the colmena source from the caisson top
-  for their `deployment` options. `colmena eval` hands its expression
+  colmena configuration take their `deployment` options from that
+  colmena source. `colmena eval` hands its expression
   (`introspect`) a package set. The `defaultPkgs` selection that
   applies to the colmena configuration picks it for the system that
   the colmena configuration is evaluated for. A colmena configuration
@@ -7373,6 +7365,9 @@ from the configurations the resource exports, so the
 `caisson.exported.<integration>` selectors in the resource decide
 which it sees. It makes the resource an `exec` resource of the
 NixOps4 `local` provider, unless the resource sets `type` itself. The
+provider comes from the resource's NixOps4 source. That source
+is the source its `ecosystemSrc` selects, or else the source that the
+composition declares or pins under the name `nixops4`. The
 adapter gives that resource inputs that copy the toplevel with
 `nix copy` to the computer that the configuration describes, and run
 its `bin/apply switch` over SSH.
@@ -7858,7 +7853,12 @@ guests starts them. The NixOS module `microvm-host` from caisson
 defines them as the microvm.nix options `microvm.vms.<guest>.autostart`
 and `microvm.vms.<guest>.restartIfChanged`. A NixOS configuration
 selects that module to run the guests. It imports the microvm.nix host
-module, and defines `microvm.vms.<guest>` from the start options. The
+module, and defines `microvm.vms.<guest>` from the start options. It
+imports the host module from the microvm.nix source that the
+composition declares or pins under the name `microvm`. It refuses the
+NixOS configuration when a guest runs on another microvm.nix source,
+such as a source that its caisson-microvm configuration's
+`ecosystemSrc` selects. The
 default module in the class adds the NixOS module `microvm-guest` from
 caisson to the default selection of the nearest NixOS configurations
 nested in the
@@ -7905,15 +7905,18 @@ it is published as `nixosConfigurations.<name>`.
 
 Here a NixOS configuration declares the guest `builder`, whose module
 is the configuration registered as `configs/microvm/builder`. The
-guest outputs are `toplevel` and `runner`. `runner` is the program
+guest outputs are `toplevel`, `runner`, and `microvmSrc`, the
+guest's microvm.nix source. `runner` is the program
 that microvm.nix builds to start the guest, and the default check
 `runner` builds that program. When the NixOS configuration selects
 the NixOS module `microvm-host` from caisson, it runs the guest. That
 module tells the guest apart from other NixOS configurations by its
-`runner`, and defines the microvm.nix option `microvm.vms.builder` from
-it. The microvm.nix source is resolved under the name `microvm`, or
-given as `microvmSrc`. `ecosystemSrc` names the nixpkgs source for the
-guest, as it does for any NixOS configuration.
+`runner`, and defines the microvm.nix option `microvm.vms.builder`
+from it. The microvm.nix source is resolved under the name `microvm`,
+or given as `microvmSrc`, a function of `dependencies`. A refusal of
+that source names `microvmSrc` and
+`lib.caisson.microvm.mkConfiguration`. `ecosystemSrc` names the
+nixpkgs source for the guest, as it does for any NixOS configuration.
 
 - `mkConfiguration : { configModule?, ecosystemSrc?, microvmSrc?, defaultPkgs?, moduleImports?, extraModuleImports? } -> configuration`
   builds a guest. `configModule` defaults to the configuration

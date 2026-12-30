@@ -2957,7 +2957,8 @@ For a configuration with nothing above it to check,
 | --- | --- |
 | `home-manager` | `homeConfigurations.<name>.activationPackage`, which `home-manager switch` builds and runs |
 | `hjem` | `hjemConfigurations.<name>.caisson.activationPackage`, whose `activate` checks for drift and then runs `activate` from `activationPackage` |
-| `nvf`, `nixvim`, `nemacs` | `<kind>Configurations.<system>.<name>.activationPackage`, beside `profile` |
+| `nixvim` | `nixvimConfigurations.<system>.<name>.activationPackage`, beside `profile` |
+| `nvf`, `nemacs` | `configurations.<integration>.<name>.activationPackage`, beside `profile` |
 
 `hjem standalone switch --flake` reads `manifest` and `packages` and
 runs no step a configuration can add. Run directly, it does not check
@@ -8088,7 +8089,7 @@ the name `nvf`.
 
 The output is `neovim`, the wrapped Neovim that `neovimConfiguration`
 returns. A caisson top publishes the configuration as
-`nvfConfigurations.<system>.<name>`, in the shape that
+`configurations.nvf.<name>`, in the shape that
 `neovimConfiguration` returns, `neovim`, `config`, and `options`, with
 the [profile](#profiles-caissonprofile-activation) outputs
 `activationPackage` and `profile` added. Tests in caisson check that
@@ -8191,7 +8192,7 @@ the nemacs `evalNemacs` function gives it.
 
 The output is `package`, the editor, which is `config.build.package`
 in the evaluation. A caisson top publishes the configuration as
-`nemacsConfigurations.<system>.<name>`, with `package`,
+`configurations.nemacs.<name>`, with `package`,
 `activationPackage`, `profile`, `config`, and `options`.
 `activationPackage` holds the `activate` script for the profile
 described next, after the drift check, and `profile` says where that
@@ -8297,7 +8298,7 @@ name `kubenix`.
 The output is `result`, the resources as the JSON file that
 `kubectl apply -f` reads. It is the `kubernetes.result` from the
 kubenix `k8s` module. A caisson top publishes the configuration as
-`kubenixConfigurations.<system>.<name>`, the evaluation result that
+`configurations.kubenix.<name>`, the evaluation result that
 the kubenix `evalModules` returns, whose `config.kubernetes.result`
 is the result. Tests in caisson check that the result is the result
 that the kubenix `evalModules` gives the same module.

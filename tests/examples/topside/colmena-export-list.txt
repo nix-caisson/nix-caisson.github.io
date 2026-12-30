@@ -1,9 +1,17 @@
-colmenaHive                         from children.caisson-colmena.colmenaHive
+configurations.caisson-colmena.colmenaHive   from children.caisson-colmena.colmenaHive
   code: caisson: lib-overlays/caisson-colmena/default.nix:…
-homeConfigurations."alice@laptop"   from children.caisson-colmena.colmenaHive.children.system.x86_64-linux.children.nixos.laptop.children.system.x86_64-linux.children.home-manager.alice
+configurations.home-manager."alice@laptop"   from children.caisson-colmena.colmenaHive.children.system.x86_64-linux.children.nixos.laptop.children.system.x86_64-linux.children.home-manager.alice
   named alice@laptop from its name and the name of the NixOS configuration it is under
   code: caisson: lib-overlays/home-manager/default.nix:…
-nixosConfigurations.laptop          from children.caisson-colmena.colmenaHive.children.system.x86_64-linux.children.nixos.laptop
+configurations.nixos.laptop                  from children.caisson-colmena.colmenaHive.children.system.x86_64-linux.children.nixos.laptop
   code: caisson: lib-overlays/nixos/default.nix:…
-nixosConfigurations.server-1        from children.caisson-colmena.colmenaHive.children.system.x86_64-linux.children.nixos.server-1
+configurations.nixos.server-1                from children.caisson-colmena.colmenaHive.children.system.x86_64-linux.children.nixos.server-1
   code: caisson: lib-overlays/nixos/default.nix:…
+colmenaHive                                  from children.caisson-colmena.colmenaHive
+  derived from configurations.caisson-colmena.colmenaHive
+homeConfigurations."alice@laptop"            from children.caisson-colmena.colmenaHive.children.system.x86_64-linux.children.nixos.laptop.children.system.x86_64-linux.children.home-manager.alice
+  derived from configurations.home-manager."alice@laptop"
+nixosConfigurations.laptop                   from children.caisson-colmena.colmenaHive.children.system.x86_64-linux.children.nixos.laptop
+  derived from configurations.nixos.laptop
+nixosConfigurations.server-1                 from children.caisson-colmena.colmenaHive.children.system.x86_64-linux.children.nixos.server-1
+  derived from configurations.nixos.server-1

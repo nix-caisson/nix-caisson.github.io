@@ -22,9 +22,13 @@ caisson top's manifest also holds two records that collect facts from
 the whole project:
 
 - The export record, `exportRecord`, lists each output name the
-  caisson top publishes, such as `nixosConfigurations.laptop`, with
-  the manifest of the configuration it came from and the positions of
-  the code that named it.
+  caisson top publishes, with the manifest of the configuration it
+  came from. The caisson top publishes each configuration it exports
+  as `configurations.<integration>.<name>`, such as
+  `configurations.nixos.laptop`, with the positions of the code that
+  named it. The record also lists the names in the outputs derived
+  from `configurations`, such as `nixosConfigurations.laptop`, each
+  with the name in `configurations` it is derived from.
 - The check record, `checkRecord`, lists for each system the checks
   that the caisson top gathers from its configurations, with the
   category and description of each check and the positions of the
@@ -191,14 +195,17 @@ NixOS configuration of a flake-parts caisson top is under
 under `pkgSets.<name>.children.nixpkgs.<system>`.
 
 A name the caisson top publishes is an attribute path too:
-`nixosConfigurations.laptop` names the configuration published under
-that name, through the caisson top's export record. The names after a
-published name are the names of the published configuration's child
-configurations, a name per level of nesting. A system does not count
-as a level. `nixosConfigurations.laptop.alice` is
-the configuration `alice` that the configuration published as
-`nixosConfigurations.laptop` declares. `configuration tree` prints
-such a name for a configuration that is not published itself. A path
+`configurations.nixos.laptop` names the configuration published under
+that name, through the caisson top's export record.
+`nixosConfigurations.laptop`, which is derived from it, names the same
+configuration. The names after a published name are the names of the
+published configuration's child configurations, a name per level of
+nesting. A system does not count as a level.
+`configurations.nixos.laptop.alice` is the configuration `alice` that
+the configuration published as `configurations.nixos.laptop`
+declares. `configuration tree` prints such a name for a configuration
+that is not published itself, and the name it continues is the
+configuration's name in `configurations`. A path
 whose first name is a field of the caisson top's manifest is read as
 a manifest path. No path, or `.`, is the caisson top.
 
@@ -302,13 +309,16 @@ name, then its integration and the system it is evaluated for, in
 parentheses. A configuration evaluated for no system, such as a
 structural or flake-parts configuration, shows its integration alone.
 A system is not drawn: the configurations evaluated for it carry it
-in their parentheses. The name the configuration is published under,
-read from the caisson top's export record, follows in a column
-aligned across the tree. A configuration that is not published but
-is nested under a published configuration shows the name that
-[Attribute paths](#attribute-paths) gives it. A configuration with
-neither a published name nor a published ancestor leaves the column
-empty.
+in their parentheses. The names the configuration is published under,
+read from the caisson top's export record, follow in a column aligned
+across the tree. Its name in `configurations.<integration>.<name>`
+comes first, then the names in the outputs derived from it, such as
+`nixosConfigurations.<name>`. A configuration that is not published
+but is nested under a published configuration shows the name that
+[Attribute paths](#attribute-paths) gives it, which continues the
+first name of the nearest published configuration above it. A
+configuration with neither a published name nor a published ancestor
+leaves the column empty.
 
 For the project of [Nested
 configurations](../concepts/nested-configurations.md):
@@ -357,9 +367,12 @@ them. With `--json`, it prints an object with these fields:
 - `pkgSets`: for the caisson top, each package config by name, with
   its `systems` and `sets`, the systems it has a package set for.
 - `exportRecord`: the entries of the caisson top's export record,
-  each with `path`, the published name as a list, and `from`, whose
+  each with `path`, the published name as a list, `from`, whose
   `namePath` lists the `type` and `name` of each configuration from
-  the caisson top down to the one it came from.
+  the caisson top down to the one it came from, and `derivedFrom`.
+  For a name in an output derived from `configurations`, `derivedFrom`
+  is the path in `configurations` that it is derived from, as a list.
+  For a name in `configurations`, it is null.
 
 For the laptop with alice's home-manager configuration in
 [colmena, NixOS, and home-manager](../guides/nixos-home-manager-colmena.md):
@@ -414,9 +427,12 @@ ancestor by integration. Each manifest is given as
 
 `export list [<path>]` prints the export record of the manifest that
 the path names, or of the caisson top when no path is given. It
-prints each published name, the manifest it came from, the notes the
-integrations wrote, and the positions of the code that named it. A
-position prints as `<project>: <file>:<line>`, with the project that
+prints each published name and the manifest it came from. The names
+in `configurations` come first, each with the notes the integrations
+wrote and the positions of the code that named it. The names in the
+outputs derived from `configurations` follow. Each of them prints a
+`derived from <path>` line, with the name in `configurations` that it
+is derived from. A position prints as `<project>: <file>:<line>`, with the project that
 the manifest records for the file. A position whose project is null
 prints its file alone. For a manifest from a version of caisson that
 records no project, topside finds the project of a file
@@ -431,9 +447,11 @@ $ topside export list
 ```
 
 With `--json`, it prints `exportRecord`, a list of the entries of the
-export record. Each entry holds its published `path`, `from` with the
-`namePath` of the configuration it came from, `notes`, and `code`, the
-positions of its code.
+export record. Each entry holds its published `path` and `from` with
+the `namePath` of the configuration it came from. An entry in
+`configurations` also holds `notes` and `code`, the positions of its
+code. An entry in a derived output holds `derivedFrom`, the path in
+`configurations` that it is derived from, and no `notes` or `code`.
 
 ### history show
 

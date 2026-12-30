@@ -1,4 +1,4 @@
 homelab (flake-parts)   path:…/examples/hardware-disks?lastModified=…&narHash=…
 └── box-1 (caisson-facter)
-    └── box-1 (caisson-disko)             diskoConfigurations.box-1
-        └── box-1 (nixos, x86_64-linux)   nixosConfigurations.box-1
+    └── box-1 (caisson-disko)             configurations.caisson-disko.box-1, diskoConfigurations.box-1
+        └── box-1 (nixos, x86_64-linux)   configurations.nixos.box-1, nixosConfigurations.box-1

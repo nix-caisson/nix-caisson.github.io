@@ -1,2 +1,2 @@
 my-project (structural)   --file ./default.nix
-└── laptop (nixos, x86_64-linux)   nixosConfigurations.laptop
+└── laptop (nixos, x86_64-linux)   configurations.nixos.laptop, nixosConfigurations.laptop

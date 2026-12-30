@@ -1,6 +1,59 @@
 {
   "exportRecord": [
     {
+      "derivedFrom": null,
+      "from": {
+        "namePath": [
+          {
+            "name": "x86_64-linux",
+            "type": "system"
+          },
+          {
+            "name": "laptop",
+            "type": "nixos"
+          },
+          {
+            "name": "x86_64-linux",
+            "type": "system"
+          },
+          {
+            "name": "alice",
+            "type": "home-manager"
+          }
+        ]
+      },
+      "path": [
+        "configurations",
+        "home-manager",
+        "alice@laptop"
+      ]
+    },
+    {
+      "derivedFrom": null,
+      "from": {
+        "namePath": [
+          {
+            "name": "x86_64-linux",
+            "type": "system"
+          },
+          {
+            "name": "laptop",
+            "type": "nixos"
+          }
+        ]
+      },
+      "path": [
+        "configurations",
+        "nixos",
+        "laptop"
+      ]
+    },
+    {
+      "derivedFrom": [
+        "configurations",
+        "home-manager",
+        "alice@laptop"
+      ],
       "from": {
         "namePath": [
           {
@@ -27,6 +80,11 @@
       ]
     },
     {
+      "derivedFrom": [
+        "configurations",
+        "nixos",
+        "laptop"
+      ],
       "from": {
         "namePath": [
           {

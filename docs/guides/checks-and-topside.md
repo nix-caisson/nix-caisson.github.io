@@ -34,11 +34,15 @@ reference](../reference/topside.md) describes every command.
 
 A topside command is a noun and a verb, such as
 `configuration tree`. A command that reads one configuration takes
-an attribute path that points to it. A flake output that the caisson
-top publishes is such a path: `nixosConfigurations.box-1`. Attribute
-names after a published name step into the child configurations, so
-`nixosConfigurations.laptop.alice` is the home-manager configuration
-`alice` nested in the NixOS configuration `laptop`. The full path to a
+an attribute path that points to it. A name that the caisson top
+publishes is such a path. The caisson top publishes each configuration
+it exports as `configurations.<integration>.<name>`, such as
+`configurations.nixos.box-1`. A name in an output derived from it,
+such as `nixosConfigurations.box-1`, names the same configuration.
+Attribute names after a published name step into the child
+configurations, so `configurations.nixos.laptop.alice` is the
+home-manager configuration `alice` nested in the NixOS configuration
+`laptop`. The full path to a
 manifest, as `configuration tree --paths` and `ancestor list` print
 it, works as well.
 
@@ -46,7 +50,7 @@ it, works as well.
 
 | Command | Prints |
 | --- | --- |
-| `configuration tree` | the configurations, drawn as a tree under the caisson top, and the names they are published under |
+| `configuration tree` | the configurations, drawn as a tree under the caisson top, and the names they are published under, with the name in `configurations` first |
 | `manifest show <path>` | the manifest fields, each with the command that prints it in full |
 | `ancestor list <path>` | the configurations above a configuration, and the nearest of each integration |
 | `selection show <path>` | the modules a configuration imports and where each selection comes from |

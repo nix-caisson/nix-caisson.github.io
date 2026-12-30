@@ -258,8 +258,8 @@ A parent excludes modules for the configurations nested in it with
 `caisson.forChildren.excludedDefaultModuleImports.<class>`,
 `caisson.forNearestChildren.excludedDefaultModuleImports.<class>`,
 and `caisson.forDirectChildren.excludedDefaultModuleImports.<class>`.
-Each reaches the configurations that the matching
-`extraDefaultModuleImports` option reaches.
+Each applies to the configurations that the matching
+`extraDefaultModuleImports` option adds modules to.
 
 ## Tags
 
@@ -277,15 +277,15 @@ A configuration constructed with `extraTags` adds tags to its default
 tags, and one constructed with `excludedDefaultTags` removes tags from
 them. A parent removes tags with `excludedDefaultTags` of
 `caisson.forChildren`, `caisson.forNearestChildren`, and
-`caisson.forDirectChildren`. Each of the tag options reaches the
+`caisson.forDirectChildren`. Each tag option applies to the
 configurations that the `extraDefaultModuleImports` option of the
-same container reaches.
+same container adds modules to.
 
 Each configuration records its tags in its declaration, the inputs of
 its evaluation. Its parent records the declarations of its children
 as `childDeclarations`, so the parent, topside, and the siblings of a
 configuration read its tags without evaluating it. `topside tag list`
-prints the tags of the children of a configuration:
+prints the tags of a configuration's children:
 
 ```console
 $ topside tag list

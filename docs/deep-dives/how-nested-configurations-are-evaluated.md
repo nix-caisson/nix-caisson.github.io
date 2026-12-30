@@ -279,8 +279,8 @@ builds. That selection holds each registry entry named `default` for
 the class, then each `defaultModuleImports` entry of the class, in
 order. Each entry's `select` is called with the child's library.
 `keptDefaultSelectionOf` then removes each module whose registry key
-an entry of `excludedDefaultModuleImports`, or the configuration's
-own `excludedDefaultModuleImports` argument, names.
+an entry of `excludedDefaultModuleImports`, or the
+`excludedDefaultModuleImports` argument of the configuration, names.
 `appliedSelection` refuses a module of another class.
 `defaultSelectionOf` refuses a module with no registry key. Each
 refusal is a module, built with `refusalModule`, that takes the

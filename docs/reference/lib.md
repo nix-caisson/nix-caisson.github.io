@@ -3770,18 +3770,18 @@ configurations above add with `extraDefaultTags` of
 names. The `tags` argument replaces the default tags, and the
 `extraTags` argument adds to the tags. `moduleImports` is the account
 of [`selectionAccountOf`](#selectionaccountof), and `ecosystems` and
-`pkgSet` are the fields of the manifest of those names. Reading the
-declaration evaluates none of the modules of the configuration.
+`pkgSet` are the manifest fields of those names. Reading the
+declaration evaluates none of the configuration's modules.
 
 The manifest records the declarations of the child configurations as
 `childDeclarations`, by integration and then name, as `children`
 holds the children. A child evaluated per system has its declaration
 by system. A child whose manifest records no declaration, such as a
-deferred child, has null. caisson finalizes each
-child from the definitions of `caisson.children.<integration>` and
-reads only its declaration, so the childless evaluation records
-`childDeclarations` too, and reading it evaluates no child. The full
-evaluation of the configuration reads it as
+deferred child, has null. caisson finalizes each child from the
+definitions of `caisson.children.<integration>` and reads only its
+declaration, so the childless evaluation records `childDeclarations`
+too, and reading it evaluates no child. The configuration's full
+evaluation reads it as
 `lib.caisson-core.evalManifest.childDeclarations`. A child reads its
 declaration as `lib.caisson-core.evalManifest.declaration`, and the
 declarations of its siblings from its parent, the childless manifest:
@@ -4420,8 +4420,12 @@ selection, and `dependencies` for the source the flake pins under
 exactly that name. `source` names that source among the pinned flake
 dependencies, where `dependencies.<name>.pin` records its revision.
 It is null where a selection builds the value in another way, such as
-a directory inside a source. The name is read from the selection
-applied to the sources tagged with their names
+a directory inside a source. A selection that returns null, and a
+`defaultEcosystemSrc` entry that is null, supply no source, so `from`
+names the next place. For a selection that is not a function, `from`
+is the `argument` that the record names, and reading `source` throws
+that selection's refusal. The name in `source` is read from the
+selection applied to the sources tagged with their names
 (`caisson-core.selectedSourceName`), so reading the account forces no
 source the selection does not read.
 
@@ -5138,20 +5142,25 @@ each attribute of `extra`.
 - `types` holds `module`, the option type of a module of `class`, and
   `configuration`, the option type of a configuration of `name`. They
   come from `lib.caisson.integrations.typesOf`, described under
-  [Integration namespaces](#integration-namespaces).
+  [Integration namespaces](#integration-namespaces). The types that
+  `extra.types` holds are added beside them.
 - The entry points come from the declaration. Each is a pattern
   function that hands the admitted arguments to the integration's
   configuration constructor, such as one built with
   `mkModuleConfiguration`. The `mkConfiguration` pattern names the
-  arguments that each entry point takes (`ecosystemSrc`,
-  `configModule`, `moduleImports`, `extraModuleImports`,
-  `excludedDefaultModuleImports`, `tags`, `extraTags`,
-  `excludedDefaultTags`, and `defaultPkgs`), and the few arguments its
-  ecosystem adds. A package config of the nixpkgs integration records
-  no declaration and takes no tags. The
-  required arguments are bare, and the others default to `null`. A
-  comment beside each argument says what it is, and the `at` line of
-  the Nix argument error points at that block.
+  arguments that the entry point takes. They are drawn from
+  `ecosystemSrc`, `configModule`, `moduleImports`,
+  `extraModuleImports`, `excludedDefaultModuleImports`, `tags`,
+  `extraTags`, `excludedDefaultTags`, and `defaultPkgs`, plus the few
+  arguments its ecosystem adds. An integration that resolves no
+  ecosystem source (`structural`, `nemacs`, `caisson-facter`, and
+  `nix-unit`) takes no `ecosystemSrc`. colmena takes its hive as
+  `hive` and has no `configModule`. A package config runs on no
+  package set, so `nixpkgs` takes no `defaultPkgs`. A package config
+  of the nixpkgs integration records no declaration and takes no
+  tags. The required arguments are bare, and the others default to
+  `null`. A comment beside each argument says what it is, and the `at`
+  line of the Nix argument error points to that block.
 - The `WithEcosystemArgs` variant repeats the entry point pattern and
   adds `ecosystemArgs`. `ecosystemArgs` is merged over the composed call
   before evaluating, so the caller can set or replace anything that the
@@ -5195,17 +5204,21 @@ file writes the key itself:
 overlay = final: prev:
   let
     integration = final.caisson.integrations.mkIntegration { ... };
+    prevNs = (prev.caisson or { }).nixos or { };
   in
   {
     caisson = (prev.caisson or { }) // {
-      nixos = ((prev.caisson or { }).nixos or { }) // integration.namespace;
+      nixos = prevNs // integration.namespace // {
+        types = (prevNs.types or { }) // integration.namespace.types;
+      };
     };
   };
 ```
 
 The namespace merges over what an earlier overlay put under its name,
 so an attribute that the earlier overlay added stays beside the
-integration's attributes.
+integration's attributes. Its `types` merges the same way, so a type
+an earlier overlay added stays beside `module` and `configuration`.
 
 #### `mkAltIntegration`
 
@@ -5230,10 +5243,11 @@ mkAltIntegration :
 The result is the value to publish as
 `lib.caisson.<name>`. It holds the entry points from the declaration,
 which are pattern functions as for an owner, and the `class` and the
-`types` from the owner.
+`types` from the owner. The types that `extra.types` holds are added
+beside the owner's types, as for `mkIntegration`.
 It also holds `mkConfigurations` when `mkConfiguration` takes
 `configModule` as optional, `mkTopConfiguration` when the declaration
-gives `top`, and `extra`. `mkConfigurations` is built as
+gives `top`, and each other attribute of `extra`. `mkConfigurations` is built as
 `mkIntegration` builds it, keyed by `name`. It returns a configuration
 for each configuration registered for the integration that
 `mkAltIntegration` builds (`lib.caisson.configs.<name>`), such as
@@ -5695,8 +5709,9 @@ Each integration is a library overlay that the caisson flake exports,
 as `libOverlays.<ecosystem>`. Composing an integration adds its
 attribute set `lib.caisson.<ecosystem>`, documented below. The
 flake-parts integration also adds `lib.flake-parts`, a copy of the
-flake-parts library instantiated over the composed lib. Each entry
-point takes its ecosystem as an `ecosystemSrc` argument. Each
+flake-parts library instantiated over the composed lib. An entry
+point of an integration that resolves an ecosystem source takes its
+ecosystem as an `ecosystemSrc` argument. Each
 ecosystem, flake-parts included, is resolved from the consumer's
 composition.
 
@@ -5709,6 +5724,9 @@ An integration resolves its ecosystem source in this order:
    the manifest carries;
 3. the source named exactly `<name>` in the `dependencies` passed to
    `mkLib`.
+
+A selection that returns null, and a `defaultEcosystemSrc` entry that
+is null, give no source, and the next place is used.
 
 The name is the ecosystem that the integration wraps, and
 integrations can share an ecosystem. The table in
@@ -6912,6 +6930,7 @@ as package overlays.
   `{ lib }`, and reads the pinned sources as
   `lib.caisson.dependencies.<name>`. The name is ignored.
 - `types.nixpkgsOverlay` and `types.nixpkgs` are option types.
+  `types` also holds `module` and `configuration`.
 
 ### `caisson.caisson-colmena` (module class `caisson-colmena`)
 

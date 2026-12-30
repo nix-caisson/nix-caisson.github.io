@@ -260,3 +260,34 @@ A parent excludes modules for the configurations nested in it with
 and `caisson.forDirectChildren.excludedDefaultModuleImports.<class>`.
 Each reaches the configurations that the matching
 `extraDefaultModuleImports` option reaches.
+
+## Tags
+
+A configuration has a set of tags, strings that name what it is for.
+caisson manages them as it manages the module selection. `server-1`
+passes `tags = [ "server" ];`, which replaces its default tags. The
+structural configuration `workstations` gives every NixOS configuration
+nested in it the tag `workstation`:
+
+```nix
+caisson.forChildren.extraDefaultTags.nixos = [ "workstation" ];
+```
+
+A configuration constructed with `extraTags` adds tags to its default
+tags, and one constructed with `excludedDefaultTags` removes tags from
+them. A parent removes tags with `excludedDefaultTags` of
+`caisson.forChildren`, `caisson.forNearestChildren`, and
+`caisson.forDirectChildren`. Each of the tag options reaches the
+configurations that the `extraDefaultModuleImports` option of the
+same container reaches.
+
+Each configuration records its tags in its declaration, the inputs of
+its evaluation. Its parent records the declarations of its children
+as `childDeclarations`, so the parent, topside, and the siblings of a
+configuration read its tags without evaluating it. `topside tag list`
+prints the tags of the children of a configuration:
+
+```console
+$ topside tag list
+{{#include ../../tests/examples/topside/modules-tag-list.txt}}
+```

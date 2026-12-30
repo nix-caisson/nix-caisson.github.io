@@ -249,6 +249,7 @@ samples[hardware-disks-manifest-show]="hardware-disks|manifest show nixosConfigu
 samples[modules-selection-show-alice]="modules|selection show nixosConfigurations.laptop.alice"
 samples[modules-selection-show-laptop]="modules|selection show nixosConfigurations.laptop"
 samples[modules-selection-show-server-1]="modules|selection show nixosConfigurations.server-1"
+samples[modules-tag-list]="modules|tag list"
 samples[projects-dependency-list]="projects|dependency list"
 samples[projects-selection-show-laptop]="projects|selection show nixosConfigurations.laptop"
 samples_lines[hardware-disks-manifest-show]=14

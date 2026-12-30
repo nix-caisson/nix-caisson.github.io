@@ -241,9 +241,10 @@ a value in `caisson.forChildren` cannot depend on a child.
 
 caisson-core passes the records down in three ways. `handedDownFields`
 pairs each field of the containers with the manifest field that holds
-the entries in force: `extraDefaultModuleImports` with
-`defaultModuleImports`, and `excludedDefaultModuleImports` with
-`excludedDefaultModuleImports`. Each way applies to every pair, as
+the entries in force. It pairs `extraDefaultModuleImports` with
+`defaultModuleImports` and `extraDefaultTags` with `defaultTags`. It
+pairs `excludedDefaultModuleImports` and `excludedDefaultTags` each
+with the manifest field of the same name. Each way applies to every pair, as
 this section describes for the additions.
 
 - `inheritedFrom` builds the child's `defaultModuleImports` from the

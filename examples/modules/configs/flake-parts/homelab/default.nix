@@ -10,6 +10,7 @@
       # server-1 imports caisson's default NixOS module and not the module
       # named `default` of this project.
       moduleImports = lib: [ lib.caisson.modules.nixos."caisson/default" ];
+      tags = [ "server" ];
     };
   };
 }

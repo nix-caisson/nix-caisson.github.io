@@ -291,6 +291,33 @@ The exclusions are keyed by class, as the additions of `caisson.forChildren.extr
 
 A configuration that passes `moduleImports` selects its modules itself, and no exclusion applies to it. A module that a configuration selects with `extraModuleImports` is imported even when an exclusion names it. The `moduleImports` account lists the excluded modules under `excluded`.
 
+### `caisson.forChildren.extraDefaultTags`
+
+With this option, a configuration adds tags to the default tags of every configuration of a class nested in it, at any depth. See [Tags](../guides/modules.md#tags).
+
+- **Type:** `attrsOf (listOf str)`, by class
+- **Default:** `{ }`
+- **Source:** `modules/generic/caisson/forChildren.nix`
+
+The keys are classes, as the keys of `caisson.forChildren.extraDefaultModuleImports` are. A configuration gets the default tags, less the excluded ones, then the tags of its `extraTags` argument. A configuration constructed with `tags` replaces its default tags and does not get these. Each configuration records its tags in its `declaration`, which its parent records under `childDeclarations`.
+
+```nix
+{ ... }:
+{
+  caisson.forChildren.extraDefaultTags.nixos = [ "office" ];
+}
+```
+
+### `caisson.forChildren.excludedDefaultTags`
+
+With this option, a configuration removes tags from the default tags of every configuration of a class nested in it, at any depth.
+
+- **Type:** `attrsOf (listOf str)`, by class
+- **Default:** `{ }`
+- **Source:** `modules/generic/caisson/forChildren.nix`
+
+The tags are removed from those that the `extraDefaultTags` options of the configurations above add. A tag that the `extraTags` argument of a configuration adds is kept. Naming a tag that the default tags do not hold is not an error.
+
 ### `caisson.forChildren.defaultPkgs`
 
 With this option, a configuration chooses the package set that the configurations nested in it run on by default. See [Package configs](../guides/package-configs.md).
@@ -375,6 +402,26 @@ With this option, a configuration removes modules from the default selection of 
 
 The exclusions reach the same configurations as the additions of `caisson.forNearestChildren.extraDefaultModuleImports`, and they are matched and applied as those of [`caisson.forChildren.excludedDefaultModuleImports`](#caissonforchildrenexcludeddefaultmoduleimports) are.
 
+### `caisson.forNearestChildren.extraDefaultTags`
+
+With this option, a configuration adds tags to the default tags of the nearest configurations of a class nested in it.
+
+- **Type:** `attrsOf (listOf str)`, by class
+- **Default:** `{ }`
+- **Source:** `modules/generic/caisson/forNearestChildren.nix`
+
+The tags reach the same configurations as the additions of `caisson.forNearestChildren.extraDefaultModuleImports`. They are applied as those of [`caisson.forChildren.extraDefaultTags`](#caissonforchildrenextradefaulttags) are.
+
+### `caisson.forNearestChildren.excludedDefaultTags`
+
+With this option, a configuration removes tags from the default tags of the nearest configurations of a class nested in it.
+
+- **Type:** `attrsOf (listOf str)`, by class
+- **Default:** `{ }`
+- **Source:** `modules/generic/caisson/forNearestChildren.nix`
+
+The exclusions reach the same configurations as the additions of `caisson.forNearestChildren.extraDefaultModuleImports`. They are applied as those of [`caisson.forChildren.excludedDefaultTags`](#caissonforchildrenexcludeddefaulttags) are.
+
 ### `caisson.forNearestChildren.unsafeCrossChildReferences`
 
 This option lets the nearest configurations of a class nested in this configuration read the settings of the other configurations nested in it. A loop between their settings is then a Nix infinite recursion.
@@ -417,6 +464,26 @@ With this option, a configuration removes modules from the default selection of 
 - **Source:** `modules/generic/caisson/forDirectChildren.nix`
 
 The exclusions reach the same direct children as the additions of `caisson.forDirectChildren.extraDefaultModuleImports`, through structural configurations, and they are matched and applied as those of [`caisson.forChildren.excludedDefaultModuleImports`](#caissonforchildrenexcludeddefaultmoduleimports) are.
+
+### `caisson.forDirectChildren.extraDefaultTags`
+
+With this option, a configuration adds tags to the default tags of the child configurations it declares directly.
+
+- **Type:** `attrsOf (listOf str)`, by class
+- **Default:** `{ }`
+- **Source:** `modules/generic/caisson/forDirectChildren.nix`
+
+The tags reach the same direct children as the additions of `caisson.forDirectChildren.extraDefaultModuleImports`, through structural configurations. They are applied as those of [`caisson.forChildren.extraDefaultTags`](#caissonforchildrenextradefaulttags) are.
+
+### `caisson.forDirectChildren.excludedDefaultTags`
+
+With this option, a configuration removes tags from the default tags of the child configurations it declares directly.
+
+- **Type:** `attrsOf (listOf str)`, by class
+- **Default:** `{ }`
+- **Source:** `modules/generic/caisson/forDirectChildren.nix`
+
+The exclusions reach the same direct children as the additions of `caisson.forDirectChildren.extraDefaultModuleImports`, through structural configurations. They are applied as those of [`caisson.forChildren.excludedDefaultTags`](#caissonforchildrenexcludeddefaulttags) are.
 
 ### `caisson.forDirectChildren.unsafeCrossChildReferences`
 

@@ -535,8 +535,9 @@ configuration declares, by integration and name, with the tags of
 each, as [Tags](../guides/modules.md#tags) describes. It reads the
 tags from `childDeclarations`, the declarations that the manifest of
 the configuration records, so it evaluates no child. A child
-evaluated per system has a line for each system, and a deferred child
-shows as deferred. For the caisson top of the modules example:
+evaluated per system has a line for each system. A child whose
+manifest records no declaration, such as a deferred child, shows as
+`(no declaration)`. For the caisson top of the modules example:
 
 ```console
 $ topside tag list
@@ -545,7 +546,8 @@ $ topside tag list
 
 With `--json`, it prints `children`, by integration and then name,
 each child with its `tags`, its tags by system under `systems`, or
-`deferred`.
+`declared`, false for a child whose manifest records no declaration.
+A system with no declaration has null tags.
 
 ### pkgset list
 

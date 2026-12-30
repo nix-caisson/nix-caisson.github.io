@@ -3776,7 +3776,8 @@ declaration evaluates none of the modules of the configuration.
 The manifest records the declarations of the child configurations as
 `childDeclarations`, by integration and then name, as `children`
 holds the children. A child evaluated per system has its declaration
-by system, and a deferred child has null. caisson finalizes each
+by system. A child whose manifest records no declaration, such as a
+deferred child, has null. caisson finalizes each
 child from the definitions of `caisson.children.<integration>` and
 reads only its declaration, so the childless evaluation records
 `childDeclarations` too, and reading it evaluates no child. The full
@@ -5144,8 +5145,10 @@ each attribute of `extra`.
   `mkModuleConfiguration`. The `mkConfiguration` pattern names the
   arguments that each entry point takes (`ecosystemSrc`,
   `configModule`, `moduleImports`, `extraModuleImports`,
-  `excludedDefaultModuleImports`, and `defaultPkgs`), and the few
-  arguments its ecosystem adds. The
+  `excludedDefaultModuleImports`, `tags`, `extraTags`,
+  `excludedDefaultTags`, and `defaultPkgs`), and the few arguments its
+  ecosystem adds. A package config of the nixpkgs integration records
+  no declaration and takes no tags. The
   required arguments are bare, and the others default to `null`. A
   comment beside each argument says what it is, and the `at` line of
   the Nix argument error points at that block.
@@ -6675,12 +6678,6 @@ lib.caisson.nixpkgs.mkConfiguration :
   , extraModuleImports ? null : lib -> listOf module
     # removed from the default selection
   , excludedDefaultModuleImports ? null : lib -> listOf module
-    # in place of the default tags
-  , tags          ? null : listOf str
-    # added to the tags
-  , extraTags     ? null : listOf str
-    # removed from the default tags
-  , excludedDefaultTags ? null : listOf str
     # the nixpkgs source tree for this config
   , ecosystemSrc  ? null : dependencies -> path
   } -> configuration
@@ -6764,8 +6761,7 @@ each configuration registered in `configs/nixpkgs`, by its name.
 ```
 lib.caisson.nixpkgs.mkConfigurations :
   { moduleImports ? null; extraModuleImports ? null;
-    excludedDefaultModuleImports ? null; tags ? null; extraTags ? null;
-    excludedDefaultTags ? null; ecosystemSrc ? null; }
+    excludedDefaultModuleImports ? null; ecosystemSrc ? null; }
   -> attrsOf configuration
 ```
 

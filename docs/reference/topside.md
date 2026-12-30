@@ -212,8 +212,10 @@ a manifest path. No path, or `.`, is the caisson top.
 ### Output
 
 The output is Nix syntax. A name that is not an identifier is quoted
-the way `lib.strings.escapeNixIdentifier` quotes it, so every
-attribute path topside prints can be given back to it. The caisson
+the way `lib.strings.escapeNixIdentifier` quotes it. An attribute path
+topside prints can be given back to it, except a path with a name that
+holds a control character other than newline, carriage return, and
+tab. The caisson
 top prints as the flake reference Nix locked it to, such as
 `path:/home/alice/homelab?lastModified=…&narHash=…`, or as the flags
 that named the file, such as `--file ./default.nix`. A file prints as
@@ -270,8 +272,8 @@ topside exits with status 0 when the command did what it was asked.
 It exits with status 1 in these cases:
 
 - a usage error, such as an unknown command, flag, or argument count,
-  or a noun given without a verb; the message names the flag or
-  argument at fault;
+  a flag of another command, or a noun given without a verb; the
+  message names the flag or argument at fault;
 - no manifest for an attribute path, or no value for a path under a
   value;
 - an evaluation that waits for an arg of a deferred configuration
@@ -496,7 +498,7 @@ selections](../guides/modules.md) describes. The command prints the
 applied `moduleImports` and whether it is the default selection, the
 default selection appended to, or a replacement. It then prints the
 default selection, with the configuration and file that added each
-entry, and what the configuration adds to the defaults of its
+entry, each file with the project that holds it, and what the configuration adds to the defaults of its
 descendants. For the installer nested in the laptop of the modules
 example:
 

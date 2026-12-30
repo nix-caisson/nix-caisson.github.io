@@ -129,7 +129,7 @@ mkLib :
     # class -> name -> module
   , modules           ? (lib: { })
                       : lib -> attrsOf (attrsOf module)
-    # class -> name -> configuration
+    # integration -> name -> configuration
   , configs           ? (lib: { })
                       : lib -> attrsOf (attrsOf module)
     # given the core lib
@@ -177,9 +177,7 @@ applies these overlays in order:
    `caisson-core/<name>` keys, so a registration under one of those keys
    replaces that entry;
 2. the selected registered overlays;
-3. the local module registrations, so a local name wins over an entry
-   of the same name from an overlay;
-4. the manifest.
+3. the manifest, which holds the registries.
 
 In a flake that uses caisson, the selected overlays include the
 `nixpkgs-lib` entry. That entry is the nixpkgs `lib`, loaded from
@@ -1921,6 +1919,88 @@ the closure.
 [Composing `lib`](../deep-dives/how-lib-is-composed.md) and
 the caisson-core documentation.
 
+### `coreEntries`
+
+`coreEntries` gives the caisson-core entries for a composition that
+calls `compose` directly, in place of `mkLib`.
+
+```nix
+lib.caisson-core.coreEntries {
+  # attribute set: the dependencies of the composition
+  dependencies ? { },
+  # attribute set: the default source per ecosystem key
+  defaultEcosystemSrc ? { },
+}
+```
+
+It returns the entries by key, `caisson-core/<name>`, bound to those
+arguments. `mkLib` composes the same entries into every library it
+builds.
+
+### `isManifest`, `isNoEvaluations`
+
+`isManifest` and `isNoEvaluations` tell the values that finalizing a
+configuration gives apart.
+
+```nix
+lib.caisson-core.isManifest value
+lib.caisson-core.isNoEvaluations value
+```
+
+`isManifest` is true for a manifest, an attribute set with
+`_type = "caisson-manifest"`. `isNoEvaluations` is true for what a
+configuration evaluated for each system returns where no system is in
+force, an attribute set with `_type = "caisson-no-evaluations"`
+([`mkConfiguration`](#mkconfiguration)).
+
+### `selectedSourceName`
+
+`selectedSourceName` names the dependency that a selection of an
+ecosystem source returns.
+
+```nix
+lib.caisson-core.selectedSourceName {
+  # function of the dependencies: the selection, such as
+  # `dependencies: dependencies.nixpkgs`
+  selection,
+  # attribute set: the dependencies the selection reads
+  dependencies,
+}
+```
+
+It applies `selection` to a copy of `dependencies` in which each
+dependency carries its name, and returns the name the result carries.
+It returns null for a selection that builds its value in another way,
+such as a directory inside a dependency. The copy forces a dependency
+only where the selection reads it.
+[`ecosystemAccountOf`](#ecosystemaccountof) reads the name of a source
+this way.
+
+### `lists`, `attrsets`, `strings`, `functions`
+
+These helpers are what code written on caisson-core needs and
+`builtins` lacks. Each behaves as the function with the same name in
+the nixpkgs library. With them such code can be composed in a library
+that holds no other library.
+
+- `lists.unique list` is `list` without repeats, each element where
+  it first occurs.
+- `lists.zipListsWith f first second` applies `f` to the elements of
+  the two lists pairwise, as far as the shorter list goes.
+- `lists.init list` is `list` without its last element, and
+  `lists.last list` is that element. Both refuse the empty list.
+- `attrsets.genAttrs names f` is the attribute set with an attribute
+  for each name in `names`, whose value is `f` applied to the name.
+- `attrsets.filterAttrs predicate set` is `set` with the attributes
+  for which `predicate name value` is true.
+- `strings.hasInfix infix string` is true when `infix` occurs in
+  `string`.
+- `functions.functionArgs f` gives the arguments of the pattern of
+  `f`, as `builtins.functionArgs` does, and the arguments that
+  `functions.setFunctionArgs` recorded on a functor.
+- `functions.setFunctionArgs f args` is `f` as a functor whose
+  `functionArgs` are `args`.
+
 ### `mkExtendedLib`
 
 `mkExtendedLib` composes a list of library overlay entries into a
@@ -3530,19 +3610,21 @@ treefmt-nix integration passes `value` as the `specialArgs` of its
 
 `selectedEcosystemSrc` gives the
 [ecosystem source](../concepts/ecosystem-sources.md) that a
-configuration's `ecosystemSrc` argument selects, or null when it
-selects none.
+configuration's selection argument selects, such as its
+`ecosystemSrc`, or null when it selects none.
 
-```
-lib.caisson.integrations.selectedEcosystemSrc :
-  context -> manifest -> explicit -> src | null
+```nix
+lib.caisson.integrations.selectedEcosystemSrc ecosystem manifest explicit
 ```
 
-`selectedEcosystemSrc` applies the `ecosystemSrc` argument that a
-configuration was given to `manifest.dependencies`. That argument,
-`explicit`, is a function of `dependencies`, or null. The function
-returns null for a null `explicit`, and refuses an `explicit` that is
-not a function. `context` names the caller in the refusal message.
+`ecosystem` is the first argument of `resolveEcosystemSrc`, below.
+`manifest` is the manifest of the configuration. `explicit` is the
+selection that the configuration was given, a function of
+`dependencies`, or null. `selectedEcosystemSrc` applies `explicit` to
+`manifest.dependencies`. It returns null for a null `explicit`, and
+refuses an `explicit` that is not a function. The refusal names the
+caller with `ecosystem.context` and the argument with
+`ecosystem.argument`.
 
 #### `resolveEcosystemSrc`, `ecosystemSrcRefusalOf`
 
@@ -3550,19 +3632,52 @@ An integration finds its ecosystem's source tree, such as the nixpkgs
 checkout for NixOS, with `resolveEcosystemSrc`. It refuses a source of
 the wrong kind with the message that `ecosystemSrcRefusalOf` gives.
 
+```nix
+resolveEcosystemSrc ecosystem selection
+ecosystemSrcRefusalOf ecosystem selection
 ```
-resolveEcosystemSrc :
-  { name, context, holds, publishes ? [ ] }
-  -> { explicit ? null, manifest ? libManifest } -> src
-ecosystemSrcRefusalOf :
-  { name, context, holds, publishes ? [ ] }
-  -> { explicit ? null, manifest ? libManifest } -> nullOr str
+
+`resolveEcosystemSrc` returns the source.
+`ecosystemSrcRefusalOf` returns a string or null. `ecosystem` is this
+attribute set:
+
+```nix
+ecosystem = {
+  # string: the key, such as "nixos"
+  name,
+  # string: the caller the messages name, such as
+  # "lib.caisson.microvm.mkConfiguration"
+  context,
+  # string or null: the argument of a configuration that selects the
+  # source, such as "microvmSrc"; "ecosystemSrc" when absent, and
+  # null when no argument selects it
+  argument ? "ecosystemSrc",
+  # list of paths, each a string or a list of strings: the files the
+  # source holds
+  holds,
+  # list of lists of strings: the attributes the source publishes
+  publishes ? [ ],
+}
+```
+
+`selection` is this attribute set:
+
+```nix
+selection = {
+  # a function of dependencies, or null: what the argument named by
+  # `ecosystem.argument` selects
+  explicit ? null,
+  # attribute set: the manifest whose dependencies and declarations
+  # are read, the manifest of the library when absent
+  manifest ? libManifest,
+}
 ```
 
 `resolveEcosystemSrc` finds an ecosystem source in the order
 that [Ecosystem sources](../concepts/ecosystem-sources.md) describes:
 
-1. `selectedEcosystemSrc` applied to the explicit argument;
+1. `selectedEcosystemSrc` applied to the explicit argument, the
+   argument that `argument` names;
 2. the source that `defaultEcosystemSrc dependencies` returns for the
    name;
 3. the pinned source named exactly `<name>`.
@@ -3577,7 +3692,9 @@ source publishes, each a list of names, such as
 second argument set gives the explicit argument, and the manifest to
 read the dependencies and the declarations from. When none of these
 provides a source, the function throws a message that names the
-caller and the places it looked.
+caller and the places it looked. That message, and the refusal below,
+name `argument` as the first place. Where `argument` is null, they
+name `defaultEcosystemSrc` and the dependency named by the key alone.
 
 The function refuses a source that lacks a file listed in `holds` or
 an attribute listed in `publishes`. The refusal names the caller, the
@@ -4377,17 +4494,23 @@ is a module that the configuration was given as a value.
 an [ecosystem](../concepts/ecosystem-sources.md), so a reader of its
 manifest can see which pin each part of the stack came from.
 
-```
-ecosystemAccountOf : { name : str; context : str;
-                       holds ? listOf path; publishes ? listOf names; }
-                   -> { explicit ? null; manifest ? libManifest; } -> account
-account = { from : "ecosystemSrc" | "defaultEcosystemSrc" | "dependencies";
-            source : nullOr str; refusal ? nullOr str; }
+```nix
+lib.caisson.integrations.ecosystemAccountOf ecosystem selection
+# => {
+#   # "ecosystemSrc" or the record's `argument`, "defaultEcosystemSrc",
+#   # or "dependencies"
+#   from = "ecosystemSrc";
+#   # the name of the pinned source, or null
+#   source = "nixpkgs";
+#   # the message of the refusal, or null
+#   refusal = null;
+# }
 ```
 
-It gives the account for the ecosystem `name`. It takes the arguments
-`resolveEcosystemSrc` takes and follows the same order. `from` names
-the declaration that supplied the source: `ecosystemSrc` for the
+It gives the account for the ecosystem `ecosystem.name`. It takes the
+arguments `resolveEcosystemSrc` takes and follows the same order.
+`from` names the declaration that supplied the source: the record's
+`argument`, `ecosystemSrc` unless the record names another, for the
 configuration's selection, `defaultEcosystemSrc` for the flake's
 selection, and `dependencies` for the source the flake pins under
 exactly that name. `source` names that source among the pinned flake
@@ -5535,6 +5658,22 @@ evaluation scenarios in a sandbox. The check fails when a
 deterministic metric exceeds a baseline committed to the repository.
 See [Evaluation weight](../eval-weight.md).
 
+`eval-weight.mkReportApp` builds a shell program that measures the
+live flake attributes on the machine it runs on and reports where the
+evaluation weight goes. Its numbers, the CPU and wall clock columns
+above all, compare only between runs on the same machine and store.
+
+```nix
+lib.caisson.eval-weight.mkReportApp {
+  # package set: the set the program is built from
+  pkgs,
+  # string: the name of the program
+  name ? "eval-weight-report",
+  # package: the Nix the program runs
+  nix ? pkgs.nix,
+}
+```
+
 ### `mkMemoizedDerivationRead`
 
 `mkMemoizedDerivationRead` builds functions that read the content of
@@ -5626,20 +5765,12 @@ An integration resolves its ecosystem source in this order:
    `mkLib`.
 
 The name is the ecosystem that the integration wraps, and
-integrations can share an ecosystem:
-
-- `nixos` for the nixos, nixos-minimal, and nixos-test integrations;
-- `nixpkgs` for the nixpkgs integration;
-- `colmena` for the caisson-colmena and colmena integrations;
-- `disko` for the caisson-disko and disko integrations;
-- `microvm` for the caisson-microvm and microvm integrations;
-- `nix-darwin` for the nix-darwin integration;
-- `home-manager`, `hjem`, `terranix`, `system-manager`, and
-  `flake-parts` for the integration of the same name.
-
-[Ecosystem sources](../concepts/ecosystem-sources.md) has the same
-list as a table. The integrations `structural`, `nemacs`,
-`caisson-facter`, and `nix-unit` resolve no ecosystem source. When
+integrations can share an ecosystem. The table in
+[Integrations](integrations.md) gives the ecosystem keys of each
+integration, and [Ecosystem sources](integrations.md#ecosystem-sources)
+gives the source each key takes. The integrations `structural`,
+`nemacs`, `caisson-facter`, and `nix-unit` resolve no ecosystem
+source. When
 none of these places gives a source, the entry point throws an error
 that names them. A composition built without `mkLib` has no manifest,
 and accepts only the explicit argument.
@@ -6854,9 +6985,11 @@ module in the class adds the NixOS module `colmena-deployment` from
 caisson to the default selection of the NixOS configurations nested in
 the colmena configuration. That module declares the colmena
 `deployment` options. It imports the colmena modules for assertions
-and keys, from the
-colmena source that the composition declares or pins under the name
-`colmena`. A NixOS configuration that passes `moduleImports` lists
+and keys, from the colmena source of the colmena configuration, which
+builds the hive. The colmena configuration publishes that source as
+its output `ecosystemSrc`. A NixOS configuration nested in no
+caisson-colmena configuration takes the colmena source that the
+composition declares or pins under the name `colmena`. A NixOS configuration that passes `moduleImports` lists
 the module itself, as `caisson/colmena-deployment` in a flake that
 lists caisson in `projects`.
 
@@ -7218,6 +7351,8 @@ from the configurations the resource exports, so the
 `caisson.exported.<integration>` selectors in the resource decide
 which it sees. It makes the resource an `exec` resource of the
 NixOps4 `local` provider, unless the resource sets `type` itself. The
+provider comes from the NixOps4 source of the resource, the source
+that its `ecosystemSrc` selects. The
 adapter gives that resource inputs that copy the toplevel with
 `nix copy` to the computer that the configuration describes, and run
 its `bin/apply switch` over SSH.
@@ -7703,7 +7838,12 @@ guests starts them. The NixOS module `microvm-host` from caisson
 defines them as the microvm.nix options `microvm.vms.<guest>.autostart`
 and `microvm.vms.<guest>.restartIfChanged`. A NixOS configuration
 selects that module to run the guests. It imports the microvm.nix host
-module, and defines `microvm.vms.<guest>` from the start options. The
+module, and defines `microvm.vms.<guest>` from the start options. It
+imports the host module from the microvm.nix source that the
+composition declares or pins under the name `microvm`. It refuses the
+NixOS configuration when a guest runs on another microvm.nix source,
+such as one that the `ecosystemSrc` of its caisson-microvm
+configuration selects. The
 default module in the class adds the NixOS module `microvm-guest` from
 caisson to the default selection of the nearest NixOS configurations
 nested in the
@@ -7750,14 +7890,17 @@ it is published as `nixosConfigurations.<name>`.
 
 Here a NixOS configuration declares the guest `builder`, whose module
 is the configuration registered as `configs/microvm/builder`. The
-guest outputs are `toplevel` and `runner`. `runner` is the program
+guest outputs are `toplevel`, `runner`, and `microvmSrc`, the
+microvm.nix source of the guest. `runner` is the program
 that microvm.nix builds to start the guest, and the default check
 `runner` builds that program. When the NixOS configuration selects
 the NixOS module `microvm-host` from caisson, it runs the guest. That
 module tells the guest apart from other NixOS configurations by its
 `runner`, and defines the microvm.nix option `microvm.vms.builder` from
 it. The microvm.nix source is resolved under the name `microvm`, or
-given as `microvmSrc`. `ecosystemSrc` names the nixpkgs source for the
+given as `microvmSrc`, a function of `dependencies`. A refusal of that
+source names `microvmSrc` and `lib.caisson.microvm.mkConfiguration`.
+`ecosystemSrc` names the nixpkgs source for the
 guest, as it does for any NixOS configuration.
 
 - `mkConfiguration : { configModule?, ecosystemSrc?, microvmSrc?, defaultPkgs?, moduleImports?, extraModuleImports? } -> configuration`

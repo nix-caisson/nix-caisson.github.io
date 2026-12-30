@@ -182,6 +182,14 @@ A NixOS configuration that selects another module collection with
 `ecosystemSrc` is still evaluated on the flake's library;
 only the source under the `nixos` key changes.
 
+`ecosystemSrc` selects one key of each integration. An integration
+with a second key takes that key from the composition alone, or from
+another argument. A microvm configuration selects its
+microvm.nix source with `microvmSrc`, a function of `dependencies` of
+the same kind as `ecosystemSrc`. The `nixpkgs` key of a nix-darwin
+configuration and the `nixos` key of a system-manager configuration
+come from `defaultEcosystemSrc` or the dependency of that name.
+
 ### Refused sources
 
 caisson refuses a source of the wrong kind. Each integration checks
@@ -205,7 +213,13 @@ the `dependencies` passed to mkLib selects it.
 ```
 
 The message names the configuration, the key, the source, the place
-that selected it, and each file or attribute the source lacks. A
+that selected it, and each file or attribute the source lacks. The
+remedy names the argument that selects the key, such as `microvmSrc`
+for the microvm.nix source of a microvm configuration. For a key that
+no argument selects, such as the `nixpkgs` key of a nix-darwin
+configuration, the remedy names `defaultEcosystemSrc` and the
+dependency of that name alone. caisson's NixOS modules that read a
+source from the composition give that remedy too. A
 refused source fails the configuration that reads the key. Its value,
 its outputs, and its checks fail with the refusal, and it has no
 nested configurations and no exports. The configurations beside it
@@ -240,7 +254,9 @@ places above supplied the source, and which pinned source it is.
 ```
 
 `from` is `ecosystemSrc`, `defaultEcosystemSrc`, or `dependencies`, in
-the order above. `source` names the source among the pinned dependencies,
+the order above. For a key that another argument selects, `from`
+names that argument, such as `microvmSrc`. `source` names the source
+among the pinned dependencies,
 where the manifest records its revision under
 `dependencies.<name>.pin`. It is null when a selection builds the
 value in another way, such as a directory inside a source. A package

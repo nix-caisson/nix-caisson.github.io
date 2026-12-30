@@ -76,8 +76,7 @@ it:
   `extraLibOverlayImports` receive it and pick entries from that
   registry.
 - The bootstrap lib is the `caisson-core` entries plus the selected
-  overlays: the sequence below without the module registrations.
-  `modules`, `configs`, `pkgOverlays`, `evalDataDirs`, and
+  overlays. `modules`, `configs`, `pkgOverlays`, `evalDataDirs`, and
   `sourceDirs` receive it, so they can use the integration
   constructors. Its manifest lacks what they register.
 - The registered lib is the whole sequence below, with the module,
@@ -105,19 +104,18 @@ caisson adds itself:
   -> caisson-core namespace injection (the `caisson-core/<name>` entries)
   -> selected overlays (flattened, imports first; the `nixpkgs-lib`
      entry wherever an overlay imports it)
-  -> consumed projects' modules
-  -> the flake's module registrations
   -> the manifest
 ```
 
 The first overlay that caisson adds puts the caisson-core functions
-and the empty module registry under `caisson-core`. The last records
-the manifest in `lib.caisson-core.libManifest`. The manifest is an
+under `caisson-core`. The last records the manifest in
+`lib.caisson-core.libManifest`. The manifest is an
 attribute set that describes the composition. Beside it are
 `pkgsManifest` and `evalManifest`, which are null until a package set
-or a module evaluation fills them in. Module registrations apply after
-the selected overlays, so a local name beats an entry of the same name
-from an overlay or a listed project.
+or a module evaluation fills them in. The manifest holds the
+registries: the modules, configurations, and overlays that the flake
+and its listed projects register. `lib.caisson.modules` reads the
+module registry from the manifest.
 
 Before the overlays apply, the selected overlays are put in order. A
 built overlay is an `{ imports, overlay }` value. An `imports` entry

@@ -21,10 +21,10 @@ describes.
 topside prints what it reads from the manifest, the data caisson
 records about each configuration. The caisson top, the outermost
 configuration, publishes the manifest with the flake outputs.
-The [Overview](../overview.md#the-terms-these-pages-use) defines
+The [Overview](../overview.md#terms) defines
 both.
 
-[Getting started](../getting-started.md#running-topside-on-the-project)
+[Getting started](../getting-started.md#running-topside)
 shows how to run topside and how it finds a project. The commands
 below run topside on the examples from the other guides. CI checks
 those examples with topside too.
@@ -99,9 +99,9 @@ registries   eval                        every registry entry can be read, and e
 toplevel     build                       the system closure of the NixOS configuration builds
 
 declared
-  evaluation   caisson-facter box-1                                       caisson: lib-overlays/integrations/default.nix:1993, homelab: configs/flake-parts/homelab/default.nix:7
+  evaluation   caisson-facter box-1                                       caisson: lib-overlays/integrations/module-configuration.nix:504, homelab: configs/flake-parts/homelab/default.nix:7
   format       caisson-facter box-1 / caisson-disko box-1                 caisson: lib-overlays/caisson-disko/default.nix:375, homelab: configs/caisson-facter/box-1/default.nix:9
-  registries   the caisson top                                            caisson: lib-overlays/integrations/default.nix:4850
+  registries   the caisson top                                            caisson: lib-overlays/integrations/registries-check.nix:725
   toplevel     caisson-facter box-1 / caisson-disko box-1 / nixos box-1   caisson: lib-overlays/nixos/default.nix:219, homelab: configs/caisson-disko/box-1/default.nix:34
 ```
 
@@ -132,10 +132,11 @@ under `perSystem`, beside flake-parts' `checks`, whose entries are
 `build` checks. The [Options](../reference/options.md)
 reference describes `caisson.checks`, the categories, and the stages.
 
-### The checks each integration declares
+### Integration checks
 
-The [integrations table](../reference/integrations.md) lists the
-check that each integration declares. The flake-parts integration
+Each integration declares checks. The
+[integrations table](../reference/integrations.md) lists the check
+that each integration declares. The flake-parts integration
 declares a check for each package in the `packages` output, named
 after the package.
 `hello-package` builds the `hello` package. A `checks` entry under

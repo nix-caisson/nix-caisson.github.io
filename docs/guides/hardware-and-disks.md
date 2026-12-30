@@ -54,7 +54,7 @@ describes it.
 
 The caisson top is the outermost configuration, which caisson
 evaluates into the flake outputs, as the
-[Overview](../overview.md#the-terms-these-pages-use) defines. The
+[Overview](../overview.md#terms) defines. The
 project's caisson top,
 `configs/flake-parts/homelab/default.nix`, declares the hardware
 configuration `box-1`:

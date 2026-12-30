@@ -15,7 +15,7 @@ projects it lists register. A module receives that library as its
 `lib` argument, so `lib.my-project.greeting` works in every
 configuration of the project.
 
-## What goes wrong with overlays, and what caisson does about it
+## Rules for library overlays
 
 Package overlays in nixpkgs caused attribute collisions, silent
 shadowing, and unpredictable evaluation order. That led to skepticism
@@ -237,7 +237,7 @@ to a ceiling.
 
 ## Further reading
 
-- [How `lib` is composed](../deep-dives/how-lib-is-composed.md): the
+- [Composing `lib`](../deep-dives/how-lib-is-composed.md): the
   whole composition pass
 - [Closed-over Dependencies](./closed-over-dependencies.md): how
   dependencies are closed over in overlays and modules

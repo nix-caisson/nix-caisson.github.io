@@ -35,7 +35,7 @@ caisson is a Nix library for such projects. It does the following:
 A project can be a flake. It can also be a plain `default.nix`, with
 its dependencies pinned by another tool, such as npins.
 
-## The terms these pages use
+## Terms
 
 The rest of the documentation uses the following terms. Getting
 started shows each of them in a small project.
@@ -68,6 +68,11 @@ started shows each of them in a small project.
   is the configuration that `flake.nix` or `default.nix` evaluates,
   and it publishes the outputs. Every other configuration is declared
   in the caisson top or nested in a configuration that it declares.
+  The caisson top publishes the configurations exported to it in the
+  output `configurations`, by integration and name, such as
+  `configurations.nixos.laptop`. It derives a compatibility output
+  from `configurations` for each integration that declares one, such
+  as `nixosConfigurations`, which `nixos-rebuild` reads.
 - A configuration imports every module named `core` in its class. It
   also imports every module named `default` in its class, unless it
   names its modules in the `moduleImports` argument to
@@ -82,7 +87,7 @@ started shows each of them in a small project.
 - **topside** is the command-line tool for a caisson project. It reads
   the manifest.
 
-## What a project gets from these rules
+## Consistency across integrations
 
 Every integration follows the rules that the terms above describe,
 including an integration written by following
@@ -114,7 +119,7 @@ integration evaluates it. This gives a project the following:
   assertion, only the outputs built from that configuration fail.
   This holds for the integrations that caisson provides.
 
-## topside on an example project
+## topside
 
 topside lists the configurations, shows where each module in a
 configuration came from, and lists the pinned dependencies. It also
@@ -131,10 +136,10 @@ package configs
   default   x86_64-linux
 
 configurations
-  caisson-colmena    colmenaHive                  colmenaHive
-    nixos            laptop        x86_64-linux   nixosConfigurations.laptop
-      home-manager   alice         x86_64-linux   homeConfigurations."alice@laptop"
-    nixos            server-1      x86_64-linux   nixosConfigurations.server-1
+  caisson-colmena    colmenaHive                  colmenaHive, configurations.caisson-colmena.colmenaHive
+    nixos            laptop        x86_64-linux   configurations.nixos.laptop, nixosConfigurations.laptop
+      home-manager   alice         x86_64-linux   configurations.home-manager."alice@laptop", homeConfigurations."alice@laptop"
+    nixos            server-1      x86_64-linux   configurations.nixos.server-1, nixosConfigurations.server-1
 ```
 
 The caisson top is the flake-parts configuration `homelab`. A package
@@ -143,7 +148,7 @@ named `default`. `colmenaHive` is the colmena configuration that
 deploys the NixOS configurations listed under it. alice's
 home-manager configuration is listed under the laptop's NixOS
 configuration because the laptop's NixOS configuration declares it.
-[Getting started](getting-started.md#running-topside-on-the-project)
+[Getting started](getting-started.md#running-topside)
 shows how to run topside.
 
 ## Reading these pages

@@ -13,7 +13,7 @@ In a project that lists caisson in the `projects` argument to
 caisson adds. [Getting started](getting-started.md#flakenix) sets up
 such a project.
 
-## How it measures
+## Measurement
 
 A scenario is an evaluation to measure. The check runs a pinned Nix
 evaluator on each scenario in a sandboxed derivation, with the inputs

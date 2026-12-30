@@ -4157,7 +4157,8 @@ account = { act : "default" | "appended" | "reset";
                                file : nullOr str; nearest ? true;
                                direct ? true; };
             excluded : listOf { key : str; level : nullOr namePath;
-                                file : nullOr str; };
+                                file : nullOr str; nearest ? true;
+                                direct ? true; };
             selected : listOf (nullOr str); }
 ```
 
@@ -5101,8 +5102,9 @@ each attribute of `extra`.
   configuration constructor, such as one built with
   `mkModuleConfiguration`. The `mkConfiguration` pattern names the
   arguments that each entry point takes (`ecosystemSrc`,
-  `configModule`, `moduleImports`, `extraModuleImports`, and
-  `defaultPkgs`), and the few arguments its ecosystem adds. The
+  `configModule`, `moduleImports`, `extraModuleImports`,
+  `excludedDefaultModuleImports`, and `defaultPkgs`), and the few
+  arguments its ecosystem adds. The
   required arguments are bare, and the others default to `null`. A
   comment beside each argument says what it is, and the `at` line of
   the Nix argument error points at that block.
@@ -6626,7 +6628,9 @@ package config `default` with neither evaluates with no module from
 the flake. Another package config with neither is refused, and passes
 `configModule = { }` to evaluate with no module from the flake.
 `moduleImports` selects from the `nixpkgsConfig` module registry, and
-defaults to each entry named `default`.
+defaults to each entry named `default`. `excludedDefaultModuleImports`
+removes registered modules from that default, matched by registry
+key, and refuses a module with no registry key.
 
 `ecosystemSrc` is a function that takes `dependencies` and returns the
 nixpkgs source tree for this package config. It replaces the `nixpkgs`

@@ -467,7 +467,7 @@ The exclusions reach the same direct children as the additions of `caisson.forDi
 
 ### `caisson.forDirectChildren.extraDefaultTags`
 
-With this option, a configuration adds tags to the default tags of the child configurations it declares directly.
+With this option, a configuration adds tags to the default tags of its direct child configurations.
 
 - **Type:** `attrsOf (listOf str)`, by class
 - **Default:** `{ }`
@@ -477,7 +477,7 @@ The tags reach the same direct children as the additions of `caisson.forDirectCh
 
 ### `caisson.forDirectChildren.excludedDefaultTags`
 
-With this option, a configuration removes tags from the default tags of the child configurations it declares directly.
+With this option, a configuration removes tags from the default tags of its direct child configurations.
 
 - **Type:** `attrsOf (listOf str)`, by class
 - **Default:** `{ }`

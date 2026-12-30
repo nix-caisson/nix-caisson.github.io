@@ -234,3 +234,29 @@ Alice's configuration imports caisson's `caisson/default` and
 The laptop's NixOS configuration adds `caisson/nixos-parent` to the
 modules that the home-manager configurations nested in it import by
 default.
+
+## `excludedDefaultModuleImports`
+
+With `excludedDefaultModuleImports`, a configuration leaves modules
+out of its default selection. If the laptop's installer has no use
+for `desktop`, which `workstations` adds, it passes:
+
+```nix
+laptop-installer = lib.caisson.nixos.mkConfiguration {
+  excludedDefaultModuleImports = lib: [ lib.caisson.modules.nixos.desktop ];
+};
+```
+
+caisson matches each module by its registry key and removes it from
+the entries named `default` and the additions of the parents. The
+module never enters the evaluation of `laptop-installer`, and `laptop`
+keeps it. Naming a module the default selection does not hold is not
+an error. A module that `extraModuleImports` selects is imported even
+when an exclusion names it.
+
+A parent excludes modules for the configurations nested in it with
+`caisson.forChildren.excludedDefaultModuleImports.<class>`,
+`caisson.forNearestChildren.excludedDefaultModuleImports.<class>`,
+and `caisson.forDirectChildren.excludedDefaultModuleImports.<class>`.
+Each reaches the configurations that the matching
+`extraDefaultModuleImports` option reaches.

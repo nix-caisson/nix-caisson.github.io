@@ -168,6 +168,9 @@ caisson looks for a source in these places, in priority order:
    the `dependencies` passed to `mkLib` is used. For a flake that
    declares that input anyway, this is the common case.
 
+A selection that returns null, and a `defaultEcosystemSrc` entry that
+is null, give no source, and the next place is used.
+
 When none of these places provides a needed ecosystem source, the
 evaluation fails with an error. The configurations nested in a
 configuration are read from its evaluation. A nested configuration

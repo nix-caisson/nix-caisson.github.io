@@ -129,6 +129,7 @@ describes a command. A flag may come anywhere on the command line.
 | [`history show [<path>]`](#history-show) | the events of a manifest's history |
 | [`selection show [<path>]`](#selection-show) | the applied module selection and its default |
 | [`ecosystem list [<path>]`](#ecosystem-list) | the source of each ecosystem a configuration is built from |
+| [`tag list [<path>]`](#tag-list) | the tags of each child configuration, read from its declaration |
 | [`pkgset list [<path>]`](#pkgset-list) | the package configs visible and the one selected |
 | [`namespace show [<path>]`](#namespace-show) | the names of `lib.caisson` and `lib.caisson-core` |
 | [`value show <path> <value path>`](#value-show) | a path under a manifest's value, as JSON |
@@ -526,6 +527,27 @@ $ topside ecosystem list nixosConfigurations.laptop
 With `--json`, it prints `ecosystems`, each ecosystem by name with its
 source and how the source was chosen, and `pins`, the url, revision,
 and overridden flag of each pinned dependency by name.
+
+### tag list
+
+`tag list [<path>]` lists the child configurations that the
+configuration declares, by integration and name, with the tags of
+each, as [Tags](../guides/modules.md#tags) describes. It reads the
+tags from `childDeclarations`, the declarations that the
+configuration's manifest records, so it evaluates no child. A child
+evaluated per system has a line for each system. A child whose
+manifest records no declaration, such as a deferred child, shows as
+`(no declaration)`. For the caisson top of the modules example:
+
+```console
+$ topside tag list
+{{#include ../../tests/examples/topside/modules-tag-list.txt}}
+```
+
+With `--json`, it prints `children`, by integration and then name,
+each child with its `tags`, its tags by system under `systems`, or
+`declared`, false for a child whose manifest records no declaration.
+A system with no declaration has null tags.
 
 ### pkgset list
 

@@ -156,8 +156,10 @@ configurations nested in it import by default with these options:
   them. Here `backup` goes to `laptop`. `laptop` declares
   `laptop-installer`, which does not get `backup`.
 - `caisson.forDirectChildren.extraDefaultModuleImports.<class>` adds
-  modules to the configurations that the configuration declares
-  directly.
+  modules to the direct children of the configuration: the first
+  configuration on each path down that is not structural. A
+  structural configuration only groups the configurations in it, so
+  the modules pass through it to the configurations it declares.
 
 The value is a function, and caisson calls it with the library of
 each configuration that receives the modules. The function names a
@@ -232,3 +234,60 @@ Alice's configuration imports caisson's `caisson/default` and
 The laptop's NixOS configuration adds `caisson/nixos-parent` to the
 modules that the home-manager configurations nested in it import by
 default.
+
+## `excludedDefaultModuleImports`
+
+With `excludedDefaultModuleImports`, a configuration leaves modules
+out of its default selection. If the laptop's installer has no use
+for `desktop`, which `workstations` adds, it passes:
+
+```nix
+laptop-installer = lib.caisson.nixos.mkConfiguration {
+  excludedDefaultModuleImports = lib: [ lib.caisson.modules.nixos.desktop ];
+};
+```
+
+caisson matches each module by its registry key and removes it from
+the entries named `default` and the additions of the parents. The
+module never enters the evaluation of `laptop-installer`, and `laptop`
+keeps it. Naming a module the default selection does not hold is not
+an error. A module that `extraModuleImports` selects is imported even
+when an exclusion names it.
+
+A parent excludes modules for the configurations nested in it with
+`caisson.forChildren.excludedDefaultModuleImports.<class>`,
+`caisson.forNearestChildren.excludedDefaultModuleImports.<class>`,
+and `caisson.forDirectChildren.excludedDefaultModuleImports.<class>`.
+Each applies to the configurations that the matching
+`extraDefaultModuleImports` option adds modules to.
+
+## Tags
+
+A configuration has a set of tags, strings that name what it is for.
+caisson manages them as it manages the module selection. `server-1`
+passes `tags = [ "server" ];`, which replaces its default tags. The
+structural configuration `workstations` gives every NixOS configuration
+nested in it the tag `workstation`:
+
+```nix
+caisson.forChildren.extraDefaultTags.nixos = [ "workstation" ];
+```
+
+A configuration constructed with `extraTags` adds tags to its default
+tags, and one constructed with `excludedDefaultTags` removes tags from
+them. A parent removes tags with `excludedDefaultTags` of
+`caisson.forChildren`, `caisson.forNearestChildren`, and
+`caisson.forDirectChildren`. Each tag option applies to the
+configurations that the `extraDefaultModuleImports` option of the
+same container adds modules to.
+
+Each configuration records its tags in its declaration, the inputs of
+its evaluation. Its parent records the declarations of its children
+as `childDeclarations`, so the parent, topside, and the siblings of a
+configuration read its tags without evaluating it. `topside tag list`
+prints the tags of a configuration's children:
+
+```console
+$ topside tag list
+{{#include ../../tests/examples/topside/modules-tag-list.txt}}
+```

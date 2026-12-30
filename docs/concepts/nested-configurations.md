@@ -226,9 +226,12 @@ for the `homeManager` class:
   `alice` gets its modules too. A configuration of the `homeManager`
   class nested in `alice` would not get them.
 - `caisson.forDirectChildren.extraDefaultModuleImports.homeManager`
-  adds its modules only to the configurations that `laptop` declares
-  itself.
-  `users` declares `alice`, so `alice` gets none of its modules.
+  adds its modules only to the direct children of `laptop`: the first
+  configuration on each path down that is not structural. `users` is
+  structural, so it passes the modules on, and `alice` gets them. A
+  home-manager configuration that `alice` declared would not get
+  them, and neither would one declared in a configuration of another
+  integration, such as a NixOS configuration nested in `laptop`.
 
 [Modules and default selections](../guides/modules.md) works through
 `forChildren` and `forNearestChildren` with NixOS configurations nested

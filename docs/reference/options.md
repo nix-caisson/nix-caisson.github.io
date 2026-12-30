@@ -271,6 +271,53 @@ The name says that the option adds to the default selection, as `extraModuleImpo
 
 caisson evaluates a configuration that declares child configurations twice: once without its children (the childless evaluation) and once with them (the full evaluation). The children read this option from the result of the childless evaluation.
 
+### `caisson.forChildren.excludedDefaultModuleImports`
+
+With this option, a configuration removes modules from the default selection of every configuration nested in it, at any depth.
+
+- **Type:** `attrsOf (functionTo (listOf module))`, by class
+- **Default:** `{ }`
+- **Source:** `modules/generic/caisson/forChildren.nix`
+
+The exclusions are keyed by class, as the additions of `caisson.forChildren.extraDefaultModuleImports` are, and the same keys are accepted. Each exclusion is a function of the lib that the nested configuration runs on, and it returns registered modules. caisson matches each module by its registry key and removes it from the default selection: the entries named `default` and the additions of `caisson.forChildren`, `caisson.forNearestChildren`, and `caisson.forDirectChildren`. The module never enters the evaluation. Excluding a module that the default selection does not hold is not an error. caisson refuses a module with no registry key, as it refuses such an addition.
+
+```nix
+{ ... }:
+{
+  caisson.forChildren.excludedDefaultModuleImports.nixos =
+    lib: [ lib.caisson.modules.nixos.gaming ];
+}
+```
+
+A configuration that passes `moduleImports` selects its modules itself, and no exclusion applies to it. A module that a configuration selects with `extraModuleImports` is imported even when an exclusion names it. The `moduleImports` account lists the excluded modules under `excluded`.
+
+### `caisson.forChildren.extraDefaultTags`
+
+With this option, a configuration adds tags to the default tags of every configuration of a class nested in it, at any depth. See [Tags](../guides/modules.md#tags).
+
+- **Type:** `attrsOf (listOf str)`, by class
+- **Default:** `{ }`
+- **Source:** `modules/generic/caisson/forChildren.nix`
+
+The keys are classes, as the keys of `caisson.forChildren.extraDefaultModuleImports` are. A configuration gets the default tags, less the excluded ones, then the tags of its `extraTags` argument. A configuration constructed with `tags` replaces its default tags and does not get these. Each configuration records its tags in its `declaration`, which its parent records under `childDeclarations`.
+
+```nix
+{ ... }:
+{
+  caisson.forChildren.extraDefaultTags.nixos = [ "office" ];
+}
+```
+
+### `caisson.forChildren.excludedDefaultTags`
+
+With this option, a configuration removes tags from the default tags of every configuration of a class nested in it, at any depth.
+
+- **Type:** `attrsOf (listOf str)`, by class
+- **Default:** `{ }`
+- **Source:** `modules/generic/caisson/forChildren.nix`
+
+The tags are removed from those that the `extraDefaultTags` options of the configurations above add. A tag that the `extraTags` argument of a configuration adds is kept. Naming a tag that the default tags do not hold is not an error.
+
 ### `caisson.forChildren.defaultPkgs`
 
 With this option, a configuration chooses the package set that the configurations nested in it run on by default. See [Package configs](../guides/package-configs.md).
@@ -345,6 +392,36 @@ A nearest configuration that passes no `moduleImports` gets every entry named `d
 
 We recommend this option for what the nearest configurations of a class live on, such as a node deployment or a NixOS disk layout, and `caisson.forChildren.extraDefaultModuleImports` for what applies to the configurations of a class at every level of nesting.
 
+### `caisson.forNearestChildren.excludedDefaultModuleImports`
+
+With this option, a configuration removes modules from the default selection of the nearest configurations of a class nested in it. The configurations nested in those keep them.
+
+- **Type:** `attrsOf (functionTo (listOf module))`, by class
+- **Default:** `{ }`
+- **Source:** `modules/generic/caisson/forNearestChildren.nix`
+
+The exclusions apply to the same configurations as the additions of `caisson.forNearestChildren.extraDefaultModuleImports`, and they are matched and applied as those of [`caisson.forChildren.excludedDefaultModuleImports`](#caissonforchildrenexcludeddefaultmoduleimports) are.
+
+### `caisson.forNearestChildren.extraDefaultTags`
+
+With this option, a configuration adds tags to the default tags of the nearest configurations of a class nested in it.
+
+- **Type:** `attrsOf (listOf str)`, by class
+- **Default:** `{ }`
+- **Source:** `modules/generic/caisson/forNearestChildren.nix`
+
+The tags apply to the same configurations as the additions of `caisson.forNearestChildren.extraDefaultModuleImports`. They are applied as those of [`caisson.forChildren.extraDefaultTags`](#caissonforchildrenextradefaulttags) are.
+
+### `caisson.forNearestChildren.excludedDefaultTags`
+
+With this option, a configuration removes tags from the default tags of the nearest configurations of a class nested in it.
+
+- **Type:** `attrsOf (listOf str)`, by class
+- **Default:** `{ }`
+- **Source:** `modules/generic/caisson/forNearestChildren.nix`
+
+The exclusions apply to the same configurations as the additions of `caisson.forNearestChildren.extraDefaultModuleImports`. They are applied as those of [`caisson.forChildren.excludedDefaultTags`](#caissonforchildrenexcludeddefaulttags) are.
+
 ### `caisson.forNearestChildren.unsafeCrossChildReferences`
 
 This option lets the nearest configurations of a class nested in this configuration read the settings of the other configurations nested in it. A loop between their settings is then a Nix infinite recursion.
@@ -366,25 +443,57 @@ The upstream-compatible colmena integration builds colmena's `nodes` argument in
 
 ### `caisson.forDirectChildren.extraDefaultModuleImports`
 
-With this option, a configuration adds modules to the default selection of the child configurations it declares directly.
+With this option, a configuration adds modules to the default selection of its direct child configurations.
 
 - **Type:** `attrsOf (functionTo (listOf module))`, by class
 - **Default:** `{ }`
 - **Source:** `modules/generic/caisson/forDirectChildren.nix`
 
-The additions are keyed by class. A configuration evaluated per system and declared here is a direct child, since a system adds no level of nesting. Nothing here passes through a configuration of another class, and the children of a direct child do not get it.
+The additions are keyed by class. A direct child is the first configuration below this one on each path that is not structural. A system adds no level of nesting, and neither does a structural configuration. So a configuration evaluated per system and declared here is a direct child, and so is a configuration declared in a structural configuration that this configuration declares. A structural configuration does not get the additions. Nothing here passes through a configuration of any other integration, and the children of a direct child do not get it.
+
+A structural configuration that sets this option adds to what it passes on. Its direct children get the additions from the configurations above it first, then the additions it sets.
 
 A direct child that passes no `moduleImports` gets every entry named `default`, then the `caisson.forChildren.extraDefaultModuleImports` additions from the configurations above it, then the `caisson.forNearestChildren.extraDefaultModuleImports` additions, then these. Where an addition here and a `forNearestChildren` addition are the same module, matched by its key, the module system applies the module once.
 
+### `caisson.forDirectChildren.excludedDefaultModuleImports`
+
+With this option, a configuration removes modules from the default selection of its direct child configurations.
+
+- **Type:** `attrsOf (functionTo (listOf module))`, by class
+- **Default:** `{ }`
+- **Source:** `modules/generic/caisson/forDirectChildren.nix`
+
+The exclusions apply to the same direct children as the additions of `caisson.forDirectChildren.extraDefaultModuleImports`, through structural configurations, and they are matched and applied as those of [`caisson.forChildren.excludedDefaultModuleImports`](#caissonforchildrenexcludeddefaultmoduleimports) are.
+
+### `caisson.forDirectChildren.extraDefaultTags`
+
+With this option, a configuration adds tags to the default tags of its direct child configurations.
+
+- **Type:** `attrsOf (listOf str)`, by class
+- **Default:** `{ }`
+- **Source:** `modules/generic/caisson/forDirectChildren.nix`
+
+The tags apply to the same direct children as the additions of `caisson.forDirectChildren.extraDefaultModuleImports`, through structural configurations. They are applied as those of [`caisson.forChildren.extraDefaultTags`](#caissonforchildrenextradefaulttags) are.
+
+### `caisson.forDirectChildren.excludedDefaultTags`
+
+With this option, a configuration removes tags from the default tags of its direct child configurations.
+
+- **Type:** `attrsOf (listOf str)`, by class
+- **Default:** `{ }`
+- **Source:** `modules/generic/caisson/forDirectChildren.nix`
+
+The exclusions apply to the same direct children as the additions of `caisson.forDirectChildren.extraDefaultModuleImports`, through structural configurations. They are applied as those of [`caisson.forChildren.excludedDefaultTags`](#caissonforchildrenexcludeddefaulttags) are.
+
 ### `caisson.forDirectChildren.unsafeCrossChildReferences`
 
-This option lets the child configurations that this configuration declares directly read the settings of the other configurations nested in it. A loop between their settings is then a Nix infinite recursion.
+This option lets the direct child configurations of this configuration read the settings of the other configurations nested in it. A loop between their settings is then a Nix infinite recursion.
 
 - **Type:** `attrsOf bool`, by class
 - **Default:** `{ }`
 - **Source:** `modules/generic/caisson/forDirectChildren.nix`
 
-The option says, by class, whether the child configurations of that class that this configuration declares directly get the result of this configuration's full evaluation, with its children, as `lib.caisson-core.evalManifest.crossChildLevel`. They get it beside the result of the childless evaluation. `osConfig`, `nearestOf`, `parent`, and the other readers of their ancestors give the childless result. The configurations of other classes do not get the full result. Only the configurations of the classes it names get it from caisson, in their full evaluation. Of those, only a configuration that an integration's `mkConfiguration` returns, or a deferred configuration, gets it. A child declared as a plain function of `{ name, parent }` receives a parent without the full result. So a configuration that the function builds does not get the full result, even when this option names its class. Their childless manifest, which the configurations nested in them read, and the lib in their childless value hold null as `crossChildLevel`. An integration that passes the evaluated value of a configuration to other configurations, as colmena's `nodes` and NixOps4's `members` do, passes what that value holds, so a reader of that value can read its `crossChildLevel`. A configuration it applies to can refer to settings in any configuration nested in this configuration. A loop between them is a Nix infinite recursion. This setting beats one through `caisson.forNearestChildren` or `caisson.forChildren`.
+The option says, by class, whether the direct child configurations of that class get the result of this configuration's full evaluation, with its children, as `lib.caisson-core.evalManifest.crossChildLevel`. They get it beside the result of the childless evaluation. `osConfig`, `nearestOf`, `parent`, and the other readers of their ancestors give the childless result. The configurations of other classes do not get the full result. Only the configurations of the classes it names get it from caisson, in their full evaluation. Of those, only a configuration that an integration's `mkConfiguration` returns, or a deferred configuration, gets it. A child declared as a plain function of `{ name, parent }` receives a parent without the full result. So a configuration that the function builds does not get the full result, even when this option names its class. Their childless manifest, which the configurations nested in them read, and the lib in their childless value hold null as `crossChildLevel`. An integration that passes the evaluated value of a configuration to other configurations, as colmena's `nodes` and NixOps4's `members` do, passes what that value holds, so a reader of that value can read its `crossChildLevel`. A configuration it applies to can refer to settings in any configuration nested in this configuration. A loop between them is a Nix infinite recursion. The setting applies to the same direct children as the additions above, through structural configurations. A setting that a structural configuration makes through this option replaces the one passed down to it. This setting beats one through `caisson.forNearestChildren` or `caisson.forChildren`.
 
 ### `caisson.modules`
 
@@ -600,7 +709,7 @@ Some arguments that caisson refuses are not needed to find the names. A configur
 - special arguments given to a `WithEcosystemArgs` variant that name a special argument caisson supplies, such as `ecosystemArgs.specialArgs.lib = lib;`. A home-manager or nixidy configuration takes them as `ecosystemArgs.extraSpecialArgs`, and a terranix configuration as `ecosystemArgs.extraArgs`;
 - `moduleImports` or `extraModuleImports` that selects a module registered in another class, such as `moduleImports = lib: [ lib.caisson.modules.homeManager."caisson/default" ];` on a NixOS configuration. The same holds for such a module added through `caisson.forChildren.extraDefaultModuleImports`;
 - `moduleImports`, `extraModuleImports`, or an addition to a default selection that is not a function, or that returns no list, such as `moduleImports = _lib: { };`;
-- a module with no registry key, such as a module written inline, added to a default selection through `caisson.forChildren.extraDefaultModuleImports`. Each configuration that keeps the default fails;
+- a module with no registry key, such as a module written inline, added to a default selection through `caisson.forChildren.extraDefaultModuleImports`. Each configuration that keeps the default fails. The same holds for such a module in an exclusion, given in the `excludedDefaultModuleImports` argument or through `caisson.forChildren.excludedDefaultModuleImports`;
 - a key of an option keyed by class that is not a class, such as `caisson.forChildren.extraDefaultModuleImports.homeManagr`. The configuration that sets it fails;
 - a configuration given no `configModule`, with no configuration registered under its name for its integration. A nested structural configuration, a structural caisson top where no configuration is registered for the structural integration, and the package config `default` are not refused this way, and each has no config module. A caisson top whose `mkLib` call passes no `name` is not refused this way either where no configuration is registered for its integration. Such a caisson top has no config module;
 - a configuration given no `configModule`, nested in a configuration of its integration, whose name finds the file of that configuration, such as a NixOS configuration `laptop` that the file `configs/nixos/laptop` declares. The configuration that declares it evaluates;

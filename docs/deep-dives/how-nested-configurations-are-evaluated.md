@@ -239,7 +239,13 @@ priorities, and `mkOrder` apply. `evaluate` returns the records as
 manifest. A child reads them from its parent's childless manifest, so
 a value in `caisson.forChildren` cannot depend on a child.
 
-caisson-core passes the records down in three ways:
+caisson-core passes the records down in three ways. `handedDownFields`
+pairs each field of the containers with the manifest field that holds
+the entries in force. It pairs `extraDefaultModuleImports` with
+`defaultModuleImports` and `extraDefaultTags` with `defaultTags`. It
+pairs `excludedDefaultModuleImports` and `excludedDefaultTags` each
+with the manifest field of the same name. Each way applies to every pair, as
+this section describes for the additions.
 
 - `inheritedFrom` builds the child's `defaultModuleImports` from the
   parent's `defaultModuleImports`. It then appends the parent's
@@ -247,17 +253,22 @@ caisson-core passes the records down in three ways:
   parent's name path, which lists the `{ type, name }` of each
   manifest from the caisson top down to the parent. Every
   configuration below the parent inherits these additions.
-- `nearestPendingBeneath` carries the `forNearestChildren` additions
-  down as `nearestPending`. A configuration of a given class removes
+- `nearestPendingBeneath` carries the `forNearestChildren` entries
+  down as `nearestPending`, by field and then by class. A configuration of a given class removes
   that class's additions from what it passes on. A configuration of
   another class, a configuration with no class, and a `system`
   manifest pass the additions on unchanged.
 - For the configuration's class, `connectNearest` appends the
   `nearestPending` additions and then the `forDirectChildren`
-  additions of `directParent`. `directParent` is the configuration
-  that declared this one. For a configuration evaluated per system,
-  `directParent` is the configuration above the `system` manifest.
-  The entries added here carry `nearest = true` or `direct = true`.
+  additions of the levels that `directLevelsOf` gives. The level is
+  the configuration that declared this one. For a configuration
+  evaluated per system, it is `directParent`, the configuration above
+  the `system` manifest. A manifest whose integration passes
+  `structural = true` to `mkConfiguration` records `structural`, and
+  is no level either: `directLevelsOf` goes on to the level above it,
+  and lists the levels nearest the caisson top first. A structural
+  configuration gets no `forDirectChildren` additions. The entries
+  added here carry `nearest = true` or `direct = true`.
   `inheritedFrom` leaves them out of what the configuration passes
   on.
 
@@ -267,6 +278,9 @@ other configuration gets the selection that `defaultSelectionOf`
 builds. That selection holds each registry entry named `default` for
 the class, then each `defaultModuleImports` entry of the class, in
 order. Each entry's `select` is called with the child's library.
+`keptDefaultSelectionOf` then removes each module whose registry key
+an entry of `excludedDefaultModuleImports`, or the
+`excludedDefaultModuleImports` argument of the configuration, names.
 `appliedSelection` refuses a module of another class.
 `defaultSelectionOf` refuses a module with no registry key. Each
 refusal is a module, built with `refusalModule`, that takes the
@@ -476,9 +490,10 @@ the configuration makes. The `forNearestChildren` set passes on what
 was passed down to the configuration, less the setting for the
 configuration's class, which connects there. It adds the settings
 the configuration makes. The `forDirectChildren` set holds the
-settings the configuration makes through that option and nothing
-else. A system between a configuration and those it evaluates per
-system adds nothing.
+settings the configuration makes through that option. A structural
+configuration passes on the settings passed down to it, replaced by
+those it makes. A system between a configuration and those it
+evaluates per system adds nothing.
 
 No manifest holds these sets. `view` builds the full evaluation's lib
 with `withEvaluation`, which binds that lib's `finalizeChild` and

@@ -5,5 +5,5 @@ children.system.x86_64-linux.children.nixos.laptop  (nixos)
   added above, by class
     (none)
   added to the defaults of its descendants
-    hjem          modules/nixos/default/caisson
-    homeManager   modules/nixos/default/caisson
+    hjem          caisson: modules/nixos/default/caisson
+    homeManager   caisson: modules/nixos/default/caisson

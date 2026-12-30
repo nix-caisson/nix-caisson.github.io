@@ -12,8 +12,8 @@ from the line that declares alice's configuration to the
 repositories. A configuration's lifecycle is in
 [caisson-core](https://github.com/nix-caisson/caisson-core), in
 `lib-overlays/lifecycle/default.nix`. The functions that integrations
-share are in [caisson](https://github.com/nix-caisson/caisson), in
-`lib-overlays/integrations/default.nix`. The options under `caisson`
+share are in [caisson](https://github.com/nix-caisson/caisson), in the
+files of `lib-overlays/integrations/`. The options under `caisson`
 are in the same repository, in `modules/generic/caisson/`.
 
 ## A configuration before it has a place
@@ -52,11 +52,11 @@ therefore gives the child the project's composed library.
 ## The option that declares a child
 
 caisson's options module, `modules/generic/caisson/default.nix`,
-imports `lib.caisson.integrations.configurationsModuleOfLib`. That
+imports `lib.caisson.integrations.childrenModuleOfLib`. That
 import declares `caisson.children.home-manager` in the laptop's
-evaluation. `configurationsModuleOfLib` is `configurationsModuleFor`
+evaluation. `childrenModuleOfLib` is `childrenModuleFor`
 applied to `integrationsOfLib`, the names under `lib.caisson` that
-hold a `configurationsModule`. Each integration that `mkIntegration`
+hold a `childrenModule`. Each integration that `mkIntegration`
 builds holds one. A project that adds an integration in a library
 overlay therefore gets the option too.
 
@@ -323,7 +323,7 @@ laptop's evaluation for `x86_64-linux`.
 
 Publishing starts in each configuration's full evaluation and ends in
 the caisson top. In each configuration,
-`modules/generic/caisson/configurations.nix` sets
+`modules/generic/caisson/children.nix` sets
 `caisson.exports.configurations`. In the childless evaluation that list
 is empty. In the full evaluation, `exportedSelectionOf` applies
 `caisson.exported.<integration>` to the configurations declared in

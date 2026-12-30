@@ -17,7 +17,6 @@
 
 - [colmena, NixOS, and home-manager](guides/nixos-home-manager-colmena.md)
 - [Modules and default selections](guides/modules.md)
-- [Aspects](guides/aspects.md)
 - [Package configs](guides/package-configs.md)
 - [Using another caisson project](guides/other-projects.md)
 - [Hardware and disks](guides/hardware-and-disks.md)

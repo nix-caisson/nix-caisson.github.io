@@ -74,8 +74,8 @@ checks that every caisson module the docs name exists, and that the
 constructors for every integration take the arguments
 `docs/reference/lib.md` gives them. Against the caisson that
 `flake.lock` pins, it checks that each function of a namespace that a
-generated page shows is documented once, by a doc comment or by
-`docs/reference/lib.md`.
+generated page shows is documented once, by a doc comment or by a
+section of `docs/reference/lib.md` that `pages.nix` lists it for.
 `nix fmt` formats the Nix files.
 
 ## Publishing

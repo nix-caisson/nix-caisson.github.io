@@ -2,7 +2,9 @@
 #
 # Fails when a function of a namespace that a generated page of the
 # library reference shows is documented in neither the page nor
-# docs/reference/lib.md, or in both.
+# docs/reference/lib.md, or in both. A function is documented in
+# lib.md when the page's `handWritten` lists it and a heading of the
+# namespace's section in lib.md names it.
 #
 #   python3 -I tests/lib-reference-coverage.py <entries> <namespaces> <lib.md>
 #
@@ -17,6 +19,8 @@
 # - a function with no doc comment that `handWritten` does not list;
 # - a function with a doc comment that `handWritten` lists;
 # - a name in `handWritten` that is not a function of the namespace;
+# - a name in `handWritten` that no heading of the namespace's section
+#   in lib.md names;
 # - a function with a doc comment that a heading of the namespace's
 #   section in lib.md names.
 import json
@@ -75,7 +79,12 @@ for page, namespaces in sorted(pages.items()):
         for name in sorted(hand_written - functions):
             failures.append(f"{page}'s handWritten lists {namespace}.{name}, which is not a function of {namespace}")
         if spec["libMdSection"] is not None:
-            for name in sorted(commented & section_names(spec["libMdSection"])):
+            headed = section_names(spec["libMdSection"])
+            for name in sorted(hand_written - headed):
+                failures.append(
+                    f"{page}'s handWritten lists {namespace}.{name}, and no heading under {spec['libMdSection']} in lib.md names it"
+                )
+            for name in sorted(commented & headed):
                 failures.append(
                     f"{namespace}.{name} has a doc comment and a section under {spec['libMdSection']} in lib.md"
                 )

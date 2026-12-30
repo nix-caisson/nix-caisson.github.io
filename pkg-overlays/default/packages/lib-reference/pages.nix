@@ -12,8 +12,9 @@
 #   file, and the page keeps those whose attribute path exists in the
 #   evaluated library.
 # - `handWritten` lists, for each namespace of the page, the functions
-#   that docs/reference/lib.md still documents. Each other function of
-#   the namespace has a doc comment.
+#   that docs/reference/lib.md documents. A heading of the namespace's
+#   section in lib.md names each of them. Each other function of the
+#   namespace has a doc comment.
 # - `libMdSection` gives, for each namespace of the page, the heading
 #   of its section in docs/reference/lib.md. No heading in that section
 #   names a function that has a doc comment.

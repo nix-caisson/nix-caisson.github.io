@@ -136,9 +136,10 @@ in
                     touch $out
                   '';
               # Each function of a namespace that a generated page of
-              # the library reference shows has a doc comment, or a
-              # section in docs/reference/lib.md that the page's
-              # `handWritten` names, and not both. The functions are
+              # the library reference shows has a doc comment, or is
+              # listed in the page's `handWritten` and named by a
+              # heading of the namespace's section in
+              # docs/reference/lib.md, and not both. The functions are
               # those of the evaluated namespace.
               lib-reference-coverage =
                 pkgs.runCommand "lib-reference-coverage"

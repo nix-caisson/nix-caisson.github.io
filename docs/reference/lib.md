@@ -4812,11 +4812,11 @@ segment of type `system` above its name. A deferred configuration and
 a package config are left out, with the configurations nested in
 them.
 
-#### `checksOf`, `checksOutputOf`, `checkRecordOf`
+#### `checksOf`, `checksOutputOf`, `checkRecordOf`, `checkCategoryRecordOf`
 
-A caisson top publishes its checks and its check record with these
-functions. The structural and flake-parts integrations use them for
-their caisson tops.
+A caisson top publishes its checks, its check record, and its check
+category record with these functions. The structural and flake-parts
+integrations use them for their caisson tops.
 
 ```
 checksOf       : manifest -> attrsOf (attrsOf derivation)
@@ -4825,6 +4825,8 @@ checksOutputOf :
     published : attrsOf (attrsOf derivation); }
   -> attrsOf (attrsOf derivation)
 checkRecordOf  : manifest -> attrsOf (attrsOf checkEntry)
+checkCategoryRecordOf :
+  manifest -> attrsOf { description : str; volatile : bool; }
 checkEntry = { name; system; from = { namePath; check; }; category;
                description; volatile : bool; requiredFeatures : listOf str;
                code : listOf position; top; }
@@ -4882,6 +4884,18 @@ declare no `outputHash`. Build such a check with
 category and not this field, so it does not refuse such a check. The
 flake-parts and structural caisson tops publish the record in their
 manifest as `checkRecord`.
+
+`checkCategoryRecordOf manifest` is the check category record of a
+caisson top, by category name. It holds the categories that the
+caisson top and the configurations nested in it record
+(`checkNodesOf`), with those that the test caisson tops of their
+`caisson.checks` declare. These are the categories declared for the
+checks that the caisson top gathers. Each is
+`{ description; volatile; }`, as `checkCategories` holds it in a
+manifest. A category declared with different properties is refused
+when its entry is read, and the other entries can be read. The
+flake-parts and structural caisson tops publish the record in their
+manifest as `checkCategoryRecord`.
 
 #### `mkIntegration`
 

@@ -144,11 +144,11 @@ mkLib :
     # given the bootstrap lib
   , pkgOverlays       ? (lib: { })
                       : lib -> attrsOf pkgOverlay
-    # kind -> name -> directory read during evaluation
+    # kind -> name -> directory of data the Nix tree reads
   , evalDataDirs      ? (lib: { })
                       : lib -> attrsOf (attrsOf path)
-    # kind -> name -> directory that ends up in the store, a path or
-    # a string with store-path context
+    # kind -> name -> directory of data packages build from, a path
+    # or a string with store-path context
   , sourceDirs        ? (lib: { })
                       : lib -> attrsOf (attrsOf (path | str))
     # package configs by name, given the registered lib
@@ -313,8 +313,8 @@ unexpected argument is a Nix error at the call site, which names
   with `lib.caisson.mkEvalDataDir`.
   `lib: lib.caisson.mkEvalDataDirs ./eval-data-dirs` reads the layout
   (see `evalDataDirs` below).
-- `sourceDirs` receives the bootstrap lib and returns directories that
-  end up in the store, keyed by kind and then name. An entry is made
+- `sourceDirs` receives the bootstrap lib and returns directories of
+  data that packages build from, keyed by kind and then name. An entry is made
   with `lib.caisson.mkSourceDir`.
   `lib: lib.caisson.mkSourceDirs ./source-dirs` reads the layout.
 - `packages` is an attribute set from the attribute path of each
@@ -601,9 +601,9 @@ gives a root whose `path` is not null.
 
 A configuration reads a directory of the project's files by name
 through these registries, so it needs no relative path. `evalDataDirs`
-holds directories that evaluation reads, such as pin files or keys.
-`sourceDirs` holds directories that are copied to the store, such as
-a package's source.
+holds data that the Nix tree reads, such as pin sets, SSH keys, or
+JSON that a module imports. `sourceDirs` holds data that packages
+build from, such as a package's source.
 
 ```
 mkEvalDataDir : path -> path
@@ -627,11 +627,10 @@ over a project entry of the same name.
 `evalDataDirs` entries are read during evaluation. Such an entry holds
 a `flake.nix` and a `flake.lock` that a pin reader reads, or a key
 file that a NixOS configuration reads. `mkEvalDataDir` returns the
-path itself, a part of the tree it is in. It does not copy the path to
-the store. `nix flake check --no-build` evaluates in read-only mode,
-where a copy to the store is computed and never made. A read through
-such a copy fails there with "path '…' is not valid". A read through
-the path itself succeeds.
+path itself, a part of the tree it is in. `nix flake check --no-build`
+evaluates in read-only mode, where a copy to the store is computed and
+never made. A read through such a copy fails there with
+"path '…' is not valid". A read through the path itself succeeds.
 
 ```nix
 caisson.children.flake-parts.checks =
@@ -645,11 +644,10 @@ caisson.children.flake-parts.checks =
   };
 ```
 
-Files meant to end up in the store, such as the source of a package,
-a wallpaper, or a web root, go in `sourceDirs`. `mkSourceDir` returns
-the directory as a path. A derivation that takes it as `src` copies
-that directory alone to the store, under the name of the directory,
-so it depends on that directory and not on the whole tree it is in.
+Data that packages build from, such as the source of a package, a
+wallpaper, or a web root, goes in `sourceDirs`. `mkSourceDir` returns
+the directory as a path. A derivation that takes it as `src` depends
+on that directory alone, not on the whole tree it is in.
 `lib.fileset.toSource` takes an entry as `root`, to narrow it to the
 files a build reads.
 
@@ -664,9 +662,8 @@ packages.app = pkgs.rustPlatform.buildRustPackage {
 
 Both constructors take a path and refuse any other value. Neither
 constructor filters files. Nothing in either registry is for secrets:
-an entry of `sourceDirs` is copied into the store by a derivation
-that takes it, and an entry of
-`evalDataDirs` is in the store whenever the tree that holds it is.
+the entries of both are in the store whenever the tree that holds
+them is.
 
 An `evalDataDirs` kind that holds pins is named after the pin reader
 that reads them, such as `flake-pins` for `pins.flake-compat` and

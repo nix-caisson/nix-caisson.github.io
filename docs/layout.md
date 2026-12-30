@@ -246,7 +246,7 @@ reads.
 `lib.caisson.pins.npins` reads. Other kinds hold other files that a
 configuration reads, such as public keys in
 `eval-data-dirs/ssh-keys/<name>/`. Each entry is the directory itself,
-not a separate copy, so `nix flake check --no-build` reads it too.
+so `nix flake check --no-build` reads it too.
 
 Do not put secrets in `eval-data-dirs/`. An entry is part of the
 project source, which is in the Nix store whenever the project is
@@ -267,11 +267,11 @@ level is the name of the entry. `mkLib` reads the tree into its
 `sourceDirs` argument. A configuration gets an entry by name, as
 `lib.caisson.sourceDirs.<kind>.<name>`.
 
-Each entry is the directory as a path. A derivation that takes it as
-`src` copies that directory alone to the store, so it depends on that
-directory and not on the whole project. `lib.fileset.toSource` takes
-an entry as `root`, to narrow it to the files a build reads. Do not put secrets in `source-dirs/`, because every
-user on the machine can read the Nix store.
+Each entry is the directory itself. A derivation that takes it as
+`src` depends on that directory alone, not on the whole project.
+`lib.fileset.toSource` takes an entry as `root`, to narrow it to the
+files a build reads. Do not put secrets in `source-dirs/`, because
+every user on the machine can read the Nix store.
 
 [`evalDataDirs`, `sourceDirs`](reference/lib.md#evaldatadirs-sourcedirs-mkevaldatadir-mksourcedir)
 describes both registries.

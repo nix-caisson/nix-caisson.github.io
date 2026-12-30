@@ -5139,8 +5139,9 @@ each attribute of `extra`.
   come from `lib.caisson.integrations.typesOf`, described under
   [Integration namespaces](#integration-namespaces).
 - The entry points come from the declaration. Each is a pattern
-  function whose body is `mkEvaluation { compose, evaluate }` applied
-  to the admitted arguments. The `mkConfiguration` pattern names the
+  function that hands the admitted arguments to the integration's
+  configuration constructor, such as one built with
+  `mkModuleConfiguration`. The `mkConfiguration` pattern names the
   arguments that each entry point takes (`ecosystemSrc`,
   `configModule`, `moduleImports`, `extraModuleImports`, and
   `defaultPkgs`), and the few arguments its ecosystem adds. The
@@ -5173,6 +5174,8 @@ takes the same arguments as `mkConfiguration`, finalizes the
 configuration with no parent, and applies `top` to the manifest. Its
 argument pattern is the pattern that `mkConfiguration` has.
 
+`mkEvaluation { compose, evaluate }` is a helper that composes an
+evaluator call from `compose` and `evaluate`. No integration uses it.
 `compose` receives the admitted arguments and
 returns an attribute set. That set must hold `ecosystemArgs`, the
 arguments to the evaluator call, as the integration composed them. It
@@ -5191,10 +5194,14 @@ overlay = final: prev:
   in
   {
     caisson = (prev.caisson or { }) // {
-      nixos = integration.namespace;
+      nixos = ((prev.caisson or { }).nixos or { }) // integration.namespace;
     };
   };
 ```
+
+The namespace merges over what an earlier overlay put under its name,
+so an attribute that the earlier overlay added stays beside the
+integration's attributes.
 
 #### `mkAltIntegration`
 

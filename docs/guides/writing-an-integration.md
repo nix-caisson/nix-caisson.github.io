@@ -194,8 +194,9 @@ so a misspelled argument is refused with an error naming the entry
 point.
 `mkConfigurationWithEcosystemArgs` takes `ecosystemArgs` as well.
 
-The overlay sets `lib.caisson.git-hooks` to the `namespace` that
-`mkIntegration` returns. The namespace holds `mkConfiguration`,
+The overlay merges the `namespace` that `mkIntegration` returns over
+`lib.caisson.git-hooks`, so an attribute that an earlier overlay put
+there stays. The namespace holds `mkConfiguration`,
 `mkConfigurationWithEcosystemArgs`, the `class`, and what
 `mkIntegration` adds:
 

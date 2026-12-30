@@ -164,7 +164,7 @@
     in
     {
       caisson = (prev.caisson or { }) // {
-        git-hooks = integration.namespace;
+        git-hooks = (prev.caisson.git-hooks or { }) // integration.namespace;
       };
     };
   # ANCHOR_END: integration

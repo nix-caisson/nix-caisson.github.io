@@ -3,11 +3,11 @@ children.structural.workstations.children.system.x86_64-linux.children.nixos.lap
   default selection here
     modules.nixos."caisson/default"   the registry entry named default
     modules.nixos.default             the registry entry named default
-    modules.nixos.desktop             from children.structural.workstations   configs/structural/workstations
+    modules.nixos.desktop             from children.structural.workstations   homelab: configs/structural/workstations
   added above, by class
-    hjem          from children.structural.workstations.children.system.x86_64-linux.children.nixos.laptop   modules/nixos/default/caisson
-    homeManager   from children.structural.workstations.children.system.x86_64-linux.children.nixos.laptop   modules/nixos/default/caisson
-    nixos         from children.structural.workstations                                                      configs/structural/workstations
+    hjem          from children.structural.workstations.children.system.x86_64-linux.children.nixos.laptop   caisson: modules/nixos/default/caisson
+    homeManager   from children.structural.workstations.children.system.x86_64-linux.children.nixos.laptop   caisson: modules/nixos/default/caisson
+    nixos         from children.structural.workstations                                                      homelab: configs/structural/workstations
   added to the defaults of its descendants
-    hjem          modules/nixos/default/caisson
-    homeManager   modules/nixos/default/caisson
+    hjem          caisson: modules/nixos/default/caisson
+    homeManager   caisson: modules/nixos/default/caisson

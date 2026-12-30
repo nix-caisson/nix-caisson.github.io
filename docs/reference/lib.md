@@ -1097,14 +1097,30 @@ that the setting applies to then get the result of the full
 evaluation of the configuration that sets it, beside the childless
 result that their `parent`, `nearest`, and `ancestors` hold. They can
 refer to settings in any configuration nested in the configuration
-that sets it. Such a nested configuration records in its manifest the
-full manifest from the configuration that sets it, as
+that sets it. Such a nested configuration records in its full
+manifest the full manifest from the configuration that sets it, as
 `crossChildLevel`, and the name path to that configuration, as
-`crossChildLevelPath`. On any other configuration manifest, these
-fields are null. No other field of a manifest holds the full
-manifest. A configuration of a class the setting does not name can
-read the full manifest only as the `crossChildLevel` of an ancestor
-that the setting applies to. caisson-core carries the full manifest
+`crossChildLevelPath`. Its full evaluation reads them as
+`lib.caisson-core.evalManifest.crossChildLevel` and
+`lib.caisson-core.evalManifest.crossChildLevelPath`. Its childless
+manifest holds null in both fields, and so does every manifest of a
+configuration with a class that the setting does not apply to. A
+configuration with no class, such as a structural one, has neither
+field. No other field of a manifest holds the full manifest. The
+childless manifest is what the children of the configuration get as
+`parent`, what their descendants find in `ancestors` and `nearest`,
+and the `evalManifest` of the lib in its value. Only the
+configurations of the classes the setting names get the full manifest
+from caisson. A configuration of another class finds it neither on
+the manifest of an ancestor nor in the lib that the value of that
+manifest carries. The childless evaluation of a configuration the
+setting applies to reads null as its `crossChildLevel`, and what its
+children read of its result is built without the full manifest. An
+integration that passes the evaluated value of a configuration to
+other configurations, as colmena's `nodes` and NixOps4's `members`
+do, passes what that value holds. A reader of that value can read the
+`crossChildLevel` of that configuration.
+caisson-core carries the full manifest
 in the closures of `finalizeChild` and `deferChild` in the full
 evaluation's lib. They hand it to the configurations they finalize.
 An integration's `evaluate` that names `crossChildFull` in its
@@ -3568,11 +3584,16 @@ selection, which an evaluation gets when it passes no
 `select leaf registry` is the general form: `coreModules` is
 `select "core"`, and `defaultModuleImports` is `select "default"`. It
 returns the entries of `registry` whose names name `leaf`, in the order
-of their names. `named leaf name` says whether a registry name names
-`leaf`. The name is `leaf`, for an entry the library registers itself,
-or ends in `/<leaf>`, for the entry `<project>/<leaf>` of a listed
-project. So `named "core" "caisson/core"` is true, and
-`named "core" "hardcore"` is false.
+of their names. `named leaf name` says whether the registry name
+`name` names `leaf` in this library. It is true for two forms of
+`name`. The name `leaf` is the entry the library registers. The name
+`<project>/<leaf>` is the entry of a project that the library lists
+directly in `projects`. These are the keys that caisson-core's
+`namedKeys` gives over the library's manifest. In a library that
+lists `caisson` and `a`, `named "core" "caisson/core"` is true.
+`named "core" "hardcore"` is false, and so is
+`named "core" "a/b/core"`, an entry that `a` re-exports from a
+project it lists.
 
 #### `integrationsIn`, `integrationsDeclaringIn`, `childrenOf`, `childrenModuleFor`, `nearestOf`, `configurationClasses`
 
@@ -4654,8 +4675,15 @@ results are keyed by integration and then by name. In a compatibility
 output, they are keyed by the mapping's `attrset`, then by system for a
 mapping that says `bySystem`, then by name. The value there is
 `derive` applied to the path of the value in `configurations`, such as
-`[ "configurations" "nixos" "laptop" ]`, and to that value. It refuses
-what `publish` refuses. `publish` is
+`[ "configurations" "nixos" "laptop" ]`, and to that value. A
+compatibility output whose mapping says `single` holds that value for
+its one entry with no name key, under each system for an output keyed
+by system. It refuses what `publish` refuses: an output keyed by
+system with an entry that lacks `bySystem` or a system, an output with
+`single` that would hold more than one entry, and entries that would
+share a name in one output or in `configurations.<integration>`. It
+also refuses an upstream mapping that names the output
+`configurations`. `publish` is
 `publicationOf (entry: entry.value) (_path: value: value)`, and
 `recordOf` applies `publicationOf` to the record fields of each entry.
 
@@ -4846,15 +4874,20 @@ would call the function or import the file.
 `showNamePath namePath` writes a path by the attribute names of
 configurations as an address under the `children` of the manifests,
 such as `children.structural.rack.children.nixos.nas-1`. The empty
-path is written as "the caisson top".
+path is written as "the caisson top", so a caller passes a path from
+the caisson top, such as `lib.caisson-core.namePathOf` gives and
+`checkNodesOf` holds.
 
 `checkNodesOf manifest` lists the configurations whose checks the
 configuration of `manifest` gathers. The list starts with that
-configuration, with an empty `namePath`, and goes on with the
-configurations nested in it at any depth, each with its `namePath`
-from `manifest`. A configuration evaluated per system has the system
-as a segment of type `system` above its name. A deferred configuration
-and a package config are left out, with the configurations nested in
+configuration and goes on with the configurations nested in it, then
+those nested in them, and so on. Each comes with its `namePath`, its
+path from the caisson top. The `namePath` of the configuration of
+`manifest` is `lib.caisson-core.namePathOf manifest`, which is empty
+for a caisson top, and the `namePath` of each nested configuration
+extends it. A configuration evaluated per system has the system as a
+segment of type `system` above its name. A deferred configuration and
+a package config are left out, with the configurations nested in
 them.
 
 #### `checksOf`, `checksOutputOf`, `checkRecordOf`
@@ -4883,7 +4916,9 @@ as a configuration is named in an output keyed by system
 (`namedByPath`). Its path is the `namePath` of the configuration that
 declares it without the systems, then `{ type = "check"; name; }`. A
 check whose name is alone keeps it, and checks of the same name gain
-the segments that tell them apart. A check is refused when its
+the segments that tell them apart. The segments that the paths share
+are dropped, so the names of the checks that a configuration gathers
+do not depend on where it is nested. A check is refused when its
 derivation is read, in three cases: no configuration declares its
 category, its category is declared with different properties, or a
 configuration nested in the configuration of `manifest` declares

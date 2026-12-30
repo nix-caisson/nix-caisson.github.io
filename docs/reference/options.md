@@ -366,7 +366,7 @@ The upstream-compatible colmena integration builds colmena's `nodes` argument in
 
 ### `caisson.forDirectChildren.extraDefaultModuleImports`
 
-With this option, a configuration adds modules to the default selection of the child configurations it declares directly.
+With this option, a configuration adds modules to the default selection of its direct child configurations.
 
 - **Type:** `attrsOf (functionTo (listOf module))`, by class
 - **Default:** `{ }`
@@ -380,13 +380,13 @@ A direct child that passes no `moduleImports` gets every entry named `default`, 
 
 ### `caisson.forDirectChildren.unsafeCrossChildReferences`
 
-This option lets the child configurations that this configuration declares directly read the settings of the other configurations nested in it. A loop between their settings is then a Nix infinite recursion.
+This option lets the direct child configurations of this configuration read the settings of the other configurations nested in it. A loop between their settings is then a Nix infinite recursion.
 
 - **Type:** `attrsOf bool`, by class
 - **Default:** `{ }`
 - **Source:** `modules/generic/caisson/forDirectChildren.nix`
 
-The option says, by class, whether the child configurations of that class that this configuration declares directly get the result of this configuration's full evaluation, with its children, as `lib.caisson-core.evalManifest.crossChildLevel`. They get it beside the result of the childless evaluation. `osConfig`, `nearestOf`, `parent`, and the other readers of their ancestors give the childless result. The configurations of other classes do not get the full result. Only the configurations of the classes it names get it from caisson, in their full evaluation. Of those, only a configuration that an integration's `mkConfiguration` returns, or a deferred configuration, gets it. A child declared as a plain function of `{ name, parent }` receives a parent without the full result. So a configuration that the function builds does not get the full result, even when this option names its class. Their childless manifest, which the configurations nested in them read, and the lib in their childless value hold null as `crossChildLevel`. An integration that passes the evaluated value of a configuration to other configurations, as colmena's `nodes` and NixOps4's `members` do, passes what that value holds, so a reader of that value can read its `crossChildLevel`. A configuration it applies to can refer to settings in any configuration nested in this configuration. A loop between them is a Nix infinite recursion. The setting reaches the same direct children as the additions above, through structural configurations. A setting that a structural configuration makes through this option replaces the one that reached it. This setting beats one through `caisson.forNearestChildren` or `caisson.forChildren`.
+The option says, by class, whether the direct child configurations of that class get the result of this configuration's full evaluation, with its children, as `lib.caisson-core.evalManifest.crossChildLevel`. They get it beside the result of the childless evaluation. `osConfig`, `nearestOf`, `parent`, and the other readers of their ancestors give the childless result. The configurations of other classes do not get the full result. Only the configurations of the classes it names get it from caisson, in their full evaluation. Of those, only a configuration that an integration's `mkConfiguration` returns, or a deferred configuration, gets it. A child declared as a plain function of `{ name, parent }` receives a parent without the full result. So a configuration that the function builds does not get the full result, even when this option names its class. Their childless manifest, which the configurations nested in them read, and the lib in their childless value hold null as `crossChildLevel`. An integration that passes the evaluated value of a configuration to other configurations, as colmena's `nodes` and NixOps4's `members` do, passes what that value holds, so a reader of that value can read its `crossChildLevel`. A configuration it applies to can refer to settings in any configuration nested in this configuration. A loop between them is a Nix infinite recursion. The setting reaches the same direct children as the additions above, through structural configurations. A setting that a structural configuration makes through this option replaces the one that reached it. This setting beats one through `caisson.forNearestChildren` or `caisson.forChildren`.
 
 ### `caisson.modules`
 

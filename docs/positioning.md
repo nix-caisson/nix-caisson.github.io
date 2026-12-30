@@ -173,8 +173,9 @@ that gets the module. The module names its counterpart through
 so the reference resolves in a project that lists the registering
 project too. A home-manager configuration that passes `moduleImports`
 selects its modules itself and does not get the module.
-`caisson.forDirectChildren` gives the module only to the
-configurations that the NixOS configuration declares itself.
+`caisson.forDirectChildren` gives the module only to the direct
+children of the NixOS configuration: the configurations it declares,
+and those declared in a structural group it declares.
 `caisson.forNearestChildren` also passes through configurations of
 other classes in between, such as a structural group or a NixOS
 configuration nested in it. It gives the module to the nearest

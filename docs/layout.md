@@ -22,7 +22,7 @@ registers nothing.
 caisson accepts any layout, because each registration is a path. A
 project with another layout writes its registrations by hand.
 `conventions = null` in the `mkLib` call turns the default off (see
-[`conventions`](reference/lib.md#conventions)).
+[`conventions`](reference/lib-caisson.md#lib.caisson.conventions)).
 
 ## flake.nix and default.nix
 

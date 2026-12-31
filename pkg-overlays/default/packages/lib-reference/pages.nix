@@ -223,15 +223,7 @@ in
       (core "lib.caisson.strings" "lib-overlays/strings/default.nix")
       (core "lib.caisson.functions" "lib-overlays/functions/default.nix")
     ];
-    handWritten = {
-      "lib.caisson" = [
-        "callConsumerFlake"
-        "callFlake"
-        "conventions"
-        "mkLib"
-        "realizeInputs"
-      ];
-    };
+    handWritten = { };
     elsewhere = { };
     libMdSection = {
       "lib.caisson" = "## The caisson namespace";

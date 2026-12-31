@@ -94,7 +94,7 @@ overlays from `pkg-overlays/`. The function that decides this is
 `modules`, takes the place of the one from `conventions`.
 [Repository layout](layout.md) lists every directory that
 `conventions` reads, and
-[`conventions`](reference/lib.md#conventions) says how to turn it off.
+[`conventions`](reference/lib-caisson.md#lib.caisson.conventions) says how to turn it off.
 
 A `name` with no configuration registered under it is refused, and
 the error lists the configurations that are registered. Leaving

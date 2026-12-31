@@ -173,7 +173,7 @@ caisson evaluates where a module declares it:
   from, and `defaultPkgs` selects its package set.
 - `checkCategories` declares the `hooks` category, and `checks`
   declares the `git-hooks` check, the `run` derivation. By default,
-  the caisson top publishes the checks from every configuration in its
+  the caisson top publishes the checks of a git-hooks configuration in its
   `checks` output, so `nix flake check` builds it.
 
 ## `mkIntegration`

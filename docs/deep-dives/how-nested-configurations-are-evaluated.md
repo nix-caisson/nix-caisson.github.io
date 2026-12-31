@@ -279,7 +279,9 @@ this section describes for the additions.
   on.
 
 The integration builds the module list with `moduleImportsOf`. A
-configuration that passes `moduleImports` gets that selection. Any
+configuration that passes `moduleImports` gets that selection,
+followed by the refusals in its default selection and in its
+exclusions, described below. Any
 other configuration gets the selection that `defaultSelectionOf`
 builds. That selection holds each registry entry named `default` for
 the class, then each `defaultModuleImports` entry of the class, in

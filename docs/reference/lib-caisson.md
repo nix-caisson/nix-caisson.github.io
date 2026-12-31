@@ -21,4 +21,11 @@ functions of `lib.caisson.integrations` are on
 functions of each integration are in its section of
 [Integration namespaces](lib.md#integration-namespaces).
 
+Five functions of `lib.caisson` are documented on the Library page:
+<a id="lib.caisson.mkLib"></a>[`mkLib`](lib.md#mklib),
+<a id="lib.caisson.conventions"></a>[`conventions`](lib.md#conventions),
+<a id="lib.caisson.callFlake"></a><a id="lib.caisson.callConsumerFlake"></a>[`callFlake` and
+`callConsumerFlake`](lib.md#callflake-callconsumerflake), and
+<a id="lib.caisson.realizeInputs"></a>[`realizeInputs`](lib.md#realizeinputs).
+
 {{#include generated/lib-caisson.md}}

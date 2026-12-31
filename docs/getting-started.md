@@ -119,8 +119,8 @@ keys and how to name a source.
 A package config describes how nixpkgs is instantiated for each
 system. It names the nixpkgs source, the package overlays, and the
 nixpkgs settings. The project registers nothing in `configs/nixpkgs`,
-so it declares no package configs. With none declared, `mkLib`
-declares a package config named `default`. It builds a package set
+so `lib.caisson.conventions` declares a package config named
+`default`. It builds a package set
 from the `nixpkgs` source for each of the `systems` and applies the
 package overlays named `default`. A configuration uses the `default`
 package set unless it selects another.

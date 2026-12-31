@@ -233,7 +233,7 @@ another updater for a dependency. The flake in
 [Hardware and disks](hardware-and-disks.md) does that for disko:
 
 ```nix
-{{#include ../../examples/hardware-disks/flake.nix:22:26}}
+{{#include ../../examples/hardware-disks/flake.nix:21:25}}
 ```
 
 `topside dependency list` prints the updater for each dependency:

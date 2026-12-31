@@ -87,8 +87,7 @@ formatted and how wide the code lines are. Against the caisson that
 checks that every caisson module the docs name exists. Against the
 caisson that `flake.lock` pins, it checks the namespaces that the
 generated pages show. Each function in them is documented exactly
-once: by a doc comment, or by a section of `docs/reference/lib.md`
-that `pages.nix` lists it for. It also checks that the constructors
+once, by a doc comment. It also checks that the constructors
 for every integration take the arguments that their doc comments
 list, and that every option the options reference shows has a
 description and a declared type.

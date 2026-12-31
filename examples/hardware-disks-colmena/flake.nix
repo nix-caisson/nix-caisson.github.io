@@ -17,7 +17,6 @@
         root = caisson.lib.caisson.roots.flake inputs ./.;
         name = "homelab";
         systems = [ "x86_64-linux" ];
-        projects = dependencies: { inherit (dependencies) caisson; };
         defaultEcosystemSrc = dependencies: { nixos = dependencies.nixpkgs; };
 
         # `topside dependency upgrade` moves disko to its newest release,

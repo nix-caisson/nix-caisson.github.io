@@ -129,8 +129,11 @@ Modules are added to the registry in these ways:
   `lib.caisson.flake-parts.mkModule` build entries by hand. This is
   how a flake registers the modules it defines.
 - **Projects.** The `projects` argument to `mkLib` is a function that
-  returns projects by name, such as `my-dep` in
-  `projects = dependencies: { inherit (dependencies) my-dep; }`.
+  returns projects by name, such as `caisson` and `my-dep` in
+  `projects = dependencies: { inherit (dependencies) caisson my-dep; }`.
+  `lib.caisson.mkLib` lists caisson alone where a call leaves
+  `projects` out. A `projects` that a call gives replaces that
+  default, so such a call lists caisson in it too.
   Each project adds the modules that it exports to the registry.
   They are registered as `<project>/<name>` in each class, and the
   project's overlays are added to the overlay registry the same way.

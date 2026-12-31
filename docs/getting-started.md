@@ -78,12 +78,15 @@ from that library. The call gives `mkLib` these arguments:
 - `systems` lists the systems that caisson evaluates per-system
   configurations for, such as NixOS configurations and the
   `perSystem` outputs in flake-parts.
-- `projects` is a function of the dependencies. It returns the other
-  caisson projects whose registries join this project's registries.
-  caisson calls them listed projects. Under `pins.flake` a dependency
-  is the flake input itself. Listing caisson adds its integrations to
-  the library, as `lib.caisson.<integration>`, and its modules to the
-  module registry, as `caisson/<name>`.
+
+The `projects` argument of `mkLib`, a function of the dependencies,
+returns the other caisson projects whose registries join this
+project's registries. caisson calls them listed projects. Under
+`pins.flake` a dependency is the flake input itself. The call leaves
+`projects` out, so `mkLib` lists caisson, the input named `caisson`.
+Listing caisson adds its integrations to the library, as
+`lib.caisson.<integration>`, and its modules to the module registry,
+as `caisson/<name>`.
 
 The call names no directories. Because it gives a `root`, `mkLib`
 reads the registries from the directories under `root.path` by
@@ -273,8 +276,8 @@ Each entry under `default selection here` says "the registry entry
 named default", and the entry names tell them apart.
 `modules.flake.default` has no prefix, so this project registers it.
 It is the file above. `modules.flake."caisson/default"` has the prefix
-`caisson/`. `caisson` is the name under which the project lists
-caisson in `projects`, so caisson registers that module.
+`caisson/`. `caisson` is the name under which `mkLib` lists caisson
+by default, so caisson registers that module.
 Without a path, topside shows the caisson top.
 
 ## Building and inspecting the project

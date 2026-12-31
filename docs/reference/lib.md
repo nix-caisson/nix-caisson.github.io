@@ -142,7 +142,6 @@ with `lib.caisson.mkLib`:
 lib = caisson.lib.caisson.mkLib {
   dependencies = caisson.lib.caisson.pins.flake inputs;
   root = caisson.lib.caisson.roots.flake inputs ./.;
-  projects = dependencies: { inherit (dependencies) caisson; };
 };
 ```
 

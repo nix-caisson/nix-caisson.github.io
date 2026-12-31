@@ -32,10 +32,10 @@
         # The systems the configurations are evaluated for.
         systems = [ "x86_64-linux" ];
 
-        # The integrations of caisson join the library under
+        # With no `projects`, mkLib lists caisson, the input named
+        # `caisson`: its integrations join the library under
         # `lib.caisson`, and its modules join the module registry under
         # `caisson/<name>`.
-        projects = dependencies: { inherit (dependencies) caisson; };
       };
     in
     lib.caisson.flake-parts.mkTopConfiguration { };

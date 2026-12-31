@@ -79,7 +79,7 @@ from that library. The call gives `mkLib` these arguments:
   configurations for, such as NixOS configurations and the
   `perSystem` outputs in flake-parts.
 
-The `projects` argument of `mkLib`, a function of the dependencies,
+`mkLib` also takes `projects`, a function of the dependencies that
 returns the other caisson projects whose registries join this
 project's registries. caisson calls them listed projects. Under
 `pins.flake` a dependency is the flake input itself. The call leaves

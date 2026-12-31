@@ -133,7 +133,7 @@ Modules are added to the registry in these ways:
   `projects = dependencies: { inherit (dependencies) caisson my-dep; }`.
   `lib.caisson.mkLib` lists caisson alone where a call leaves
   `projects` out. A `projects` that a call gives replaces that
-  default, so it lists caisson too.
+  default, so such a call lists caisson in it too.
   Each project adds the modules that it exports to the registry.
   They are registered as `<project>/<name>` in each class, and the
   project's overlays are added to the overlay registry the same way.

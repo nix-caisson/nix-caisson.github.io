@@ -21,8 +21,8 @@
 
         # The registries of caisson and acme join the registries of this
         # project, their entries under `caisson/<name>` and `acme/<name>`.
-        # A `projects` given here replaces the default, which lists
-        # caisson alone, so it lists caisson too.
+        # The default lists caisson alone. A `projects` given here
+        # replaces that default, so this one lists caisson too.
         projects = dependencies: { inherit (dependencies) caisson acme; };
 
         defaultEcosystemSrc = dependencies: { nixos = dependencies.nixpkgs; };

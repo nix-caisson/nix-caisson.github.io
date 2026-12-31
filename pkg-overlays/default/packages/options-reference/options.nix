@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: MIT
 #
 # The options under `caisson` that caisson declares, read from one
-# module evaluation for each module class, with nothing of the
-# upstream tools that the class belongs to.
+# module evaluation for each module class, without any module of the
+# upstream tool that the class belongs to.
 #
 # `library` is caisson's composed library. Each class with entries in
 # its module registry, `library.caisson.modules.<class>`, is evaluated
@@ -17,7 +17,8 @@
 # come from the evaluation of a package config that the nixpkgs
 # integration builds over `nixpkgs`, a nixpkgs source.
 #
-# Each integration that owns its configurations has the options
+# Each integration whose configurations are declared under its name
+# has the options
 # `caisson.children.<name>`, `caisson.exported.<name>`, and
 # `caisson.exportNote.<name>`. They are the same for every
 # integration, so the reference shows them once, as the options of
@@ -39,7 +40,8 @@
 let
   isOption = value: builtins.isAttrs value && (value._type or null) == "option";
 
-  # The options under an attribute set of options, at any depth. With
+  # The options under an attribute set of options, however deeply
+  # nested. With
   # `deep`, the list also holds the options of each submodule, as
   # `lib.optionAttrSetToDocList` lists them.
   optionsUnder =
@@ -75,8 +77,8 @@ let
       ];
     };
 
-  # Whether the module evaluation of an entry alone reads its imports
-  # without a throw.
+  # Whether evaluating an entry alone reads its imports without a
+  # throw.
   loads =
     class: entry:
     (builtins.tryEval (builtins.attrNames (evaluate class [ entry ]).options))
@@ -134,9 +136,9 @@ let
   foundIn = deep: found (builtins.concatMap (optionsUnder deep) evaluations);
 
   # The placeholder module is evaluated alone, so the module system
-  # knows no file that declares its options. The options of the
-  # placeholder take the declarations of the options of the first
-  # integration, which caisson's `core` module declares.
+  # knows no file that declares its options. The placeholder's options
+  # take the declarations of the first integration's options, which
+  # caisson's `core` module declares.
   declared = byName (builtins.concatMap (optionsUnder false) evaluations);
   placeholderPositions = builtins.listToAttrs (
     map (setting: {
@@ -174,8 +176,8 @@ in
   # The options, without the options of their submodules, which
   # `lib.optionAttrSetToDocList` lists from them.
   options = byName (foundIn false);
-  # The declarations of each option, with the options of the
-  # submodules, by name, as the `declarationPositions` of the option.
+  # Each option's declarations, by name, as its
+  # `declarationPositions`, including the options of submodules.
   positions =
     builtins.mapAttrs (_: option: option.declarationPositions) (
       byName (foundIn true)

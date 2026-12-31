@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: MIT
 #
-# The generated options reference: the options under `caisson` that
-# the module classes of `caisson`, the caisson that this project pins,
-# declare (options.nix), documented with `nixosOptionsDoc`.
+# The generated options reference. `nixosOptionsDoc` documents the
+# options under `caisson` that the module classes of the pinned
+# caisson, the `caisson` argument, declare (options.nix).
 # docs/reference/options.md includes the page from
 # docs/reference/generated/options.md. The site package puts it there.
 #

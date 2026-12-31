@@ -47,7 +47,7 @@ pkgSets = lib: { default = lib.caisson.nixpkgs.mkConfiguration { }; };
 ```
 
 A call that gives `pkgSets` gets the package configs it declares and
-no other, so `pkgSets = lib: { };` declares none.
+no others, so `pkgSets = lib: { };` declares none.
 
 ## Declaring package configs
 

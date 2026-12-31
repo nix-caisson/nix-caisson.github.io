@@ -460,8 +460,8 @@ unexpected argument is a Nix error at the call site, which names
   nixpkgs integration, such as one that
   `lib.caisson.nixpkgs.mkConfiguration` returns. `mkLib` registers the
   entries without checking their integration. A call that leaves `pkgSets` out, or passes it as null, takes the
-  `pkgSets` of `conventions`. With caisson-core's `mkLib`, such a call
-  has no package configs where `conventions` gives no `pkgSets`.
+  `pkgSets` of `conventions`. Through either `mkLib`, such a call has
+  no package configs where its `conventions` gives no `pkgSets`.
   `pkgSets = lib: lib.caisson.nixpkgs.mkConfigurations { };` declares
   a package config for each configuration in `configs/nixpkgs` (see
   `caisson.nixpkgs` below). `lib.caisson.conventions` gives that
@@ -2451,8 +2451,8 @@ in `configs/nixpkgs`. Where that directory registers nothing, it
 declares the package config `default`,
 `lib.caisson.nixpkgs.mkConfiguration { }`. It does so where the
 library composes the nixpkgs integration, a source resolves under the
-`nixpkgs` key, and the `mkLib` call declares `systems`, and returns
-the empty set otherwise. It gives the same package configs through
+`nixpkgs` key, and the `mkLib` call declares `systems`. Otherwise it
+returns the empty set. It gives the same package configs through
 `lib.caisson.mkLib` and through caisson-core's `mkLib`.
 
 `mkLib` applies `conventions` to `root.path`, so a call that passes
@@ -6833,8 +6833,8 @@ It takes every argument of `mkConfiguration` except `configModule`.
 The arguments apply to every package config it declares.
 `pkgSets = lib: lib.caisson.nixpkgs.mkConfigurations { };` is the
 usual declaration. The `pkgSets` that [`conventions`](#conventions)
-gives calls it, and declares the package config `default` where it
-declares none. A flake that wants only some package configs, or a package
+gives calls it, and declares the package config `default` where
+`mkConfigurations` declares none. A flake that wants only some package configs, or a package
 config that differs, declares them with `mkConfiguration`.
 `mkIntegration` generates this function for each integration whose
 `mkConfiguration` finds its module by name.

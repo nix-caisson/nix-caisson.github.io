@@ -18,19 +18,14 @@ A project that uses caisson calls functions such as
 imports modules from `lib.caisson.modules`, a registry. A registry is
 an attribute set of the entries that caisson reads from one of the
 project's directories, keyed by name. The library that `mkLib`
-composes has the attribute sets `lib.caisson-core` and
-`lib.caisson`:
-
-- `lib.caisson-core` holds `mkLib`, the registry readers, and the
-  manifest. `mkLib` adds it. Its code is in
-  [caisson-core](https://github.com/nix-caisson/caisson-core), which
-  caisson pins.
-- `lib.caisson` holds the integrations and the tooling that needs a
-  package set. The library overlays that caisson exports add it.
+composes holds these names under `lib.caisson`, documented in
+[The caisson namespace](#the-caisson-namespace). `lib.caisson` holds
+`mkLib`, the registry readers, the manifests, the integrations, and
+the tooling that needs a package set. The library overlays that
+caisson exports add it.
 
 The caisson flake outputs its composed library as `lib`, so that
-output has the attribute sets `caisson.lib.caisson-core` and
-`caisson.lib.caisson`.
+output has the attribute set `caisson.lib.caisson`.
 
 Type notation used below:
 
@@ -86,20 +81,111 @@ Terms used below:
   reads it. See
   [`manifest`](#manifest).
 
-## The caisson-core namespace
+## The caisson namespace
 
-`lib.caisson-core` holds the functions that build a project's library
-and evaluate its configurations. It needs no package set and no
-integration.
+The functions, registries, and manifests that a project uses are under
+`lib.caisson`. It holds:
 
-- **Source:** caisson-core's `lib/default.nix` (the `compose`
-  primitive, and the composition of the entries below) and
+- the names listed in
+  [Functions and registries](#functions-and-registries-under-libcaisson),
+  which build a project's library and evaluate its configurations;
+- an attribute set for each integration, such as
+  `lib.caisson.flake-parts` and `lib.caisson.nixos` (see
+  [Integration namespaces](#integration-namespaces));
+- `lib.caisson.integrations`, the functions that the integrations
+  are written from (see [`integrations`](#integrations));
+- the tools that need a package set, documented at the end of this
+  section.
+
+This section also lists the flake modules that caisson registers.
+
+- **Source:** caisson's `lib-overlays/framework/default.nix`, which
+  puts the names under `lib.caisson`, and the code of
+  [caisson-core](https://github.com/nix-caisson/caisson-core), which
+  caisson pins: its `lib/default.nix` (the `compose` primitive, and the
+  composition of the entries below) and
   `lib-overlays/<name>/default.nix` (`compose`, `resolve`,
   `lifecycle`, `readers`, `lists`, `attrsets`, `strings`,
   `functions`). caisson-core is a composition of those entries.
   `mkLib` composes them into the library it builds under the keys
   `caisson-core/<name>`, and an entry registered under the same key
   replaces it.
+
+### Functions and registries under `lib.caisson`
+
+`lib.caisson` mirrors `lib.caisson-core`, caisson-core's namespace.
+caisson-core is the library that caisson is built from. Each name of
+`lib.caisson-core` is a name of `lib.caisson`, and it holds the value
+of that name under `lib.caisson-core` in the same library. caisson adds
+names beside them, and it replaces one of them, `mkLib`. caisson
+writes nothing under `lib.caisson-core`. A flake composes its library
+with `lib.caisson.mkLib`:
+
+```nix
+lib = caisson.lib.caisson.mkLib {
+  dependencies = caisson.lib.caisson.pins.flake inputs;
+  root = caisson.lib.caisson.roots.flake inputs ./.;
+  projects = dependencies: { inherit (dependencies) caisson; };
+};
+```
+
+| Group | Names under `lib.caisson` |
+| --- | --- |
+| composing | `mkLib`, `pins`, `roots`, `conventions`, `callFlake`, `callConsumerFlake`, `realizeInputs`, `compose`, `resolve`, `coreEntries`, `mkExtendedLib`, `defaultDirs` |
+| making and reading entries | `mkModule`, `mkModules`, `mkLibOverlay`, `mkLibOverlays`, `mkPkgOverlay`, `mkPkgOverlays`, `mkEvalDataDir`, `mkEvalDataDirs`, `mkSourceDir`, `mkSourceDirs`, `importApply` |
+| registries | `modules`, `configs`, `libOverlays`, `pkgOverlays`, `evalDataDirs`, `sourceDirs`, `pkgOverlaysFor`, `definers`, `namedKeys`, `projectOfFile` |
+| manifests | `libManifest`, `pkgsManifest`, `evalManifest`, `manifestOf`, `namePathOf`, `isManifest`, `isNoEvaluations`, `withManifests`, `withEvaluation`, `dependencies`, `root` |
+| configurations | `mkConfiguration`, `finalizeTop`, `finalizeChild`, `elide`, `ecosystemSrc`, `selectedSourceName` |
+| deferred configurations | `mkDeferredConfiguration`, `deferChild`, `mkArg`, `isArg`, `isDeferred`, `isDeferredConfiguration` |
+| helpers | `lists`, `attrsets`, `strings`, `functions` |
+| option types | `types` |
+| functions that integrations are written from | `integrations` |
+
+caisson adds `pins`, `roots`, `conventions`, `callFlake`,
+`callConsumerFlake`, `realizeInputs`, `modules`, `configs`,
+`libOverlays`, `pkgOverlays`, `evalDataDirs`, `sourceDirs`,
+`dependencies`, `root`, `types`, and
+[`integrations`](#integrations), as well as the integration
+attribute sets and the tools that need a package set. `mkLib` is the
+one name that caisson replaces. Every other name in the table is
+mirrored.
+
+- `pins`, `roots`, `conventions`, `callFlake`, `callConsumerFlake`,
+  and `realizeInputs` are documented below.
+- `modules`, `configs`, `libOverlays`, `pkgOverlays`, `evalDataDirs`,
+  and `sourceDirs` are read from the library manifest
+  (`lib.caisson.libManifest`). They are empty in a library that
+  no `mkLib` built.
+- `root` is the `root` that the library manifest records,
+  `lib.caisson.libManifest.root`. It is null in a library that no
+  `mkLib` built and in a library built with no `root`.
+- `dependencies` holds the pinned source trees that the library was
+  built from, as the library manifest records them in
+  `lib.caisson.libManifest.dependencies`. A registered file reads
+  them through its `closure-lib`. It is null in a library that no
+  `mkLib` built.
+- `types` holds the option types that caisson's core module declares
+  its options with (see [`types`](#types)).
+- Some `mkLib` arguments are functions of a library that is still
+  being built. In the `mkLib` that caisson-core provides,
+  `libOverlays`, `libOverlayImports`, and `extraLibOverlayImports`
+  receive a library that holds only the caisson-core names.
+  `lib.caisson.mkLib` adds `lib.caisson` to the library each of those
+  functions receives. There it holds the mirrored names and the names
+  that caisson adds above, other than `types` and `integrations`. It
+  holds no integration attribute set and no tool that needs a package
+  set.
+- `lib.caisson.mkLib` takes the same arguments as caisson-core's
+  `mkLib`, with defaults added. A call that gives a `root`
+  whose `path` is not null and leaves `conventions` out gets
+  `conventions = lib.caisson.conventions`. A call with no `root`, or
+  with a root whose `path` is null, gets no `conventions`. A registry
+  argument that the call gives wins over the field of the same name, as
+  with any `conventions`. `conventions = null` turns the default off
+  (see [`conventions`](#conventions)). Where neither the call nor
+  `conventions` declares a package config, it declares the package
+  config `default`, and it refuses a package config of any
+  integration other than nixpkgs (see [`mkLib`](#mklib)).
 
 ### `mkLib`
 
@@ -110,9 +196,14 @@ modules, configurations, overlays, and package sets. The caisson
 top's outputs come from it. How `mkLib` composes the library is
 described in
 [Composing `lib`](../deep-dives/how-lib-is-composed.md).
-Most projects call `lib.caisson.mkLib`, which fills in the
-conventional layout (see
-[the caisson namespace](#functions-and-registries-under-libcaisson)).
+
+`lib.caisson.mkLib` shadows caisson-core's `mkLib`: it calls
+that `mkLib`, and it adds the defaults and the check that
+[Functions and registries](#functions-and-registries-under-libcaisson)
+lists, such as the conventional layout. Both take the arguments of the
+signature below. The defaults it shows are the defaults of
+caisson-core's `mkLib`. `lib.caisson.mkLib` has other defaults for `conventions`
+and `pkgSets`, which the items below describe.
 
 ```
 mkLib :
@@ -191,7 +282,7 @@ the exact name in `dependencies` applies to ecosystem sources alone
 
 The library is built in stages. Each stage is a new fixed point over
 the empty attribute set, with a manifest in
-`lib.caisson-core.libManifest`. Each stage exists because some
+`lib.caisson.libManifest`. Each stage exists because some
 `mkLib` argument is a function of it:
 
 - The **core lib** holds the `caisson-core` entries and nothing else.
@@ -229,9 +320,9 @@ the bootstrap lib on, and the core lib keeps the original.
 comes from a root reader (see `roots` below). In a flake, write
 `dependencies = caisson.lib.caisson.pins.flake inputs;` and
 `root = caisson.lib.caisson.roots.flake inputs ./.;`. The manifest
-records `root` as `lib.caisson-core.libManifest.root`, which
+records `root` as `lib.caisson.libManifest.root`, which
 `lib.caisson.root` reads. The manifest records `dependencies` as
-`lib.caisson-core.libManifest.dependencies`. The registered overlays
+`lib.caisson.libManifest.dependencies`. The registered overlays
 and modules read them as `closure-lib.caisson.dependencies`, so a
 registered file sees the pinned sources under their input names, and
 no `self`.
@@ -340,8 +431,8 @@ unexpected argument is a Nix error at the call site, which names
   [`conventions`](#conventions) gives the six functions for the
   conventional layout.
 - `conventions`, such as `lib.caisson.conventions`, is a function of
-  `root.path` that returns registry arguments by name. This `mkLib`
-  has no default for `conventions`. `lib.caisson.mkLib` gives
+  `root.path` that returns registry arguments by name. caisson-core's
+  `mkLib` has no default for `conventions`. `lib.caisson.mkLib` gives
   `lib.caisson.conventions` to a call that gives a root with a path
   and leaves `conventions` out (see
   [the caisson namespace](#functions-and-registries-under-libcaisson)).
@@ -469,7 +560,7 @@ unexpected argument is a Nix error at the call site, which names
   `modules` (keyed by class), and `evalDataDirs` and `sourceDirs`
   (keyed by kind). For a flake built with caisson,
   `mkLib` reads them from the flake manifest,
-  `lib.caisson-core.evalManifest` in the `lib` output, under
+  `lib.caisson.evalManifest` in the `lib` output, under
   `outputs.exports`. `mkLib` ignores every other output of that
   flake. A value with no manifest is read as an attribute set that holds
   these attribute sets itself.
@@ -610,8 +701,8 @@ name: `lib.caisson.evalDataDirs.<kind>.<name>` and
 `lib.caisson.sourceDirs.<kind>.<name>`. A configuration file reaches
 an entry the same way wherever the file sits. The views read the
 registries from the library manifest
-(`caisson-core.libManifest.evalDataDirs` and
-`caisson-core.libManifest.sourceDirs`). They are empty in a library
+(`lib.caisson.libManifest.evalDataDirs` and
+`lib.caisson.libManifest.sourceDirs`). They are empty in a library
 that no `mkLib` call built. Entries from listed projects appear as
 `<kind>.<project>/<name>`, as module entries do. A local entry wins
 over a project entry of the same name.
@@ -704,19 +795,19 @@ pkgOverlaysFor : listOf pkgOverlay -> listOf (final -> prev -> attrs)
 ```
 
 The library manifest records the package overlay registry as
-`caisson-core.libManifest.pkgOverlays`. An entry is shaped like a lib
+`lib.caisson.libManifest.pkgOverlays`. An entry is shaped like a lib
 overlay entry, with a nixpkgs overlay under `overlay`. A file passed
 to `mkPkgOverlay` takes the closure
 `{ closure-lib, mkPkgOverlay, ... }` and returns
 `{ imports ? [ ], overlay }`. An entry imports another entry that the
 same project registers from
-`closure-lib.caisson-core.libManifest.pkgOverlays.<name>`:
+`closure-lib.caisson.libManifest.pkgOverlays.<name>`:
 
 ```nix
 # pkg-overlays/default/default.nix
 { closure-lib, ... }:
 {
-  imports = [ closure-lib.caisson-core.libManifest.pkgOverlays.extra ];
+  imports = [ closure-lib.caisson.libManifest.pkgOverlays.extra ];
   overlay = final: prev: {
     my-project = prev.callPackage ./my-package.nix { };
   };
@@ -783,7 +874,7 @@ integration reads the modules that its project registers
 (`closure-lib.caisson.modules.<class>`), in whichever flake it is
 composed later. It reads the sources that its project pins as
 `closure-lib.caisson.dependencies.<name>`, which is read from
-`closure-lib.caisson-core.libManifest.dependencies`. caisson reads the
+`closure-lib.caisson.libManifest.dependencies`. caisson reads the
 `imports` list during registration, so `imports` names registry
 entries as strings and does not read `closure-lib`. The `mkModule` in
 the closure belongs to the defining project, so the modules that an
@@ -856,7 +947,7 @@ modules : attrsOf (attrsOf module)    # class -> name -> module
 It holds the local registrations
 and the entries from each listed project, as `<project>/<name>`. A
 local registration wins over a project entry of the same name. It is
-read from the library manifest, `caisson-core.libManifest.modules`.
+read from the library manifest, `lib.caisson.libManifest.modules`.
 Each integration reads the modules in its class from
 `lib.caisson.modules.<class>`:
 
@@ -1113,8 +1204,8 @@ that sets it. Such a nested configuration records in its full
 manifest the full manifest from the configuration that sets it, as
 `crossChildLevel`, and the name path to that configuration, as
 `crossChildLevelPath`. Its full evaluation reads them as
-`lib.caisson-core.evalManifest.crossChildLevel` and
-`lib.caisson-core.evalManifest.crossChildLevelPath`. Its childless
+`lib.caisson.evalManifest.crossChildLevel` and
+`lib.caisson.evalManifest.crossChildLevelPath`. Its childless
 manifest holds null in both fields, and so does every manifest of a
 configuration with a class that the setting does not apply to. A
 configuration with no class, such as a structural one, has neither
@@ -1177,7 +1268,7 @@ it received. When neither side has a position, the name counts as
 passed on when its value is equal.
 
 ```nix
-definers lib.caisson-core.libManifest [ "my-project" "greet" ]
+definers lib.caisson.libManifest [ "my-project" "greet" ]
 # [
 #   {
 #     key = "default";
@@ -1209,7 +1300,7 @@ its `default.nix`. The value may be:
 - an evaluated configuration with a manifest under
   `config.caisson.manifest`;
 - a composed library with the manifests `libManifest`,
-  `pkgsManifest`, and `evalManifest` under `caisson-core`, or a package
+  `pkgsManifest`, and `evalManifest` under `lib.caisson`, or a package
   set with them in `pkgs.lib`. The manifest is the last of them that
   is filled in: `evalManifest` if set, else `pkgsManifest`, else
   `libManifest`.
@@ -1218,7 +1309,7 @@ A value carrying none of these returns null.
 
 ```nix
 manifestOf (import ./.)   # the manifest of a flakeless caisson top
-manifestOf lib            # lib.caisson-core.libManifest
+manifestOf lib            # lib.caisson.libManifest
 ```
 
 ### `projectOfFile`
@@ -1252,7 +1343,7 @@ null. A file that no source holds gives null. Bound to a manifest,
 calls it for every file:
 
 ```nix
-projectOf = lib.caisson-core.projectOfFile lib.caisson-core.libManifest;
+projectOf = lib.caisson.projectOfFile lib.caisson.libManifest;
 projectOf ./configs/nixos/laptop/default.nix   # "my-project"
 ```
 
@@ -1279,7 +1370,7 @@ contributes `p/u/default`, and that entry is not named `default` in
 the composition that lists `p`.
 
 ```nix
-lib.caisson-core.namedKeys { projects = { caisson = caisson; }; } "default"
+lib.caisson.namedKeys { projects = { caisson = caisson; }; } "default"
 # [ "caisson/default" "default" ]
 ```
 
@@ -1296,9 +1387,9 @@ lib.caisson.pkgOverlays : attrsOf pkgOverlay
 ```
 
 They are read from the library manifest
-(`caisson-core.libManifest.libOverlays` and
-`caisson-core.libManifest.pkgOverlays`), which is the only place
-caisson-core keeps them. Each is named after the `mkLib` argument
+(`lib.caisson.libManifest.libOverlays` and
+`lib.caisson.libManifest.pkgOverlays`), which is the only place
+caisson keeps them. Each is named after the `mkLib` argument
 that fills it.
 
 - `libOverlays` holds the entries that `mkLib` registered, the entries
@@ -1321,7 +1412,7 @@ ecosystem, such as the nixpkgs checkout that NixOS modules come from.
 an ecosystem source is.
 
 ```
-lib.caisson-core.ecosystemSrc : name -> source | null
+lib.caisson.ecosystemSrc : name -> source | null
 ```
 
 It takes an ecosystem name and returns the source the composition
@@ -1335,7 +1426,10 @@ An overlay that adds names read from a source calls `ecosystemSrc` on
 `prev.caisson-core.ecosystemSrc "nixpkgs-lib"` returns the nixpkgs
 library source of the flake whose `mkLib` call composes the overlay,
 whichever flake registered the overlay. The caisson `nixpkgs-lib`
-integration finds its source this way.
+integration finds its source this way. Such an overlay reads
+`prev.caisson-core` and not `prev.caisson`. It can apply before the
+caisson overlay that adds the names of `lib.caisson`, and `prev.caisson`
+then lacks `ecosystemSrc`.
 
 ### `withManifests`
 
@@ -1344,14 +1438,14 @@ evaluation to a library, so code in that library can read which
 package set or evaluation it belongs to.
 
 ```
-lib.caisson-core.withManifests :
+lib.caisson.withManifests :
   { pkgsManifest ? nullOr manifest; evalManifest ? nullOr manifest; } -> lib
 ```
 
 Each stage of a library that `mkLib` builds has `withManifests`. It
 rebuilds that stage with the given manifests filled in: the same
 entries and the same `libManifest`, composed as a new fixed point.
-Code in the library that reads `final.caisson-core.pkgsManifest` then
+Code in the library that reads `lib.caisson.pkgsManifest` then
 sees the manifest, and `manifestOf` returns it.
 
 The nixpkgs integration uses `withManifests` to fill in
@@ -1365,7 +1459,7 @@ A module evaluation fills in `evalManifest` with `withEvaluation`,
 which each stage has beside `withManifests`:
 
 ```
-lib.caisson-core.withEvaluation :
+lib.caisson.withEvaluation :
   { evalManifest : manifest; crossChildLevels : attrs; } -> lib
 ```
 
@@ -1384,7 +1478,7 @@ configuration they hold. See
 [Nested configurations](../concepts/nested-configurations.md).
 
 ```
-lib.caisson-core.finalizeChild :
+lib.caisson.finalizeChild :
   { name : str; parent : manifest; what ? str; } -> configuration -> manifest
 ```
 
@@ -1422,14 +1516,14 @@ before it records the parent, so no manifest holds it.
 
 ### `mkConfiguration`
 
-`lib.caisson-core.mkConfiguration` is the function that an
+`lib.caisson.mkConfiguration` is the function that an
 [integration](../guides/writing-an-integration.md) writes its
 `mkConfiguration` with. It describes one module evaluation and what
 it records in the manifest. A project declares configurations with
 the integration's `mkConfiguration`, not with this one.
 
 ```
-lib.caisson-core.mkConfiguration :
+lib.caisson.mkConfiguration :
   { type     : str                        # the name of the integration
   , evaluate : { lib, manifest } ->
                { value; outputs ? { }; children ? { }; forChildren ? { };
@@ -1609,7 +1703,7 @@ evaluates its children for, also for a single system. Where the parent
 evaluates its children for no system, calling the configuration
 evaluates nothing. It returns
 `{ _type = "caisson-no-evaluations"; type = <integration>; }`, which
-`lib.caisson-core.isNoEvaluations` recognizes. `finalizeChild` gives
+`lib.caisson.isNoEvaluations` recognizes. `finalizeChild` gives
 `{ }` for it, so the configuration adds no outputs and no children to
 its parent. A configuration declared under the
 `caisson.children.<integration>` option of another integration is
@@ -1654,7 +1748,7 @@ still tells it apart from the others. caisson uses `elide` to name the
 outputs it publishes and the checks it gathers.
 
 ```
-lib.caisson-core.elide : listOf path -> listOf (listOf str)
+lib.caisson.elide : listOf path -> listOf (listOf str)
 path = listOf { type : str; name : str; }
 ```
 
@@ -1791,7 +1885,7 @@ publishes them (`caisson.integrations.publish`).
 manifest, as `finalizeChild` does for a nested configuration.
 
 ```
-lib.caisson-core.finalizeTop : configuration -> manifest
+lib.caisson.finalizeTop : configuration -> manifest
 ```
 
 A caisson top has no parent that declares it under an attribute. So
@@ -1808,18 +1902,18 @@ evaluated, such as the outputs of the resources that NixOps4
 applies. These functions make and finalize one.
 
 ```
-lib.caisson-core.mkDeferredConfiguration :
+lib.caisson.mkDeferredConfiguration :
   { type : str; class ? str; record ? attrs;
     configuration : { name, parent, args } -> manifest; }
   -> deferredConfiguration
-lib.caisson-core.deferChild :
+lib.caisson.deferChild :
   { name : str; parent : manifest; what ? str; }
   -> deferredConfiguration -> entry
-lib.caisson-core.mkArg :
+lib.caisson.mkArg :
   { cacheable ? bool; type ? str; description ? str; } -> arg
-lib.caisson-core.isDeferred : value -> bool
-lib.caisson-core.isDeferredConfiguration : value -> bool
-lib.caisson-core.isArg : value -> bool
+lib.caisson.isDeferred : value -> bool
+lib.caisson.isDeferredConfiguration : value -> bool
+lib.caisson.isArg : value -> bool
 entry = record // { _type = "caisson-deferred"; name; type; class; parent;
                     finalize : { args, argsSource } -> manifest; }
 ```
@@ -1944,7 +2038,7 @@ the caisson-core documentation.
 calls `compose` directly, in place of `mkLib`.
 
 ```nix
-lib.caisson-core.coreEntries {
+lib.caisson.coreEntries {
   # attribute set: the dependencies of the composition
   dependencies ? { },
   # attribute set: the default source per ecosystem key
@@ -1962,8 +2056,8 @@ builds.
 finalizing a configuration gives.
 
 ```nix
-lib.caisson-core.isManifest value
-lib.caisson-core.isNoEvaluations value
+lib.caisson.isManifest value
+lib.caisson.isNoEvaluations value
 ```
 
 `isManifest` is true for a manifest, an attribute set with
@@ -1978,7 +2072,7 @@ force, an attribute set with `_type = "caisson-no-evaluations"`
 selection of an ecosystem source returns.
 
 ```nix
-lib.caisson-core.selectedSourceName {
+lib.caisson.selectedSourceName {
   # function of the dependencies: the selection, such as
   # `dependencies: dependencies.nixpkgs`
   selection,
@@ -2041,10 +2135,9 @@ refused.
   by the caisson `integrations` overlay
 
 The option types that the core module declares its options with.
-caisson-core is written with builtins alone, and an option type is built
-on the nixpkgs library. So caisson adds these types to the
-`caisson-core` attribute set in each library that composes a caisson
-integration, beside the manifests they describe.
+caisson adds them as `lib.caisson.types` in each library that composes
+a caisson integration. caisson-core has no `types`, since it is written
+with builtins alone and an option type is built on the nixpkgs library.
 
 - `types.libOverlay` is a built library overlay. Its `check` verifies
   the structure recursively. The value must be an attribute set with
@@ -2075,81 +2168,11 @@ integration, beside the manifests they describe.
 { lib, ... }:
 {
   options.extraOverlays = lib.mkOption {
-    type = lib.caisson-core.types.libOverlays;
+    type = lib.caisson.types.libOverlays;
     default = { };
   };
 }
 ```
-
-## The caisson namespace
-
-The functions, registries, and manifests that a flake uses are under
-`lib.caisson`. It holds:
-
-- the names listed in
-  [Functions and registries](#functions-and-registries-under-libcaisson);
-- an attribute set for each integration, such as
-  `lib.caisson.flake-parts` and `lib.caisson.nixos` (see
-  [Integration namespaces](#integration-namespaces));
-- the tools that need a package set, documented at the end of this
-  section.
-
-This section also lists the flake modules that caisson registers.
-
-### Functions and registries under `lib.caisson`
-
-`lib.caisson` holds the functions a project calls to compose its
-library, and the registries that the project reads entries from. A
-flake composes its library with `lib.caisson.mkLib`:
-
-```nix
-lib = caisson.lib.caisson.mkLib {
-  dependencies = caisson.lib.caisson.pins.flake inputs;
-  root = caisson.lib.caisson.roots.flake inputs ./.;
-  projects = dependencies: { inherit (dependencies) caisson; };
-};
-```
-
-| Group | Names under `lib.caisson` |
-| --- | --- |
-| composing | `mkLib`, `pins`, `roots`, `conventions`, `callFlake`, `callConsumerFlake`, `realizeInputs` |
-| making and reading entries | `mkModule`, `mkModules`, `mkLibOverlay`, `mkLibOverlays`, `mkPkgOverlay`, `mkPkgOverlays`, `mkEvalDataDir`, `mkEvalDataDirs`, `mkSourceDir`, `mkSourceDirs`, `importApply` |
-| registries | `modules`, `configs`, `libOverlays`, `pkgOverlays`, `evalDataDirs`, `sourceDirs`, `pkgOverlaysFor` |
-| manifests | `libManifest`, `pkgsManifest`, `evalManifest`, `manifestOf`, `dependencies`, `root` |
-| for an integration written outside caisson | `finalizeTop`, `elide`, `ecosystemSrc` |
-
-- `pins`, `roots`, `conventions`, `callFlake`, `callConsumerFlake`,
-  and `realizeInputs` are defined in caisson and documented below.
-- `modules`, `configs`, `libOverlays`, `pkgOverlays`, `evalDataDirs`,
-  and `sourceDirs` are read from the library manifest
-  (`lib.caisson-core.libManifest`). They are empty in a library that
-  no `mkLib` built.
-- `root` is the `root` that the library manifest records,
-  `lib.caisson-core.libManifest.root`. It is null in a library that no
-  `mkLib` built and in a library built with no `root`.
-- `dependencies` holds the pinned source trees that the library was
-  built from, as the library manifest records them in
-  `lib.caisson-core.libManifest.dependencies`. A registered file reads
-  them through its `closure-lib`. It is null in a library that no
-  `mkLib` built.
-- Every other name holds the same value as that name under
-  `lib.caisson-core` in the same library, documented in
-  [The caisson-core namespace](#the-caisson-core-namespace).
-  caisson-core is the library caisson is built from.
-- Some `mkLib` arguments are functions of a library that is still
-  being built. In the `mkLib` that caisson-core provides,
-  `libOverlays`, `libOverlayImports`, and `extraLibOverlayImports`
-  receive a library that holds only the caisson-core names.
-  `lib.caisson.mkLib` adds the names above, under `lib.caisson`, to
-  the library each of those functions receives.
-- `lib.caisson.mkLib` takes the same arguments as caisson-core's
-  `mkLib`, with one default added. A call that gives a `root`
-  whose `path` is not null and leaves `conventions` out gets
-  `conventions = lib.caisson.conventions`. A call with no `root`, or
-  with a root whose `path` is null, gets no `conventions`. A registry
-  argument that the call gives wins over the field of the same name, as
-  with any `conventions`. `conventions = null` turns the default off
-  (see [`conventions`](#conventions)).
 
 ### Overlay imports
 
@@ -2414,12 +2437,12 @@ settles for the tree under `path`. Each value is the function that a
 
 | Name | Value |
 | --- | --- |
-| `modules` | `lib: lib.caisson-core.mkModules (path + "/modules")` |
-| `configs` | `lib: lib.caisson-core.mkModules (path + "/configs")` |
-| `libOverlays` | `lib: lib.caisson-core.mkLibOverlays (path + "/lib-overlays")` |
-| `pkgOverlays` | `lib: lib.caisson-core.mkPkgOverlays (path + "/pkg-overlays")` |
-| `evalDataDirs` | `lib: lib.caisson-core.mkEvalDataDirs (path + "/eval-data-dirs")` |
-| `sourceDirs` | `lib: lib.caisson-core.mkSourceDirs (path + "/source-dirs")` |
+| `modules` | `lib: lib.caisson.mkModules (path + "/modules")` |
+| `configs` | `lib: lib.caisson.mkModules (path + "/configs")` |
+| `libOverlays` | `lib: lib.caisson.mkLibOverlays (path + "/lib-overlays")` |
+| `pkgOverlays` | `lib: lib.caisson.mkPkgOverlays (path + "/pkg-overlays")` |
+| `evalDataDirs` | `lib: lib.caisson.mkEvalDataDirs (path + "/eval-data-dirs")` |
+| `sourceDirs` | `lib: lib.caisson.mkSourceDirs (path + "/source-dirs")` |
 | `pkgSets` | `lib: lib.caisson.nixpkgs.mkConfigurations { }` |
 
 `pkgSets` declares a package config for each configuration registered
@@ -3668,7 +3691,7 @@ integrations of the composed library.
 configuration, and returns its child configurations by integration and
 then attribute name. It leaves out an integration with no child
 configurations. The result is the `children` that
-`mkModuleConfiguration` passes to `lib.caisson-core.mkConfiguration`.
+`mkModuleConfiguration` passes to `lib.caisson.mkConfiguration`.
 `childrenOf` reads only the options that some module in the
 configuration defines.
 
@@ -3737,7 +3760,7 @@ upstream  = { attrset : str; single ? false : bool; bySystem ? false : bool;
 
 `mkModuleConfiguration` builds a configuration that caisson evaluates
 with the module system. `type`, `perSystem`, and `structural` are what
-`lib.caisson-core.mkConfiguration` takes. The structural integration
+`lib.caisson.mkConfiguration` takes. The structural integration
 passes `structural = true`. `evaluate` is the
 integration step that calls its evaluator. It takes the
 `{ lib, manifest }` for the current evaluation, which is the childless
@@ -3782,11 +3805,11 @@ definitions of `caisson.children.<integration>` and reads only its
 declaration, so the childless evaluation records `childDeclarations`
 too, and reading it evaluates no child. The configuration's full
 evaluation reads it as
-`lib.caisson-core.evalManifest.childDeclarations`. A child reads its
-declaration as `lib.caisson-core.evalManifest.declaration`, and the
+`lib.caisson.evalManifest.childDeclarations`. A child reads its
+declaration as `lib.caisson.evalManifest.declaration`, and the
 declarations of its siblings from its parent, the childless manifest:
-`lib.caisson-core.evalManifest.parent.childDeclarations`, or
-`lib.caisson-core.evalManifest.parent.directParent.childDeclarations`
+`lib.caisson.evalManifest.parent.childDeclarations`, or
+`lib.caisson.evalManifest.parent.directParent.childDeclarations`
 for a child evaluated per system, whose parent is a system.
 
 `confirm` is a function that returns its argument or fails. It fails
@@ -3953,7 +3976,7 @@ nested configurations that the configuration exports. It also holds the
 checks that `caisson.exportedChecks` selects from the configuration and
 from the configurations nested in it. What its modules define under
 `caisson.forChildren` is what it gives its nested configurations (see
-`lib.caisson-core.mkConfiguration`).
+`lib.caisson.mkConfiguration`).
 
 An integration whose evaluation finalizes its children itself returns
 them from `evaluate` as `children`, by integration and then name. They
@@ -4433,7 +4456,7 @@ names the next place. For a selection that is not a function, `from`
 is the `argument` that the record names, and reading `source` throws
 that selection's refusal. The name in `source` is read from the
 selection applied to the sources tagged with their names
-(`caisson-core.selectedSourceName`), so reading the account forces no
+(`lib.caisson.selectedSourceName`), so reading the account forces no
 source the selection does not read.
 
 Every configuration manifest records `ecosystems`, an account for
@@ -4507,7 +4530,7 @@ They are the package configs that its manifest holds, each as its
 package set for the system. `pkgSetOf` applies the package set
 selection that the manifest records to those package sets. That
 selection is `defaultPkgs`, which `mkModuleConfiguration` records
-from the argument. `lib.caisson-core` passes it to the nested
+from the argument. caisson-core passes it to the nested
 configurations, unless they select another.
 
 `context` and `what` are used only in the errors that
@@ -4689,7 +4712,7 @@ of the path. The caisson core module defines
 
 `publish` is what a caisson top does with the entries. It groups them
 by the integration named in each entry. It computes the names in each
-group with `lib.caisson-core.elide` over the paths, and returns the
+group with `lib.caisson.elide` over the paths, and returns the
 values as `configurations.<integration>.<name>`. Entries that still
 share a name are refused, with their paths. It then derives the
 compatibility outputs from `configurations`. It groups the entries
@@ -4803,7 +4826,7 @@ also refuses an upstream mapping that names the output
 
 `namedByPath members` pairs each member with the name it is published
 under. Each member has a `path` of `{ type; name; }` segments. The
-names are `lib.caisson-core.elide` over the paths, written by
+names are `lib.caisson.elide` over the paths, written by
 `displayName`. A name that is alone stays bare, and names that collide
 gain the segments that tell them apart. A member that appears with the
 same path more than once gets the same name each time.
@@ -4933,7 +4956,7 @@ writes it, and `line`, which may be null. A file inside a source in
 the Nix store is written relative to that source, and any other file
 as it is. `positionOf position` is that position for what
 `builtins.unsafeGetAttrPos` returns, and null for null.
-`projectOfFile file` is `lib.caisson-core.projectOfFile` applied to
+`projectOfFile file` is `lib.caisson.projectOfFile` applied to
 the library manifest: the project whose source holds the file, as
 [`projectOfFile`](#projectoffile) describes, or null where no source
 holds it. A composition with no manifest knows no source.
@@ -4989,7 +5012,7 @@ would call the function or import the file.
 configurations as an address under the `children` of the manifests,
 such as `children.structural.rack.children.nixos.nas-1`. The empty
 path is written as "the caisson top", so a caller passes a path from
-the caisson top, such as `lib.caisson-core.namePathOf` gives and
+the caisson top, such as `lib.caisson.namePathOf` gives and
 `checkNodesOf` holds.
 
 `checkNodesOf manifest` lists the configurations whose checks the
@@ -4997,7 +5020,7 @@ configuration of `manifest` gathers. The list starts with that
 configuration and goes on with the configurations nested in it, then
 those nested in them, and so on. Each comes with its `namePath`, its
 path from the caisson top. The `namePath` of the configuration of
-`manifest` is `lib.caisson-core.namePathOf manifest`, which is empty
+`manifest` is `lib.caisson.namePathOf manifest`, which is empty
 for a caisson top, and the `namePath` of each nested configuration
 extends it. A configuration evaluated per system has the system as a
 segment of type `system` above its name. A deferred configuration and
@@ -5944,7 +5967,7 @@ mkConfiguration :
 ```
 
 Returns a configuration, called with `{ name, parent }`, built with
-`lib.caisson-core.mkConfiguration`. The parent that declares it under
+`lib.caisson.mkConfiguration`. The parent that declares it under
 `caisson.children.structural.<name>` finalizes it, and
 `mkTopConfiguration` finalizes it in a caisson top. Nothing is
 evaluated until the manifest is read.
@@ -5983,7 +6006,7 @@ The integration wraps no ecosystem, so the signature has no
   variant. `ecosystemArgs` is merged over the `evalModules` call
   (`class`, `modules`), and its `specialArgs` join `lib`.
 - `mkTopConfiguration` takes the same arguments. It finalizes the
-  configuration with `lib.caisson-core.finalizeTop`. It returns
+  configuration with `lib.caisson.finalizeTop`. It returns
   `outputs.exports`, with the configuration manifest beside it as
   `caisson.manifest` and the composed library that the configuration
   is evaluated with as `lib`. That is what `default.nix` returns, for
@@ -6027,7 +6050,7 @@ mkConfiguration :
 ```
 
   Returns a configuration, called with `{ name, parent }`, built
-  with `lib.caisson-core.mkConfiguration`. A parent that declares it
+  with `lib.caisson.mkConfiguration`. A parent that declares it
   under `caisson.children.flake-parts.<name>` finalizes it, and
   `mkTopConfiguration` finalizes it in a caisson top. The evaluator
   call is `evalFlakeModule` from flake-parts, over the lib that the
@@ -6098,7 +6121,7 @@ mkConfiguration :
   `ecosystemArgs`, merged over the `evalFlakeModule` call last. Its
   `specialArgs` join `lib`, which it may not name.
 - `mkTopConfiguration` takes the same arguments. It finalizes the
-  configuration with `lib.caisson-core.finalizeTop`, under the `name`
+  configuration with `lib.caisson.finalizeTop`, under the `name`
   given to `mkLib`. Without `configModule`, its config module is
   `configs/flake-parts/<name>`, and a `name` with nothing registered
   there is refused. Without a `name` on `mkLib`, it is refused when
@@ -6148,7 +6171,7 @@ mkConfiguration :
 ```
 
   Returns a configuration, called with `{ name, parent }`, built
-  with `lib.caisson-core.mkConfiguration`. A parent that declares it
+  with `lib.caisson.mkConfiguration`. A parent that declares it
   under `caisson.children.nixos.<name>` finalizes it, and
   `mkTopConfiguration` finalizes it in a caisson top. `ecosystemSrc`
   selects a nixpkgs source tree from the dependencies passed to
@@ -6210,8 +6233,8 @@ mkConfiguration :
   `default`. The modules can also use any package set for that system
   by package config name, from `lib.caisson.nixpkgs.pkgSets`. A
   module reads its configuration name as
-  `lib.caisson-core.evalManifest.name`, and its system as
-  `lib.caisson-core.evalManifest.system`.
+  `lib.caisson.evalManifest.name`, and its system as
+  `lib.caisson.evalManifest.system`.
 
   A NixOS configuration records an `exportsTo` whose value is the
   evaluated configuration and whose upstream mapping names
@@ -6220,7 +6243,7 @@ mkConfiguration :
   `configurations.nixos`, under names made from their paths. It
   derives `nixosConfigurations` from `configurations.nixos`.
 - `mkTopConfiguration` takes the same arguments. It finalizes the
-  configuration with `lib.caisson-core.finalizeTop`, and returns what
+  configuration with `lib.caisson.finalizeTop`, and returns what
   a tool reads (see `caisson.integrations.topValue`). With a single
   evaluation result, that is the evaluated NixOS configuration, which
   `nixos-rebuild --file` reads and a test evaluates. With more than
@@ -6775,7 +6798,7 @@ and with the package-set libraries of the package set's source merged
 over it.
 [Ecosystem sources](../concepts/ecosystem-sources.md#the-nixpkgs-keys)
 describes that merge. `pkgs.lib` is that library, and
-`pkgs.lib.caisson-core.pkgsManifest` is the manifest for the package
+`pkgs.lib.caisson.pkgsManifest` is the manifest for the package
 set. The derivations are those that
 `import nixpkgs { system; config; overlays; }` produces.
 `mkConfigurationWithEcosystemArgs` also takes `ecosystemArgs`, merged
@@ -6863,7 +6886,7 @@ functor.
   declared in `configs/nixpkgs/<name>`.
 
 The package set carries its manifest in
-`pkgs.lib.caisson-core.pkgsManifest`, whose parent is the package
+`pkgs.lib.caisson.pkgsManifest`, whose parent is the package
 config, so nothing else is added to it.
 
 #### `traced`, `traceChainOf`
@@ -7605,7 +7628,7 @@ settings under any other key. A NixOS configuration that passes
 `moduleImports` lists the module itself, as
 `caisson/caisson-disko-layout` in a flake that lists caisson in
 `projects`. A module in a NixOS configuration that needs more of its
-layout uses it through `lib.caisson-core.evalManifest.nearest.caisson-disko`.
+layout uses it through `lib.caisson.evalManifest.nearest.caisson-disko`.
 
 A layout exports its NixOS configurations under the names they are
 declared with. So the NixOS configuration declared as `nas-1` in the
@@ -7620,7 +7643,7 @@ configuration is declared under:
 
 ```nix
 { lib, ... }: {
-  caisson.children.nixos.${lib.caisson-core.evalManifest.name} =
+  caisson.children.nixos.${lib.caisson.evalManifest.name} =
     lib.caisson.nixos.mkConfiguration { };
 }
 ```
@@ -7780,7 +7803,7 @@ nixpkgs `hardware.facter` module turns the report into hardware
 settings. A module in such a NixOS configuration replaces a report value
 by defining it. A module that needs more of the hardware uses the
 caisson-facter configuration through
-`lib.caisson-core.evalManifest.nearest.caisson-facter`.
+`lib.caisson.evalManifest.nearest.caisson-facter`.
 
 The nearest disk layouts nested in the caisson-facter configuration
 get the caisson-disko module `caisson-facter-hardware` from caisson
@@ -7793,7 +7816,7 @@ The module defines no other layout option.
 A flake registers the hardware as
 `configs/caisson-facter/box-1/default.nix`, with `facter.reportPath =
 ./facter.json;` and the NixOS configuration
-`caisson.children.nixos.${lib.caisson-core.evalManifest.name} =
+`caisson.children.nixos.${lib.caisson.evalManifest.name} =
 lib.caisson.nixos.mkConfiguration { };`. It is not published under an
 output attribute set, and its outputs are on its manifest. The NixOS
 configuration takes `configs/nixos/box-1` by its name. The same
@@ -7951,7 +7974,7 @@ Its default check `test`, in the `vm` category, is the test driver
 run, and no output attribute set publishes the test. A test nested in
 a NixOS configuration gets the childless evaluation result from that
 NixOS configuration as `nearest.nixos` in its manifest,
-`lib.caisson-core.evalManifest.nearest.nixos.value.config`.
+`lib.caisson.evalManifest.nearest.nixos.value.config`.
 A home-manager configuration nested there gets it the same way.
 
 A test is always nested in another configuration, so the integration
@@ -8040,7 +8063,7 @@ that names it:
   and projects of the library, and the dependencies of the nix-unit
   configuration.
 - The record holds no evaluation. So the library has no evaluation
-  manifest, `lib.caisson-core.evalManifest`. That manifest holds the
+  manifest, `lib.caisson.evalManifest`. That manifest holds the
   evaluation of the declaring configuration, the configurations above
   it, and those nested in it. A test of what that evaluation holds is
   a check on the declaring configuration.
@@ -8060,7 +8083,7 @@ that names it:
   the files it tracks. Track the file in git.
 - A source directory that a derivation built. No copy of a directory
   gives its store path. The sandbox therefore cannot register it
-  again. Register the directory with `lib.caisson-core.mkSourceDir`.
+  again. Register the directory with `lib.caisson.mkSourceDir`.
 - A `defaultEcosystemSrc` that returns a source that is none of the
   dependencies of the library.
 - A project with no `outPath`, such as the caisson top that

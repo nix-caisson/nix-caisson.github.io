@@ -108,7 +108,7 @@ project that re-exports the `default` of a project it lists
 contributes `<project>/<other>/default`. That entry is not named
 `default` in the composition. It applies when a selection names it or
 an applied entry imports it. Library overlays, modules, and package
-overlays follow the same rule, and `lib.caisson-core.namedKeys` gives
+overlays follow the same rule, and `lib.caisson.namedKeys` gives
 its keys.
 
 caisson's core module is the `caisson` entry in `generic`. Most

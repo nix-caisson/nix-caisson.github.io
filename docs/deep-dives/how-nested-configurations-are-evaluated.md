@@ -95,7 +95,7 @@ the option that takes such a configuration.
 reads the option. `finalize` refuses when there is no manifest. In a
 childless evaluation, which the next section describes, it refuses
 with a message that says to guard the definition with
-`!lib.caisson-core.evalManifest.childless`. Otherwise it calls
+`!lib.caisson.evalManifest.childless`. Otherwise it calls
 `lib.caisson-core.finalizeChild` with the attribute name and with
 `manifest.childlessManifest` as the parent. `finalizeChild` checks the
 function's arguments and calls the function. So reading
@@ -132,7 +132,7 @@ lib = final.caisson-core.withManifests { evalManifest = manifest; };
 ```
 
 `withManifests` builds a new fixed point from the same overlays, with
-`manifest` as `lib.caisson-core.evalManifest`. Both views therefore
+`manifest` as `lib.caisson.evalManifest`. Both views therefore
 run the same modules on the same library. The manifest tells them
 apart. In the childless view, `childless` is true and `children` is
 the empty set. In the full view, `children` holds what `childrenOf`
@@ -585,7 +585,7 @@ then read a childless result that depends on them.
 The colmena integration builds colmena's `nodes` argument without
 the setting. `hiveModule`, in `lib-overlays/colmena`, runs in the
 colmena configuration's full evaluation, where
-`lib.caisson-core.evalManifest` is the full manifest. That evaluation
+`lib.caisson.evalManifest` is the full manifest. That evaluation
 declares the nodes, so the manifest's `children` hold them evaluated.
 `hiveModule` hands their values to each node as the special argument
 `nodes`. The colmena configuration sets no

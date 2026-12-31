@@ -58,7 +58,7 @@ passes each registration argument a lib that contains the helpers:
 
 A registration sees the dependencies that the registering flake passed
 to `mkLib`, and no others. They do not include `self`. The manifest
-records them as `lib.caisson-core.libManifest.dependencies`. A
+records them as `lib.caisson.libManifest.dependencies`. A
 registration reads them as `closure-lib.caisson.dependencies`, which
 is read from that field. A registration reads the flake root from
 `closure-lib.caisson.root`, and finds another module from

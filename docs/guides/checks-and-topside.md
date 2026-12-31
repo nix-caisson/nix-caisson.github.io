@@ -61,7 +61,7 @@ it, works as well.
 | `export list` | each published name, the configuration it came from, and the code that named it |
 | `history show <path>` | the events that built a configuration |
 | `namespace show <path>` | the names under `lib.caisson`, and under `lib.caisson-core`, which `lib.caisson` mirrors, in the library a configuration is evaluated with |
-| `option list <path> <substring>`, `option show <path> <option>` | the options whose path contains the substring, and the declarations, definitions, and value for the named option |
+| `option list <path> <substring>`, `option show <path> <option path>` | the options whose path contains the substring, and the declarations, definitions, and value for the named option |
 | `value show <path> <value path>` | a value under the evaluation result for a configuration, as JSON |
 | `package show <package set path> <package>` | the overrides and the `callPackage` that made a package in a set |
 | `profile list <path>` | the Nix profiles for a configuration |

@@ -134,7 +134,7 @@ describes a command. A flag may come anywhere on the command line.
 | [`namespace show [<path>]`](#namespace-show) | the names of `lib.caisson`, and of `lib.caisson-core`, which `lib.caisson` mirrors |
 | [`value show <path> <value path>`](#value-show) | a path under a manifest's value, as JSON |
 | [`option list <path> [<substring>]`](#option-list) | the options whose path holds the substring |
-| [`option show <path> <option>`](#option-show) | one option in full |
+| [`option show <path> <option path>`](#option-show) | one option in full |
 | [`package show <set path> <package>`](#package-show) | how a package of a package set was made |
 | [`profile list [<path>]`](#profile-list) | the Nix profiles of a configuration |
 | [`check list`](#check-list) | the checks of the caisson top for a system |
@@ -833,8 +833,8 @@ the position that declared it.
 
 ### dependency upgrade
 
-`dependency upgrade [<dependency>...] [--updater <name>] [--arg <key>
-<value>]... [--dry-run]` moves the named pinned dependencies of the
+`dependency upgrade [<dependency>...] [--updater <name> [--arg <key>
+<value>]...] [--dry-run]` moves the named pinned dependencies of the
 caisson top, or every pinned dependency when none is named. It leaves
 out a dependency without a pin, and refuses a run that names one with
 `topside: the dependency <name> has no pin, so no pin system moves
@@ -849,7 +849,8 @@ plan and writes nothing.
 
 An updater decides where a dependency goes next. `--updater` names the
 updater of every dependency the command moves. `--arg` passes that
-updater an argument and may be repeated. The updater `native` moves a
+updater an argument, may be repeated, and is refused without
+`--updater`. The updater `native` moves a
 dependency the way its pin system's tool does, along whatever the pin
 tracks: the flake writer runs `nix flake update <name>`, and the npins
 writer runs `npins update <name>`. Without `--updater`, a dependency
@@ -857,8 +858,9 @@ moves by the default that `upgrades.<name>` of `mkLib` names for it,
 an updater name and its arguments. The record holds that default as
 `dependencies.<name>.upgrade`, with the position that declared it. A
 dependency that `upgrades` leaves out moves natively. A row whose
-updater the command line chose over a different default ends with
-`(command line; the default in mkLib is <updater>)`. The plan reads
+updater or arguments the command line chose over a different default
+ends with `(command line; the default in mkLib is <updater>)`,
+followed by the default's arguments when it has any. The plan reads
 where a native move goes by running the same tool on a copy of the
 lock: `nix flake update --output-lock-file` into a temporary file, and
 npins in lockfile mode on a copy of `sources.json`.

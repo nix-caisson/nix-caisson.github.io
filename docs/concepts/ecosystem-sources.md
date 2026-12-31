@@ -231,6 +231,9 @@ caisson's NixOS modules that read a source, such as `disko` and
 `microvm-host`, refuse the NixOS configuration that imports them in
 the same way. An `ecosystemSrc` that is not a function fails its
 configuration the same way, and caisson resolves no source for it. A
+source that is not a path, a string that starts with `/`, or an
+attribute set whose `outPath` is one of them, such as a flake
+reference written as a string, is refused the same way. A
 home-manager configuration whose `ecosystemSrc` selects a home-manager
 other than the one the composition declares fails the same way. A
 home-manager evaluation runs on the library that holds `lib.hm` from

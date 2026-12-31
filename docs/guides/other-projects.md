@@ -141,8 +141,8 @@ adds acme's entries to the homelab's registries, each named
 Each configuration selects its modules from the registry.
 
 A package config describes how caisson imports nixpkgs for each
-system, with the overlays it applies. `mkLib` declares the homelab's
-package config `default`. By default, that package config applies the
+system, with the overlays it applies. `lib.caisson.conventions`
+declares the homelab's package config `default`. By default, that package config applies the
 `acme/default` package overlay.
 [Package configs](package-configs.md) shows how a package config
 selects its overlays.

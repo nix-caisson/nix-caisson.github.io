@@ -167,7 +167,7 @@ mean a Nix store closure here. A module's closure holds two values:
   module, by applying the closure to it. It is bound to the registry
   key that the file is registered under, such as `flake-parts` for a
   file under `configs/flake-parts`. A file that registers further
-  modules uses it ([`mkModule`](reference/lib.md#mkmodule)).
+  modules uses it ([`mkModule`](reference/lib-caisson.md#lib.caisson.mkModule)).
 
 A file that uses neither value writes `{ ... }:` for the closure, as
 the files in this example do.

@@ -39,7 +39,9 @@ in
       includeOf =
         source:
         lib.subtractLists (source.exclude or [ ]) (
-          lib.unique (lib.concatMap (listed: namesAt library listed.path) byFile.${fileOf source})
+          lib.unique (
+            lib.concatMap (listed: namesAt library listed.path) byFile.${fileOf source}
+          )
         );
       item = source: {
         inherit (source) path;

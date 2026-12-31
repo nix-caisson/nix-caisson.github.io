@@ -39,14 +39,17 @@ for caisson's values:
 - `Configuration` is what an integration's `mkConfiguration` returns.
 - `DeferredConfiguration` is what `mkDeferredConfiguration` returns,
   and `Arg` is what `mkArg` returns.
-- `Manifest` is a [manifest](#manifest).
+- `Manifest` is a [manifest](#manifest), and `Event` is an event of
+  its `history`.
+- `Root` is the root of a library, as [`roots`](#roots) describes.
 - `OverlayFn` is `final: prev: attrs`, the usual overlay function.
 - `LibOverlay` is `{ imports :: [LibOverlay]; overlay :: OverlayFn; }`,
   the built overlay that `mkLibOverlay` produces. The keys `imports`
   and `overlay` are always present. `PkgOverlay` is the built overlay
   that `mkPkgOverlay` produces.
 - `AttrsOf a` is an attribute set whose values are of type `a`.
-- `Derivation` is a derivation.
+- `Derivation` is a derivation, and `Pkgs` is a package set.
+- `Source` is a source tree, such as a pinned dependency.
 - A `Path` argument is imported before the rules of the entry apply.
 
 Terms used below:
@@ -705,7 +708,8 @@ modules it imports by name. It is keyed by
 [module class](../concepts/module-classes.md) and then name.
 
 ```
-modules : attrsOf (attrsOf module)    # class -> name -> module
+# class, then name, then module
+modules :: AttrsOf (AttrsOf Module)
 ```
 
 It holds the local registrations
@@ -729,28 +733,35 @@ from. The registry views under `lib.caisson` and the export
 selectors read it.
 
 ```
-manifest : { _type : "caisson-manifest"; type : "lib";
-             name ? str;
-             entries : listOf { key : str; opaque : bool; };
-             history : listOf event;
-             dependencies : attrs; root : nullOr root;
-             modules : attrsOf (attrsOf module);
-             moduleProjects : attrsOf (attrsOf (nullOr str));
-             configs : attrsOf (attrsOf module);
-             libOverlays : attrsOf libOverlay;
-             libOverlayProjects : attrsOf (nullOr str);
-             pkgOverlays : attrsOf pkgOverlay;
-             pkgOverlayProjects : attrsOf (nullOr str);
-             evalDataDirs : attrsOf (attrsOf path);
-             evalDataDirProjects : attrsOf (attrsOf (nullOr str));
-             sourceDirs : attrsOf (attrsOf (path | str));
-             sourceDirProjects : attrsOf (attrsOf (nullOr str));
-             defaultEcosystemSrc : dependencies -> attrs;
-             systems : nullOr (listOf str);
-             projects : attrs;
-             childless : bool; inputs : list; parent : nullOr manifest;
-             ancestors : listOf manifest; nearest : attrsOf manifest;
-             children : attrs }
+manifest :: {
+  _type :: "caisson-manifest";
+  type :: "lib";
+  name? :: String;
+  entries :: [{ key :: String; opaque :: Bool; }];
+  history :: [Event];
+  dependencies :: AttrSet;
+  root :: Null | Root;
+  modules :: AttrsOf (AttrsOf Module);
+  moduleProjects :: AttrsOf (AttrsOf (Null | String));
+  configs :: AttrsOf (AttrsOf Module);
+  libOverlays :: AttrsOf LibOverlay;
+  libOverlayProjects :: AttrsOf (Null | String);
+  pkgOverlays :: AttrsOf PkgOverlay;
+  pkgOverlayProjects :: AttrsOf (Null | String);
+  evalDataDirs :: AttrsOf (AttrsOf Path);
+  evalDataDirProjects :: AttrsOf (AttrsOf (Null | String));
+  sourceDirs :: AttrsOf (AttrsOf (Path | String));
+  sourceDirProjects :: AttrsOf (AttrsOf (Null | String));
+  defaultEcosystemSrc :: AttrSet -> AttrSet;
+  systems :: Null | [String];
+  projects :: AttrSet;
+  childless :: Bool;
+  inputs :: [a];
+  parent :: Null | Manifest;
+  ancestors :: [Manifest];
+  nearest :: AttrsOf Manifest;
+  children :: AttrSet;
+}
 ```
 
 The manifest is an attribute set that describes the composition.
@@ -820,10 +831,15 @@ Each dependency with a `pin`, as every pin reader returns it, carries
 `mkLib` call:
 
 ```
-upgrade : { updater : str;
-            args : attrsOf (str | number | bool);
-            position : nullOr { project : nullOr str; file : str;
-                                line : int; }; }
+upgrade :: {
+  updater :: String;
+  args :: AttrsOf (String | Int | Float | Bool);
+  position :: Null | {
+    project :: Null | String;
+    file :: String;
+    line :: Int;
+  };
+}
 ```
 
 ```nix
@@ -884,13 +900,21 @@ A layer event carries `prev` and `result` as the stage that recorded
 it composed them.
 
 ```
-event : { # [ ] for the root lib and the caisson top
-          manifest : listOf { type : str; name : str; };
-          type : str;                              # "lib", or the integration
-          operation : "registry" | "layer" | "declaration";
-          key : str; index : int;                  # index within its operation
-          origin : { project : nullOr str; file : nullOr str; };
-          prev ? attrs; result ? attrs; }          # layer events only, lazy
+event :: {
+  # [ ] for the root lib and the caisson top
+  manifest :: [{ type :: String; name :: String; }];
+  # "lib", or the integration
+  type :: String;
+  operation :: "registry" | "layer" | "declaration";
+  key :: String;
+  # the index within its operation
+  index :: Int;
+  origin :: { project :: Null | String; file :: Null | String; };
+  # layer events only, lazy
+  prev? :: AttrSet;
+  # layer events only, lazy
+  result? :: AttrSet;
+}
 ```
 
 `origin.project` is the project that registered the entry: the
@@ -1013,8 +1037,8 @@ by name. They are the composition's lib overlay registry and package
 overlay registry, keyed by registry name.
 
 ```
-lib.caisson.libOverlays : attrsOf libOverlay
-lib.caisson.pkgOverlays : attrsOf pkgOverlay
+lib.caisson.libOverlays :: AttrsOf LibOverlay
+lib.caisson.pkgOverlays :: AttrsOf PkgOverlay
 ```
 
 They are read from the library manifest
@@ -1402,7 +1426,8 @@ Lock files are not read, and `sourceInfo` attributes appear only when
 they are given. See [Testing](../testing.md).
 
 The caisson test flakes that measure evaluation cost, under
-`tests/eval-weight/` and described under [`eval-weight`](#eval-weight),
+`tests/eval-weight/` and described under
+[`eval-weight.mkCheck`](lib-caisson.md#lib.caisson.eval-weight.mkCheck),
 call `callFlake` directly.
 
 ### `realizeInputs`
@@ -2437,527 +2462,8 @@ Each integration overlay imports this overlay by key, so
 composing any integration composes this overlay as well, and the
 integration reads these functions through `final`.
 
-The functions that build an evaluator call and resolve an ecosystem
-source are documented on a separate page,
-[`lib.caisson.integrations`](lib-caisson-integrations.md):
-[`mkEvaluation`](lib-caisson-integrations.md#lib.caisson.integrations.mkEvaluation),
-[`ecosystemSpecialArgsOf`](lib-caisson-integrations.md#lib.caisson.integrations.ecosystemSpecialArgsOf),
-[`ecosystemArgsBeside`](lib-caisson-integrations.md#lib.caisson.integrations.ecosystemArgsBeside),
-[`selectedEcosystemSrc`](lib-caisson-integrations.md#lib.caisson.integrations.selectedEcosystemSrc),
-[`resolveEcosystemSrc`](lib-caisson-integrations.md#lib.caisson.integrations.resolveEcosystemSrc),
-[`ecosystemSrcRefusalOf`](lib-caisson-integrations.md#lib.caisson.integrations.ecosystemSrcRefusalOf),
-and
-[`flakeSourceOf`](lib-caisson-integrations.md#lib.caisson.integrations.flakeSourceOf).
-
-#### `frameworkModules`, `mkModuleConfiguration`, `ecosystemUnit`, `inEcosystem`
-
-An integration whose tool uses the module system describes its
-configurations with `mkModuleConfiguration`. The guide
-[Writing an integration](../guides/writing-an-integration.md#mkmoduleconfiguration)
-walks through one.
-
-```
-frameworkModules      : str -> attrsOf module -> listOf module
-mkModuleConfiguration :
-  { type : str; perSystem ? false; structural ? false; defaultPkgs ? null;
-    exportsTo ? null; selection ? null;
-    checks ? { outputs, system, pkgs, pkgSets, name, root } -> attrsOf check;
-    evaluate : { lib, manifest } -> evaluated; }
-  -> configuration
-check     = { derivation; category : str; description : str; }
-evaluated = { value; outputs ? { }; config ? value.config;
-              options ? value.options; confirm ? a -> a;
-              modules ? listOf (module | unit);
-              children ? attrsOf (attrsOf manifest); argsNeeded ? attrs;
-              discoverArgs ? { system } -> nullOr derivation; }
-ecosystemUnit : { key : str; project : str; file : nullOr str; } -> unit
-inEcosystem   : { name : str; src : path; }
-              -> listOf module -> listOf (module | unit)
-exportsTo = { value : manifest -> value; upstream ? null : nullOr upstream;
-              only ? : manifest -> bool;
-              name ? : { name, manifest }
-                     -> { value : str; description ? : str; }; }
-upstream  = { attrset : str; single ? false : bool; bySystem ? false : bool;
-              rootChecks ? : { manifest, value, root, system }
-                           -> attrsOf check; }
-```
-
-`mkModuleConfiguration` builds a configuration that caisson evaluates
-with the module system. `type`, `perSystem`, and `structural` are what
-`lib.caisson.mkConfiguration` takes. The structural integration
-passes `structural = true`. `evaluate` is the
-integration step that calls its evaluator. It takes the
-`{ lib, manifest }` for the current evaluation, which is the childless
-or the full evaluation. It returns `value`, the evaluation result as
-the evaluator returned it. It also returns `outputs`, the references
-into that result that the integration declares. `config` says where the
-evaluated options are, when that is not `value.config`. `options`
-says where the options themselves are, when that is not
-`value.options`. caisson reads the checks, the check categories, the
-check stages, the child configurations, and the additions for the
-child configurations from the options under `caisson`. A
-configuration whose `evaluate` returns no options under `caisson` is
-refused.
-
-The manifest records the inputs of the evaluation as `declaration`:
-
-```
-declaration = { name; type : str; system : nullOr str; args : attrs;
-                tags : listOf str; moduleImports : nullOr account;
-                ecosystems; pkgSet; }
-```
-
-`args` holds the arguments the configuration was constructed with,
-and it is `{ }` when `selection` is null. `tags` holds the tags of
-the configuration, sorted, each once. The default tags are those the
-configurations above add with `extraDefaultTags` of
-`caisson.forChildren`, `caisson.forNearestChildren`, and
-`caisson.forDirectChildren`, less those they exclude with
-`excludedDefaultTags` and those the `excludedDefaultTags` argument
-names. The `tags` argument replaces the default tags, and the
-`extraTags` argument adds to the tags. A `tags`, `extraTags`, or
-`excludedDefaultTags` argument that is not a list of strings is
-refused, and reading `tags` fails with the refusal. `moduleImports`
-is the account of [`selectionAccountOf`](#selectionaccountof), and `ecosystems` and
-`pkgSet` are the manifest fields of those names. Reading the
-declaration evaluates none of the configuration's modules.
-
-The manifest records the declarations of the child configurations as
-`childDeclarations`, by integration and then name, as `children`
-holds the children. A child evaluated per system has its declaration
-by system. A child whose manifest records no declaration, such as a
-deferred child, has null. caisson finalizes each child from the
-definitions of `caisson.children.<integration>` and reads only its
-declaration, so the childless evaluation records `childDeclarations`
-too, and reading it evaluates no child. The configuration's full
-evaluation reads it as
-`lib.caisson.evalManifest.childDeclarations`. A child reads its
-declaration as `lib.caisson.evalManifest.declaration`, and the
-declarations of its siblings from its parent, the childless manifest:
-`lib.caisson.evalManifest.parent.childDeclarations`, or
-`lib.caisson.evalManifest.parent.directParent.childDeclarations`
-for a child evaluated per system, whose parent is a system.
-
-`confirm` is a function that returns its argument or fails. It fails
-unless the configuration passes the option definition check and its
-assertions hold. caisson passes the derivation for every check of the
-configuration through it. These are the default checks that `checks`
-returns, the checks in `caisson.checks`, the checks under `perSystem`,
-the `registries` check at a caisson top, the checks at a test caisson
-top, and the `evaluation` check. A configuration declares the
-`evaluation` check for each system where none of its other checks is
-enabled. A misspelled option, a failed assertion, or a refused argument
-then fails every check the configuration has. The check names are read
-without the check. An integration that reads `config` from an evaluation
-with the check turned off returns `confirm`, as `deferOptionCheck`
-returns it. An integration whose `value` is the result of
-`lib.evalModules`, read with the check on, can leave `confirm` out. The
-check on `value` and the entries in its `assertions` option then decide.
-caisson reads the options under `caisson` in each configuration of that
-integration with the check on. A refusal or a misspelled option in any
-such configuration fails every output of the caisson top it is nested
-in.
-
-`checks` returns the default checks, by name, for an
-evaluation result that has a system. caisson calls it with these
-arguments:
-
-- `outputs` is the outputs of the evaluation result.
-- `system` is the system of the evaluation result.
-- `pkgSets` is the package sets for that system, by package config
-  name.
-- `pkgs` is the package set in `pkgSets` that the configuration
-  selects.
-- `name` is the configuration name.
-- `root` is the `root` given to `mkLib`, null where the composition
-  has none.
-
-At a caisson top, `name` is the `name` given to `mkLib`, null where
-`mkLib` is given none. The check names that `checks` returns are read
-from `system`, `name`, and `root`, or from names that the
-configuration modules declare, such as flake packages. A
-configuration whose package set fails, or whose ecosystem source
-caisson refuses, then fails its check derivations. The `checks`
-output lists those checks beside the checks from the other
-configurations.
-
-A caisson top's default checks come from three sources. They are the
-`registries` check, the checks over the root (see
-[`rootChecksOf`](#rootchecksof)), and the default checks that its
-integration's `checks` returns. A name that two of these sources give
-is refused where the check names are read. The message names the
-check, both sources, and the positions that declare each. It says to
-rename one of them.
-
-`defaultPkgs` is the package set selection that the configuration was
-constructed with. The builder records it on the manifest (see
-`pkgSetOf` below). `selection` is `{ class; args; }`: the
-configuration class, and the arguments that the configuration was
-constructed with. From it, the builder records how the configuration
-selected its modules, as `moduleImports` (see `selectionAccountOf`
-below). Each caisson integration passes `selection`.
-
-`evaluate` also returns `modules`, the list of modules that the
-evaluator received, in that order. The builder records a
-`declaration` event in the manifest history for each element (see
-`manifest` above). Where the evaluator receives the ecosystem module
-list, the list holds an `ecosystemUnit` in place of those modules, so
-the module list is a single event. In the unit, `key` names the
-ecosystem and `project` names the source. `file` is the file that
-holds the list, inside the source, or null when the list has no
-single file. NixOS records
-`ecosystemUnit { key = "nixos"; project = "nixpkgs"; file = "nixos/modules/module-list.nix"; }`
-before the modules that the composition adds, because eval-config
-adds its module list first. `inEcosystem` makes those units for an
-integration whose list names ecosystem modules by their files. Each
-module in the list inside the source `src` becomes an `ecosystemUnit`
-of the source `name`, with its file inside the source.
-
-`exportsTo` says how the configuration is published, and the builder
-records it on the manifest too. `value` takes the configuration
-manifest and returns what a caisson top publishes for it in the
-output `configurations`, as `configurations.<integration>.<name>`.
-
-`only` takes the manifest and says whether the configuration is
-published at all. A configuration that it leaves out is still exported
-to the parent. The NixOps4 composite integration uses `only` to leave
-out a composite nested in another composite, which is a member of that
-composite.
-
-`upstream` is the integration's upstream mapping. It names the
-compatibility output, which is the output where the ecosystem's tools
-look for the integration's configurations. A caisson top derives that
-output from `configurations.<integration>`. The mapping is the only
-place an integration names its compatibility output. `attrset` is the
-output attribute set. The NixOS integration maps its configurations
-to `nixosConfigurations`. Each value in the
-compatibility output is the value in `configurations` that it is
-derived from. An integration whose ecosystem reads no output gives no
-mapping, and its configurations are published in `configurations`
-alone.
-
-`single` says that the compatibility output holds a single value, not
-values by name, as `colmenaHive` does. The output's value is the
-value of the one configuration published there, whatever name it is
-declared under. A second configuration for that output is refused.
-The refusal gives the paths of both and names
-`caisson.exported.<integration>`, which chooses the one to export.
-
-`rootChecks`, in a mapping with `single`, gives checks over the root
-of the caisson top (`mkLib`'s `root`). Its arguments are the manifest
-of the configuration that the output takes, that configuration's
-value, the root, and the system. It returns checks by name, each a
-`check`. A caisson top
-that has a root declares these checks beside `registries`. A caisson
-top with no root, or with no configuration for the output, has none
-of them. Where the output refuses its configurations, each of these
-checks fails with that refusal. The check names are read without
-evaluating the configuration. The treefmt-nix integration gives the
-`treefmt` check this way.
-
-`bySystem` says that the compatibility output is keyed by system
-first, as flakes key `packages` and `formatter`. Each configuration
-is published under the system it is evaluated for, as
-`<attrset>.<system>.<name>`. The name follows the usual rules over
-its path, without the systems on the path. When caisson refuses two
-configurations that would share a name, it prints each path with its
-systems. With `single` too, the output holds the one configuration
-for each system, as `formatter.<system>` holds the wrapper of the
-treefmt-nix configuration for that system. When caisson refuses a
-second configuration for a system, it prints the paths with their
-systems as well. A configuration with no system, one that is not
-evaluated per system, is refused in such an output. The mapping
-changes the compatibility output alone. In `configurations`, each
-evaluation result has a name, with its system in the name where
-results of several systems would otherwise share it.
-
-`name` is for an integration whose configurations are published under
-a name other than their attribute name. It takes the attribute name
-that the configuration is exported under, and its manifest. It
-returns `value`, the name to publish the configuration under. It can
-also return `description`, a sentence that says how the name was
-formed. The home-manager integration uses it to name a home-manager
-configuration nested in a NixOS configuration: the home-manager
-configuration name, `@`, and the NixOS configuration name, as in
-`alice@laptop`.
-
-A structural or flake-parts configuration is built with no `exportsTo`
-and is not published under a name. Its child configurations are
-published, with its attribute name as a segment of their paths.
-
-A deferred configuration entry is published in the same way,
-from the `exportsTo` its `record` holds
-([Deferred configurations](#deferred-configurations)). `value` and
-`only` then receive the entry, which holds the name, the type, the
-class, and the parent. No configuration nested in the entry is
-evaluated at flake time, so the entry exports nothing else to its
-parent.
-
-The configuration can declare child configurations of any
-integration. The configurations that its modules declare under
-`caisson.children.<integration>` are its children. Its `exports`
-output is `caisson.exports`. That attribute set holds the registry
-entries that the selectors in the configuration choose. It holds the
-nested configurations that the configuration exports. It also holds the
-checks that `caisson.exportedChecks` selects from the configuration and
-from the configurations nested in it. What its modules define under
-`caisson.forChildren` is what it gives its nested configurations (see
-`lib.caisson.mkConfiguration`).
-
-An integration whose evaluation finalizes its children itself returns
-them from `evaluate` as `children`, by integration and then name. They
-are then the children of the configuration, in place of what
-`caisson.children.<integration>` holds. A deferred configuration
-finalizes its nested deferred configurations this way, each with its
-part of the args that the deferred configuration was given. `evaluate`
-can also return `argsNeeded` and `discoverArgs`, which the manifest
-carries as caisson-core describes them. A configuration whose
-`evaluate` returns neither takes no args.
-
-`frameworkModules` takes a class and its registry, and returns the
-framework module of the class, which each evaluation of the class
-imports. The framework module is the caisson core module for the
-class, read from the caisson closure, followed by `coreModules` applied
-to the registry. The core module declares `caisson.manifest`,
-`caisson.children.<integration>`,
-`caisson.exported.<integration>`,
-`caisson.exportNote.<integration>`, and `caisson.exports`.
-
-Structural, flake-parts, nixos, and nixos-minimal configurations are
-built with `frameworkModules` and `mkModuleConfiguration`.
-
-#### `moduleImportsOf`
-
-`moduleImportsOf` returns the modules that a configuration selects
-from its class registry, so an integration can hand them to its
-evaluator. See
-[Module order](../concepts/configurations-and-modules.md#module-order).
-
-```
-moduleImportsOf : str -> { lib, manifest } -> args -> registry -> listOf module
-```
-
-It takes the class, the `{ lib, manifest }` for the current
-evaluation, and the configuration arguments. It reads these
-arguments:
-
-- `moduleImports` replaces the class default. When it is not given,
-  the selection is that default. The default is each entry named
-  `default`, followed by what the configurations above added with
-  `caisson.forChildren.extraDefaultModuleImports`. Those from the
-  caisson top come first, and each is applied to the lib that the
-  evaluation runs on.
-- `extraModuleImports` is added to the end of the selection, whichever
-  it is. A configuration that adds a module with it keeps its class
-  default.
-- `excludedDefaultModuleImports` removes modules from the default
-  when `moduleImports` is not given. The default also loses each
-  module that the configurations above excluded with
-  `caisson.forChildren.excludedDefaultModuleImports`,
-  `caisson.forNearestChildren.excludedDefaultModuleImports`, or
-  `caisson.forDirectChildren.excludedDefaultModuleImports`. Each
-  excluded module is matched by its registry key. An excluded module
-  that the default does not hold changes nothing, and
-  `extraModuleImports` still adds an excluded module. An exclusion
-  refuses a module with no registry key.
-- `tags`, `extraTags`, and `excludedDefaultTags` select no modules.
-  The refusal of each that is not a list of strings ends the list, so
-  the configuration's outputs fail with it.
-
-`moduleImports` and `extraModuleImports` are functions that take the
-lib that the evaluation runs on and return modules, such as
-`lib: [ lib.caisson.modules.<class>.<name> ]`. Every integration
-constructor takes them. The last argument, the class registry, gives
-the entries named `default` that start the default.
-
-`moduleImports`, `extraModuleImports`, and each addition through
-`caisson.forChildren`, `caisson.forNearestChildren`, or
-`caisson.forDirectChildren` each refuse a module registered in another
-class. The message names the module by its registry key and class,
-and names the class that the selection is for. A module in the `generic`
-class states no class, and every selection takes it. `moduleImports` and
-`extraModuleImports` take a module that is not from the registry as it
-is.
-
-#### `selectionAccountOf`
-
-`selectionAccountOf` records how a configuration selected its
-modules, which `topside selection show` prints.
-
-```
-selectionAccountOf : { class : str; args } -> { lib, manifest } -> account
-account = { act : "default" | "appended" | "reset";
-            position : nullOr { project; file; line; };
-            default : listOf { key : nullOr str; level : nullOr namePath;
-                               file : nullOr str; nearest ? true;
-                               direct ? true; };
-            excluded : listOf { key : str; level : nullOr namePath;
-                                file : nullOr str; nearest ? true;
-                                direct ? true; };
-            selected : listOf (nullOr str); }
-```
-
-It says how a configuration of `class`, constructed with `args`,
-selected its modules. Each configuration manifest records it as
-`moduleImports`, through the `mkModuleConfiguration` argument
-`selection`.
-
-- `act` is `default` when the configuration took its class default,
-  `appended` when it gave `extraModuleImports` alone, and `reset` when
-  it gave `moduleImports`.
-- `position` is the project, the file, and the line number where the
-  configuration gave the argument, and null for `default`. A position
-  has the shape that [`recordOf`](#entriesof-publish-recordof-displayname-topvalue)
-  describes.
-- `default` is the default that applies, whatever the act. It lists
-  the registry entries named `default`, with a null `level`, `file`,
-  and `project`. Then it lists each entry that a configuration above
-  added through `caisson.forChildren.extraDefaultModuleImports` for
-  every configuration of the class nested in it. Each of these entries
-  has the name path to that configuration, the file that defines the
-  entry, and the project whose source holds that file, or null where
-  no source holds it. Next, it lists each entry that a configuration
-  above added through
-  `caisson.forNearestChildren.extraDefaultModuleImports` for the
-  nearest configurations of the class, when this configuration is one
-  of them. Each of these entries has the name path, the file, and the
-  project as well, and `nearest = true`. Last, it lists each entry
-  that the parent added through
-  `caisson.forDirectChildren.extraDefaultModuleImports` for its direct
-  children of the class. Where the parent is a structural configuration,
-  the configurations above it add such entries too, up to and including the
-  first that is not structural, or up to the caisson top. Their entries come
-  before the parent's entries, with the entries of the configuration
-  furthest up first. Each of these entries has the name path, the
-  file, and the project as well, and `direct = true`. Only the entries from
-  `caisson.forNearestChildren` have `nearest`. Only the entries from
-  `caisson.forDirectChildren` have `direct`. The entries that an
-  exclusion removed are not in `default`.
-- `excluded` lists the entries that an exclusion removed from the
-  default, in the shape of the entries of `default`. Like `default`,
-  it is recorded whatever the act. An exclusion that matches no
-  entry of the default is not listed. An entry is listed once, with
-  the `level`, `file`, and `project` of the first exclusion that
-  removed it. The exclusions of the configurations above come first,
-  and those of the configuration itself last. An exclusion of the
-  configuration itself has a null `level`, `file`, and `project`. An
-  exclusion of a module with no registry key keeps its place in the
-  list, and reading its entry fails with the refusal. Reading any
-  other entry succeeds.
-- `selected` holds the registry keys of the selected modules, and null
-  for a module that is not from the registry. A home-manager
-  configuration nested in the NixOS configuration `laptop` records:
-
-```nix
-{
-  act = "default";
-  position = null;
-  default = [
-    {
-      key = "modules.homeManager.caisson/default";
-      level = null;
-      file = null;
-      project = null;
-    }
-    {
-      key = "modules.homeManager.caisson/nixos-parent";
-      level = [
-        {
-          type = "system";
-          name = "x86_64-linux";
-        }
-        {
-          type = "nixos";
-          name = "laptop";
-        }
-      ];
-      file = "modules/nixos/default/caisson";
-      project = "caisson";
-    }
-  ];
-  selected = [
-    "modules.homeManager.caisson/default"
-    "modules.homeManager.caisson/nixos-parent"
-  ];
-}
-```
-
-The configuration that holds the record has a library, and a key
-names the module in the library registry. A key with no project
-prefix names a module that this library registers itself. The NixOS
-module `default` from caisson adds `nixos-parent` from the caisson
-library. The library that holds the record lists caisson as
-`caisson`, so the key is
-`modules.homeManager.caisson/nixos-parent`. `file` is the directory
-holding the NixOS module that adds it, relative to its source root.
-`project` is `caisson`, the project whose source holds that directory.
-
-When no entry in the library registry holds a module, the record
-names it as `registered.modules.<class>.<name>@<project>`. `<name>`
-is the module name in the registry of the project that registered it,
-and `<project>` names that project. A registry key starts with
-`modules.`, so this key names no registry entry. The library holds no
-such entry when it does not list the project that registered the
-module, or when the project does not export the module.
-
-#### `ecosystemAccountOf`
-
-`ecosystemAccountOf` records where a configuration got the source for
-an [ecosystem](../concepts/ecosystem-sources.md), so a reader of its
-manifest can see which pin each part of the stack came from.
-
-```nix
-lib.caisson.integrations.ecosystemAccountOf ecosystem selection
-# => {
-#   # "ecosystemSrc" or the record's `argument`, "defaultEcosystemSrc",
-#   # or "dependencies"
-#   from = "ecosystemSrc";
-#   # the name of the pinned source, or null
-#   source = "nixpkgs";
-#   # the refusal message, or null; present where `ecosystem`
-#   # has `holds`
-#   refusal = null;
-# }
-```
-
-It gives the account for the ecosystem `ecosystem.name`. It takes the
-arguments `resolveEcosystemSrc` takes and follows the same order.
-`from` names the declaration that supplied the source: the record's
-`argument` (`ecosystemSrc` unless the record names another) for the
-configuration's selection, `defaultEcosystemSrc` for the flake's
-selection, and `dependencies` for the source the flake pins under
-exactly that name. `source` names that source among the pinned flake
-dependencies, where `dependencies.<name>.pin` records its revision.
-It is null where a selection builds the value in another way, such as
-a directory inside a source. A selection that returns null, and a
-`defaultEcosystemSrc` entry that is null, supply no source, so `from`
-names the next place. For a selection that is not a function, `from`
-is the `argument` that the record names, and reading `source` throws
-that selection's refusal. The name in `source` is read from the
-selection applied to the sources tagged with their names
-(`lib.caisson.selectedSourceName`), so reading the account forces no
-source the selection does not read.
-
-Every configuration manifest records `ecosystems`, an account for
-each part of the stack the configuration used, keyed as the parts are
-resolved. `nixpkgs-lib` is always there, since every evaluation runs
-on the lib. An integration adds the ecosystems it resolves, and its
-`evaluate` returns them as `ecosystems`. For a NixOS configuration
-that selects its module collection, in a flake whose input
-`nixpkgs-lib` follows its `nixpkgs` input:
-
-```nix
-{
-  nixpkgs-lib = { from = "dependencies"; source = "nixpkgs-lib"; };
-  nixos = { from = "ecosystemSrc"; source = "nixpkgs"; };
-}
-```
-
-A package config records `nixpkgs-lib` and `nixpkgs`. Its `nixpkgs`
-entry also holds `libraries`. These are the names in the `lib` that
-the package set carries and that come from its source. They are the
-libraries there, their tables, and the functions from them that nixpkgs
-publishes directly under `lib`.
+Each function of the namespace is documented on a separate page,
+[`lib.caisson.integrations`](lib-caisson-integrations.md).
 
 ## Integration namespaces
 
@@ -3645,7 +3151,8 @@ A module uses any of the project's package sets by name through
 `pkgSets`.
 
 ```
-lib.caisson.nixpkgs.pkgSets : attrsOf manifest # the package configs, by name
+# the package configs, by name
+lib.caisson.nixpkgs.pkgSets :: AttrsOf Manifest
 ```
 
 `pkgSets` is read from the manifest. It holds the package configs

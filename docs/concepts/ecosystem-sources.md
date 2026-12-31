@@ -264,5 +264,5 @@ the pinned dependencies, where the manifest records its revision under
 value in another way, such as a directory inside a source. A package
 config also lists, under `nixpkgs.libraries`, the names its sets take
 from their source
-([`ecosystemAccountOf`](../reference/lib.md#ecosystemaccountof) has the
+([`ecosystemAccountOf`](../reference/lib-caisson-integrations.md#lib.caisson.integrations.ecosystemAccountOf) has the
 details).

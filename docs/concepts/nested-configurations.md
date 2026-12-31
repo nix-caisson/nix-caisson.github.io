@@ -361,7 +361,7 @@ published as `laptop` and `laptop/laptop`. Their paths fork beneath
 the outer `laptop`, where its path ends. A segment is written as
 `type/name` where configurations of two types hold its name at that
 point, or where its name alone would let two published names read the
-same. [`elide`](../reference/lib.md#elide) states the rule.
+same. [`elide`](../reference/lib-caisson.md#lib.caisson.elide) states the rule.
 
 `caisson.exported.<integration>` on the parent selects which of the
 parent's children of that integration the parent exports. By default

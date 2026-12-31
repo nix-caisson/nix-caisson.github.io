@@ -12,7 +12,11 @@
 let
   repository = name: src: {
     inherit src;
-    url = if src ? rev then "https://github.com/nix-caisson/${name}/blob/${src.rev}" else null;
+    url =
+      if src ? rev then
+        "https://github.com/nix-caisson/${name}/blob/${src.rev}"
+      else
+        null;
   };
 in
 callPackage ./generate.nix {

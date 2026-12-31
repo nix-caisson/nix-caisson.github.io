@@ -258,16 +258,7 @@ in
       "integrations/registries-check.nix"
       "integrations/selection.nix"
     ];
-    handWritten = {
-      "lib.caisson.integrations" = [
-        "ecosystemUnit"
-        "frameworkModules"
-        "inEcosystem"
-        "mkModuleConfiguration"
-        "moduleImportsOf"
-        "selectionAccountOf"
-      ];
-    };
+    handWritten = { };
     elsewhere = { };
     libMdSection = {
       "lib.caisson.integrations" = "### `integrations`";

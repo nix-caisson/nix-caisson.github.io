@@ -5,9 +5,8 @@ differently. A home-manager configuration inside a NixOS system goes
 through home-manager's NixOS module and gets extra arguments from
 `home-manager.extraSpecialArgs`. A NixOS system deployed by colmena
 goes through colmena's hive. Each tool has different options for
-arguments, package sets, and shared modules. In a caisson project, a
-configuration nests in any other configuration the same way, whatever
-the tool of each.
+arguments, package sets, and shared modules. In a caisson project,
+nesting works the same way whatever the tool of each configuration.
 
 A nested configuration is a configuration that another configuration
 declares in its modules. The caisson top declares the laptop's NixOS

@@ -923,10 +923,11 @@ evaluation other than a package config has: the manifest, the
 registry selectors, and `caisson.exports`. It is registered as
 `caisson` in the `generic` class, which belongs to no integration.
 Most classes have a `core` entry that imports it. An integration
-imports the `core` entries in its class into every evaluation, or the
-core module itself through `frameworkModules` for a class without
-one, so every configuration other than a package config has the core
-module, whatever it selects. caisson exports these entries, so a
+imports the `core` entries in its class into every evaluation. Each
+integration other than nixpkgs imports the core module through
+`frameworkModules`, which also gives it to a class without a `core`
+entry. So every configuration other than a package config has the
+core module, whatever it selects. caisson exports these entries, so a
 consumer composition has `caisson/core` in each class that caisson
 gives a `core` entry.
 

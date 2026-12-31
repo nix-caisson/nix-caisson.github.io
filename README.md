@@ -68,6 +68,19 @@ cp result/*.md docs/reference/generated/
 `pkg-overlays/default/packages/lib-reference/pages.nix` lists those
 pages and the caisson and caisson-core files that each page reads.
 
+The options reference, `docs/reference/options.md`, includes the
+entries that `nixosOptionsDoc` generates from the options under
+`caisson` and their descriptions in caisson. `mdbook serve` needs
+them in `docs/reference/generated/` too:
+
+```
+nix build '.#options-reference'
+cp result/options.md docs/reference/generated/
+```
+
+`pkg-overlays/default/packages/options-reference/options.nix`
+evaluates the options of each module class.
+
 `nix flake check` builds the website and checks how the Nix files are
 formatted and how wide the code lines are. Against the caisson that
 `eval-data-dirs/flake-pins/dev-dependencies/flake.lock` pins, it
@@ -76,7 +89,8 @@ caisson that `flake.lock` pins, it checks the namespaces that the
 generated pages show. Each function in them is documented exactly
 once, by a doc comment. It also checks that the constructors
 for every integration take the arguments that their doc comments
-list.
+list, and that every option the options reference shows has a
+description and a declared type.
 `nix fmt` formats the Nix files.
 
 ## Publishing

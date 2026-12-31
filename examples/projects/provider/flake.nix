@@ -17,7 +17,6 @@
         root = caisson.lib.caisson.roots.flake inputs ./.;
         name = "acme";
         systems = [ "x86_64-linux" ];
-        projects = dependencies: { inherit (dependencies) caisson; };
       };
     in
     lib.caisson.flake-parts.mkTopConfiguration { };

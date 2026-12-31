@@ -89,9 +89,11 @@ Terms used below:
   holds `closure-lib`, the composed library of the project that
   registered the file. See
   [Closed-over dependencies](../concepts/closed-over-dependencies.md).
-- A **listed project** is another caisson project that a project's
-  `mkLib` call names in `projects`. The entries it exports appear in
-  the project's registries as `<project>/<name>`. See
+- A **listed project** is another caisson project that a project
+  lists in its `mkLib` call, through the `projects` function. A call
+  that leaves `projects` out lists caisson. The entries a listed
+  project exports appear in the project's registries as
+  `<project>/<name>`. See
   [Using another caisson project](../guides/other-projects.md).
 - A **manifest** is the data caisson records about a library or a
   configuration. [topside](topside.md), caisson's command-line tool,
@@ -142,7 +144,6 @@ with `lib.caisson.mkLib`:
 lib = caisson.lib.caisson.mkLib {
   dependencies = caisson.lib.caisson.pins.flake inputs;
   root = caisson.lib.caisson.roots.flake inputs ./.;
-  projects = dependencies: { inherit (dependencies) caisson; };
 };
 ```
 

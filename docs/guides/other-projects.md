@@ -129,7 +129,9 @@ The homelab's `flake.nix` uses acme:
 
 `projects = dependencies: { inherit (dependencies) caisson acme; }`
 adds acme's entries to the homelab's registries, each named
-`acme/<name>`.
+`acme/<name>`. A call that leaves `projects` out lists caisson alone,
+as acme's call does. A `projects` that the call gives replaces that
+default, so the homelab lists caisson beside acme.
 
 - The `acme/default` library overlay applies to the homelab's
   library, so `lib.acme.motd` is available.

@@ -11,8 +11,10 @@ project, such as a NixOS configuration, runs on one of those package
 sets. A configuration is a file under `configs/` that caisson
 evaluates with one tool, as
 [Configurations and modules](../concepts/configurations-and-modules.md)
-describes. A package config is a configuration of the `nixpkgs`
-integration, the part of caisson that evaluates package configs.
+describes. A package config is expected to be a configuration of the
+`nixpkgs` integration, the part of caisson that evaluates package
+configs. `mkLib` registers a package config without checking its
+integration.
 
 This guide builds a homelab flake that declares the package config
 its package sets come from. The package config applies two homelab

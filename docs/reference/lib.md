@@ -54,10 +54,13 @@ Terms used below:
 - A **nested configuration** is a configuration declared inside
   another, its parent. See
   [Nested configurations](../concepts/nested-configurations.md).
-- A **package config** is a configuration of the `caisson.nixpkgs`
-  integration, passed to `mkLib` as `pkgSets`. It sets nixpkgs
-  options, such as `allowUnfree`, and the integration builds a package
-  set from it. See
+- A **package config** is an entry of the `pkgSets` argument to
+  `mkLib`. An entry is expected to be a configuration of the
+  `caisson.nixpkgs` integration, such as one that
+  `lib.caisson.nixpkgs.mkConfiguration` returns, and `mkLib` registers
+  entries without checking their integration. A package config sets
+  nixpkgs options, such as `allowUnfree`, and the integration builds a
+  package set from it. See
   [`caisson.nixpkgs`](#caissonnixpkgs-module-class-nixpkgsconfig).
 - A **childless** evaluation of a configuration leaves out the
   configurations nested in it. Those children get the childless
@@ -453,9 +456,10 @@ unexpected argument is a Nix error at the call site, which names
   `conventions` returns". So the error names `conventions` and the
   field.
 - `pkgSets` receives the registered lib and returns the package
-  configs by name. A package config is a configuration of the nixpkgs
-  integration, as `lib.caisson.nixpkgs.mkConfiguration` builds it.
-  A call that leaves `pkgSets` out, or passes it as null, takes the
+  configs by name. Each entry is expected to be a configuration of the
+  nixpkgs integration, such as one that
+  `lib.caisson.nixpkgs.mkConfiguration` returns. `mkLib` registers the
+  entries without checking their integration. A call that leaves `pkgSets` out, or passes it as null, takes the
   `pkgSets` of `conventions`. With caisson-core's `mkLib`, such a call
   has no package configs where `conventions` gives no `pkgSets`.
   `pkgSets = lib: lib.caisson.nixpkgs.mkConfigurations { };` declares

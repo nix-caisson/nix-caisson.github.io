@@ -113,9 +113,12 @@ its keys.
 
 caisson's core module is the `caisson` entry in `generic`. Most
 classes have a `core` entry that imports it, such as
-`modules/nixos/core`. A class without one, such as `nixpkgsConfig`,
-gets it from the framework module of the class. So every evaluation
-of the class has the core module, whatever the configuration selects.
+`modules/nixos/core`. A class without one gets it from
+`lib.caisson.integrations.frameworkModules`, which an integration
+applies to each evaluation of its class. So every evaluation of the
+class has the core module, whatever the configuration selects. The
+nixpkgs integration does not apply it, so a package config, of the
+class `nixpkgsConfig`, has only the `caisson.nixpkgs` options.
 `modules/flake/core` also adds the flake mechanics.
 
 ## Adding modules from other projects

@@ -79,8 +79,9 @@ started shows each of them in a small project.
   `mkConfiguration`. The modules named `default` are its **default
   selection**.
 - A **check** is a derivation that `nix flake check` builds, such as a
-  test or a configuration's build result. Each configuration declares
-  checks, and the caisson top publishes them under `checks.<system>`.
+  test or a configuration's build result. Each configuration other
+  than a package config declares checks, and the caisson top publishes
+  them under `checks.<system>`.
 - The **manifest** is the data that caisson records about each
   configuration, such as its integration, its modules, and the outputs
   it is published under.

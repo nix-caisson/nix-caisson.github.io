@@ -74,12 +74,14 @@ evaluation when a module in that evaluation declares it. caisson's
 options module, `lib.caisson.modules.generic."caisson/caisson"`,
 imports a module that declares the option for every integration in
 `lib.caisson`. The `generic` class holds modules that any class may
-import. Every configuration of a caisson integration imports the
-options module. The integration adds caisson's `core` module for the
-class to each evaluation, and that `core` module imports the options
-module. For a class that has no `core` module in caisson, the
-integration adds the options module directly, through
-`frameworkModules`.
+import. Every configuration of a caisson integration other than a
+package config imports the options module. The integration adds
+caisson's `core` module for the class to each evaluation, and that
+`core` module imports the options module. For a class that has no
+`core` module in caisson, the integration adds the options module
+directly, through `frameworkModules`. A package config has no
+`caisson.children` option. Its children are its package sets, one
+for each system.
 
 ## Parent contributions
 

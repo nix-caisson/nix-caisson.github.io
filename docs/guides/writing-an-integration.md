@@ -130,8 +130,9 @@ nested in it, as
 [Nested configurations](../concepts/nested-configurations.md)
 describes. To find the outputs that the caisson top publishes,
 caisson reads the options under `caisson` in every nested
-configuration. If caisson reads them with the check on, a misspelled
-option or a refusal in a single configuration fails every output that
+configuration other than a deferred configuration or a configuration
+nested in a deferred configuration. If caisson reads them with the
+check on, a misspelled option or a refusal in a single configuration fails every output that
 the caisson top publishes. A git-hooks configuration with no file
 under `configs/git-hooks/` is such a refusal. For a nested
 configuration, `deferOptionCheck` evaluates the modules a second time

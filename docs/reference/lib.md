@@ -919,13 +919,17 @@ See
   `modules/flake/default/`
 
 The core module declares the `caisson.*` options that each
-evaluation has: the manifest, the registry selectors, and
-`caisson.exports`. It is registered as `caisson` in the `generic`
-class, which belongs to no integration. Each class has a `core` entry
-that imports it. An integration imports the `core` entries in its
-class into every evaluation, so every configuration has the core
-module, whatever it selects. caisson exports these entries, so a
-consumer composition has `caisson/core` in each class.
+evaluation other than a package config has: the manifest, the
+registry selectors, and `caisson.exports`. It is registered as
+`caisson` in the `generic` class, which belongs to no integration.
+Most classes have a `core` entry that imports it. An integration
+imports the `core` entries in its class into every evaluation. Each
+integration other than nixpkgs imports the core module through
+`frameworkModules`, which also gives it to a class without a `core`
+entry. So every configuration other than a package config has the
+core module, whatever it selects. caisson exports these entries, so a
+consumer composition has `caisson/core` in each class that caisson
+gives a `core` entry.
 
 The registry selectors are `caisson.libOverlays.exported`,
 `caisson.modules.<class>.exported`, and `caisson.pkgOverlays.exported`.
@@ -1958,8 +1962,10 @@ The integrations share these conventions:
   `<package>-package` for each package in its `packages` output, for
   each system in its `systems`. A configuration declares or annotates
   its checks under `caisson.checks`. The caisson top gathers them
-  under `checks.<system>`, and `caisson.exportedChecks` selects which
-  of them it publishes. See the [options reference](./options.md).
+  under `checks.<system>`, from every configuration other than a
+  package config, a deferred configuration, or a configuration nested
+  in a deferred configuration, and `caisson.exportedChecks` selects
+  which of them it publishes. See the [options reference](./options.md).
 - The signature lists all that an entry point takes. An entry point
   takes exactly the arguments listed for it, and composes the
   evaluator call from them. Nothing else is passed on. An unknown or

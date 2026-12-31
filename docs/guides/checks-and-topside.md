@@ -7,8 +7,9 @@ Does each configuration evaluate and build? Which revision is each
 dependency pinned to, and what would an update move it to?
 [topside](../reference/topside.md) is the command-line tool for a
 caisson project. It answers each of these. caisson also declares
-checks for each configuration, which `nix flake check` and
-`topside check build` build.
+checks for each configuration other than a package config.
+`nix flake check` and `topside check build` build those that the
+caisson top gathers, as [Checks](#checks) describes.
 
 A configuration, in caisson, is a file that caisson evaluates with
 one tool, such as a NixOS configuration.
@@ -85,7 +86,7 @@ builds the format script for the disk layout. The caisson top
 collects the checks from every configuration nested in it, other
 than a package config, a
 [deferred configuration](../reference/lib.md#deferred-configurations),
-and a configuration nested in a deferred configuration. By
+or a configuration nested in a deferred configuration. By
 default, it publishes them under `checks.<system>`, so
 `nix flake check` builds them. The manifest says what each check
 checks, and `topside check list` prints it:
@@ -101,7 +102,7 @@ registries   eval                        every registry entry can be read, and e
 toplevel     build                       the system closure of the NixOS configuration builds
 
 declared
-  evaluation   caisson-facter box-1                                       caisson: lib-overlays/integrations/module-configuration.nix:792, homelab: configs/flake-parts/homelab/default.nix:7
+  evaluation   caisson-facter box-1                                       caisson: lib-overlays/integrations/module-configuration.nix:794, homelab: configs/flake-parts/homelab/default.nix:7
   format       caisson-facter box-1 / caisson-disko box-1                 caisson: lib-overlays/caisson-disko/default.nix:616, homelab: configs/caisson-facter/box-1/default.nix:9
   registries   the caisson top                                            caisson: lib-overlays/integrations/registries-check.nix:760
   toplevel     caisson-facter box-1 / caisson-disko box-1 / nixos box-1   caisson: lib-overlays/nixos/default.nix:287, homelab: configs/caisson-disko/box-1/default.nix:34
@@ -165,8 +166,9 @@ declares the `evaluation` check for that system. Such a
 configuration declares no other check, or turns off each check it
 has, as a NixOS configuration with
 `caisson.checks.toplevel.enable = false;` does. Each configuration
-therefore has a check that fails with its error. A structural
-configuration that declares no check under `perSystem` has the
+whose checks the caisson top gathers therefore has a check that fails
+with its error. A structural configuration that declares no check
+under `perSystem` has the
 `evaluation` check, and so does a flake-parts configuration without
 packages or checks. A misspelled option in such a configuration
 fails its `evaluation` check. It fails no check on the configurations

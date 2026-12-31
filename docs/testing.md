@@ -115,8 +115,10 @@ A configuration is a file that caisson evaluates with one tool, as
 [Configurations and modules](concepts/configurations-and-modules.md)
 describes. The caisson top is the outermost configuration, which
 caisson evaluates into the flake outputs. It collects the checks from
-the configurations nested in it. By default, it publishes them
-as its `checks` output, keyed by system and then by name. Each check
+the configurations nested in it, other than a package config, a
+[deferred configuration](reference/lib.md#deferred-configurations), or
+a configuration nested in a deferred configuration. By default, it
+publishes them as its `checks` output, keyed by system and then by name. Each check
 has a category and a description of what it checks. The categories are
 `build`, `eval`, `unit`, `vm`, `qemu`, `format`, and any category that
 a configuration declares in `caisson.checkCategories`.

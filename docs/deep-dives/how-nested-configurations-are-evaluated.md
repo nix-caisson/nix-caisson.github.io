@@ -395,8 +395,10 @@ also lists the compatibility outputs `nixosConfigurations` and
 `homeConfigurations`, whose entries name the paths in
 `configurations` that they are derived from. The record has no entry
 for the `checks` flake-parts configuration. The caisson top gathers
-every nested configuration's checks into its `checks` output
-separately, whatever `caisson.exported.<integration>` selects.
+the checks of every nested configuration other than a package config,
+a deferred configuration, or a configuration nested in a deferred
+configuration into its `checks` output separately, whatever
+`caisson.exported.<integration>` selects.
 `caisson.exportedChecks` can leave them out.
 
 In a flake-parts caisson top, `modules/flake/core/caisson/exports.nix`
@@ -418,8 +420,10 @@ Nix needs every attribute name of a flake's outputs before it returns
 any output. The names of a caisson top's outputs come from the
 configurations nested in it, their systems, and what each
 `caisson.exported.<integration>` selects. caisson reads those from
-each configuration's options. An error raised while reading them fails
-every output.
+the options of each configuration other than a deferred configuration
+or a configuration nested in a deferred configuration, which the
+caisson top does not evaluate. An error raised while reading them
+fails every output.
 
 A misspelled option or a failed assertion in a nested configuration
 fails fewer outputs. Each integration that caisson provides returns

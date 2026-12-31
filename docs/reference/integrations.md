@@ -30,8 +30,10 @@ check it declares.
   describes the keys.
 - **Published as** is the flake output a configuration appears under.
 - **Check** is the check that the integration declares for each
-  configuration. [`topside check list`](topside.md#check-list) lists
-  it, and `nix flake check` builds it. A configuration that has no
+  configuration. For each configuration that the caisson top
+  [gathers checks from](../guides/checks-and-topside.md#checks),
+  [`topside check list`](topside.md#check-list) lists it, and
+  `nix flake check` builds it. A configuration that has no
   check enabled for a system declares the
   [`evaluation`](../guides/checks-and-topside.md#the-evaluation-check)
   check for that system.

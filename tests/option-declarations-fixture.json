@@ -1,0 +1,14 @@
+{
+  "caisson.described": {
+    "description": "An option with a description and a type.",
+    "type": "boolean"
+  },
+  "caisson.undescribed": {
+    "description": null,
+    "type": "boolean"
+  },
+  "caisson.untyped": {
+    "description": "An option declared with no type.",
+    "type": "unspecified"
+  }
+}

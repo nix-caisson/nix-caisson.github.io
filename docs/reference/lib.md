@@ -1964,8 +1964,8 @@ The integrations share these conventions:
   its checks under `caisson.checks`. The caisson top gathers them
   under `checks.<system>`, from every configuration other than a
   package config, a deferred configuration, or a configuration nested
-  in a deferred configuration, and `caisson.exportedChecks` selects which
-  of them it publishes. See the [options reference](./options.md).
+  in a deferred configuration, and `caisson.exportedChecks` selects
+  which of them it publishes. See the [options reference](./options.md).
 - The signature lists all that an entry point takes. An entry point
   takes exactly the arguments listed for it, and composes the
   evaluator call from them. Nothing else is passed on. An unknown or

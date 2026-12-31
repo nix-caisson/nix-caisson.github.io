@@ -422,8 +422,8 @@ configurations nested in it, their systems, and what each
 `caisson.exported.<integration>` selects. caisson reads those from
 the options of each configuration other than a deferred configuration
 or a configuration nested in a deferred configuration, which the
-caisson top does not evaluate. An error raised while reading them fails every
-output.
+caisson top does not evaluate. An error raised while reading them
+fails every output.
 
 A misspelled option or a failed assertion in a nested configuration
 fails fewer outputs. Each integration that caisson provides returns

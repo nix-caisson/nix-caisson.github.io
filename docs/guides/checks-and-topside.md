@@ -167,8 +167,8 @@ configuration declares no other check, or turns off each check it
 has, as a NixOS configuration with
 `caisson.checks.toplevel.enable = false;` does. Each configuration
 whose checks the caisson top gathers therefore has a check that fails
-with its error. A structural
-configuration that declares no check under `perSystem` has the
+with its error. A structural configuration that declares no check
+under `perSystem` has the
 `evaluation` check, and so does a flake-parts configuration without
 packages or checks. A misspelled option in such a configuration
 fails its `evaluation` check. It fails no check on the configurations

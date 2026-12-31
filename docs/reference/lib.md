@@ -182,10 +182,11 @@ mirrored.
   with a root whose `path` is null, gets no `conventions`. A registry
   argument that the call gives wins over the field of the same name, as
   with any `conventions`. `conventions = null` turns the default off
-  (see [`conventions`](#conventions)). Where neither the call nor
-  `conventions` declares a package config, it declares the package
-  config `default`, and it refuses a package config of any
-  integration other than nixpkgs (see [`mkLib`](#mklib)).
+  (see [`conventions`](#conventions)). A call that leaves `pkgSets`
+  out gets the package config `default` where `conventions` declares
+  no package config (see [`mkLib`](#mklib)). A call that gives
+  `pkgSets` gets the package configs that caisson-core's `mkLib`
+  registers for it.
 
 ### `mkLib`
 
@@ -198,7 +199,7 @@ described in
 [Composing `lib`](../deep-dives/how-lib-is-composed.md).
 
 `lib.caisson.mkLib` shadows caisson-core's `mkLib`: it calls
-that `mkLib`, and it adds the defaults and the check that
+that `mkLib`, and it adds the defaults that
 [Functions and registries](#functions-and-registries-under-libcaisson)
 lists, such as the conventional layout. Both take the arguments of the
 signature below. The defaults it shows are the defaults of
@@ -452,18 +453,13 @@ unexpected argument is a Nix error at the call site, which names
   `conventions` returns". So the error names `conventions` and the
   field.
 - `pkgSets` receives the registered lib and returns the package
-  configs by name. Each is a configuration of the nixpkgs
+  configs by name. A package config is a configuration of the nixpkgs
   integration, as `lib.caisson.nixpkgs.mkConfiguration` builds it.
-  `lib.caisson.mkLib` refuses an entry of another integration. Its
-  message names the entry as `pkgSets.<name>` and names the integration
-  that the entry holds. `mkLib` reads a configuration's integration from
-  its `type` before finalizing it. A plain function of
-  `{ name, parent }` holds no `type`, so `mkLib` reads its integration
-  from what calling it returns. With caisson-core's `mkLib`, a
-  `conventions` that gives no `pkgSets` gives no package configs.
-  When `conventions` gives no `pkgSets`, `lib.caisson.mkLib` instead
-  declares the package config `default`, as the last sentences of
-  this item describe.
+  With caisson-core's `mkLib`, a call that leaves `pkgSets` out, or
+  passes it as null, and whose `conventions` gives no `pkgSets` has
+  no package configs. A call to `lib.caisson.mkLib` that leaves
+  `pkgSets` out instead gets the package config `default`, as the
+  last sentences of this item describe.
   `pkgSets = lib: lib.caisson.nixpkgs.mkConfigurations { };` declares
   a package config for each configuration in `configs/nixpkgs` (see
   `caisson.nixpkgs` below). `conventions` gives that function for a
@@ -472,12 +468,16 @@ unexpected argument is a Nix error at the call site, which names
   name in `pkgSets`, such as `stable` for `pkgSets.stable`. Its parent
   is the registered manifest. `mkLib` records the package configs in
   the manifest under `pkgSets`, and the flake reads its package sets
-  from there. When
-  `pkgSets` is left out or returns an empty attribute set,
-  `lib.caisson.mkLib` declares
+  from there. When the call leaves
+  `pkgSets` out, and `conventions` gives no `pkgSets` or gives one that
+  returns an empty attribute set, `lib.caisson.mkLib` declares
   `default = lib.caisson.nixpkgs.mkConfiguration { };`. It does so
   when the library composes the nixpkgs integration, a source resolves
-  under the `nixpkgs` key, and the call declares `systems`.
+  under the `nixpkgs` key, and the call declares `systems`. A call
+  that gives `pkgSets` gets the package configs it returns, so
+  `pkgSets = lib: { };` declares none. `pkgSets = null` takes the
+  `pkgSets` of `conventions`, and declares none where `conventions`
+  gives none.
 - `libOverlayImports` selects which registered overlays apply to the
   flake `lib`. It receives the core lib and names entries from the
   `libOverlays` registry described below.
@@ -2447,7 +2447,8 @@ settles for the tree under `path`. Each value is the function that a
 
 `pkgSets` declares a package config for each configuration registered
 in `configs/nixpkgs`. Where that directory registers nothing, it
-returns the empty set, and `mkLib` declares the package config
+returns the empty set, and a `lib.caisson.mkLib` call that leaves
+`pkgSets` out declares the package config
 `default`, `lib.caisson.nixpkgs.mkConfiguration { }`. In a library
 that does not compose the nixpkgs integration, it returns the empty
 set.

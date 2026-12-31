@@ -42,8 +42,8 @@ behaves as if the call declared this:
 pkgSets = lib: { default = lib.caisson.nixpkgs.mkConfiguration { }; };
 ```
 
-`mkLib` also declares that package config when `pkgSets` declares no
-package config.
+A call that gives `pkgSets` gets the package configs it declares and
+no other, so `pkgSets = lib: { };` declares none.
 
 ## Declaring package configs
 

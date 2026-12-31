@@ -919,13 +919,16 @@ See
   `modules/flake/default/`
 
 The core module declares the `caisson.*` options that each
-evaluation has: the manifest, the registry selectors, and
-`caisson.exports`. It is registered as `caisson` in the `generic`
-class, which belongs to no integration. Each class has a `core` entry
-that imports it. An integration imports the `core` entries in its
-class into every evaluation, so every configuration has the core
+evaluation other than a package config has: the manifest, the
+registry selectors, and `caisson.exports`. It is registered as
+`caisson` in the `generic` class, which belongs to no integration.
+Most classes have a `core` entry that imports it. An integration
+imports the `core` entries in its class into every evaluation, or the
+core module itself through `frameworkModules` for a class without
+one, so every configuration other than a package config has the core
 module, whatever it selects. caisson exports these entries, so a
-consumer composition has `caisson/core` in each class.
+consumer composition has `caisson/core` in each class that caisson
+gives a `core` entry.
 
 The registry selectors are `caisson.libOverlays.exported`,
 `caisson.modules.<class>.exported`, and `caisson.pkgOverlays.exported`.
@@ -1958,7 +1961,9 @@ The integrations share these conventions:
   `<package>-package` for each package in its `packages` output, for
   each system in its `systems`. A configuration declares or annotates
   its checks under `caisson.checks`. The caisson top gathers them
-  under `checks.<system>`, and `caisson.exportedChecks` selects which
+  under `checks.<system>`, from every configuration other than a
+  package config, a deferred configuration, or a configuration nested
+  in a deferred configuration, and `caisson.exportedChecks` selects which
   of them it publishes. See the [options reference](./options.md).
 - The signature lists all that an entry point takes. An entry point
   takes exactly the arguments listed for it, and composes the

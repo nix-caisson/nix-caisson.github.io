@@ -94,7 +94,8 @@ caisson and for each other project that a composition lists:
   evaluation of its class, before the modules that the configuration
   selects. Register a `core` only for a module that the class cannot
   work without. caisson's core module declares the `caisson.*` options
-  in each evaluation result, such as the manifest, the registry
+  in each evaluation result other than a package config, such as the
+  manifest, the registry
   selectors, and `caisson.exports`.
 - `default` is what a configuration gets when it selects nothing. When
   a configuration passes no `moduleImports`, each entry named

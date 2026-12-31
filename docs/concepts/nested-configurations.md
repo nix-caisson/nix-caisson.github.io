@@ -5,8 +5,9 @@ differently. A home-manager configuration inside a NixOS system goes
 through home-manager's NixOS module and gets extra arguments from
 `home-manager.extraSpecialArgs`. A NixOS system deployed by colmena
 goes through colmena's hive. Each tool has different options for
-arguments, package sets, and shared modules. In a caisson project,
-every configuration nests in any other configuration the same way.
+arguments, package sets, and shared modules. In a caisson project, a
+configuration nests in any other configuration the same way, whatever
+the tool of each.
 
 A nested configuration is a configuration that another configuration
 declares in its modules. The caisson top declares the laptop's NixOS
@@ -376,7 +377,7 @@ the caisson top publishes no output for its flake-parts configuration
 `checks`. The caisson top gathers checks from every configuration
 nested in it, at any depth, other than a package config, a
 [deferred configuration](../reference/lib.md#deferred-configurations),
-and a configuration nested in a deferred configuration. It gathers
+or a configuration nested in a deferred configuration. It gathers
 them into its `checks` output, whatever
 `caisson.exported.<integration>` selects.
 `caisson.exportedChecks` can leave them out. `nix flake check`

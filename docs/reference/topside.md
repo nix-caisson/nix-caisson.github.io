@@ -704,8 +704,8 @@ unless `--system` names another. Each line holds the name, the
 category, the system features the derivation requires, the stages
 that select the check, and its description. The configuration that
 declares each check and the positions of the code that declare it
-follow. Then come the categories the caisson top declares, with the
-volatile ones marked, and the caisson top's stages, with the number
+follow. Then come the categories declared for the checks the caisson
+top gathers, with the volatile ones marked, and the caisson top's stages, with the number
 of checks each selects.
 [Checks, upgrades, and topside](../guides/checks-and-topside.md#checks)
 shows the output for the project of [Hardware and

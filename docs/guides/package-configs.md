@@ -59,8 +59,8 @@ The homelab gives `mkLib` a root, so by default `mkLib` takes
 `lib.caisson.conventions` as `conventions`. `conventions` gives the
 `mkLib` arguments that the directory layout decides, as
 [Getting started](../getting-started.md#flakenix) describes.
-`lib.caisson.conventions` gives `pkgSets` as
-`lib: lib.caisson.nixpkgs.mkConfigurations { }`. `mkConfigurations`
+The `pkgSets` that `lib.caisson.conventions` gives calls
+`lib.caisson.nixpkgs.mkConfigurations { }`. `mkConfigurations`
 declares a package config for each configuration registered in
 `configs/nixpkgs`. For a project that registers nothing in
 `configs/nixpkgs`, `lib.caisson.conventions` declares the `default`

@@ -473,7 +473,8 @@ unexpected argument is a Nix error at the call site, which names
   when the library composes the nixpkgs integration, a source resolves
   under the `nixpkgs` key, and the call declares `systems`. A call
   that gives `pkgSets` gets the package configs it returns, so
-  `pkgSets = lib: { };` declares none.
+  `pkgSets = lib: { };` declares none. A call that passes
+  `pkgSets = null` and has no `conventions` declares none either.
 - `libOverlayImports` selects which registered overlays apply to the
   flake `lib`. It receives the core lib and names entries from the
   `libOverlays` registry described below.
@@ -5365,8 +5366,7 @@ per-system configuration's evaluation results, or of what a per-system
 configuration returns where no system is in force
 ([`mkConfiguration`](#mkconfiguration)). It returns null for any other
 value. The configuration option type uses it to read the integration
-of a plain function of `{ name, parent }`. `lib.caisson.mkLib` uses it
-the same way for a `pkgSets` entry.
+of a plain function of `{ name, parent }`.
 
 #### `typesOf`
 
@@ -6828,8 +6828,9 @@ It builds each as `mkConfiguration` builds it without `configModule`.
 It takes every argument of `mkConfiguration` except `configModule`.
 The arguments apply to every package config it declares.
 `pkgSets = lib: lib.caisson.nixpkgs.mkConfigurations { };` is the
-usual declaration, and [`conventions`](#conventions) gives this
-`pkgSets`. A flake that wants only some package configs, or a package
+usual declaration. The `pkgSets` that [`conventions`](#conventions)
+gives calls it, and declares the package config `default` where it
+declares none. A flake that wants only some package configs, or a package
 config that differs, declares them with `mkConfiguration`.
 `mkIntegration` generates this function for each integration whose
 `mkConfiguration` finds its module by name.

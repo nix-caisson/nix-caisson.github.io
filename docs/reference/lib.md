@@ -50,7 +50,7 @@ for caisson's values:
 - `AttrsOf a` is an attribute set whose values are of type `a`.
 - `Derivation` is a derivation, and `Pkgs` is a package set.
 - `Source` is a source tree, such as a pinned dependency.
-- A `Path` argument is imported before the rules of the entry apply.
+- A `Path` argument is imported before the entry's rules apply.
 
 Terms used below:
 
@@ -228,8 +228,8 @@ read them from a directory.
 `evalDataDirs` and `sourceDirs` are registries of directories of
 files, keyed by kind and then name, which a configuration reads by
 name: `lib.caisson.evalDataDirs.<kind>.<name>` and
-`lib.caisson.sourceDirs.<kind>.<name>`. A configuration file reaches
-an entry the same way wherever the file sits. The views read the
+`lib.caisson.sourceDirs.<kind>.<name>`. A configuration file reads
+an entry by the same name wherever the file is. The views read the
 registries from the library manifest
 (`lib.caisson.libManifest.evalDataDirs` and
 `lib.caisson.libManifest.sourceDirs`). They are empty in a library
@@ -387,7 +387,7 @@ The manifest is an attribute set that describes the composition.
   When a directory pin reader reads a directory inside `root.path` or
   inside `root.outPath`, its pin files are written relative to the
   root. Otherwise `pin.dir` is kept. Each dependency with a `pin` also
-  carries `upgrade`, described below.
+  has `upgrade`, described below.
 - `libOverlays`, `modules`, `pkgOverlays`, `evalDataDirs`, and
   `sourceDirs` are the registries.
   Entries from listed projects appear as `<project>/<name>` beside the
@@ -395,7 +395,7 @@ The manifest is an attribute set that describes the composition.
   the same name.
 
 Each registry records where an entry came from. A lib overlay or
-package overlay entry carries `project`. It is null for a local
+package overlay entry has `project`. It is null for a local
 registration, the project name for an entry from a project,
 and `caisson-core` for the lib overlay entries that caisson-core adds
 to each composition. `moduleProjects.<class>.<name>` holds the same
@@ -417,15 +417,15 @@ the `registries` check in the flake that registers it. A flake that
 lists the project builds every output that reads no such entry. The
 error names the entry and the project that registers it.
 
-Each composition made by `mkLib` carries its manifest, so the library
-that a consumer composes carries a manifest that describes that
+Each composition made by `mkLib` contains its manifest, so the library
+that a consumer composes contains a manifest that describes that
 consumer. The manifest is checked where it is exported. The flake-parts
 integration type-checks it and takes the exports and the `flake.modules`
 output from it. So an `exported` selection can export an entry from a
 project in the same way as an entry registered by hand. A project that
 publishes a manifest can check it in its CI.
 
-Each dependency with a `pin`, as every pin reader returns it, carries
+Each dependency with a `pin`, as every pin reader returns it, has
 `upgrade`, its default updater as `upgrades` declares it in the
 `mkLib` call:
 
@@ -465,12 +465,12 @@ names the project whose source holds the file
 the manifest knows holds it.
 
 A dependency that has a `pin` and that `upgrades` does not name
-carries `{ updater = "native"; args = { }; position = null; }`. The
+has `{ updater = "native"; args = { }; position = null; }`. The
 null `position` tells that default apart from a declared `native`. A
-flake input declared as a `follows` carries that default too. `mkLib`
+flake input declared as a `follows` has that default too. `mkLib`
 refuses an `upgrades` entry that names such an input. A flake-parts
 configuration nested in the caisson top can add dependencies with its
-`dependencies` argument. Such a dependency with a `pin` carries the
+`dependencies` argument. Such a dependency with a `pin` has the
 same default. A dependency given as a bare path or string, or as an
 attribute set with no `pin`, is recorded as it is, without `upgrade`.
 There is no pin system to move it. `mkLib` refuses an `upgrades` entry
@@ -495,7 +495,7 @@ before it:
 - The full lib adds the `pkgSets` registrations, one per package
   config, such as `pkgSets.default`.
 
-A layer event carries `prev` and `result` as the stage that recorded
+A layer event has `prev` and `result` as the stage that recorded
 it composed them.
 
 ```
@@ -607,15 +607,15 @@ childless manifest is what the children of the configuration get as
 and the `evalManifest` of the lib in its value. Only the
 configurations of the classes the setting names get the full manifest
 from caisson. A configuration of another class finds it neither on
-the manifest of an ancestor nor in the lib that the value of that
-manifest carries. The childless evaluation of a configuration the
+an ancestor's manifest nor in the lib in that manifest's
+value. The childless evaluation of a configuration the
 setting applies to reads null as its `crossChildLevel`, and what its
 children read of its result is built without the full manifest. An
 integration that passes the evaluated value of a configuration to
 other configurations, as colmena's `nodes` and NixOps4's `members`
 do, passes what that value holds. A reader of that value can read the
 `crossChildLevel` of that configuration.
-caisson-core carries the full manifest
+caisson-core keeps the full manifest
 in the closures of `finalizeChild` and `deferChild` in the full
 evaluation's lib. They hand it to the configurations they finalize.
 An integration's `evaluate` that names `crossChildFull` in its
@@ -660,9 +660,9 @@ that fills it.
 
 ### Deferred configurations
 
-A deferred configuration is a configuration whose evaluation waits
-for values that a deployment tool supplies after the flake is
-evaluated, such as the outputs of the resources that NixOps4
+A deferred configuration is a configuration that is evaluated only
+once a deployment tool supplies values after the flake is evaluated,
+such as the outputs of the resources that NixOps4
 applies.
 [`mkDeferredConfiguration`](lib-caisson.md#lib.caisson.mkDeferredConfiguration)
 makes one, and
@@ -712,7 +712,7 @@ that names the path they were given at. That error does not start with
 `caisson-deferred: needs`, so a tool reports it as a failure, not as a
 missing arg.
 
-Every manifest also carries `discoverArgs`, a function of
+Every manifest also has `discoverArgs`, a function of
 `{ system }`. It returns a derivation whose program prints the args it
 finds as JSON on its standard output, shaped like `args`. The program
 is built for and run on `system`, the system that the tool running it
@@ -835,7 +835,7 @@ also has `pin`, the record of how it is pinned.
 - `pin.follows` is set for a flake input declared as a `follows`. It
   is the path of input names that the input follows, read from the
   lock, or from `flake.nix` when the lock does not name the input.
-  Its source tree is that of the input at the end of the path. The
+  Its source tree is that of the last input in the path. The
   empty path, `follows = ""`, is the flake itself, and a path that
   starts with an input declared that way steps into the flake inputs.
 - `pin.overridden` is set by `pins.flake` and `pins.npins`. It is true
@@ -897,7 +897,7 @@ names are fixed and the values are lazy. A root from `roots.flake` or
 name. `roots.mkRoot` refuses `info` that holds no `outPath`. It
 also refuses an `outPath` that is null when it is read. `mkLib`
 refuses a root whose `outPath` is null when it reads the out path. It
-checks no earlier because the root of a flake carries `self.outPath`.
+checks no earlier because a flake's root reads `self.outPath`.
 Reading `self.outPath` needs the flake's output names, so a read
 recurses when something that determines those names, such as a
 registry, depends on it. A read in a check's value does not recurse.
@@ -1388,7 +1388,7 @@ activation of the configuration writes a digest into the marker, as
 `{ "identity": "<digest>" }`. The digest is the SHA-256 digest of the
 store path of the identity. Computing the store path forces the
 childless evaluation result and builds nothing. The digest
-names no store path, so the marker depends on nothing and cannot be
+contains no store path, so the marker depends on nothing and cannot be
 read as a path. A configuration that imports
 `caisson/activation-marker` writes the marker this way:
 
@@ -1535,7 +1535,7 @@ the nix-darwin `users.users`, or an account without a home directory,
 fails an assertion that names the hjem configuration and the user.
 
 The module differs from hjem's nix-darwin module in where it declares
-the agents and in how it applies the files at an activation:
+the agents and in how it applies the files during an activation:
 
 - It declares the agents in `launchd.agents`. nix-darwin installs those
   in `/Library/LaunchAgents`, where launchd loads them for every user
@@ -1627,7 +1627,7 @@ In a system-manager configuration, caisson therefore writes a single
 unit for each hjem user, `hjem-activate@<user>`, wanted by
 `multi-user.target`. The unit links the files, reloads the systemd
 user units, stores the state, and activates the profiles nested in
-the hjem configuration, in that order. The unit names the manifests
+the hjem configuration, in that order. The unit refers to the manifests
 and the profiles of its generation. So it changes when the files or
 profiles for the user change, and system-manager then restarts it.
 Activating the same generation again starts no unit, so a profile
@@ -1831,7 +1831,7 @@ An integration resolves its ecosystem source in this order:
    through `selectedEcosystemSrc`;
 2. the source that `defaultEcosystemSrc dependencies` returns for
    `<name>`, where `defaultEcosystemSrc` is a `mkLib` argument that
-   the manifest carries;
+   the manifest records;
 3. the source named exactly `<name>` in the `dependencies` passed to
    `mkLib`.
 
@@ -1854,7 +1854,7 @@ The integrations share these conventions:
   module system with the selected class modules) and, where it has a
   module class, `mkModule`, the form a flake registers modules of that
   class with (`lib.caisson.mkModule` bound to the class). Variants and
-  helpers specific to the ecosystem sit beside them under the same
+  helpers specific to the ecosystem are in the same
   namespace. An integration whose configurations can stand as a
   caisson top also exports `mkTopConfiguration`; `caisson.nixos-test`
   and `caisson.nix-unit` declare their configurations inside other
@@ -1962,8 +1962,8 @@ The integrations share these conventions:
 - The signature lists all that an entry point takes. An entry point
   takes exactly the arguments listed for it, and composes the
   evaluator call from them. Nothing else is passed on. An unknown or
-  missing argument is the Nix function-argument error, raised at the
-  call site. The error points at the entry point pattern, whose
+  missing argument is the Nix function-argument error, raised in the
+  call. The error points at the entry point pattern, whose
   comments name the argument to use instead, where caisson has one.
   So an evaluator argument cannot be silently overwritten, such as
   `modules`. It cannot be silently dropped, such as an argument that
@@ -2155,7 +2155,7 @@ to `nixpkgs.pkgs`. caisson defines `nixpkgs.hostPlatform` as the
 system of the evaluation result, so a module that sets another
 platform is a definition conflict. nix-darwin records no nixpkgs
 revision for a package set that it did not build itself. So the
-system carries none, as with `darwinSystem` given `pkgs`.
+system records none, as with `darwinSystem` given `pkgs`.
 
 A flake registers the nix-darwin configuration as
 `configs/nix-darwin/macbook-1/default.nix` and declares it with
@@ -2481,7 +2481,7 @@ by a version that records each call. Only an inspection reads
 `traced`, so an ordinary evaluation builds no traced package set.
 
 In a traced package set, each derivation that a `callPackage` returns
-carries `caissonTrace`. So does each derivation that its `override`,
+has `caissonTrace`. So does each derivation that its `override`,
 `overrideAttrs`, and `overrideDerivation` return. Each record names
 the step, the derivation it was applied to, the names the step was
 given, and the position of the argument set that the caller wrote. The
@@ -2608,7 +2608,7 @@ published as
   `caisson-colmena` class.
 - `exportsTo` says how a colmena configuration is published. The
   `colmena` integration, which is compatible with colmena itself,
-  builds on it and on the functions below.
+  uses it and the functions below.
 
 {{#include generated/lib-caisson-caisson-colmena.md}}
 
@@ -2771,8 +2771,8 @@ Its module reads its members through the `members` module argument.
 from the args that the composite was given.
 `members.<name>.absoluteMemberPath` holds the member path, which
 NixOps4's `state` option takes. These come from the args and the names
-the members are declared under. The config in a member is not
-reachable through `members`. A member gets the childless evaluation
+the members are declared under. The config in a member cannot be
+read through `members`. A member gets the childless evaluation
 result from its composite, as every configuration gets the childless
 evaluation result from its parent. Data the members share is therefore
 declared on the composite. A composite connects one member to another
@@ -2900,7 +2900,7 @@ and drift checks as anywhere else. Composites and resources have none.
   `caisson-nixops4-resource` class.
 - `systemArg` is the arg `resourceProviderSystem`, which every
   component takes. It is cacheable. The composite integration, the
-  `nixops4` integration, and the NixOS adapters build on it and on the
+  `nixops4` integration, and the NixOS adapters use it and the
   functions below.
 
 {{#include generated/lib-caisson-caisson-nixops4-resource.md}}
@@ -3106,8 +3106,8 @@ layout describes.
 - `mkModule : freeformModule -> module` is `mkModule` bound to the
   `caisson-disko` class.
 - `exportsTo` says how a layout is published. The `disko`
-  integration, which is compatible with disko itself, builds on it and
-  on the functions below.
+  integration, which is compatible with disko itself, uses it and the
+  functions below.
 
 {{#include generated/lib-caisson-caisson-disko.md}}
 
@@ -3183,7 +3183,7 @@ from the hardware report that nixos-facter writes. See
 
 It is a module in the class that holds that report as data, in
 `facter.report`. Each value in `facter.reportPath`, the report's
-`facter.json` file, is a default for `facter.report` at the same
+`facter.json` file, is a default for `facter.report` under the same
 attribute path. A module that defines a
 single report value, such as `facter.report.uefi.supported = true;`,
 replaces that value or adds it, and the other values in the file

@@ -55,8 +55,8 @@ to the book by relative path.
 
 Some library reference pages include sections that nixdoc generates
 from the doc comments in caisson and caisson-core. The generated
-sections are not
-committed. `mdbook serve` needs them in `docs/reference/generated/`
+sections are not committed. `mdbook serve` needs them in
+`docs/reference/generated/`
 first:
 
 ```
@@ -66,7 +66,7 @@ cp result/*.md docs/reference/generated/
 ```
 
 `pkg-overlays/default/packages/lib-reference/pages.nix` lists those
-pages and the files of caisson and caisson-core that each page reads.
+pages and the caisson and caisson-core files that each page reads.
 
 `nix flake check` builds the website and checks how the Nix files are
 formatted and how wide the code lines are. Against the caisson that

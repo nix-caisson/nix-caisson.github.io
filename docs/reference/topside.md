@@ -859,8 +859,10 @@ an updater name and its arguments. The record holds that default as
 `dependencies.<name>.upgrade`, with the position that declared it. A
 dependency that `upgrades` leaves out moves natively. A row whose
 updater or arguments the command line chose over a different default
-ends with `(command line; the default in mkLib is <updater>)`,
-followed by the default's arguments when it has any. The plan reads
+ends with `(command line; the default in mkLib is <updater>)`. The
+default's arguments, when it has any, follow `<updater>` inside the
+parentheses, separated by commas and written as the row writes
+arguments. The plan reads
 where a native move goes by running the same tool on a copy of the
 lock: `nix flake update --output-lock-file` into a temporary file, and
 npins in lockfile mode on a copy of `sources.json`.

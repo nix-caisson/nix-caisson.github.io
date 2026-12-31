@@ -54,24 +54,26 @@ in
           let
             libReference = self.packages.${system}.lib-reference;
             # A copy of the site source in which each include of a
-            # generated page is replaced by the generated text.
-            # docs/reference/<page>.md includes generated/<page>.md.
-            # A link in the generated text is relative to the page
-            # that includes it.
+            # generated page is replaced by the generated text. A page
+            # in docs/reference/ includes generated/<page>.md. A link in
+            # the generated text is relative to the page that includes
+            # it.
             source = pkgs.runCommand "nix-caisson-site-source" { } ''
               cp -r ${../../../.} "$out"
               chmod -R u+w "$out"
               for generated in ${libReference}/*.md; do
                 name=$(basename "$generated")
-                page="$out/docs/reference/$name"
-                awk -v wanted="{{#include generated/$name}}" \
-                  -v generated="$generated" '
-                  $0 == wanted {
-                    while ((getline line < generated) > 0) print line
-                    next
-                  }
-                  { print }' "$page" > "$page.expanded"
-                mv "$page.expanded" "$page"
+                wanted="{{#include generated/$name}}"
+                grep -rlxF "$wanted" "$out/docs/reference" | while read -r page; do
+                  awk -v wanted="$wanted" -v generated="$generated" '
+                    $0 == wanted {
+                      while ((getline line < generated) > 0) print line
+                      close(generated)
+                      next
+                    }
+                    { print }' "$page" > "$page.expanded"
+                  mv "$page.expanded" "$page"
+                done
               done
             '';
           in
@@ -207,29 +209,29 @@ in
                       ${../../../.} ${inputs.caisson}
                     touch $out
                   '';
-              # The constructors of every integration of the caisson
-              # of the checks take the arguments that
-              # docs/reference/lib.md gives them. `functionArgs`
-              # reads the arguments at evaluation and calls no
+              # The constructors of every integration in the caisson of
+              # the library reference take the arguments that their doc
+              # comments list under `# Inputs`. `functionArgs` reads
+              # the arguments when the check evaluates, and calls no
               # constructor.
-              constructor-signatures =
-                pkgs.runCommand "constructor-signatures"
+              constructor-inputs =
+                pkgs.runCommand "constructor-inputs"
                   {
                     nativeBuildInputs = [ pkgs.python3 ];
                     constructorArgs = builtins.toJSON (
-                      import ../../../tests/constructor-args.nix inputs.caisson.lib
+                      import ../../../tests/constructor-args.nix libReference.library
                     );
                     passAsFile = [ "constructorArgs" ];
                   }
                   ''
-                    python3 -I ${../../../tests/constructor-signatures.py} \
-                      ${../../../.} "$constructorArgsPath"
+                    python3 -I ${../../../tests/constructor-inputs.py} \
+                      ${libReference}/entries.json "$constructorArgsPath"
                     touch $out
                   '';
               # `elide`, from the caisson that the checks use, returns
-              # what each example in docs/reference/lib.md shows.
-              # lib.md shows the paths and the results of
-              # tests/elide-example.nix.
+              # what each example in its entry of
+              # docs/reference/lib-caisson.md shows. The entry shows
+              # the paths and the results of tests/elide-example.nix.
               elide-example =
                 let
                   examples = import ../../../tests/elide-example.nix;
@@ -251,7 +253,7 @@ in
                   }
                   ''
                     python3 -I ${../../../tests/elide-example.py} \
-                      ${../../../.} "$examplePath"
+                      ${source} "$examplePath"
                     touch $out
                   '';
             };

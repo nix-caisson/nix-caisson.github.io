@@ -5,6 +5,8 @@
 # checked are those in the namespaces that the generated pages show.
 # A function is documented in lib.md when the page's `handWritten`
 # lists it and a heading in the namespace's lib.md section names it.
+# A function that the page's `elsewhere` lists is documented by the
+# entry it names.
 #
 #   python3 -I tests/lib-reference-coverage.py <entries> <namespaces> <lib.md>
 #
@@ -12,11 +14,14 @@
 # lists the entries the pages show. <namespaces> is what
 # tests/lib-reference-exports.nix writes: for each page and each
 # namespace on it, the functions in the evaluated namespace, the
-# functions that lib.md documents (`handWritten`), and the namespace's
-# lib.md section heading (`libMdSection`).
+# functions that lib.md documents (`handWritten`), the functions that
+# another entry documents (`elsewhere`), and the namespace's lib.md
+# section heading (`libMdSection`).
 #
 # For each namespace, it fails on:
-# - a function with no doc comment that `handWritten` does not list;
+# - a function with no doc comment that neither `handWritten` nor
+#   `elsewhere` lists;
+# - a name in `elsewhere` whose entry the pages do not show;
 # - a function with a doc comment that `handWritten` lists;
 # - a name in `handWritten` that is not a function in the namespace;
 # - a name in `handWritten` that no heading in the namespace's lib.md
@@ -41,6 +46,7 @@ with open(lib_md_path, encoding="utf-8") as stream:
     lib_md = stream.read().split("\n")
 
 documented = {}
+shown = {entry["attrPath"] for entry in entries}
 for entry in entries:
     namespace = entry["attrPath"][: -len(entry["name"]) - 1]
     documented.setdefault(namespace, set()).add(entry["name"])
@@ -71,9 +77,17 @@ for page, namespaces in sorted(pages.items()):
     for namespace, spec in sorted(namespaces.items()):
         functions = set(spec["functions"])
         hand_written = set(spec["handWritten"])
+        elsewhere = spec["elsewhere"]
         commented = documented.get(namespace, set())
-        for name in sorted(functions - commented - hand_written):
-            failures.append(f"{namespace}.{name} has no doc comment, and {page}'s handWritten does not list it")
+        for name in sorted(functions - commented - hand_written - set(elsewhere)):
+            failures.append(
+                f"{namespace}.{name} has no doc comment, and neither {page}'s handWritten nor its elsewhere lists it"
+            )
+        for name in sorted(functions & set(elsewhere)):
+            if elsewhere[name] not in shown:
+                failures.append(
+                    f"{page}'s elsewhere documents {namespace}.{name} by {elsewhere[name]}, which no page shows"
+                )
         for name in sorted(commented & hand_written):
             failures.append(f"{namespace}.{name} has a doc comment, and {page}'s handWritten lists it")
         for name in sorted(hand_written - functions):

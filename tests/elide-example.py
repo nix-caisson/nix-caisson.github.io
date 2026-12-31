@@ -1,19 +1,21 @@
 # SPDX-License-Identifier: MIT
 #
-# docs/reference/lib.md shows each example of tests/elide-example.nix
-# as a code block. The block calls `elide` on the paths of the example,
-# one segment a line. The expected result follows as a comment, one
-# path a line.
+# docs/reference/lib-caisson.md shows each example of
+# tests/elide-example.nix as a code block, in the entry of `elide`
+# that the page includes from the generated reference. The block calls
+# `elide` on the paths of the example, one segment a line. The
+# expected result follows as a comment, one path a line.
 #
 #   elide-example.py REPO EXAMPLES_JSON
 #
-# EXAMPLES_JSON holds the list of examples, each with its `paths` and
-# `expected`.
+# REPO is the site source with the generated text in place of each
+# include of it. EXAMPLES_JSON holds the list of examples, each with
+# its `paths` and `expected`.
 import json
 import sys
 
 repo, example_json = sys.argv[1], sys.argv[2]
-with open(f"{repo}/docs/reference/lib.md") as f:
+with open(f"{repo}/docs/reference/lib-caisson.md") as f:
     doc = f.read()
 with open(example_json) as f:
     examples = json.load(f)
@@ -42,9 +44,10 @@ def block_of(example):
 
 missing = [block_of(example) for example in examples if block_of(example) not in doc]
 if missing:
-    print("docs/reference/lib.md does not show every example of")
-    print("tests/elide-example.nix. It should hold these code blocks:\n")
+    print("docs/reference/lib-caisson.md does not show every example of")
+    print("tests/elide-example.nix. The doc comment of `elide` should hold")
+    print("these code blocks:\n")
     for block in missing:
         print(block)
     sys.exit(1)
-print("docs/reference/lib.md shows the examples of tests/elide-example.nix")
+print("docs/reference/lib-caisson.md shows the examples of tests/elide-example.nix")

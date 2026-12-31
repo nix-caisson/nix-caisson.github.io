@@ -4,8 +4,8 @@
 # integration in the composed library `lib`, by integration and
 # constructor name. An integration is a name under `lib.caisson`
 # whose value has a `class` and a `mkConfiguration`.
-# tests/constructor-signatures.py compares them with the signatures of
-# docs/reference/lib.md.
+# tests/constructor-inputs.py compares them with the `# Inputs` of the
+# constructors' doc comments.
 lib:
 let
   caisson = lib.caisson;

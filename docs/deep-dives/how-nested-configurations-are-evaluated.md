@@ -28,7 +28,7 @@ alice's configuration with a constructor:
 
 `lib.caisson.home-manager.mkConfiguration { }` evaluates no module.
 Each integration builds its constructor on `mkModuleConfiguration`,
-which calls `lib.caisson.mkConfiguration`. In caisson-core,
+which calls `lib.caisson-core.mkConfiguration`. In caisson-core,
 `mkConfigurationFor` returns an attribute set with two attributes.
 `type` is the integration's name, here `home-manager`. Reading `type`
 checks the arguments against the constructor's pattern and evaluates
@@ -85,12 +85,12 @@ integration. The refusal names the option, the definition's file, and
 the option that takes such a configuration.
 
 `apply` finalizes each entry when it is read. `finalize` reads
-`lib.caisson.evalManifest`, the manifest of the evaluation that
+`lib.caisson-core.evalManifest`, the manifest of the evaluation that
 reads the option. `finalize` refuses when there is no manifest. In a
 childless evaluation, which the next section describes, it refuses
 with a message that says to guard the definition with
 `!lib.caisson.evalManifest.childless`. Otherwise it calls
-`lib.caisson.finalizeChild` with the attribute name and with
+`lib.caisson-core.finalizeChild` with the attribute name and with
 `manifest.childlessManifest` as the parent. `finalizeChild` checks the
 function's arguments and calls the function. So reading
 `config.caisson.children.home-manager.alice` in the laptop's
@@ -391,7 +391,7 @@ In a flake-parts caisson top, `modules/flake/core/caisson/exports.nix`
 calls `lib.caisson.integrations.publish` on the entries.
 `publicationOf` groups the entries by integration into
 `configurations`. `namedByPath` names each entry with
-`lib.caisson.elide`. `elide` keeps the last segment of each path,
+`lib.caisson-core.elide`. `elide` keeps the last segment of each path,
 and the segments where paths that end in the same name fork.
 `refuseShared` refuses names that still collide, and its message lists
 their paths. `publicationOf` then groups the entries that carry an

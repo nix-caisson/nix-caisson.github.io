@@ -113,8 +113,8 @@ This section also lists the flake modules that caisson registers.
 
 ### Functions and registries under `lib.caisson`
 
-`lib.caisson` mirrors `lib.caisson-core`, the namespace of
-caisson-core, the library caisson is built from. Each name of
+`lib.caisson` mirrors `lib.caisson-core`, caisson-core's namespace.
+caisson-core is the library that caisson is built from. Each name of
 `lib.caisson-core` is a name of `lib.caisson`, and it holds the value
 of that name under `lib.caisson-core` in the same library. caisson adds
 names beside them, and it replaces one of them, `mkLib`. caisson
@@ -175,8 +175,8 @@ mirrored.
   that caisson adds above, other than `types` and `integrations`. It
   holds no integration attribute set and no tool that needs a package
   set.
-- `lib.caisson.mkLib` takes the same arguments as the `mkLib` of
-  caisson-core, with defaults added. A call that gives a `root`
+- `lib.caisson.mkLib` takes the same arguments as caisson-core's
+  `mkLib`, with defaults added. A call that gives a `root`
   whose `path` is not null and leaves `conventions` out gets
   `conventions = lib.caisson.conventions`. A call with no `root`, or
   with a root whose `path` is null, gets no `conventions`. A registry
@@ -184,8 +184,8 @@ mirrored.
   with any `conventions`. `conventions = null` turns the default off
   (see [`conventions`](#conventions)). Where neither the call nor
   `conventions` declares a package config, it declares the package
-  config `default`, and it refuses a package config of another
-  integration than nixpkgs (see [`mkLib`](#mklib)).
+  config `default`, and it refuses a package config of any
+  integration other than nixpkgs (see [`mkLib`](#mklib)).
 
 ### `mkLib`
 
@@ -197,12 +197,12 @@ top's outputs come from it. How `mkLib` composes the library is
 described in
 [Composing `lib`](../deep-dives/how-lib-is-composed.md).
 
-`lib.caisson.mkLib` shadows the `mkLib` of caisson-core: it calls
+`lib.caisson.mkLib` shadows caisson-core's `mkLib`: it calls
 that `mkLib`, and it adds the defaults and the check that
 [Functions and registries](#functions-and-registries-under-libcaisson)
 lists, such as the conventional layout. Both take the arguments of the
-signature below. The defaults it shows are those of the `mkLib` of
-caisson-core. `lib.caisson.mkLib` has other defaults for `conventions`
+signature below. The defaults it shows are the defaults of
+caisson-core's `mkLib`. `lib.caisson.mkLib` has other defaults for `conventions`
 and `pkgSets`, which the items below describe.
 
 ```
@@ -431,8 +431,8 @@ unexpected argument is a Nix error at the call site, which names
   [`conventions`](#conventions) gives the six functions for the
   conventional layout.
 - `conventions`, such as `lib.caisson.conventions`, is a function of
-  `root.path` that returns registry arguments by name. The `mkLib` of
-  caisson-core has no default for `conventions`. `lib.caisson.mkLib` gives
+  `root.path` that returns registry arguments by name. caisson-core's
+  `mkLib` has no default for `conventions`. `lib.caisson.mkLib` gives
   `lib.caisson.conventions` to a call that gives a root with a path
   and leaves `conventions` out (see
   [the caisson namespace](#functions-and-registries-under-libcaisson)).

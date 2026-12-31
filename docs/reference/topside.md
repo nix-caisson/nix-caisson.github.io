@@ -850,22 +850,22 @@ plan and writes nothing.
 An updater decides where a dependency goes next. `--updater` names the
 updater of every dependency the command moves. `--arg` passes that
 updater an argument, may be repeated, and is refused without
-`--updater`. The updater `native` moves a
-dependency the way its pin system's tool does, along whatever the pin
-tracks: the flake writer runs `nix flake update <name>`, and the npins
-writer runs `npins update <name>`. Without `--updater`, a dependency
-moves by the default that `upgrades.<name>` of `mkLib` names for it,
-an updater name and its arguments. The record holds that default as
+`--updater`. The updater `native` moves a dependency the way its pin
+system's tool does, along whatever the pin tracks: the flake writer
+runs `nix flake update <name>`, and the npins writer runs
+`npins update <name>`. Without `--updater`, a dependency moves by the
+default that `upgrades.<name>` of `mkLib` names for it, an updater
+name and its arguments. The record holds that default as
 `dependencies.<name>.upgrade`, with the position that declared it. A
 dependency that `upgrades` leaves out moves natively. A row whose
 updater or arguments the command line chose over a different default
 ends with `(command line; the default in mkLib is <updater>)`. The
 default's arguments, when it has any, follow `<updater>` inside the
 parentheses, separated by commas and written as the row writes
-arguments. The plan reads
-where a native move goes by running the same tool on a copy of the
-lock: `nix flake update --output-lock-file` into a temporary file, and
-npins in lockfile mode on a copy of `sources.json`.
+arguments. The plan reads where a native move goes by running the
+same tool on a copy of the lock: `nix flake update --output-lock-file`
+into a temporary file, and npins in lockfile mode on a copy of
+`sources.json`.
 
 For a copy of the project of [Hardware and
 disks](../guides/hardware-and-disks.md), locked with `nix flake lock`,

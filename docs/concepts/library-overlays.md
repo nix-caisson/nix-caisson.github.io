@@ -180,7 +180,7 @@ call names it in `libOverlayImports` or `extraLibOverlayImports`:
 
 ```nix
 extraLibOverlayImports = lib: [
-  lib.caisson-core.libManifest.libOverlays.extended
+  lib.caisson.libOverlays.extended
 ];
 ```
 

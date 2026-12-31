@@ -302,7 +302,7 @@ use another child's settings.
 `caisson.forChildren.unsafeCrossChildReferences`, set by class on the
 parent, gives its children of that class the parent's full result
 beside the childless one, as
-`lib.caisson-core.evalManifest.crossChildLevel`. `osConfig`,
+`lib.caisson.evalManifest.crossChildLevel`. `osConfig`,
 `nearestOf`, `parent`, and the other readers of a configuration's
 ancestors give the childless result. The children of other classes do
 not get the full result. A child declared as a plain function of

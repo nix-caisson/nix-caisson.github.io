@@ -47,9 +47,9 @@ under their input names and without `self`. The line
 `dependencies = caisson.lib.caisson.pins.flake inputs;`
 in the `mkLib` call passes them. `closure-lib` is part of the closure,
 the first argument set that `mkLibOverlay` and `mkModule` pass to each
-registered file. caisson-core records the arguments given to `mkLib`,
+registered file. caisson records the arguments given to `mkLib`,
 such as `dependencies` and `systems`, in
-`closure-lib.caisson-core.libManifest`, and
+`closure-lib.caisson.libManifest`, and
 `closure-lib.caisson.dependencies` is read from its `dependencies`
 field.
 

@@ -87,7 +87,7 @@ it:
 - The full lib adds the package configs to the manifest, and `mkLib`
   returns it.
 
-Each stage records a manifest in `lib.caisson-core.libManifest`. The
+Each stage records a manifest in `lib.caisson.libManifest`. The
 history in each manifest begins with the history of the stage before
 it. For an entry registered in an earlier stage, `closure-lib`
 is still the full lib. So a module reads the other modules in its
@@ -158,7 +158,7 @@ The fixed point has these consequences:
 
 ## Composing without mkLib
 
-`mkLib` is a convenience over `caisson-core.compose`, which works on
+`mkLib` is a convenience over `lib.caisson.compose`, which works on
 *entries*, overlay-shaped pieces with identity:
 
 ```nix
@@ -236,7 +236,7 @@ there (see [Library overlays](../concepts/library-overlays.md)).
 The `my-flake` values are in the output at `lib.my-flake`.
 
 The manifest is in the output too, at
-`lib.caisson-core.evalManifest`. The manifest is published in `lib`
+`lib.caisson.evalManifest`. The manifest is published in `lib`
 because the other flake outputs each have a fixed shape. The manifest
 holds what the flake exports, as `outputs.exports`: the lib overlays,
 package overlays, and modules that the `exported` selectors chose.

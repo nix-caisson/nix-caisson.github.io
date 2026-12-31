@@ -131,7 +131,7 @@ describes a command. A flag may come anywhere on the command line.
 | [`ecosystem list [<path>]`](#ecosystem-list) | the source of each ecosystem a configuration is built from |
 | [`tag list [<path>]`](#tag-list) | the tags of each child configuration, read from its declaration |
 | [`pkgset list [<path>]`](#pkgset-list) | the package configs visible and the one selected |
-| [`namespace show [<path>]`](#namespace-show) | the names of `lib.caisson` and `lib.caisson-core` |
+| [`namespace show [<path>]`](#namespace-show) | the names of `lib.caisson`, and of `lib.caisson-core`, which `lib.caisson` mirrors |
 | [`value show <path> <value path>`](#value-show) | a path under a manifest's value, as JSON |
 | [`option list <path> [<substring>]`](#option-list) | the options whose path holds the substring |
 | [`option show <path> <option>`](#option-show) | one option in full |
@@ -151,8 +151,8 @@ describes a command. A flag may come anywhere on the command line.
   manifest that its value carries: the value itself, its
   `caisson.manifest`, its `config.caisson.manifest`, or, for a library
   that caisson composed or a package set with such a library as its
-  `lib`, the manifest under the library's `caisson-core` attribute.
-  caisson-core fills in that manifest in stages as it builds the
+  `lib`, the manifest under the library's `caisson` attribute.
+  caisson fills in that manifest in stages as it builds the
   library, as `libManifest`, `pkgsManifest`, and `evalManifest`.
   topside reads the last of these that is filled in.
 - `--attr <path>`, or `-A <path>`, selects an attribute of the file's
@@ -570,8 +570,9 @@ selected it.
 
 ### namespace show
 
-`namespace show [<path>]` prints the names of `lib.caisson` and
-`lib.caisson-core` in the library that the manifest runs on. The
+`namespace show [<path>]` prints the names of `lib.caisson` in the
+library that the manifest runs on. It also prints the names of
+`lib.caisson-core`, which `lib.caisson` mirrors under the same names. The
 record holds the names alone, so nothing past them is evaluated. For
 the laptop's NixOS configuration, the first lines are:
 

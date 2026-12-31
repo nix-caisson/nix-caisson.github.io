@@ -236,7 +236,7 @@ in
                   checked = builtins.all (
                     example:
                     let
-                      returned = lib.caisson-core.elide example.paths;
+                      returned = lib.caisson.elide example.paths;
                     in
                     returned == example.expected
                     || throw "elide returns ${builtins.toJSON returned} for an example of tests/elide-example.nix, which expects ${builtins.toJSON example.expected}"

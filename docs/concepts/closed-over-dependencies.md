@@ -80,7 +80,7 @@ The closure contains these attributes:
 | `mkModule` | The `mkModule` function bound to the same registry key, for a module that registers further modules |
 
 `closure-lib.caisson.dependencies` is read from
-`closure-lib.caisson-core.libManifest.dependencies`. It holds the
+`closure-lib.caisson.libManifest.dependencies`. It holds the
 registering project's pinned sources under their names, without
 `self`. The flake-parts `inputs` module argument is a different value.
 It holds the consuming flake's inputs. A module reads a dependency in

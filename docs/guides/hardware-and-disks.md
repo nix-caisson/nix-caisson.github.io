@@ -97,9 +97,9 @@ nearest disk layouts are defined the same way.
 
 The manifest is the data caisson records about a configuration, such
 as its name and the configurations it is nested in. In a module,
-`lib.caisson-core.evalManifest` is the manifest of the configuration
+`lib.caisson.evalManifest` is the manifest of the configuration
 being evaluated. In the hardware configuration file,
-`lib.caisson-core.evalManifest.name` is the attribute name that
+`lib.caisson.evalManifest.name` is the attribute name that
 configuration is declared under, `box-1` for
 `caisson.children.caisson-facter.box-1`. The disk layout is
 declared under that attribute name too, so `mkConfiguration { }` uses
@@ -156,8 +156,8 @@ $ topside check list
 A module in the NixOS configuration that needs more of the hardware
 report or the disk layout reads the configurations above the NixOS
 configuration through the manifest. It reads them as
-`lib.caisson-core.evalManifest.nearest.caisson-facter` and
-`lib.caisson-core.evalManifest.nearest.caisson-disko`.
+`lib.caisson.evalManifest.nearest.caisson-facter` and
+`lib.caisson.evalManifest.nearest.caisson-disko`.
 `topside ancestor list` lists the configurations above the NixOS
 configuration:
 

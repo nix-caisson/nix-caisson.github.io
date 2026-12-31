@@ -81,9 +81,9 @@ started shows each of them in a small project.
 - A **check** is a derivation that `nix flake check` builds, such as a
   test or a configuration's build result. Each configuration other
   than a package config declares checks. The caisson top publishes
-  them under `checks.<system>`, except the checks of a
+  them under `checks.<system>`, other than the checks of a
   [deferred configuration](reference/lib.md#deferred-configurations)
-  and of the configurations nested in it.
+  and of a configuration nested in a deferred configuration.
 - The **manifest** is the data that caisson records about each
   configuration, such as its integration, its modules, and the outputs
   it is published under.

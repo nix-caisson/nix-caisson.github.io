@@ -374,11 +374,11 @@ For such a child, `caisson.exported.<integration>` decides only whether
 the configurations nested in it are passed up. In `examples/nested`,
 the caisson top publishes no output for its flake-parts configuration
 `checks`. The caisson top gathers checks from every configuration
-nested in it, at any depth, into its `checks` output, whatever
-`caisson.exported.<integration>` selects. It gathers none from a
-package config, a
+nested in it, at any depth, other than a package config, a
 [deferred configuration](../reference/lib.md#deferred-configurations),
-or a configuration nested in a deferred configuration.
+and a configuration nested in a deferred configuration. It gathers
+them into its `checks` output, whatever
+`caisson.exported.<integration>` selects.
 `caisson.exportedChecks` can leave them out. `nix flake check`
 therefore builds `treefmt`. The
 [options reference](../reference/options.md) describes

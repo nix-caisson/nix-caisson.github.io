@@ -88,7 +88,7 @@ checks.eval-weight = lib.caisson.eval-weight.mkCheck {
   result strictly, so the entry decides exactly which evaluation is
   measured. An entry that evaluates a flake imports `call-flake.nix`
   from a store path in `args`. `call-flake.nix` is the file that
-  [`callConsumerFlake`](reference/lib.md#callflake-callconsumerflake)
+  [`callConsumerFlake`](reference/lib-caisson.md#lib.caisson.callConsumerFlake)
   uses too.
 - `gates` lists the limits the check enforces. By default each
   scenario has a gate. A subtraction gate measures the difference

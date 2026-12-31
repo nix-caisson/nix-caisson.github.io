@@ -14,10 +14,11 @@
 # and `entries.json`, the entries kept.
 #
 # A page shows its entries in source order, and each source's entries
-# in file order. Each entry is a level-2 heading whose id is the
-# attribute path, followed by the doc comment and a source link. The
-# doc comment headings move down two levels, as nixdoc's file mode
-# writes them.
+# in file order. Each entry is a heading of the page's `level` whose id
+# is the attribute path, followed by the doc comment and a source
+# link. The doc comment headings move down by that level, so a level-1
+# heading in a comment is one level below the entry heading. It fails
+# when two doc comments document the same attribute path.
 import json
 import os
 import re
@@ -37,7 +38,16 @@ pages = load(pages_path)
 urls = load(urls_path)
 
 kept = []
+seen = {}
 for entry in entries:
+    if entry["attrPath"] in seen:
+        first = seen[entry["attrPath"]]["source"]
+        second = entry["source"]
+        sys.exit(
+            f"{entry['attrPath']}: documented twice, in {first['file']}:{first['line']}"
+            f" and {second['file']}:{second['line']}"
+        )
+    seen[entry["attrPath"]] = entry
     if entry["attrPath"] not in existing:
         sys.exit(f"{entry['attrPath']}: nixdoc extracted a name the manifest does not include")
     if existing[entry["attrPath"]]:
@@ -48,7 +58,7 @@ def namespace_of(entry):
     return entry["attrPath"][: -len(entry["name"]) - 1]
 
 
-def shift_headings(description):
+def shift_headings(description, level):
     lines = []
     fence = None
     for line in description.split("\n"):
@@ -59,7 +69,7 @@ def shift_headings(description):
         elif fence is not None and stripped.startswith(fence):
             fence = None
         elif fence is None and re.match(r"#{1,4} ", line):
-            line = "##" + line
+            line = "#" * level + line
         lines.append(line)
     return "\n".join(lines)
 
@@ -74,10 +84,10 @@ def source_link(entry):
     return f"Source in {repository}: {text}"
 
 
-def render(entry):
+def render(entry, level):
     return (
-        f"## `{entry['attrPath']}` {{#{entry['id']}}}\n\n"
-        f"{shift_headings(entry['description'].strip())}\n\n"
+        f"{'#' * level} `{entry['attrPath']}` {{#{entry['id']}}}\n\n"
+        f"{shift_headings(entry['description'].strip(), level)}\n\n"
         f"{source_link(entry)}\n"
     )
 
@@ -96,7 +106,7 @@ for name, page in pages.items():
         key=lambda item: item[:2],
     )
     with open(os.path.join(out, f"{name}.md"), "w", encoding="utf-8") as page_file:
-        page_file.write("\n".join(render(entry) for _, _, entry in shown))
+        page_file.write("\n".join(render(entry, page["level"]) for _, _, entry in shown))
 
 with open(os.path.join(out, "entries.json"), "w", encoding="utf-8") as stream:
     json.dump(kept, stream, indent=2)

@@ -82,7 +82,7 @@ and let the conventions spread file by file from there. By default,
 a `mkLib` call that gives a `root` reads the directories under it
 that are named after a registry, such as `modules`. An existing flake
 whose `modules` directory is laid out another way opts out of this
-default, as [`conventions`](reference/lib.md#conventions) describes.
+default, as [`conventions`](reference/lib-caisson.md#lib.caisson.conventions) describes.
 
 ### What does `lib.caisson.flake-parts.mkModule` do to my module?
 

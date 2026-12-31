@@ -27,8 +27,9 @@ in
   # requires an `include` list in `deep` mode. A file's list has every
   # name in every namespace that the file is listed under. So a
   # binding in the file that one of those namespaces has is extracted
-  # under each of them. A source with an empty list is left out, since
-  # nixdoc refuses an empty list.
+  # under each of them. The list leaves out the names in the source's
+  # `exclude`. A source with an empty list is left out, since nixdoc
+  # refuses an empty list.
   manifestOf =
     library: pages:
     let
@@ -37,8 +38,10 @@ in
       byFile = lib.groupBy fileOf sources;
       includeOf =
         source:
-        lib.unique (
-          lib.concatMap (listed: namesAt library listed.path) byFile.${fileOf source}
+        lib.subtractLists (source.exclude or [ ]) (
+          lib.unique (
+            lib.concatMap (listed: namesAt library listed.path) byFile.${fileOf source}
+          )
         );
       item = source: {
         inherit (source) path;

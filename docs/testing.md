@@ -42,7 +42,7 @@ perSystem.nix-unit.inputs = lib.caisson.realizeInputs inputs;
 
 With this, the test flake does not need `follows` to point the inputs
 of its inputs back to inputs it already lists. The
-[reference entry](reference/lib.md#realizeinputs) says when to give
+[reference entry](reference/lib-caisson.md#lib.caisson.realizeInputs) says when to give
 the function fewer inputs.
 
 ## Integration tests
@@ -106,7 +106,7 @@ a nested flake can be passed in the `overrides` for another. A test
 can chain them that way, to test a flake that uses a flake that uses
 the flake under test.
 
-See [`callConsumerFlake`](reference/lib.md#callflake-callconsumerflake)
+See [`callConsumerFlake`](reference/lib-caisson.md#lib.caisson.callConsumerFlake)
 for the full signature.
 
 ## Checks in a caisson top

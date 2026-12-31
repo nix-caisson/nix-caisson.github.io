@@ -22,7 +22,7 @@ registers nothing.
 caisson accepts any layout, because each registration is a path. A
 project with another layout writes its registrations by hand.
 `conventions = null` in the `mkLib` call turns the default off (see
-[`conventions`](reference/lib.md#conventions)).
+[`conventions`](reference/lib-caisson.md#lib.caisson.conventions)).
 
 ## flake.nix and default.nix
 
@@ -163,7 +163,7 @@ it as `src` therefore depends on that directory alone and not on the
 whole project. Do not put secrets in `source-dirs/`, because every
 user on the machine can read the Nix store.
 
-[`evalDataDirs`, `sourceDirs`](reference/lib.md#evaldatadirs-sourcedirs-mkevaldatadir-mksourcedir)
+[`evalDataDirs`, `sourceDirs`](reference/lib.md#evaldatadirs-sourcedirs)
 describes both registries.
 
 ## tests/

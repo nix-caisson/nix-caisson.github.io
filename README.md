@@ -54,8 +54,9 @@ it. Open the landing page from `site/index.html` directly; it links
 to the book by relative path.
 
 Some library reference pages include sections that nixdoc generates
-from the doc comments in caisson. The generated sections are not
-committed. `mdbook serve` needs them in `docs/reference/generated/`
+from the doc comments in caisson and caisson-core. The generated
+sections are not committed. `mdbook serve` needs them in
+`docs/reference/generated/`
 first:
 
 ```
@@ -65,18 +66,18 @@ cp result/*.md docs/reference/generated/
 ```
 
 `pkg-overlays/default/packages/lib-reference/pages.nix` lists those
-pages and the caisson files that each page reads.
+pages and the caisson and caisson-core files that each page reads.
 
 `nix flake check` builds the website and checks how the Nix files are
 formatted and how wide the code lines are. Against the caisson that
 `eval-data-dirs/flake-pins/dev-dependencies/flake.lock` pins, it
-checks that every caisson module the docs name exists, and that the
-constructors for every integration take the arguments
-`docs/reference/lib.md` gives them. Against the caisson that
-`flake.lock` pins, it checks the namespaces that the generated pages
-show. Each function in them is documented exactly once: by a doc
-comment, or by a section of `docs/reference/lib.md` that `pages.nix`
-lists it for.
+checks that every caisson module the docs name exists. Against the
+caisson that `flake.lock` pins, it checks the namespaces that the
+generated pages show. Each function in them is documented exactly
+once: by a doc comment, or by a section of `docs/reference/lib.md`
+that `pages.nix` lists it for. It also checks that the constructors
+for every integration take the arguments that their doc comments
+list.
 `nix fmt` formats the Nix files.
 
 ## Publishing

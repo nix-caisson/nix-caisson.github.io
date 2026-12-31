@@ -35,6 +35,7 @@
 
 - [Integrations](reference/integrations.md)
 - [Library](reference/lib.md)
+  - [lib.caisson](reference/lib-caisson.md)
   - [lib.caisson.integrations](reference/lib-caisson-integrations.md)
 - [Options](reference/options.md)
 - [topside](reference/topside.md)

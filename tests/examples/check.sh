@@ -7,7 +7,7 @@
 #
 # With no argument, the examples in the tables below are evaluated, and
 # the arguments of the constructors of caisson are compared with the
-# signatures in docs/reference/lib.md.
+# `# Inputs` of their doc comments.
 #
 # A flake example is evaluated with its inputs overridden by the pins
 # of the same names in tests/examples/flake.lock, and caisson by
@@ -436,17 +436,20 @@ for example in "${examples[@]}"; do
 done
 
 # With no argument, the constructors of every caisson integration are
-# compared with the signatures of docs/reference/lib.md
-# (tests/constructor-signatures.py). Their arguments are read with
+# compared with the `# Inputs` of their doc comments
+# (tests/constructor-inputs.py), in the library reference that the
+# site generates from that caisson. Their arguments are read with
 # `functionArgs`, which calls no constructor.
 if [ $# -eq 0 ]; then
-  echo "== constructor signatures"
+  echo "== constructor inputs"
   constructor_args=$(mktemp)
-  if ! nix eval "${nix_flags[@]}" --impure --json --expr \
-    "import $root/tests/constructor-args.nix (builtins.getFlake \"$caisson_ref\").lib" \
-    >"$constructor_args" \
-    || ! python3 -I "$root/tests/constructor-signatures.py" "$root" "$constructor_args"; then
-    failed+=("constructor signatures")
+  if ! reference=$(nix build "${nix_flags[@]}" --no-link --print-out-paths \
+    --override-input caisson "$caisson_ref" "$root#lib-reference") \
+    || ! nix eval "${nix_flags[@]}" --impure --json --expr \
+      "import $root/tests/constructor-args.nix (builtins.getFlake \"$caisson_ref\").lib" \
+      >"$constructor_args" \
+    || ! python3 -I "$root/tests/constructor-inputs.py" "$reference/entries.json" "$constructor_args"; then
+    failed+=("constructor inputs")
   fi
   rm -f "$constructor_args"
 fi

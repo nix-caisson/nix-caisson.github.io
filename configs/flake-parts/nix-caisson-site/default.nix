@@ -53,6 +53,7 @@ in
           { system, pkgs, ... }:
           let
             libReference = self.packages.${system}.lib-reference;
+            optionsReference = self.packages.${system}.options-reference;
             # A copy of the site source in which each include of a
             # generated page is replaced by the generated text. A page
             # in docs/reference/ includes generated/<page>.md. A link in
@@ -61,7 +62,7 @@ in
             source = pkgs.runCommand "nix-caisson-site-source" { } ''
               cp -r ${../../../.} "$out"
               chmod -R u+w "$out"
-              for generated in ${libReference}/*.md; do
+              for generated in ${libReference}/*.md ${optionsReference}/options.md; do
                 name=$(basename "$generated")
                 wanted="{{#include generated/$name}}"
                 grep -rlxF "$wanted" "$out/docs/reference" | while read -r page; do
@@ -202,11 +203,12 @@ in
               '';
               # Every module of caisson that the docs name, by path or
               # by registry entry, exists in the caisson of the checks.
+              # The generated pages are checked too.
               module-names =
                 pkgs.runCommand "module-names" { nativeBuildInputs = [ pkgs.python3 ]; }
                   ''
                     python3 -I ${../../../tests/module-names.py} \
-                      ${../../../.} ${inputs.caisson}
+                      ${source} ${inputs.caisson}
                     touch $out
                   '';
               # The constructors of every integration in the caisson of
@@ -226,6 +228,33 @@ in
                   ''
                     python3 -I ${../../../tests/constructor-inputs.py} \
                       ${libReference}/entries.json "$constructorArgsPath"
+                    touch $out
+                  '';
+              # Every option under `caisson` that the options reference
+              # documents has a description and a declared type. The
+              # check also runs on the fixture
+              # tests/option-declarations-fixture.json, whose options
+              # lack them, and expects it to fail and name them.
+              option-declarations =
+                pkgs.runCommand "option-declarations"
+                  {
+                    nativeBuildInputs = [ pkgs.python3 ];
+                    options = builtins.toJSON optionsReference.optionsNix;
+                    passAsFile = [ "options" ];
+                  }
+                  ''
+                    python3 -I ${../../../tests/option-declarations.py} "$optionsPath"
+                    if python3 -I ${../../../tests/option-declarations.py} \
+                      ${../../../tests/option-declarations-fixture.json} 2> fixture.log; then
+                      echo "the check passes the fixture, whose options lack a description or a type"
+                      exit 1
+                    fi
+                    grep -F '`caisson.undescribed` has no description' fixture.log
+                    grep -F '`caisson.untyped` has no declared type' fixture.log
+                    if grep -F '`caisson.described`' fixture.log; then
+                      echo "the check names an option with a description and a type"
+                      exit 1
+                    fi
                     touch $out
                   '';
               # `elide`, from the caisson that the checks use, returns

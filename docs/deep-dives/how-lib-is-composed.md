@@ -87,7 +87,8 @@ it:
 - The full lib adds the package configs to the manifest, and `mkLib`
   returns it.
 
-Each stage records a manifest in `lib.caisson.libManifest`. The
+Each stage records a manifest in `lib.caisson-core.libManifest`,
+which `lib.caisson.libManifest` mirrors. The
 history in each manifest begins with the history of the stage before
 it. For an entry registered in an earlier stage, `closure-lib`
 is still the full lib. So a module reads the other modules in its

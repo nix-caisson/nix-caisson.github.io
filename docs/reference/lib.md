@@ -92,6 +92,8 @@ The functions, registries, and manifests that a project uses are under
 - an attribute set for each integration, such as
   `lib.caisson.flake-parts` and `lib.caisson.nixos` (see
   [Integration namespaces](#integration-namespaces));
+- `lib.caisson.integrations`, the functions that the integrations
+  are written from (see [`integrations`](#integrations));
 - the tools that need a package set, documented at the end of this
   section.
 
@@ -137,11 +139,13 @@ lib = caisson.lib.caisson.mkLib {
 | deferred configurations | `mkDeferredConfiguration`, `deferChild`, `mkArg`, `isArg`, `isDeferred`, `isDeferredConfiguration` |
 | helpers | `lists`, `attrsets`, `strings`, `functions` |
 | option types | `types` |
+| functions that integrations are written from | `integrations` |
 
 caisson adds `pins`, `roots`, `conventions`, `callFlake`,
 `callConsumerFlake`, `realizeInputs`, `modules`, `configs`,
 `libOverlays`, `pkgOverlays`, `evalDataDirs`, `sourceDirs`,
-`dependencies`, `root`, and `types`, as well as the integration
+`dependencies`, `root`, `types`, and
+[`integrations`](#integrations), as well as the integration
 attribute sets and the tools that need a package set. `mkLib` is the
 one name that caisson replaces. Every other name in the table is
 mirrored.
@@ -166,8 +170,11 @@ mirrored.
   being built. In the `mkLib` that caisson-core provides,
   `libOverlays`, `libOverlayImports`, and `extraLibOverlayImports`
   receive a library that holds only the caisson-core names.
-  `lib.caisson.mkLib` adds the names above, under `lib.caisson`, to
-  the library each of those functions receives.
+  `lib.caisson.mkLib` adds `lib.caisson` to the library each of those
+  functions receives. There it holds the mirrored names and the names
+  that caisson adds above, other than `types` and `integrations`. It
+  holds no integration attribute set and no tool that needs a package
+  set.
 - `lib.caisson.mkLib` takes the same arguments as the `mkLib` of
   caisson-core, with defaults added. A call that gives a `root`
   whose `path` is not null and leaves `conventions` out gets
@@ -193,8 +200,10 @@ described in
 `lib.caisson.mkLib` shadows the `mkLib` of caisson-core: it calls
 that `mkLib`, and it adds the defaults and the check that
 [Functions and registries](#functions-and-registries-under-libcaisson)
-lists, such as the conventional layout. The signature below is the
-signature of both.
+lists, such as the conventional layout. Both take the arguments of the
+signature below. The defaults it shows are those of the `mkLib` of
+caisson-core. `lib.caisson.mkLib` has other defaults for `conventions`
+and `pkgSets`, which the items below describe.
 
 ```
 mkLib :
@@ -422,8 +431,8 @@ unexpected argument is a Nix error at the call site, which names
   [`conventions`](#conventions) gives the six functions for the
   conventional layout.
 - `conventions`, such as `lib.caisson.conventions`, is a function of
-  `root.path` that returns registry arguments by name. This `mkLib`
-  has no default for `conventions`. `lib.caisson.mkLib` gives
+  `root.path` that returns registry arguments by name. The `mkLib` of
+  caisson-core has no default for `conventions`. `lib.caisson.mkLib` gives
   `lib.caisson.conventions` to a call that gives a root with a path
   and leaves `conventions` out (see
   [the caisson namespace](#functions-and-registries-under-libcaisson)).
@@ -1417,7 +1426,10 @@ An overlay that adds names read from a source calls `ecosystemSrc` on
 `prev.caisson-core.ecosystemSrc "nixpkgs-lib"` returns the nixpkgs
 library source of the flake whose `mkLib` call composes the overlay,
 whichever flake registered the overlay. The caisson `nixpkgs-lib`
-integration finds its source this way.
+integration finds its source this way. Such an overlay reads
+`prev.caisson-core` and not `prev.caisson`. It can apply before the
+caisson overlay that adds the names of `lib.caisson`, and `prev.caisson`
+then lacks `ecosystemSrc`.
 
 ### `withManifests`
 

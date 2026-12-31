@@ -111,8 +111,8 @@ The functions, registries, and manifests that a project uses are under
   [Integration namespaces](#integration-namespaces));
 - `lib.caisson.integrations`, the functions that the integrations
   are written from (see [`integrations`](#integrations));
-- the tools that need a package set, documented at the end of this
-  section.
+- the tools that need a package set, documented on the page
+  [`lib.caisson`](lib-caisson.md).
 
 This section also lists the flake modules that caisson registers.
 
@@ -891,8 +891,10 @@ It names the source tree being built and where it is.
 
 Where the reader has no value for a field, the field is null, except
 `dirty`, which is false, and `outPath`, which every reader gives. The
-names are fixed and the values are lazy, so reading a name forces
-nothing. `roots.mkRoot` refuses `info` that holds no `outPath`. It
+names are fixed and the values are lazy. A root from `roots.flake` or
+`roots.mkRoot` reads nothing of the tree until a value is read.
+`roots.git` finds and fetches the working tree before it gives any
+name. `roots.mkRoot` refuses `info` that holds no `outPath`. It
 also refuses an `outPath` that is null when it is read. `mkLib`
 refuses a root whose `outPath` is null when it reads the out path. It
 checks no earlier because the root of a flake carries `self.outPath`.

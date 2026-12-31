@@ -3793,8 +3793,8 @@ configurations above add with `extraDefaultTags` of
 names. The `tags` argument replaces the default tags, and the
 `extraTags` argument adds to the tags. A `tags`, `extraTags`, or
 `excludedDefaultTags` argument that is not a list of strings is
-refused, and reading `tags` fails with the refusal. `moduleImports` is the account
-of [`selectionAccountOf`](#selectionaccountof), and `ecosystems` and
+refused, and reading `tags` fails with the refusal. `moduleImports`
+is the account of [`selectionAccountOf`](#selectionaccountof), and `ecosystems` and
 `pkgSet` are the manifest fields of those names. Reading the
 declaration evaluates none of the configuration's modules.
 
@@ -4197,7 +4197,7 @@ arguments:
   refuses a module with no registry key.
 - `tags`, `extraTags`, and `excludedDefaultTags` select no modules.
   The refusal of each that is not a list of strings ends the list, so
-  the outputs of the configuration fail with it.
+  the configuration's outputs fail with it.
 
 `moduleImports` and `extraModuleImports` are functions that take the
 lib that the evaluation runs on and return modules, such as
@@ -4262,8 +4262,8 @@ selected its modules. Each configuration manifest records it as
   children of the class. Where the parent is a structural configuration,
   the configurations above it add such entries too, up to and including the
   first that is not structural, or up to the caisson top. Their entries come
-  before the entries of the parent, those of the configuration furthest up
-  first. Each of these entries has the name path, the
+  before the parent's entries, with the entries of the configuration
+  furthest up first. Each of these entries has the name path, the
   file, and the project as well, and `direct = true`. Only the entries from
   `caisson.forNearestChildren` have `nearest`. Only the entries from
   `caisson.forDirectChildren` have `direct`. The entries that an

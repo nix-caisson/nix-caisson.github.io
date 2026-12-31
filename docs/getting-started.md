@@ -323,8 +323,8 @@ npins add github nix-caisson caisson -b main
 - `pins.npins ./npins` reads `npins/sources.json` into
   `dependencies`, with the revision each pin is at.
 - Under `pins.npins` a dependency is the source tree that npins
-  fetched. The tree carries no manifest, so `mkLib` would find no
-  exports in it. The `projects` function imports the tree, and the
+  fetched. The tree carries no manifest, so `mkLib` refuses it as a
+  project. The `projects` function imports the tree, and the
   project is what that `default.nix` evaluates to.
 - npins records no revision for the repository that holds the pins,
   so `roots.git ./.` reads `root` from the git working tree.

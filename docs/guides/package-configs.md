@@ -35,8 +35,10 @@ and CI evaluates it against caisson's main branch.
 The `pkgSets` argument to `mkLib` declares a project's package
 configs. A project can leave `pkgSets` out of its `mkLib` call. If
 the call declares `systems` and a `nixpkgs` source resolves, the
-project still gets a package config named `default`. `mkLib` then
-behaves as if the call declared this:
+project still gets a package config named `default`.
+`lib.caisson.conventions` declares it where `configs/nixpkgs`
+registers nothing, and `lib.caisson.mkLib` declares it for a call
+with no `conventions`. Either behaves as if the call declared this:
 
 ```nix
 pkgSets = lib: { default = lib.caisson.nixpkgs.mkConfiguration { }; };
@@ -61,8 +63,8 @@ The homelab gives `mkLib` a root, so by default `mkLib` takes
 `lib: lib.caisson.nixpkgs.mkConfigurations { }`. `mkConfigurations`
 declares a package config for each configuration registered in
 `configs/nixpkgs`. For a project that registers nothing in
-`configs/nixpkgs`, it declares none. `mkLib` then declares the
-`default` package config above.
+`configs/nixpkgs`, `lib.caisson.conventions` declares the `default`
+package config above.
 
 `configs/nixpkgs/default/default.nix` is a module whose options are
 the options that `import nixpkgs { config = …; }` takes. caisson's

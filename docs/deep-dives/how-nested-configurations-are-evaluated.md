@@ -71,10 +71,16 @@ integration: `caisson.children.<integration>`,
 `caisson.children.<integration>` option has this type and `apply`:
 
 ```nix
-type = lib.types.lazyAttrsOf (configurationTypeOf lib name);
+type = lib.types.attrsOf (configurationTypeOf lib name);
 default = { };
 apply = builtins.mapAttrs finalize;
 ```
+
+`attrsOf` leaves out an entry under `mkIf` whose condition is false.
+To tell which entries are present, it evaluates each entry's
+definition to its outermost value and the conditions around it.
+Evaluating what `mkConfiguration` returns that far evaluates no
+configuration.
 
 `configurationTypeOf` accepts a function of exactly `{ name, parent }`.
 It also accepts a deferred configuration, a configuration whose
@@ -273,7 +279,9 @@ this section describes for the additions.
   on.
 
 The integration builds the module list with `moduleImportsOf`. A
-configuration that passes `moduleImports` gets that selection. Any
+configuration that passes `moduleImports` gets that selection,
+followed by the refusals in its default selection and in its
+exclusions, described below. Any
 other configuration gets the selection that `defaultSelectionOf`
 builds. That selection holds each registry entry named `default` for
 the class, then each `defaultModuleImports` entry of the class, in

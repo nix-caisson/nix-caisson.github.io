@@ -4260,9 +4260,16 @@ selected its modules. Each configuration manifest records it as
   `caisson.forDirectChildren` have `direct`. The entries that an
   exclusion removed are not in `default`.
 - `excluded` lists the entries that an exclusion removed from the
-  default, in the shape of the entries of `default`. An entry
-  excluded by the configuration itself has a null `level`, `file`,
-  and `project`.
+  default, in the shape of the entries of `default`. Like `default`,
+  it is recorded whatever the act. An exclusion that matches no
+  entry of the default is not listed. An entry is listed once, with
+  the `level`, `file`, and `project` of the first exclusion that
+  removed it. The exclusions of the configurations above come first,
+  and those of the configuration itself last. An exclusion of the
+  configuration itself has a null `level`, `file`, and `project`. An
+  exclusion of a module with no registry key keeps its place in the
+  list, and reading its entry fails with the refusal. Reading any
+  other entry succeeds.
 - `selected` holds the registry keys of the selected modules, and null
   for a module that is not from the registry. A home-manager
   configuration nested in the NixOS configuration `laptop` records:

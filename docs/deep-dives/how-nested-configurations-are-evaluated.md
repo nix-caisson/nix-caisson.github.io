@@ -289,11 +289,15 @@ order. Each entry's `select` is called with the child's library.
 `keptDefaultSelectionOf` then removes each module whose registry key
 an entry of `excludedDefaultModuleImports`, or the
 `excludedDefaultModuleImports` argument of the configuration, names.
-`appliedSelection` refuses a module of another class.
-`defaultSelectionOf` refuses a module with no registry key. Each
+`appliedSelection` refuses a module of another class in a selection or an
+addition. An exclusion of a module of another class matches no entry and
+removes nothing.
+`defaultSelectionOf` refuses a module with no registry key in an
+addition, and `excludedSelectionOf` refuses one in an exclusion. Each
 refusal is a module, built with `refusalModule`, that takes the
 refused module's place. It fails only the outputs of the
-configuration that imports it.
+configuration that imports it. The module list ends with the refusal
+of each tag argument that is not a list of strings.
 
 alice's manifest in `examples/nested` holds two `homeManager`
 additions, both with the laptop's name path as their `level`. One is

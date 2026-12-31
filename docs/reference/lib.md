@@ -3791,8 +3791,10 @@ configurations above add with `extraDefaultTags` of
 `caisson.forDirectChildren`, less those they exclude with
 `excludedDefaultTags` and those the `excludedDefaultTags` argument
 names. The `tags` argument replaces the default tags, and the
-`extraTags` argument adds to the tags. `moduleImports` is the account
-of [`selectionAccountOf`](#selectionaccountof), and `ecosystems` and
+`extraTags` argument adds to the tags. A `tags`, `extraTags`, or
+`excludedDefaultTags` argument that is not a list of strings is
+refused, and reading `tags` fails with the refusal. `moduleImports`
+is the account of [`selectionAccountOf`](#selectionaccountof), and `ecosystems` and
 `pkgSet` are the manifest fields of those names. Reading the
 declaration evaluates none of the configuration's modules.
 
@@ -4193,6 +4195,9 @@ arguments:
   that the default does not hold changes nothing, and
   `extraModuleImports` still adds an excluded module. An exclusion
   refuses a module with no registry key.
+- `tags`, `extraTags`, and `excludedDefaultTags` select no modules.
+  The refusal of each that is not a list of strings ends the list, so
+  the configuration's outputs fail with it.
 
 `moduleImports` and `extraModuleImports` are functions that take the
 lib that the evaluation runs on and return modules, such as
@@ -4254,7 +4259,11 @@ selected its modules. Each configuration manifest records it as
   project as well, and `nearest = true`. Last, it lists each entry
   that the parent added through
   `caisson.forDirectChildren.extraDefaultModuleImports` for its direct
-  children of the class. Each of these entries has the name path, the
+  children of the class. Where the parent is a structural configuration,
+  the configurations above it add such entries too, up to and including the
+  first that is not structural, or up to the caisson top. Their entries come
+  before the parent's entries, with the entries of the configuration
+  furthest up first. Each of these entries has the name path, the
   file, and the project as well, and `direct = true`. Only the entries from
   `caisson.forNearestChildren` have `nearest`. Only the entries from
   `caisson.forDirectChildren` have `direct`. The entries that an

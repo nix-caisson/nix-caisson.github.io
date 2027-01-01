@@ -15,8 +15,10 @@
           integrations = lib.caisson.integrations;
           inherit (manifest) system;
           name = manifest.name or null;
+          # Every refusal of the integration opens with
+          # `caisson.git-hooks`, and names the configuration.
           messages = {
-            context = "lib.caisson.git-hooks.mkConfiguration";
+            context = "caisson.git-hooks";
             what = "the git-hooks configuration `${name}` for ${system}";
           };
 
@@ -24,7 +26,7 @@
           # reads from it.
           ecosystem = {
             name = "git-hooks";
-            context = "caisson.git-hooks";
+            inherit (messages) context;
             holds = [
               "nix/call-tools.nix"
               "modules/all-modules.nix"
@@ -65,7 +67,7 @@
           # The `ecosystemArgs` of `mkConfigurationWithEcosystemArgs`
           # are merged over the call to `lib.evalModules`.
           special = integrations.ecosystemSpecialArgsOf {
-            context = "${messages.context}WithEcosystemArgs";
+            inherit (messages) context;
           } { inherit lib; } args;
           evaluation = lib.evalModules (
             {

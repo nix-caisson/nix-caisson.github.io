@@ -8,8 +8,9 @@ in two kinds of file.
 
 A configuration is one evaluation of a module system: one NixOS
 system, one home-manager user environment, or the flake outputs. An
-integration is the part of caisson that evaluates one kind of
-configuration. `lib.caisson.nixos` evaluates NixOS configurations, and
+integration is the attribute set under `lib.caisson`, such as
+`lib.caisson.nixos`, whose `mkConfiguration` declares and evaluates
+one tool's configurations. `lib.caisson.nixos` evaluates NixOS configurations, and
 `lib.caisson.home-manager` evaluates home-manager configurations.
 [Integrations](../reference/integrations.md) lists the
 integrations. A module is a set of settings that configurations

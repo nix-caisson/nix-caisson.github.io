@@ -378,8 +378,8 @@ For such a child, `caisson.exported.<integration>` decides only whether
 the configurations nested in it are passed up. In `examples/nested`,
 the top configuration publishes no output for its flake-parts configuration
 `checks`. The top configuration gathers checks from every configuration
-nested in it, at any depth, other than a package config, a
-[deferred configuration](../reference/lib.md#deferred-configurations),
+nested in it, at any depth, other than a
+[deferred configuration](../reference/lib.md#deferred-configurations)
 or a configuration nested in a deferred configuration. It gathers
 them into its `checks` output, whatever
 `caisson.exported.<integration>` selects.

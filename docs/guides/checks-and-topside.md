@@ -77,8 +77,9 @@ $ topside manifest show nixosConfigurations.box-1
 
 ## Checks
 
-An integration is the part of caisson that evaluates one kind of
-configuration. [Integrations](../reference/integrations.md) lists the
+An integration is the attribute set under `lib.caisson`, such as
+`lib.caisson.nixos`, whose `mkConfiguration` declares and evaluates
+one tool's configurations. [Integrations](../reference/integrations.md) lists the
 integrations. An integration can declare checks for its
 configurations. The NixOS integration declares `toplevel`, which
 builds the system closure. caisson-disko declares `format`, which

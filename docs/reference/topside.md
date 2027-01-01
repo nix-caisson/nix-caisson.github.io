@@ -124,7 +124,7 @@ describes a command. A flag may come anywhere on the command line.
 | --- | --- |
 | [`configuration tree [<path>]`](#configuration-tree) | the nested configurations, drawn as a tree |
 | [`manifest show [<path>]`](#manifest-show) | every field of a manifest's record, each cut short |
-| [`ancestor list [<path>]`](#ancestor-list) | the chain of manifests from the top configuration down, and the nearest of each integration |
+| [`ancestor list [<path>]`](#ancestor-list) | the chain of manifests above a manifest, outermost first, and the nearest of each integration |
 | [`dependency list [<path>]`](#dependency-list) | the dependencies, their pins, and the source tree |
 | [`dependency upgrade [<dependency>...]`](#dependency-upgrade) | the plan for moving pinned dependencies, and the changes to the pin files |
 | [`export list [<path>]`](#export-list) | the export record |
@@ -144,7 +144,9 @@ describes a command. A flag may come anywhere on the command line.
 
 ### Finding the project
 
-`<top-configuration>` stands for the options that choose the top configuration:
+`<top-configuration>` stands for the options that choose the top configuration,
+or, with `--file`, the library or package set whose manifest topside
+uses:
 
 - `--flake <ref>` evaluates the `caisson.manifest` output of the flake
   that the flake reference names, such as `.` or
@@ -156,7 +158,11 @@ describes a command. A flag may come anywhere on the command line.
   `lib`, the manifest under the library's `caisson` attribute.
   caisson fills in that manifest in stages as it builds the
   library, as `libManifest`, `pkgsManifest`, and `evalManifest`.
-  topside uses the last of these that is filled in.
+  topside uses the last of these that is filled in. topside refuses a
+  value that carries none of these: ``topside: the value holds no
+  caisson manifest: it is not a manifest, `caisson.manifest`,
+  `config.caisson.manifest`, a library that caisson composed, or a
+  package set whose `lib` is one``.
 - `--attr <path>`, or `-A <path>`, selects an attribute of the file's
   value first. It goes with `--file`.
 
@@ -195,9 +201,10 @@ with a flake, and refuses `--override-input` with a file.
   flake's inputs sorted. For a nested name such as `caisson/nixpkgs`,
   the refusal names the segment that is missing: ``topside:
   --override-input <name> names no input of the flake <reference>: the
-  input `<input>` has no input `<segment>`; its inputs are <inputs>``.
-  When the first segment is missing, that part says ``the flake
-  <reference> has no input `<segment>` ``.
+  input `<input>` has no input `<segment>`; its inputs are <inputs of
+  input>``, with the inputs of `<input>` sorted. When the first segment
+  is missing, that part says ``the flake <reference> has no input
+  `<segment>` `` and the flake's inputs follow.
   `dependency upgrade` refuses it, since that command writes the pin
   files and an override replaces an input for one evaluation alone.
 - `--discover-deferred` runs the discovery program of a deferred
@@ -324,9 +331,10 @@ configurations nested in the top configuration.
 
 The first line is the root. For the top configuration, the root is its
 name, its integration in parentheses, and the flake reference or
-`--file` flags that name it. An integration is the part of caisson
-that evaluates a kind of configuration, such as `nixos` or
-`home-manager`. A top configuration that is a flake-parts configuration
+`--file` flags that name it. An integration is the attribute set under
+`lib.caisson`, such as `lib.caisson.nixos`, whose `mkConfiguration`
+declares and evaluates one tool's configurations. The root names it by
+its attribute name, such as `nixos` or `home-manager`. A top configuration that is a flake-parts configuration
 shows `flake-parts`, and a top configuration of caisson's `structural`
 integration shows `structural`. With a path, the root is the
 configuration that the path names.
@@ -437,9 +445,9 @@ text prints with a format made for that field.
 
 ### ancestor list
 
-`ancestor list [<path>]` prints the chain of manifests from the
-top configuration down to the parent of the manifest that the path names,
-and the nearest ancestor of each integration, as the record holds
+`ancestor list [<path>]` prints the chain of manifests above the
+manifest that the path names, outermost first, from the library down
+to its parent, and the nearest ancestor of each integration, as the record holds
 them. For alice's home-manager configuration in the NixOS
 configuration `laptop`:
 
@@ -490,7 +498,7 @@ code. An entry in a derived output holds `derivedFrom`, the path in
 history: the operation, the key in the syntax of what it names, and
 the origin. Each block is headed by its manifest in short, as
 `manifest show` names manifests. `--ancestors` prints the blocks of
-the ancestors first, from the top configuration down. `--recursive` adds a
+the ancestors first, from the outermost manifest down. `--recursive` adds a
 block for each configuration nested in the configuration, at any
 depth. `--operation` keeps the events of the given operation.
 
@@ -901,8 +909,9 @@ root, and each pinned dependency with its default updater, url,
 revision, and narHash. The root is the project's source tree, as one
 of caisson's root readers gives it, such as `roots.flake inputs ./.` in
 a flake. topside prints the root as the location its `path` records,
-or as its store path when the root records no location. The project's
-call to `mkLib` declares the dependencies and the root, and its
+or as its store path when the root records no location. For a library
+built without a `root`, such as one composed inside a test, the root
+row prints `(no root)`. The project's call to `mkLib` declares the dependencies and the root, and its
 argument `upgrades.<name>` can name a default updater for a
 dependency. Such a default is followed by its arguments and the
 project, file, and line number that declared it.
@@ -940,8 +949,8 @@ With `--json`, it prints `manifest`, the `name` of the project, the
 `upgrade`, and `errors`, a list of the distinct errors, empty when
 every pin evaluates. Each error holds `dependencies`, the names of the
 dependencies that share it, `fields`, the pin fields that fail with
-it, and `message`. The
-`root` holds the fields the root reader records. Its `path` is the
+it, and `message`. The `root` is `null` for a library built without
+one. Otherwise it holds the fields the root reader records. Its `path` is the
 location of the tree, as a string or `null`, and its `storePath` is
 the store path of the tree. The `pin` holds the pin system and its
 files, the url, the revision, the narHash, and what the dependency

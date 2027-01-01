@@ -23,9 +23,10 @@ one tool, such as the NixOS configuration for a computer.
 [Configurations and modules](../concepts/configurations-and-modules.md)
 describes configurations. caisson expects you to keep each
 configuration in a separate file, named
-`configs/<integration>/<name>/default.nix`. The integration is the
-part of caisson that evaluates that kind of configuration, such as
-`nixos`. [Integrations](../reference/integrations.md) lists the
+`configs/<integration>/<name>/default.nix`. An integration is the
+attribute set under `lib.caisson`, such as `lib.caisson.nixos`, whose
+`mkConfiguration` declares and evaluates one tool's configurations.
+[Integrations](../reference/integrations.md) lists the
 integrations. The laptop's NixOS configuration is
 `configs/nixos/laptop/default.nix`. The home-manager configuration
 for alice is `configs/home-manager/alice/default.nix`.
@@ -50,9 +51,10 @@ describes it. The files in these examples don't use it, so they write
 The outermost configuration is the flake-parts configuration named
 after the project, here `configs/flake-parts/homelab/default.nix`.
 caisson calls it the top configuration, as the
-[Overview](../overview.md#terms) defines. Every
-other configuration is declared in it, or in a configuration
-declared in it. The call
+[Overview](../overview.md#terms) defines. Every configuration other
+than a package config is nested in the top configuration. A package
+config is declared in `mkLib`'s `pkgSets`, and its parent is the
+library. The call
 `lib.caisson.flake-parts.mkTopConfiguration { }` in the last line of
 `flake.nix` evaluates it into the flake's outputs.
 

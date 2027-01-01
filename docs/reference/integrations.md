@@ -1,8 +1,9 @@
 # Integrations
 
 This page lists caisson's integrations and what each one publishes
-and checks. An integration is the part of caisson that evaluates one
-kind of configuration, such as NixOS or home-manager configurations.
+and checks. An integration is the attribute set under `lib.caisson`,
+such as `lib.caisson.nixos`, whose `mkConfiguration` declares and
+evaluates one tool's configurations.
 A configuration is one evaluation of modules, such as one NixOS
 system or one user's home-manager setup.
 [Configurations and modules](../concepts/configurations-and-modules.md)

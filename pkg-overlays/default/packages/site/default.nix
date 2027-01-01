@@ -9,6 +9,9 @@
 # The library reference pages that `lib-reference` generates, and the
 # options reference page that `options-reference` generates, go under
 # docs/reference/generated/ before mdBook runs.
+# The build writes sitemap.xml from the pages it built, and replaces
+# each `@origin@` in the landing page and robots.txt with the URL that
+# GitHub Pages serves the site at.
 # The output is the directory that .github/workflows/pages.yml uploads.
 {
   lib,
@@ -19,6 +22,9 @@
 }:
 let
   root = ../../../..;
+  # The URL that GitHub Pages serves the site at: the custom domain set
+  # in the repository's Pages settings.
+  origin = "https://nix-caisson.org";
 in
 stdenvNoCC.mkDerivation {
   name = "nix-caisson-site";
@@ -47,7 +53,7 @@ stdenvNoCC.mkDerivation {
   '';
 
   passthru = {
-    inherit lib-reference options-reference;
+    inherit lib-reference options-reference origin;
   };
 
   # mdBook logs an error, such as an include of a missing file, and
@@ -62,6 +68,10 @@ stdenvNoCC.mkDerivation {
       exit 1
     fi
     cp -r assets/brand site/assets/brand
+    substituteInPlace site/index.html site/robots.txt \
+      --replace-fail @origin@ ${origin}
+    bash ${./sitemap.sh} site ${origin} > sitemap.xml
+    mv sitemap.xml site/sitemap.xml
     runHook postBuild
   '';
 

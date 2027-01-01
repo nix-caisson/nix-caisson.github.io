@@ -595,10 +595,14 @@ and overridden flag of each pinned dependency by name.
 configuration declares, by integration and name, with the tags of
 each, as [Tags](../guides/modules.md#tags) describes. It takes the
 tags from `childDeclarations`, the declarations that the
-configuration's manifest records, so it evaluates no child. A child
-evaluated per system has a line for each system. A child whose
-manifest records no declaration, such as a deferred child, shows as
-`(no declaration)`. For the top configuration of the modules example:
+configuration's manifest records, so it evaluates no child. A path
+that names a system lists the children evaluated for that system,
+with their declarations from the configuration the system stands
+under. A child evaluated per system has a line for each system. A
+child that its parent declares as a deferred configuration, such as a
+NixOps4 composite or a member of one, shows as `(no declaration)`: the
+parent records no declaration for it. So does a child whose manifest
+records none. For the top configuration of the modules example:
 
 ```console
 $ topside tag list
@@ -773,9 +777,9 @@ once the configuration is applied. A profile set by the activation
 changes when that program runs. A profile set by a switch is part of
 the system of the nearest NixOS, nix-darwin, or system-manager
 configuration above the configuration, so a switch to that
-configuration changes it. A home-manager configuration nested in a
-NixOS configuration that sets `caisson.useUserPackages` has its
-packages set by a switch to that NixOS configuration, in
+configuration changes it. A home-manager configuration that sets
+`caisson.useUserPackages` and is nested in a NixOS configuration has
+its packages set by a switch to that NixOS configuration, in
 `/etc/profiles/per-user/<user>`. A path may name shell variables such
 as `$HOME`, which the activation expands for the user.
 

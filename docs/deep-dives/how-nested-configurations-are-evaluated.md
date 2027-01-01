@@ -213,8 +213,8 @@ parentConfig =
 
 `value.config` holds the options of the laptop's childless evaluation.
 `nixos-parent` sets alice's home directory from
-`users.users.alice`. The configuration it reads is the one that gave
-it the module. caisson's default NixOS module gives `nixos-parent`
+`users.users.alice`. By default, the configuration it reads is the one
+that gave it the module. caisson's default NixOS module gives `nixos-parent`
 through `caisson.forDirectChildren`, so only the home-manager
 configurations declared in that NixOS configuration, directly or in a
 structural configuration, get it.

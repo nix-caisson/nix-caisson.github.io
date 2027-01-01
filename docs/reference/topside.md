@@ -193,6 +193,8 @@ with a flake, and refuses `--override-input` with a file.
   the refusal names the segment that is missing: ``topside:
   --override-input <name> names no input of the flake <reference>: the
   input `<input>` has no input `<segment>`; its inputs are <inputs>``.
+  When the first segment is missing, that part reads ``the flake
+  <reference> has no input `<segment>` ``.
   `dependency upgrade` refuses it, since that command writes the pin
   files and an override replaces an input for one evaluation alone.
 - `--discover-deferred` runs the discovery program of a deferred
@@ -249,7 +251,8 @@ these commands on its example, with the pins in
 `tests/examples/flake.lock` and caisson's main branch, and compares
 the output with the sample. It also runs each command that prints
 fields with `--json` on an example, and requires each field of the
-output to be named in the command's section of this page. In the
+output to be named in the command's section of this page, or in
+[Global options](#global-options) for `manifest` and `projects`. In the
 samples, the example's directory,
 its `lastModified` and `narHash`, the hashes of store paths,
 revisions, narHashes, and the line numbers of positions in caisson's
@@ -921,8 +924,8 @@ $ topside dependency list
 {{#include ../../tests/examples/topside/nested-dependency-list.txt}}
 ```
 
-A field of a pin that does not evaluate, such as the url of a pin
-whose reader was called with the wrong arguments, prints as
+A url or `follows` of a pin that does not evaluate, such as the url
+of a pin whose reader was called with the wrong arguments, prints as
 `«error»`, and an `overridden` that does not evaluate adds the note
 `overridden «error»`. Under the table, topside then prints each
 distinct error once, as ``topside: the pin of `<name>` does not
@@ -932,10 +935,10 @@ the line names each of them, as ``topside: the pins of `<name>`,
 
 With `--json`, it prints `manifest`, the `name` of the project, the
 `root`, and `dependencies`, each dependency by name with `pin` and
-`upgrade`. Where a pin field does not evaluate, it also prints
-`errors`, a list of the distinct errors, each with `dependencies`, the
-names of the dependencies that share it, `fields`, the pin fields that
-fail with it, and `message`. The
+`upgrade`, and `errors`, a list of the distinct errors, empty when
+every pin evaluates. Each error holds `dependencies`, the names of the
+dependencies that share it, `fields`, the pin fields that fail with
+it, and `message`. The
 `root` holds the fields the root reader records. Its `path` is the
 location of the tree, as a string or `null`, and its `storePath` is
 the store path of the tree. The `pin` holds the pin system and its

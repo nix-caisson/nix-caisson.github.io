@@ -391,13 +391,15 @@ The manifest is an attribute set that describes the composition.
   root. Otherwise `pin.dir` is kept. Each dependency with a `pin` also
   has `upgrade`, described below.
 - `namespaces` holds the names of the library's namespaces, and
-  nothing past them, so reading it evaluates no entry. Its
-  `caisson-core` is the list of the names in `lib.caisson-core`. The
-  namespace of the composition, under its `name`, and the namespace of
-  each listed project, under its name in `projects`, map each of their
-  names to the list of names under it, or to null for a name that
-  holds no attribute set. A listed project whose namespace the library
-  does not hold is left out. So a library that lists caisson holds
+  nothing past them. Reading it evaluates each name of a project's
+  namespace only far enough to tell whether it holds an attribute
+  set. Its `caisson-core` is the list of the names in
+  `lib.caisson-core`. The namespace of the composition, under its
+  `name`, and the namespace of each listed project, under its name in
+  `projects`, map each of their names to the list of names under it,
+  or to null for a name that holds no attribute set or throws. A
+  listed project whose namespace the library does not hold as an
+  attribute set is left out. So a library that lists caisson holds
   `namespaces.caisson`. Every manifest of a library has it: the core,
   bootstrap, registered, and full ones. The manifest of a package set
   records it too. `topside namespace show` prints it.
@@ -1015,7 +1017,7 @@ activates the hjem configurations nested in the NixOS
 configuration, and adds
 the hjem module
 [`caisson/nixos-parent`](#moduleshjemcaissonnixos-parent) to the modules
-those configurations import by default.
+that the hjem configurations declared in it import by default.
 
 `caisson/default` also imports `caisson/profile-activation`, described
 under [profiles](#profiles-caissonprofile-activation). It activates the
@@ -1082,8 +1084,8 @@ selection.
 
 `nixos-parent` reads the settings of the nearest NixOS or
 system-manager configuration above the home-manager configuration
-from the home-manager manifest. That is the configuration that gives
-it the module. So only a home-manager configuration with a NixOS or
+from the home-manager manifest. By default, that is the configuration
+that gives it the module. So only a home-manager configuration with a NixOS or
 system-manager configuration above it can import it. A
 system-manager configuration gives it to its home-manager
 configurations through

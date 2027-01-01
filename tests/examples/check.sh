@@ -31,7 +31,8 @@
 # writes those files from the output instead. It also runs the commands
 # of json_commands with `--json`, and requires each top-level key of
 # the output in the section of docs/reference/topside.md for that
-# command. topside is the program
+# command, or in its section "Global options" for `manifest` and
+# `projects`. topside is the program
 # the topside pin of tests/examples/flake.lock builds, or the program
 # $TOPSIDE names. With EXAMPLES_TOPSIDE=skip the script runs no topside
 # command and says so in its last line.

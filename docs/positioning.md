@@ -56,10 +56,14 @@ stance that what can be done automatically, should be.
 caisson leans the other way. Namespaces are explicit, and
 dependencies between overlays are declared. By default, caisson fills
 each registry from one directory, and a project can name each
-registration by path instead. caisson generates no outputs from the
-files. A package is published because a module defines it, and a
-configuration is evaluated because another configuration declares
-it. If you value minimal ceremony in a single project, flakelight
+registration by path instead. caisson generates no packages or
+configurations from the files. A package is published because a
+module defines it, and a configuration is evaluated because another
+configuration declares it. The modules registered from the layout are
+published in the `modules` output by default, and
+`caisson.modules.<class>.exported` and `caisson.flakeOutputs.modules`
+choose which are published. If you value minimal ceremony in a single
+project, flakelight
 gets a working configuration with fewer lines. caisson is for when
 you want to trace any library attribute to the registration that
 added it, especially across repositories that depend on each other.
@@ -73,8 +77,9 @@ and nix-darwin setups. Its repository currently describes it as
 seeking new maintainers.
 
 The contrast with flakelight holds here more strongly, since snowfall
-generates the most from the layout and caisson generates nothing from
-it. caisson's integrations also differ from a generator. Each
+generates the most from the layout and caisson generates no packages
+or configurations from it. caisson's integrations also differ from a
+generator. Each
 integration is a thin adapter that calls the evaluator for a tool. The
 integration takes the source as an argument and pins nothing.
 
@@ -91,7 +96,9 @@ that more than one file uses are taken from the shared top-level `config`
 instead of being passed through `specialArgs`.
 
 caisson agrees with more of this than with the generators above.
-Dendritic and caisson build on flake-parts. They avoid passing values
+Dendritic builds on flake-parts. caisson's flake-parts integration
+calls flake-parts, and its structural integration evaluates a
+configuration without it. Both avoid passing values
 through `specialArgs`: in dendritic a module takes them from the shared
 top-level `config`, and in caisson a file gets them in the arguments
 caisson passes to it and in the library. They group modules by the

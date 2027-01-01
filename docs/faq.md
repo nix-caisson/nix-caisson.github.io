@@ -125,9 +125,11 @@ caisson's overhead adds no nixpkgs or nixpkgs-lib evaluation. The
 overhead is a minimal caisson project's evaluation minus the
 evaluation of a plain flake-parts flake. The check in the caisson
 repository's `tests/eval-weight` caps it. The check fails when a
-deterministic counter rises above its committed limit. The counters
-are thunks, values, allocations, and the number of nixpkgs,
-nixpkgs-lib, and module-system evaluations.
+deterministic counter rises above its committed baseline by more than
+its allowed growth, or when an evaluation count rises at all. The
+counters are thunks, values, environments, function and primop calls,
+total allocations, and the number of nixpkgs, nixpkgs-lib, and
+module-system evaluations.
 [Evaluation weight](eval-weight.md) documents the check.
 
 ### How mature is this?

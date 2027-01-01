@@ -170,9 +170,10 @@ a second configuration needs it, or when another project should get
 it.
 
 `services.openssh.enable` in `examples/modules` is such a setting.
-The laptop and `server-1` would each run SSH, so it lives in
+The laptop and `laptop-installer` each run SSH, so it lives in
 `modules/nixos/default/default.nix` and not in each configuration
-file:
+file. `server-1`, which passes `moduleImports`, would have to list
+that module or set the option itself:
 
 ```nix
 {{#include ../../examples/modules/modules/nixos/default/default.nix}}

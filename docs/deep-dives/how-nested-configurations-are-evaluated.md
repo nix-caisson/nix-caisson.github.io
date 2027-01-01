@@ -29,7 +29,7 @@ alice's configuration with a constructor:
 `lib.caisson.home-manager.mkConfiguration { }` evaluates no module.
 Each integration builds its constructor on `mkModuleConfiguration`,
 which calls `lib.caisson-core.mkConfiguration`. In caisson-core,
-`mkConfigurationFor` returns an attribute set with two attributes.
+`mkConfigurationFor` returns an attribute set with three attributes.
 `type` is the integration's name, here `home-manager`. Reading `type`
 checks the arguments against the constructor's pattern and evaluates
 nothing else. `__functor` makes the set callable as a
@@ -38,9 +38,13 @@ function of `{ name, parent }`:
 ```nix
 builtins.seq configuration {
   inherit (args) type;
+  ${configurationMarker} = true;
   __functor = _self: configuration;
 };
 ```
+
+The marker tells `finalizeChild` that `mkConfiguration` built the
+configuration, so it passes the configuration `crossChildLevels`.
 
 A configuration learns its name and its parent from where it is
 declared. Nothing in it can be evaluated before the declaration is
@@ -64,7 +68,7 @@ hold a `childrenModule`. Each integration that `mkIntegration`
 builds holds one. A project that adds an integration in a library
 overlay therefore gets the option too.
 
-`configurationsOptionsOf` declares three options for each
+`childrenOptionsOf` declares three options for each
 integration: `caisson.children.<integration>`,
 `caisson.exported.<integration>`, and
 `caisson.exportNote.<integration>`. The
@@ -312,8 +316,11 @@ integration passes `perSystem = true` to `mkConfiguration`. In
 where it is declared:
 
 ```nix
-inForce = (inheritedFrom parent).systems or null;
+inForce = (inheritedFrom declaredUnder).systems or null;
 ```
+
+`declaredUnder` is the parent without the cross-child levels that
+`finalizeChild` adds to it.
 
 It is evaluated once for each of those systems. Each evaluation is
 built under a `systemNode`. A `systemNode` is a manifest of type

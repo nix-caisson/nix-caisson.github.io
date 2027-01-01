@@ -9,9 +9,10 @@ system, registered as a file, as
 describes. caisson ships integrations for the tools that
 [Integrations](../reference/integrations.md) lists. A project can add an
 integration for another tool that is built on the module system, from
-one of its library overlays. An integration is a set of functions
-under `lib.caisson.<integration>`. A library overlay adds functions
-to `lib`, as
+one of its library overlays. An integration is the attribute set under
+`lib.caisson`, such as `lib.caisson.nixos`, whose `mkConfiguration`
+declares and evaluates one tool's configurations. A library overlay
+adds functions to `lib`, as
 [Library overlays](../concepts/library-overlays.md) describes.
 
 In this example, the homelab flake adds an integration for

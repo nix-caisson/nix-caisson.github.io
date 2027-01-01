@@ -1867,9 +1867,10 @@ evaluates them. This part documents what each integration puts under
 `lib.caisson.<name>`. To pick one, see
 [Integrations](integrations.md).
 
-Each integration is a library overlay that the caisson flake exports,
-as `libOverlays.<ecosystem>`. Composing an integration adds its
-attribute set `lib.caisson.<ecosystem>`, documented below. The
+Each integration is the attribute set `lib.caisson.<ecosystem>`,
+documented below, whose `mkConfiguration` declares and evaluates one
+tool's configurations. The caisson flake exports the library overlay
+that adds it as `libOverlays.<ecosystem>`. The
 flake-parts integration also adds `lib.flake-parts`, a copy of the
 flake-parts library instantiated over the composed lib. An entry
 point of an integration that resolves an ecosystem source takes its

@@ -85,8 +85,8 @@ configurations. The NixOS integration declares `toplevel`, which
 builds the system closure. caisson-disko declares `format`, which
 builds the format script for the disk layout. The top configuration
 collects the checks from every configuration nested in it, other
-than a package config, a
-[deferred configuration](../reference/lib.md#deferred-configurations),
+than a
+[deferred configuration](../reference/lib.md#deferred-configurations)
 or a configuration nested in a deferred configuration. By
 default, it publishes them under `checks.<system>`, so
 `nix flake check` builds them. The manifest says what each check

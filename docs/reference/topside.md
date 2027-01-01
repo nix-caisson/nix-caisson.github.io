@@ -585,9 +585,17 @@ $ topside ecosystem list nixosConfigurations.laptop
 {{#include ../../tests/examples/topside/nested-ecosystem-list.txt}}
 ```
 
-With `--json`, it prints `manifest`, `ecosystems`, each ecosystem by name with its
-source and how the source was chosen, and `pins`, the url, revision,
-and overridden flag of each pinned dependency by name.
+For nixpkgs, it also prints the names of the package set's libraries
+that come from the nixpkgs source, as many as fit on the line, with
+their count. A pin field that does not evaluate prints as `«error»`,
+as in `dependency list`.
+
+With `--json`, it prints `manifest`, `ecosystems`, and `pins`.
+`ecosystems` holds each ecosystem by name with its source, how the
+source was chosen, and, for nixpkgs, `libraries`, the names of those
+libraries. `pins` holds the url, revision, and overridden flag of each
+pinned dependency by name. A pin field that does not evaluate is
+`{ "__topside": "error" }`.
 
 ### tag list
 
@@ -631,8 +639,13 @@ $ topside pkgset list
 
 With `--json`, it prints `manifest`, `pkgSets`, and `pkgSet`.
 `pkgSets` holds each visible package config by name, with its
-`manifest`, its `systems`, and its `overlays`. `pkgSet` is the
-selected package config with the level that selected it, or null.
+`manifest`, its `systems`, and its `overlays`. `pkgSet` holds `name`
+and `level`. `name` is the package config the configuration runs on.
+It is null for a configuration evaluated once for every system, and
+for a set that the selection builds without a package config. `level`
+is the name path of the configuration whose `defaultPkgs` selected
+the set, and it is null where nothing selects. `pkgSet` is null for a
+manifest that records no selection, such as a package config.
 
 ### namespace show
 

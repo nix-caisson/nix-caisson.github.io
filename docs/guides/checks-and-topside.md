@@ -93,27 +93,7 @@ checks, and `topside check list` prints it:
 
 ```console
 $ topside check list
-path:…/examples/hardware-disks?lastModified=…&narHash=…   4 checks for x86_64-linux
-
-name         category   needs   stages   description
-evaluation   eval                        the configuration defines no option that does not exist, its assertions hold, and caisson refuses none of its arguments
-format       build                       the format script of the disk layout, which disko's command runs, builds
-registries   eval                        every registry entry can be read, and every registry entry that defines an option under `caisson` imports a module that declares it
-toplevel     build                       the system closure of the NixOS configuration builds
-
-declared
-  evaluation   caisson-facter box-1                                       caisson: lib-overlays/integrations/module-configuration.nix:797, homelab: configs/flake-parts/homelab/default.nix:7
-  format       caisson-facter box-1 / caisson-disko box-1                 caisson: lib-overlays/caisson-disko/default.nix:616, homelab: configs/caisson-facter/box-1/default.nix:9
-  registries   the caisson top                                            caisson: lib-overlays/integrations/registries-check.nix:760
-  toplevel     caisson-facter box-1 / caisson-disko box-1 / nixos box-1   caisson: lib-overlays/nixos/default.nix:287, homelab: configs/caisson-disko/box-1/default.nix:34
-
-categories
-  build       The artifact itself builds: a system closure, an activation package, a package.
-  eval        An assertion on evaluation, as a derivation that builds nothing and fails when the assertion does.
-  format      The source files are formatted as the formatter configuration says.
-  qemu        A test that boots firmware, a kernel or a disk image in a QEMU process it starts in the build, without the NixOS test driver, passes.
-  unit        The unit tests of Nix code pass, run with nix-unit.
-  vm          A test that runs virtual machines with the NixOS test driver passes.
+{{#include ../../tests/examples/topside/hardware-disks-check-list.txt}}
 ```
 
 `topside check build` builds the checks you select by name, with

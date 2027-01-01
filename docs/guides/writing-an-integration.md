@@ -117,6 +117,14 @@ what it was evaluated with. Each call under
   holds a module that fails the check on option definitions with the
   refusal, as a misspelled option fails that check.
 
+`resolveEcosystemSrc`, `pkgSetsForSystem`, `pkgSetOf`, and
+`ecosystemSpecialArgsOf` take a `context`, and their refusals open
+with it. A refusal of an integration opens with `caisson.<namespace>`,
+where `lib.caisson.<namespace>` holds the constructor the
+configuration was made with. caisson's integrations follow this rule,
+so the overlay passes `caisson.git-hooks` to each of these calls.
+`messages.what` names the configuration in the refusals.
+
 `upstream` is the module that stands in for `nix/run.nix`: it sets the
 `pkgs` module argument and the `tools` and `rootSrc` options.
 `rootSrc` is the tree the hooks run over, and it defaults to the

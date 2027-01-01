@@ -265,9 +265,11 @@ Nothing in either registry is for secrets:
 an entry of `sourceDirs` is copied into the store, and an entry of
 `evalDataDirs` is in the store whenever the tree that holds it is.
 
-An `evalDataDirs` kind that holds pins is named after the pin reader
-that reads them, such as `flake-pins` for `pins.flake-compat` and
-`npins-pins` for `pins.npins`. Other `evalDataDirs` kinds are named
+An `evalDataDirs` kind that holds pins is named after the format of the
+pins, followed by `-pins`: `flake-pins` holds a `flake.nix` and a
+`flake.lock`, which `pins.flake-compat` reads, and `npins-pins` holds
+the `sources.json` that npins writes, which `pins.npins` reads. Other
+`evalDataDirs` kinds are named
 after what they hold, such as `ssh-keys`. `sourceDirs` kinds are named
 after the packages they hold, such as `rust-crates`, `go-modules`, or
 `python-packages`.

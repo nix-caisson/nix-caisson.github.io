@@ -129,10 +129,10 @@ on where the configuration file sits.
 
 A pin reader is a function under `lib.caisson.pins` that turns a set
 of pins into the `dependencies` argument to `mkLib`, as `pins.flake`
-does with the flake inputs. A kind that holds pins is named after the pin
-reader that reads them. `eval-data-dirs/flake-pins/<name>/` holds a
-`flake.nix` and a `flake.lock` that `lib.caisson.pins.flake-compat`
-reads.
+does with the flake inputs. A kind that holds pins is named after the
+format of the pins, followed by `-pins`.
+`eval-data-dirs/flake-pins/<name>/` holds a `flake.nix` and a
+`flake.lock` that `lib.caisson.pins.flake-compat` reads.
 `eval-data-dirs/npins-pins/<name>/` holds the files that
 `lib.caisson.pins.npins` reads. Other kinds hold other files that a
 configuration reads, such as public keys in

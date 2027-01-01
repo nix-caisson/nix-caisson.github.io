@@ -408,9 +408,9 @@ also lists the compatibility outputs `nixosConfigurations` and
 `homeConfigurations`, whose entries name the paths in
 `configurations` that they are derived from. The record has no entry
 for the `checks` flake-parts configuration. The top configuration gathers
-the checks of every nested configuration other than a package config,
-a deferred configuration, or a configuration nested in a deferred
-configuration into its `checks` output separately, whatever
+the checks of every nested configuration other than a deferred
+configuration or a configuration nested in a deferred configuration
+into its `checks` output separately, whatever
 `caisson.exported.<integration>` selects.
 `caisson.exportedChecks` can leave them out.
 

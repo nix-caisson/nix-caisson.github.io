@@ -17,8 +17,8 @@ flake therefore has to pin every input that the module uses.
 
 caisson is a Nix library for such projects. It does the following:
 
-- It reads a project's library functions, modules, and configurations
-  from separate files, each in a directory named after what it holds.
+- It finds a project's library functions, modules, and configurations
+  in separate files, each in a directory named after what it holds.
 - It evaluates configurations for NixOS, nix-darwin, Home Manager,
   hjem, colmena, disko, terranix, system-manager, microvm.nix,
   NixOps4, flake-parts, and other tools. Each tool's configurations
@@ -68,9 +68,9 @@ started shows each of them in a small project.
   that declares a configuration.
 - A **registry** is an attribute set, keyed by name, of a project's
   modules of one class, its configurations of one integration, its
-  library overlays, or its package overlays. `lib.caisson.modules.nixos` is the registry
-  of NixOS modules, and `lib.caisson.configs.nixos` the registry of
-  NixOS configurations. By default, caisson fills the module
+  library overlays, or its package overlays.
+  `lib.caisson.modules.nixos` is the registry of NixOS modules, and
+  `lib.caisson.configs.nixos` the registry of NixOS configurations. By default, caisson fills the module
   registries from `modules/<class>/<name>/default.nix` and the
   configuration registries from
   `configs/<integration>/<name>/default.nix`. A registry also holds
@@ -81,15 +81,16 @@ started shows each of them in a small project.
   home-manager configuration has that home-manager configuration
   nested in it. The configuration that sets the option is the
   **parent**, and the configuration it sets is its **child**.
-- The **caisson top** is a project's outermost configuration. It
-  is the configuration that `flake.nix` or `default.nix` evaluates,
-  and it publishes the outputs. Every other configuration is declared
-  in the caisson top or nested in a configuration that it declares.
-  The caisson top publishes the configurations exported to it in the
-  output `configurations`, by integration and name, such as
-  `configurations.nixos.laptop`. It derives a compatibility output
-  from `configurations` for each integration that declares one, such
-  as `nixosConfigurations`, which `nixos-rebuild` reads.
+- The **top configuration** is a project's outermost configuration,
+  the one an integration's `mkTopConfiguration` returns. `flake.nix`
+  or `default.nix` evaluates it, and it publishes the outputs. Every
+  other configuration is nested in the top configuration, directly or
+  through other configurations. The top configuration publishes the
+  configurations exported to it in the output `configurations`, by
+  integration and name, such as `configurations.nixos.laptop`. It
+  derives a compatibility output from `configurations` for each
+  integration that declares one, such as `nixosConfigurations`, which
+  `nixos-rebuild` builds from.
 - A configuration imports every module named `core` in its class. It
   also imports every module named `default` in its class, unless it
   names its modules in the `moduleImports` argument to
@@ -97,23 +98,26 @@ started shows each of them in a small project.
   selection**.
 - A **check** is a derivation that `nix flake check` builds, such as a
   test or a configuration's build result. Each configuration other
-  than a package config declares checks. The caisson top publishes
-  them under `checks.<system>`, other than the checks of a
+  than a package config declares checks. The top configuration
+  publishes them under `checks.<system>`, other than the checks of a
   [deferred configuration](reference/lib.md#deferred-configurations)
   and of a configuration nested in a deferred configuration.
 - The **manifest** is the data that caisson records about each
   configuration, such as its integration, its modules, and the outputs
   it is published under.
 - **[topside](reference/topside.md)** is the command-line tool for a
-  caisson project. It reads the manifest.
+  caisson project. It evaluates the project and prints what the
+  manifests record.
 
 ## Consistency across integrations
 
-Every integration follows the rules that the terms above describe,
-including an integration written by following
+Every integration selects modules, declares nested configurations,
+declares checks, and records a manifest in the same way. That
+includes an external integration written by following
 [Writing an integration](guides/writing-an-integration.md). A
-configuration nested in the caisson top behaves the same way whatever
-integration evaluates it. This gives a project the following:
+configuration nested in the top configuration behaves the same way
+whatever integration evaluates it. This gives a project the
+following:
 
 - Selecting modules works the same way in every integration. Each
   integration's `mkConfiguration` takes `moduleImports`, which replaces
@@ -126,16 +130,16 @@ integration evaluates it. This gives a project the following:
   nested configurations of any class.
 - Moving NixOS configurations from colmena to NixOps4 keeps their
   files, their modules, and the checks they declare. A NixOS
-  configuration reads its file from `configs/nixos/<name>` and its
-  modules from `modules/nixos/` whether a colmena configuration or a
-  NixOps4 resource declares it. The move replaces the colmena
-  configuration with NixOps4 configurations. It also replaces the
-  `deployment` options that colmena reads with each NixOps4
+  configuration comes from the file `configs/nixos/<name>` and selects
+  its modules from the registry of NixOS modules whether a colmena
+  configuration or a NixOps4 resource declares it. The move replaces
+  the colmena configuration with NixOps4 configurations. It also
+  replaces colmena's `deployment` options with each NixOps4
   resource's settings.
 - topside's commands work for every integration's configurations,
   because each integration records the same manifest.
   `topside configuration tree`, `topside selection show`, and
-  `topside check list` read it.
+  `topside check list` print from it.
 - When a nested configuration has a misspelled option or a failed
   assertion, only the outputs built from that configuration fail.
   This holds for the integrations that caisson provides.
@@ -154,7 +158,7 @@ $ topside configuration tree
 {{#include ../tests/examples/topside/colmena-configuration-tree.txt}}
 ```
 
-The first line is the caisson top, the flake-parts configuration
+The first line is the top configuration, the flake-parts configuration
 `homelab`. `colmenaHive` is the colmena configuration that deploys
 the NixOS configurations drawn under it. alice's home-manager
 configuration is drawn under the laptop's NixOS configuration because
@@ -163,14 +167,14 @@ the laptop's NixOS configuration declares it.
 shows how to run topside, and the [topside
 reference](reference/topside.md) describes every command.
 
-## Reading these pages
+## Contents
 
 The pages are in the order of the table of contents:
 
 - [Getting started](getting-started.md) builds a first project and
   explains each file in it.
 - [Repository layout](layout.md) lists the directories that caisson
-  reads by default.
+  registers files from by default.
 - The **Concepts** pages explain how caisson works and why.
   [Configurations and modules](concepts/configurations-and-modules.md)
   says how caisson uses each kind of file.
@@ -196,8 +200,7 @@ The pages are in the order of the table of contents:
 - The **Reference** lists the [library functions](reference/lib.md)
   and the [module options](reference/options.md). The library
   reference also documents each integration that caisson ships.
-- The [FAQ](faq.md) answers questions that come up when reading the
-  concept pages.
+- The [FAQ](faq.md) answers common questions about the concepts.
   [Compared with flake tools](positioning.md) compares caisson with
   plain flake-parts, flakelight, snowfall-lib, the dendritic pattern,
   and Den.

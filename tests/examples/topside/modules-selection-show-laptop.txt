@@ -9,5 +9,5 @@ children.structural.workstations.children.system.x86_64-linux.children.nixos.lap
     nixos   from children.structural.workstations   homelab: configs/structural/workstations
     nixos   from children.structural.workstations   homelab: configs/structural/workstations
   added to the defaults of its descendants
-    hjem          caisson: modules/nixos/default/caisson
-    homeManager   caisson: modules/nixos/default/caisson
+    hjem          caisson: modules/nixos/default/caisson   through caisson.forDirectChildren
+    homeManager   caisson: modules/nixos/default/caisson   through caisson.forDirectChildren

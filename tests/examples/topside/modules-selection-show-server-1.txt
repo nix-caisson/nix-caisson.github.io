@@ -6,5 +6,5 @@ children.system.x86_64-linux.children.nixos.server-1  (nixos)
   added above, by class
     (none)
   added to the defaults of its descendants
-    hjem          caisson: modules/nixos/default/caisson
-    homeManager   caisson: modules/nixos/default/caisson
+    hjem          caisson: modules/nixos/default/caisson   through caisson.forDirectChildren
+    homeManager   caisson: modules/nixos/default/caisson   through caisson.forDirectChildren

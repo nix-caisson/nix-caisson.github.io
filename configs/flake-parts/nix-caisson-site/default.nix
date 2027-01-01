@@ -105,6 +105,52 @@ in
                   grep -E '^ *ERROR .*missing-include\.md' ${failure}/testBuildFailure.log
                   touch $out
                 '';
+              # The site's sitemap.xml is well-formed and lists every
+              # HTML page of the site but mdBook's print, 404, and toc
+              # pages and the redirect stubs, and no other URL.
+              # robots.txt names it, and the landing page's og:image
+              # is absolute. The check also runs tests/sitemap.sh on
+              # copies of the site that it breaks, and expects each to
+              # fail and name what is wrong.
+              sitemap =
+                let
+                  site = self.packages.${system}.site;
+                in
+                pkgs.runCommand "sitemap" { nativeBuildInputs = [ pkgs.libxml2 ]; } ''
+                  bash ${../../../tests/sitemap.sh} ${site} ${site.origin}
+
+                  broken() {
+                    rm -rf broken
+                    cp -r ${site} broken
+                    chmod -R u+w broken
+                  }
+                  expect() {
+                    if bash ${../../../tests/sitemap.sh} broken ${site.origin} > broken.log 2>&1; then
+                      echo "the check passes a site where $1"
+                      exit 1
+                    fi
+                    shift
+                    for wanted in "$@"; do
+                      grep -F "$wanted" broken.log
+                    done
+                  }
+
+                  broken
+                  echo '<p>unlisted</p>' > broken/docs/unlisted.html
+                  expect "a page is not listed" \
+                    "pages that sitemap.xml does not list:" "docs/unlisted.html"
+
+                  broken
+                  rm broken/docs/faq.html
+                  expect "an entry names no page" \
+                    "sitemap.xml entries that name no page:" "docs/faq.html"
+
+                  broken
+                  echo '<urlset>' > broken/sitemap.xml
+                  expect "sitemap.xml is not well-formed" "sitemap.xml:"
+
+                  touch $out
+                '';
               # No line of code in examples/ or docs/ is wider than
               # the docs show without scrolling, including the pages
               # generated into docs/reference/generated/.

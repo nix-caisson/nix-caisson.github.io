@@ -11,7 +11,7 @@ hand. It also decides which modules and which package set each call
 gets.
 
 A module that one flake publishes and another flake imports has a
-second problem. In flake-parts, the module reads the `inputs` of the
+second problem. In flake-parts, the module gets the `inputs` of the
 flake that evaluates it, which is the importing flake. The importing
 flake therefore has to pin every input that the module uses.
 
@@ -24,13 +24,21 @@ caisson is a Nix library for such projects. It does the following:
   NixOps4, flake-parts, and other tools. Each tool's configurations
   select their modules and their package set the same way.
 - It lets a configuration declare configurations of other tools
-  inside it. A NixOS configuration can declare the home-manager
-  configurations of its users, and a colmena configuration can
-  declare the NixOS configurations it deploys.
-- It passes each file in a project the library and the pinned
-  dependencies of the project that holds the file. A module that
-  another flake imports still reads those dependencies, and the
-  importing flake needs no matching inputs.
+  inside it, and lets those configurations use each other's
+  settings without risking a cycle. A NixOS configuration can declare
+  the home-manager configurations of its users. Each home-manager
+  configuration can use the machine's settings, such as the user's
+  account, and the NixOS configuration can use settings from the
+  home-manager configurations. caisson evaluates a configuration
+  once without its children and gives that result to the children,
+  so no child can depend on itself through its parent. Sibling
+  configurations use each other's settings only where their parent
+  allows it, as the NixOS configurations in a colmena hive do.
+- It evaluates each module and library function with the library
+  and pinned dependencies of the project that defines it, not those
+  of the project that uses it. A module that another flake imports
+  keeps the versions its publisher pinned, and the importing flake
+  needs no matching inputs.
 
 A project can be a flake. It can also be a plain `default.nix`, with
 its dependencies pinned by another tool, such as npins.
@@ -162,7 +170,7 @@ The pages are in the order of the table of contents:
   [Nested configurations](concepts/nested-configurations.md) says what
   a parent gives its children.
   [Closed-over Dependencies](concepts/closed-over-dependencies.md)
-  explains how a file reads the dependencies of the project that
+  explains how a file gets the dependencies of the project that
   registered it.
   [Library overlays](concepts/library-overlays.md) covers how projects
   add functions to `lib`.

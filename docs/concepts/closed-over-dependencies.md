@@ -2,7 +2,7 @@
 
 A module that a flake publishes often needs that flake's inputs, such
 as a package from another flake that the module enables. In
-flake-parts, a module reads the `inputs` of the flake that evaluates
+flake-parts, a module gets the `inputs` of the flake that evaluates
 it. For a published module, that is the consuming flake, not the
 publishing one. A module that needs the inputs of the flake that
 publishes it gets them in one of these ways:
@@ -39,8 +39,8 @@ takes the closure and returns the module or the overlay:
 ```
 
 The sources a project pins are its dependencies, the `dependencies`
-argument that the project passes to `mkLib`. A registered file reads a
-dependency as `closure-lib.caisson.dependencies.<name>`. A plain
+argument that the project passes to `mkLib`. A registered file refers
+to a dependency as `closure-lib.caisson.dependencies.<name>`. A plain
 module, or an overlay that is already a `final: prev:` function, is
 registered without `mkModule` or `mkLibOverlay`.
 
@@ -83,8 +83,8 @@ The closure contains these attributes:
 `closure-lib.caisson.libManifest.dependencies`. It holds the
 registering project's pinned sources under their names, without
 `self`. The flake-parts `inputs` module argument is a different value.
-It holds the consuming flake's inputs. A module reads a dependency in
-its body:
+It holds the consuming flake's inputs. A module refers to a dependency
+in its body:
 
 ```nix
 { closure-lib, ... }:

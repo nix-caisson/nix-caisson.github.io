@@ -1907,14 +1907,23 @@ and accepts only the explicit argument.
 The integrations share these conventions:
 
 - Every integration exports `mkConfiguration` (evaluate the ecosystem
-  module system with the selected class modules) and, where it has a
+  module system with the selected class modules) and, where it owns its
   module class, `mkModule`, the form a flake registers modules of that
-  class with (`lib.caisson.mkModule` bound to the class). Variants and
-  helpers specific to the ecosystem are in the same
-  namespace. An integration whose configurations can stand as a
-  top configuration also exports `mkTopConfiguration`; `caisson.nixos-test`
-  and `caisson.nix-unit` declare their configurations inside other
-  configurations and have none.
+  class with (`lib.caisson.mkModule` bound to the class).
+  `caisson.nixos-minimal`, `caisson.home-manager-minimal`, and
+  `caisson.microvm` evaluate a class that another integration owns and
+  have no `mkModule`. A module of that class is registered with the
+  owner's `mkModule`. Variants and helpers specific to the ecosystem are
+  in the same namespace. An integration whose configurations can stand
+  as a top configuration also exports `mkTopConfiguration`.
+  `caisson.colmena`, `caisson.caisson-colmena`, `caisson.disko`,
+  `caisson.caisson-disko`, `caisson.caisson-facter`, `caisson.microvm`,
+  `caisson.caisson-microvm`, `caisson.nixops4`,
+  `caisson.caisson-nixops4-composite`, `caisson.caisson-nixops4-resource`,
+  `caisson.nixos-test`, and `caisson.nix-unit` declare their
+  configurations inside other configurations and have none.
+  `caisson.nixpkgs` has none, because its configurations are the
+  package configs in the `pkgSets` of `mkLib`.
 - Every integration exports `types`, the option types that
   `mkIntegration` builds from its name and its class. `types.module`
   is the option type for a module of the class. It is the nixpkgs
@@ -3360,6 +3369,11 @@ configuration resolved.
 
 - `mkModule : freeformModule -> module` is `mkModule` bound to the
   `caisson-microvm` class.
+- `ecosystem` describes the microvm.nix ecosystem: `name`, `microvm`,
+  the name that a source resolves under; `context`, the name that a
+  refusal gives; and `holds`, the files that a microvm.nix source holds,
+  the guest module and the host module. `caisson.microvm` resolves a
+  guest's `microvmSrc` with it, under the context `caisson.microvm`.
 
 {{#include generated/lib-caisson-caisson-microvm.md}}
 
@@ -3902,6 +3916,13 @@ the same NixOS configurations evaluated with its NixOS module. They
 also check that a NixOS configuration nested in one of those NixOS
 configurations is not drawn.
 
+- `mkModule : freeformModule -> module` is `mkModule` bound to the
+  `topology` class.
+- `mkTopConfiguration` takes the same arguments as `mkConfiguration`.
+  It finalizes the configuration in a top configuration, and returns its
+  evaluation result, or the evaluation results by system when it is
+  evaluated for more than one system.
+
 {{#include generated/lib-caisson-nix-topology.md}}
 
 ### `caisson.kubenix` (module class `kubenix`)
@@ -3928,6 +3949,13 @@ kubenix `k8s` module. A top configuration publishes the configuration as
 the kubenix `evalModules` returns, whose `config.kubernetes.result`
 is the result. Tests in caisson check that the result is the result
 that the kubenix `evalModules` gives the same module.
+
+- `mkModule : freeformModule -> module` is `mkModule` bound to the
+  `kubenix` class.
+- `mkTopConfiguration` takes the same arguments as `mkConfiguration`.
+  It finalizes the configuration in a top configuration, and returns its
+  evaluation result, or the evaluation results by system when it is
+  evaluated for more than one system.
 
 {{#include generated/lib-caisson-kubenix.md}}
 
@@ -3981,11 +4009,14 @@ top configuration, they check that its environment is the environment that
 `mkEnv` renders from the same module.
 
 The nix-topology, kubenix, and nixidy integrations each take the same
-arguments as `caisson.treefmt-nix`:
+arguments as `caisson.treefmt-nix`.
 
 - `mkModule : freeformModule -> module` is `mkModule` bound to the
-  integration class.
+  `nixidy` class.
 - `mkTopConfiguration` takes the same arguments as `mkConfiguration`.
+  It finalizes the configuration in a top configuration, and returns its
+  evaluation result, or the evaluation results by system when it is
+  evaluated for more than one system.
 
 {{#include generated/lib-caisson-nixidy.md}}
 

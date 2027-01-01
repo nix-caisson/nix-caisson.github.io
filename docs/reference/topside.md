@@ -183,8 +183,10 @@ with a flake, and refuses `--override-input` with a file.
   The output is an object, and the section of each command names its
   fields. Where a command's object holds `manifest`, it says where the
   manifest stands, as `configuration tree` gives it. Where it holds
-  `projects`, it lists the projects whose files the output names, each
-  with its `name` and `prefix`, the store path of its tree. The text
+  `projects`, it lists the projects that a file of the output may lie
+  in: the root, each pinned dependency, and each input of each project
+  that the library lists. Each has its `name` and `prefix`, the store
+  path of its tree. The text
   prints a file under a prefix as that project and the file within it.
 - `--override-input <input> <ref>` replaces an input of the flake for
   the evaluation. It goes with a flake. topside passes it to each
@@ -394,8 +396,11 @@ the path when `--paths` is given.
 them. With `--json`, it prints an object with these fields:
 
 - `manifest`: where the root manifest stands, an object with `kind`
-  (`top` for the top configuration, `path` for a manifest under it), `path`,
-  its attribute path as a list of names, and `type`, its integration.
+  (`lib` for a library, one that `--file` names or one above the top
+  configuration, `system` for a system above a top configuration
+  evaluated per system, `top` for the top configuration, and `path` for
+  a manifest under it), `path`, its attribute path as a list of names,
+  and `type`, its integration.
 - `root`: the root node. A node holds `type`, `name`, `system`,
   `path`, and `children`, a list of nodes. A system is a node of type
   `system`. A deferred configuration holds `deferred`, what
@@ -484,8 +489,9 @@ $ topside export list
 {{#include ../../tests/examples/topside/colmena-export-list.txt}}
 ```
 
-With `--json`, it prints `manifest`, `projects`, and `exportRecord`,
-a list of the export record's entries. Each entry holds its published `path` and `from` with
+With `--json`, it prints `manifest`, `projects`, and `exportRecord`.
+`exportRecord` is a list of the export record's entries, or null
+for a manifest that holds no export record. Each entry holds its published `path` and `from` with
 the `namePath` of the configuration it came from. An entry in
 `configurations` also holds `notes` and `code`, the positions of its
 code. An entry in a derived output holds `derivedFrom`, the path in
@@ -619,7 +625,9 @@ $ topside tag list
 
 With `--json`, it prints `manifest` and `children`, by integration and then name,
 each child with its `tags`, its tags by system under `systems`, or
-`declared`, false for a child whose manifest records no declaration.
+`declared`, false for a child that the text shows as `(no declaration)`:
+a child that its parent declares as a deferred configuration, or a child
+whose manifest records no declaration.
 A system with no declaration has null tags.
 
 ### pkgset list

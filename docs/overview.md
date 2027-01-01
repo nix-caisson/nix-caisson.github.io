@@ -61,14 +61,17 @@ started shows each of them in a small project.
   system or one user's home-manager setup. Each configuration has a
   name. By default, its main module is the file under that name in the
   project's `configs` directory.
-- An **integration** is the part of caisson that evaluates one kind of
-  configuration. `lib.caisson.nixos` evaluates NixOS configurations,
+- An **integration** is the attribute set under `lib.caisson`, such as
+  `lib.caisson.nixos`, whose `mkConfiguration` declares and evaluates
+  one tool's configurations. `lib.caisson.nixos` evaluates NixOS configurations,
   and `lib.caisson.home-manager` evaluates home-manager
   configurations. Each integration has a `mkConfiguration` function
   that declares a configuration.
 - A **registry** is an attribute set, keyed by name, of a project's
   modules of one class, its configurations of one integration, its
-  library overlays, or its package overlays.
+  library overlays, its package overlays, its evaluation data
+  directories (`evalDataDirs`), or its source directories
+  (`sourceDirs`).
   `lib.caisson.modules.nixos` is the registry of NixOS modules, and
   `lib.caisson.configs.nixos` the registry of NixOS configurations. By default, caisson fills the module
   registries from `modules/<class>/<name>/default.nix` and the
@@ -84,18 +87,22 @@ started shows each of them in a small project.
 - The **top configuration** is a project's outermost configuration,
   the one an integration's `mkTopConfiguration` returns. `flake.nix`
   or `default.nix` evaluates it, and it publishes the outputs. Every
-  other configuration is nested in the top configuration, directly or
-  through other configurations. The top configuration publishes the
+  configuration other than a package config is nested in the top
+  configuration. A package config is declared in `mkLib`'s `pkgSets`,
+  and its parent is the library. The top configuration publishes the
   configurations exported to it in the output `configurations`, by
   integration and name, such as `configurations.nixos.laptop`. It
   derives a compatibility output from `configurations` for each
   integration that declares one, such as `nixosConfigurations`, which
   `nixos-rebuild` builds from.
 - A configuration imports every module named `core` in its class. It
-  also imports every module named `default` in its class, unless it
-  names its modules in the `moduleImports` argument to
-  `mkConfiguration`. The modules named `default` are its **default
-  selection**.
+  also imports its **default selection**, unless it names its modules
+  in the `moduleImports` argument to `mkConfiguration`. The default
+  selection is every module named `default` in its class, followed by
+  the modules that the configurations above it add through
+  `caisson.forChildren`, `caisson.forNearestChildren`, and
+  `caisson.forDirectChildren`, less the modules that it or they
+  exclude.
 - A **check** is a derivation that `nix flake check` builds, such as a
   test or a configuration's build result. Each configuration other
   than a package config declares checks. The top configuration

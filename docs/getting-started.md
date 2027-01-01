@@ -27,8 +27,9 @@ pkg-overlays/default/default.nix
 
 caisson fills a registry from each directory. A registry is an
 attribute set, keyed by name, of a project's modules of one class, its
-configurations of one integration, its library overlays, or its
-package overlays. Each entry is keyed by the name of the directory
+configurations of one integration, its library overlays, its package
+overlays, its evaluation data directories (`evalDataDirs`), or its
+source directories (`sourceDirs`). Each entry is keyed by the name of the directory
 that holds it. Under `configs/` and `modules/`, the first directory level is the
 **registry key**, and the entries are grouped under it.
 

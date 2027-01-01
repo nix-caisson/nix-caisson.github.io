@@ -41,8 +41,9 @@ The `mkLib` call in `flake.nix` gives a `root`, which says where the
 project is. By default, `mkLib` then fills registries from the files
 in `modules/` and `configs/` under the root. A registry is an
 attribute set, keyed by name, of a project's modules of one class, its
-configurations of one integration, its library overlays, or its
-package overlays:
+configurations of one integration, its library overlays, its package
+overlays, its evaluation data directories (`evalDataDirs`), or its
+source directories (`sourceDirs`):
 
 ```nix
 {{#include ../../examples/modules/flake.nix}}

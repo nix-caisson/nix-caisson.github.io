@@ -107,25 +107,40 @@ in
                 '';
               # The site's sitemap.xml is well-formed and lists every
               # HTML page of the site but mdBook's print, 404, and toc
-              # pages and the redirect stubs, and no other URL.
-              # robots.txt names it, and the landing page's og:image
-              # is absolute. The check also runs tests/sitemap.sh on
-              # copies of the site that it breaks, and expects each to
-              # fail and name what is wrong.
+              # pages and the redirect stubs, and no other URL. Each
+              # URL is percent-encoded. robots.txt names it, and the
+              # landing page's og:image is absolute. The check reads
+              # the redirect stubs from book.toml, apart from the
+              # package. It also runs tests/sitemap.sh on copies of the
+              # site that it breaks, and expects each to fail and name
+              # what is wrong. On copies with added pages whose sitemap
+              # the generator writes again, it expects the check to
+              # pass.
               sitemap =
                 let
                   site = self.packages.${system}.site;
+                  book = builtins.fromTOML (builtins.readFile ../../../book.toml);
+                  stubs = pkgs.writeText "redirect-stubs" (
+                    pkgs.lib.concatMapStrings (key: "docs${key}\n") (
+                      builtins.attrNames (book.output.html.redirect or { })
+                    )
+                  );
+                  generator = ../../../pkg-overlays/default/packages/site/sitemap.sh;
                 in
                 pkgs.runCommand "sitemap" { nativeBuildInputs = [ pkgs.libxml2 ]; } ''
-                  bash ${../../../tests/sitemap.sh} ${site} ${site.origin}
+                  bash ${../../../tests/sitemap.sh} ${site} ${site.origin} ${stubs}
 
                   broken() {
                     rm -rf broken
                     cp -r ${site} broken
                     chmod -R u+w broken
                   }
+                  regenerate() {
+                    bash ${generator} broken ${site.origin} ${stubs} > sitemap.xml
+                    mv sitemap.xml broken/sitemap.xml
+                  }
                   expect() {
-                    if bash ${../../../tests/sitemap.sh} broken ${site.origin} > broken.log 2>&1; then
+                    if bash ${../../../tests/sitemap.sh} broken ${site.origin} ''${stubsFile:-${stubs}} > broken.log 2>&1; then
                       echo "the check passes a site where $1"
                       exit 1
                     fi
@@ -134,6 +149,55 @@ in
                       grep -F "$wanted" broken.log
                     done
                   }
+                  passes() {
+                    if ! bash ${../../../tests/sitemap.sh} broken ${site.origin} ${stubs} > broken.log 2>&1; then
+                      echo "the check fails a site where $1"
+                      cat broken.log
+                      exit 1
+                    fi
+                    shift
+                    for wanted in "$@"; do
+                      if ! grep -F "$wanted" broken/sitemap.xml; then
+                        echo "sitemap.xml lacks $wanted"
+                        exit 1
+                      fi
+                    done
+                  }
+
+                  # A page whose markup holds a refresh is a page, and
+                  # not a redirect stub.
+                  broken
+                  echo '<div><meta http-equiv="refresh" content="30"></div>' > broken/docs/inline-meta.html
+                  regenerate
+                  passes "a page holds a refresh in its markup" \
+                    "<loc>${site.origin}/docs/inline-meta.html</loc>"
+
+                  # A file name that a URL cannot hold as it is comes out
+                  # percent-encoded.
+                  broken
+                  echo '<p>q and a</p>' > 'broken/docs/q&a b.html'
+                  regenerate
+                  passes "a file name holds a space and an ampersand" \
+                    "<loc>${site.origin}/docs/q%26a%20b.html</loc>"
+
+                  broken
+                  echo '<p>q and a</p>' > 'broken/docs/q&a b.html'
+                  grep -vF '</urlset>' broken/sitemap.xml > sitemap.xml
+                  echo '  <url><loc>${site.origin}/docs/q&amp;a b.html</loc></url>' >> sitemap.xml
+                  echo '</urlset>' >> sitemap.xml
+                  mv sitemap.xml broken/sitemap.xml
+                  expect "a URL holds a raw space" \
+                    "sitemap.xml: ${site.origin}/docs/q&a b.html holds a character that a URL does not allow"
+
+                  broken
+                  echo docs/faq.html > not-a-stub
+                  stubsFile=$PWD/not-a-stub expect "a listed stub is not a redirect page" \
+                    "docs/faq.html: book.toml redirects it, and the page is not mdBook's redirect page"
+
+                  broken
+                  echo docs/gone.html > missing-stub
+                  stubsFile=$PWD/missing-stub expect "a listed stub is missing" \
+                    "docs/gone.html: book.toml redirects it, and the site has no such page"
 
                   broken
                   echo '<p>unlisted</p>' > broken/docs/unlisted.html

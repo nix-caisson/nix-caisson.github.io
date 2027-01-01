@@ -16,6 +16,7 @@
 {
   lib,
   stdenvNoCC,
+  writeText,
   mdbook,
   lib-reference,
   options-reference,
@@ -25,6 +26,16 @@ let
   # The URL that GitHub Pages serves the site at: the custom domain set
   # in the repository's Pages settings.
   origin = "https://nix-caisson.org";
+  # The redirect stubs that mdBook writes for [output.html.redirect] in
+  # book.toml, as paths under site/. The keys are rooted at the book,
+  # which builds into site/docs.
+  book = builtins.fromTOML (builtins.readFile (root + "/book.toml"));
+  redirectStubs = map (key: "docs" + key) (
+    builtins.attrNames (book.output.html.redirect or { })
+  );
+  stubsFile = writeText "redirect-stubs" (
+    lib.concatMapStrings (stub: stub + "\n") redirectStubs
+  );
 in
 stdenvNoCC.mkDerivation {
   name = "nix-caisson-site";
@@ -53,7 +64,12 @@ stdenvNoCC.mkDerivation {
   '';
 
   passthru = {
-    inherit lib-reference options-reference origin;
+    inherit
+      lib-reference
+      options-reference
+      origin
+      redirectStubs
+      ;
   };
 
   # mdBook logs an error, such as an include of a missing file, and
@@ -70,7 +86,7 @@ stdenvNoCC.mkDerivation {
     cp -r assets/brand site/assets/brand
     substituteInPlace site/index.html site/robots.txt \
       --replace-fail @origin@ ${origin}
-    bash ${./sitemap.sh} site ${origin} > sitemap.xml
+    bash ${./sitemap.sh} site ${origin} ${stubsFile} > sitemap.xml
     mv sitemap.xml site/sitemap.xml
     runHook postBuild
   '';

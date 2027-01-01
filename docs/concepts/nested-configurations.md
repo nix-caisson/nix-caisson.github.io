@@ -273,7 +273,7 @@ not depend on a child.
 `osConfig` is particular to home-manager. A module of any class gets
 the settings of a configuration above it from its manifest with
 `nearestOf`, which takes a list of integrations and finds the nearest
-configuration above of one of them. A module that passes
+configuration above whose integration is one of them. A module that passes
 `[ "nixos" ]` gets the settings of the laptop's NixOS configuration:
 
 ```nix

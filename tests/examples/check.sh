@@ -314,8 +314,8 @@ reference_section() {
 }
 
 # run_json_keys <example> <program>...: runs the program, which runs
-# topside on the example, with `--json` and the command of each entry
-# of json_commands for the example, and requires each top-level key of
+# topside on the example, with `--json` and the command in each
+# json_commands entry for the example, and requires each top-level key of
 # the output in the command's section of the reference.
 run_json_keys() {
   local example=$1 title spec command out key global section

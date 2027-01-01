@@ -401,7 +401,7 @@ The manifest is an attribute set that describes the composition.
   listed project whose namespace the library does not hold as an
   attribute set is left out. So a library that lists caisson holds
   `namespaces.caisson`. Every manifest of a library has it: the core,
-  bootstrap, registered, and full ones. The manifest of a package set
+  bootstrap, registered, and full ones. A package set's manifest
   records it too. `topside namespace show` prints it.
 - `libOverlays`, `modules`, `pkgOverlays`, `evalDataDirs`, and
   `sourceDirs` are the registries.

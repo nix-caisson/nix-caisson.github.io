@@ -474,7 +474,7 @@ $ topside export list
 ```
 
 With `--json`, it prints `manifest`, `projects`, and `exportRecord`,
-a list of the entries of the export record. Each entry holds its published `path` and `from` with
+a list of the export record's entries. Each entry holds its published `path` and `from` with
 the `namePath` of the configuration it came from. An entry in
 `configurations` also holds `notes` and `code`, the positions of its
 code. An entry in a derived output holds `derivedFrom`, the path in
@@ -527,21 +527,21 @@ entry, each file with its project, and what the configuration adds to
 the defaults of its descendants. Each of those rows ends with the
 option that adds it: `through caisson.forChildren`, `through
 caisson.forNearestChildren`, or `through caisson.forDirectChildren`.
-For the installer nested in the laptop of the modules example:
+For the installer nested in the modules example's laptop:
 
 ```console
 $ topside selection show nixosConfigurations.laptop.laptop-installer
 {{#include ../../tests/examples/topside/modules-selection-show-installer.txt}}
 ```
 
-For the manifest of a library, such as the one that `--file` finds
+For a library's manifest, such as the one that `--file` finds
 in a library that caisson composed, the first row is
 `libOverlayImports`: how the composition selected its library
 overlays, as the library manifest records it. It holds `act`
 (`default`, `appended`, or `reset`), `core` and `default`, the
 entries named `core` and `default`, and `selected`, the keys that the
 selection names. A manifest that records no library overlay
-selection, such as the manifest of a configuration, prints no such
+selection, such as a configuration's manifest, prints no such
 row.
 
 With `--json`, it prints these fields:
@@ -641,7 +641,7 @@ $ topside namespace show nixosConfigurations.laptop
 With `--json`, it prints `manifest` and `namespaces`. Its `caisson` is an object
 from each name of `lib.caisson` to the list of names under it, or to
 null for a name that holds no attribute set. Its `caisson-core` is the
-list of the names of `lib.caisson-core`. The record of a library also
+list of the names of `lib.caisson-core`. A library's record also
 holds the namespace of the composition and of each project it lists,
 in the shape of `caisson`, as [the library
 manifest](lib.md#manifest) describes.
@@ -676,9 +676,8 @@ $ topside option list nixosConfigurations.laptop networking.host
 
 With `--json`, it prints `manifest`, `projects`, `options`, and
 `events`. `options` holds each option with `loc`, its path as a list,
-its type, and its declarations. `events` holds the declaration events
-of the configuration, from which the text picks the event of each
-option.
+its type, and its declarations. `events` holds the configuration's
+declaration events, from which the text picks each option's event.
 
 ### option show
 
@@ -703,12 +702,12 @@ With `--json`, it prints the same fields as an object:
 - `type`, `default`, `example`, and `description`;
 - `value`, the merged value, or null where it does not evaluate;
 - `isDefined`, `definitions`, each with its `file` and `value`, and
-  `highestPrio`, each null for an option reached through a submodule,
+  `highestPrio`, each null for an option under a submodule,
   whose definitions the declaration does not hold;
 - `declarations`, the positions that declare the option;
 - `priorityNames`, the names that the library gives to priorities,
   each with its `name` and `priority`;
-- `events`, the declaration events of the configuration.
+- `events`, the configuration's declaration events.
 
 ### package show
 
@@ -717,8 +716,8 @@ prints how the package that the attribute path `<package>` names in a
 package set was made. It prints the steps from the last override down
 to the `callPackage`, with the names each step touched and its
 position. At the bottom it prints the function's file, the package
-set it was called in, and the arguments it took from the scope of the
-call: the package set, or a scope in it such as `python3Packages`.
+set it was called in, and the arguments it took from the call's
+scope: the package set, or a scope in it such as `python3Packages`.
 The text labels those arguments `from its scope`. A package
 config keeps a second, traced copy of each of its sets, `traced` on
 the package config's manifest. The traced copy records the
@@ -744,7 +743,7 @@ With `--json`, it prints these fields:
   `drvPath` it was applied to, `touched`, and `position`. The
   `callPackage` at the bottom also holds `file`, `set`, the package
   set the call was made in, and `resolved`, the names that the
-  function took from the scope of the call.
+  function took from the call's scope.
 
 ### profile list
 

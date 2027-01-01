@@ -62,11 +62,12 @@ started shows each of them in a small project.
   configuration registries from
   `configs/<integration>/<name>/default.nix`. A registry also holds
   the entries of that kind that the projects in `projects` export.
-- A configuration **nested** in another is one that a module of the
-  other declares. The declaring configuration is the **parent**, and
-  the declared configuration is its **child**. A NixOS configuration
-  declares a home-manager configuration named `alice` by setting
-  `caisson.children.home-manager.alice`.
+- One configuration is **nested** in another when the other sets
+  it as a value of its `caisson.children` option. A laptop's NixOS
+  configuration that sets `caisson.children.home-manager.alice` to a
+  home-manager configuration has that home-manager configuration
+  nested in it. The configuration that sets the option is the
+  **parent**, and the configuration it sets is its **child**.
 - The **caisson top** is a project's outermost configuration. It
   is the configuration that `flake.nix` or `default.nix` evaluates,
   and it publishes the outputs. Every other configuration is declared

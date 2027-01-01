@@ -91,8 +91,11 @@ nearest disk layouts are defined the same way.
   configuration get the `caisson-facter-hardware` NixOS module. The
   module defines each `hardware.facter.report` value from the report,
   with `mkDefault` priority.
-- The nearest disk layouts nested in the hardware configuration get
-  the `caisson-facter-hardware` caisson-disko module. The module sets
+- The nearest disk layouts nested in the hardware configuration with
+  no NixOS configuration between them get the
+  `caisson-facter-hardware` caisson-disko module. A disk layout nested
+  in a NixOS configuration, such as the disk of an image or a guest,
+  does not get it. The module sets
   `facter.report` in the disk layout to the report.
 
 The manifest is the data caisson records about a configuration, such

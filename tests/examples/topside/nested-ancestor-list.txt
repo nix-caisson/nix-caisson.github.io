@@ -1,5 +1,5 @@
 children.system.x86_64-linux.children.nixos.laptop.children.system.x86_64-linux.children.home-manager.alice  (home-manager)
-  ancestors, from the top configuration
+  ancestors, outermost first
     lib           path:…/examples/nested?lastModified=…&narHash=…
     flake-parts   path:…/examples/nested?lastModified=…&narHash=…
     system        children.system.x86_64-linux

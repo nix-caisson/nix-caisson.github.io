@@ -3281,9 +3281,11 @@ by defining it. A module that needs more of the hardware uses the
 caisson-facter configuration through
 `lib.caisson.evalManifest.nearest.caisson-facter`.
 
-The nearest disk layouts nested in the caisson-facter configuration
-get the caisson-disko module `caisson-facter-hardware` from caisson
-by default. That module declares `facter.report` in the layout and
+The nearest disk layouts nested in the caisson-facter configuration,
+with no NixOS configuration between them, get the caisson-disko module
+`caisson-facter-hardware` from caisson by default. A layout nested in
+a NixOS configuration, such as the disk of an image or a guest, does
+not get it. That module declares `facter.report` in the layout and
 defines each value in it from the report, at `mkDefault` priority. A
 module in the layout can compute what it lays out from
 `config.facter.report`, and replaces a report value by defining it.

@@ -15,9 +15,10 @@ directories that caisson reads are described in
 
 A project that uses caisson calls functions such as
 `lib.caisson.mkLib` and `lib.caisson.nixos.mkConfiguration`. It
-imports modules from `lib.caisson.modules`, a registry. A registry is
-an attribute set of the entries that caisson reads from one of the
-project's directories, keyed by name. The library that `mkLib`
+imports modules from `lib.caisson.modules.<class>`, the registries
+of modules, each an attribute set of the project's modules of that
+class keyed by name. The [Overview](../overview.md#terms) defines
+registries. The library that `mkLib`
 composes holds these names under `lib.caisson`, documented in
 [The caisson namespace](#the-caisson-namespace). `lib.caisson` holds
 `mkLib`, the registry readers, the manifests, the integrations, and

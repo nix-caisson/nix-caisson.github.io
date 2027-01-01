@@ -1,5 +1,5 @@
 children.caisson-facter.box-1.children.caisson-disko.box-1.children.system.x86_64-linux.children.nixos.box-1  (nixos)
-  ancestors, from the caisson top
+  ancestors, from the top configuration
     lib              path:…/examples/hardware-disks?lastModified=…&narHash=…
     flake-parts      path:…/examples/hardware-disks?lastModified=…&narHash=…
     caisson-facter   children.caisson-facter.box-1

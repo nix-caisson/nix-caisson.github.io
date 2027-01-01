@@ -125,13 +125,13 @@ that another configuration declares is nested in it, and the
 declaring configuration is its parent.
 [Nested configurations](../concepts/nested-configurations.md)
 describes what a parent gives the configurations nested in it. The
-outermost configuration is the caisson top, which caisson evaluates
+outermost configuration is the top configuration, which caisson evaluates
 into the flake's outputs, as the
 [Overview](../overview.md#terms) defines.
 
 A structural configuration builds nothing. It groups the
 configurations declared in it and publishes their outputs. The
-project's caisson top, `configs/flake-parts/homelab/default.nix`,
+project's top configuration, `configs/flake-parts/homelab/default.nix`,
 declares the NixOS configuration `server-1` and the structural
 configuration `workstations`:
 

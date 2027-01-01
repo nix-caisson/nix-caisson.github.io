@@ -110,11 +110,11 @@ the flake under test.
 See [`callConsumerFlake`](reference/lib-caisson.md#lib.caisson.callConsumerFlake)
 for the full signature.
 
-## Checks in a caisson top
+## Checks in a top configuration
 
 A configuration is a file that caisson evaluates with one tool, as
 [Configurations and modules](concepts/configurations-and-modules.md)
-describes. The caisson top is the outermost configuration, which
+describes. The top configuration is the outermost configuration, which
 caisson evaluates into the flake outputs. It collects the checks from
 the configurations nested in it, other than a package config, a
 [deferred configuration](reference/lib.md#deferred-configurations), or
@@ -132,7 +132,7 @@ a configuration declares in `caisson.checkCategories`.
 
 `caisson.checks` declares or annotates the checks on a configuration.
 `caisson.exportedChecks` selects which of the collected checks the
-caisson top publishes. `caisson.checkStages` selects the checks that a
+top configuration publishes. `caisson.checkStages` selects the checks that a
 stage builds. The [options reference](reference/options.md) describes
 these options.
 [Checks, upgrades, and topside](guides/checks-and-topside.md#checks)

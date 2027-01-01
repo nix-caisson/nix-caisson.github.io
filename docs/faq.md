@@ -27,7 +27,7 @@ the same module registry and package configs, and record the
 configurations they evaluate in the same manifest, which
 [topside](reference/topside.md) prints. Because of this, a NixOS
 configuration can declare home-manager configurations nested in it,
-and the caisson top publishes them.
+and the top configuration publishes them.
 
 ### Where does a registered file find its dependencies?
 

@@ -76,11 +76,11 @@ package set that comes from the configuration importing the module:
 
 By default, a project exports the library overlays, package overlays,
 and modules it registers. The exports are recorded in the manifest
-that the caisson top publishes. The caisson top is the outermost
+that the top configuration publishes. The top configuration is the outermost
 configuration, which caisson evaluates into the flake outputs. The
 manifest is the data caisson records about each configuration.
 The [Overview](../overview.md#terms) defines
-both. acme's caisson top is
+both. acme's top configuration is
 `provider/configs/flake-parts/acme/default.nix`. In a project that
 uses acme, `mkLib` takes the exports from that manifest.
 caisson's flake-parts support also publishes the exports as flake
@@ -98,7 +98,7 @@ outputs:
 
 For each registry, a selector option chooses what the project exports.
 By default, the selector returns the entries the project registers,
-without the entries it took from projects it uses. acme's caisson top
+without the entries it took from projects it uses. acme's top configuration
 writes out the selector for NixOS modules, which returns the same
 module as the default:
 
@@ -112,13 +112,13 @@ overlays.
 
 An entry from another project is exported only when the selector names
 it, so a project that uses acme does not publish `acme/motd` again. The
-selectors on the caisson top decide what the project exports. A
-configuration nested in the caisson top, such as a NixOS configuration
+selectors on the top configuration decide what the project exports. A
+configuration nested in the top configuration, such as a NixOS configuration
 that keeps the modules under test, exports none of the registry entries.
 The [Options](../reference/options.md) reference describes the
 selectors. It also describes `caisson.exported.<integration>`, which
 selects the nested configurations that a configuration passes up to
-its parent, for the caisson top to publish.
+its parent, for the top configuration to publish.
 
 ## The homelab
 
@@ -163,7 +163,7 @@ acme is a `path:` input, so it has no revision.
 
 ## The laptop
 
-The homelab's caisson top, `configs/flake-parts/homelab/default.nix`,
+The homelab's top configuration, `configs/flake-parts/homelab/default.nix`,
 adds the module `acme/motd` to the laptop's NixOS configuration:
 
 ```nix
@@ -181,7 +181,7 @@ $ topside selection show nixosConfigurations.laptop
 `caisson/default` is caisson's default NixOS module, and the
 homelab registers no NixOS module named `default`. So the laptop
 imports `caisson/default` alone when it lists no modules. The
-`extraModuleImports` on line number 5 of the caisson top appends
+`extraModuleImports` on line number 5 of the top configuration appends
 `acme/motd` to those modules.
 
 The laptop's NixOS configuration, `configs/nixos/laptop/default.nix`,

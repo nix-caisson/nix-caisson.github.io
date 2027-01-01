@@ -327,9 +327,10 @@ imports = [ inputs.nixvim.homeModules.nixvim ];
       <tr><td><code>structural</code></td><td>a configuration that declares other configurations and publishes them, without flake-parts</td></tr>
     </table>
     <p>
-      Each integration is a library overlay that caisson exports, under
-      <code>lib.caisson.&lt;integration&gt;</code>, whose functions evaluate
-      the configurations written for one tool. A
+      An integration is the attribute set under <code>lib.caisson</code>,
+      such as <code>lib.caisson.nixos</code>, whose
+      <code>mkConfiguration</code> declares and evaluates one tool's
+      configurations. caisson exports a library overlay for each. A
       project can also apply the overlays with
       <a href="https://github.com/nix-caisson/caisson-core">caisson-core</a>
       directly. An integration can take the source for its tool as an

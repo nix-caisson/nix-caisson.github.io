@@ -66,7 +66,7 @@ that library. The call gives `mkLib` these arguments:
   inputs. Each input but `self` becomes a dependency under its input
   name. caisson calls the dependencies the project's pins. A file in
   the project refers to them through the
-  [closure](#the-caisson-top-configsflake-partsmy-project), which a
+  [closure](#the-top-configuration-configsflake-partsmy-project), which a
   section below defines.
 - `root` comes from `roots.flake inputs ./.`. It identifies the
   project and says where it is. `root.path` is `./.`, the directory of
@@ -75,7 +75,7 @@ that library. The call gives `mkLib` these arguments:
   [`roots`](reference/lib.md#roots) says why the location comes from
   the path and not from `self`.
 - `name` is the project name, `my-project`. The library overlays add
-  their functions under `lib.my-project`. The caisson top is
+  their functions under `lib.my-project`. The top configuration is
   `configs/flake-parts/my-project/default.nix`, the flake-parts
   configuration with the same name.
 - `systems` lists the systems that caisson evaluates per-system
@@ -138,10 +138,10 @@ The last line of `flake.nix`,
 `configs/flake-parts/my-project/default.nix` and returns the flake
 outputs.
 
-## The caisson top: configs/flake-parts/my-project
+## The top configuration: configs/flake-parts/my-project
 
 `configs/flake-parts/my-project/default.nix` is a flake-parts
-configuration, and it is this project's caisson top. A NixOS
+configuration, and it is this project's top configuration. A NixOS
 configuration, or any other configuration in the project, is declared
 in this file or nested in a configuration that this file declares. In
 this project, the file defines a package and a check:
@@ -190,7 +190,7 @@ below.
 [topside](reference/topside.md) lists the configurations, shows where
 each module in a configuration came from, and lists the pinned
 dependencies. It also builds the checks and moves the pins forward.
-What it prints comes from the manifest that the caisson top
+What it prints comes from the manifest that the top configuration
 publishes. A topside command is a noun and a verb, such as
 `configuration tree`.
 
@@ -201,12 +201,12 @@ $ nix run github:nix-caisson/topside -- configuration tree
 {{#include ../tests/examples/topside/getting-started-configuration-tree.txt}}
 ```
 
-The line starts with `my-project`, the name of the caisson top. The
-integration that evaluates the caisson top, `flake-parts`, follows in
+The line starts with `my-project`, the name of the top configuration. The
+integration that evaluates the top configuration, `flake-parts`, follows in
 parentheses. The line ends with the flake reference, whose directory,
 `lastModified`, and `narHash` are cut to `…` here. When the project
 declares NixOS or home-manager configurations, `configuration tree`
-draws them under the caisson top, each with the flake output it is
+draws them under the top configuration, each with the flake output it is
 published under.
 
 topside finds the project in the nearest directory upward that has a
@@ -258,7 +258,7 @@ that `perSystem` receives.
 {{#include ../examples/getting-started/modules/flake/default/default.nix}}
 ```
 
-The module defines the development shell. The caisson top passes no
+The module defines the development shell. The top configuration passes no
 `moduleImports`, so its default selection is the flake-parts modules
 named `default`. Those are the module above and `caisson/default`,
 the default flake-parts module that caisson registers. To select other
@@ -269,7 +269,7 @@ takes the same shape.
 [Module classes](concepts/module-classes.md) covers registering and
 selecting modules.
 
-`topside selection show` shows which modules the caisson top imports,
+`topside selection show` shows which modules the top configuration imports,
 and where each came from:
 
 ```console
@@ -283,7 +283,7 @@ named default", and the entry names tell them apart.
 It is the file above. `modules.flake."caisson/default"` has the prefix
 `caisson/`. `caisson` is the name under which `mkLib` lists caisson
 by default, so caisson registers that module.
-Without a path, topside shows the caisson top.
+Without a path, topside shows the top configuration.
 
 ## Building and inspecting the project
 
@@ -351,7 +351,7 @@ npins add github nix-caisson caisson -b main
   the manifest under `caisson.manifest` and the library as `lib`. The
   manifest lists the configurations, and topside reads it.
 
-Here the caisson top is a structural configuration,
+Here the top configuration is a structural configuration,
 `configs/structural/my-project/default.nix`. It declares a NixOS
 configuration, `laptop`:
 

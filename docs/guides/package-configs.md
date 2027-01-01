@@ -105,12 +105,12 @@ suggests `caisson.nixpkgs.extraOverlays`.
 
 ## The packages
 
-The homelab's caisson top, `configs/flake-parts/homelab/default.nix`,
-publishes a package from each overlay. The caisson top is the
+The homelab's top configuration, `configs/flake-parts/homelab/default.nix`,
+publishes a package from each overlay. The top configuration is the
 outermost configuration, which caisson evaluates into the flake's
 outputs, as the
 [Overview](../overview.md#terms) defines. The
-caisson top's `perSystem` module receives `pkgs`. For
+top configuration's `perSystem` module receives `pkgs`. For
 each system, `pkgs` is the package set from the package
 config named `default`:
 

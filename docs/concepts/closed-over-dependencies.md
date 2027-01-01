@@ -152,7 +152,7 @@ exports. The entry is in the registry when `projects` lists
 | `conventions` | Gives those registrations for the conventional directories under a root, and a package config for each configuration in `configs/nixpkgs` |
 | `importApply` | Applies static arguments to a module through the import chain |
 | `mkLib` | Composes a library from the overlays a project registers |
-| `lib.caisson.flake-parts.mkTopConfiguration` | Evaluates the caisson top into the flake outputs |
+| `lib.caisson.flake-parts.mkTopConfiguration` | Evaluates the top configuration into the flake outputs |
 
 ## Related pages and examples
 

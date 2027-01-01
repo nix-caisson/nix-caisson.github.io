@@ -8,7 +8,7 @@ nixos box-1 (x86_64-linux) in caisson-disko box-1
   childlessManifest              nixos box-1 (x86_64-linux) in caisson-disko box-1, childless
   value                          _module  _type  class  config  extendModules  graph  … (10 in all)   (value show)
   outputs                        checks  exports  images  toplevel  vm  vmWithBootLoader
-  ancestors                      lib  caisson top (flake-parts)  caisson-facter box-1  … (5 in all)   (ancestor list)
+  ancestors                      lib  top configuration (flake-parts)  … (5 in all)   (ancestor list)
   nearest                        caisson-disko box-1 in caisson-facter box-1  … (4 in all)   (ancestor list)
   root                           no revision   (dependency list)
   dependencies                   caisson  disko  flake-parts  nixpkgs  nixpkgs-lib   (dependency list)

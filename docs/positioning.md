@@ -9,8 +9,8 @@ keep by discipline.
 
 caisson organizes a flake through its flake-parts integration, and it
 also runs without flakes. It evaluates NixOS, nix-darwin, Home
-Manager, and other configurations, and it nests them in the caisson
-top, the configuration that publishes the outputs. Den also runs
+Manager, and other configurations, and it nests them in the top
+configuration, which publishes the outputs. Den also runs
 without flakes, and it builds NixOS, nix-darwin, system-manager, and
 Home Manager configurations.
 
@@ -203,10 +203,10 @@ inside a host. A caisson configuration is declared in its parent's
 module, as
 `caisson.children.<integration>.<name>`. The integrations for NixOS,
 home-manager, colmena, and others nest in one another the same way.
-The caisson top publishes each exported configuration under
+The top configuration publishes each exported configuration under
 `configurations.<integration>.<name>`. When a configuration's
 integration names an upstream output, such as `nixosConfigurations`,
-the caisson top also publishes the configuration under that output.
+the top configuration also publishes the configuration under that output.
 
 Den publishes a collection of aspects as the `denful.<name>` flake
 output. Another flake imports the collection and extends it. caisson
@@ -249,9 +249,9 @@ in conventions above:
   package configs, and record the same manifest. A NixOS configuration
   can declare home-manager configurations nested in it, a colmena
   configuration can declare NixOS configurations as its nodes, and the
-  caisson top publishes them.
+  top configuration publishes them.
 - **Uniform integration interface**: a configuration nested in the
-  caisson top behaves the same way whether an integration that caisson
+  top configuration behaves the same way whether an integration that caisson
   provides evaluates it or an integration written by following
   [Writing an integration](guides/writing-an-integration.md) does.
   - A configuration given no module takes the one registered in
@@ -267,14 +267,14 @@ in conventions above:
     flake-parts or structural configuration sets under `perSystem`.
   - A configuration declares the `evaluation` check for a system where
     no other check is enabled.
-  - The caisson top gathers the checks under `checks.<system>`.
+  - The top configuration gathers the checks under `checks.<system>`.
   - A misspelled option or a failed assertion in a nested configuration
     fails only the outputs built from that configuration. The
     integration in the guide gets this behavior by returning its
     evaluation through `deferOptionCheck`.
   - `caisson.exported.<integration>` selects the configurations that a
     configuration exports.
-  - Where their integration has an output, the caisson top publishes
+  - Where their integration has an output, the top configuration publishes
     the exported configurations under names made from their paths. It
     refuses two configurations whose paths give the same name.
 

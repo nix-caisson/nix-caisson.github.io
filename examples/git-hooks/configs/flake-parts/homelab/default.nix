@@ -12,7 +12,7 @@ in
     { pkgs, system, ... }:
     {
       # The development shell installs the hooks. The childless
-      # evaluation of the caisson top holds no git-hooks configuration.
+      # evaluation of the top configuration holds no git-hooks configuration.
       devShells.default = pkgs.mkShell (
         if lib.caisson.evalManifest.childless then
           { }

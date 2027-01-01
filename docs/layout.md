@@ -108,8 +108,8 @@ configuration selects no others
 `default.nix` is the entry point, and at first it holds the whole
 definition. An attribute in the definition can move to a file named
 for its attribute path: in caisson,
-`modules/nixos/default/caisson/forChildren.nix` defines
-`caisson.forChildren` for the NixOS module `default`. When such a
+`modules/nixos/default/caisson/forDirectChildren.nix` defines
+`caisson.forDirectChildren` for the NixOS module `default`. When such a
 file is split again, it becomes a directory with a `default.nix`,
 split by the same rule.
 

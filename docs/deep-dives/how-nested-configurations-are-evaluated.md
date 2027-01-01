@@ -213,7 +213,11 @@ parentConfig =
 
 `value.config` holds the options of the laptop's childless evaluation.
 `nixos-parent` sets alice's home directory from
-`users.users.alice`.
+`users.users.alice`. The configuration it reads is the one that gave
+it the module. caisson's default NixOS module gives `nixos-parent`
+through `caisson.forDirectChildren`, so only the home-manager
+configurations declared in that NixOS configuration, directly or in a
+structural configuration, get it.
 
 ### `osConfig`
 
@@ -306,7 +310,8 @@ of each tag argument that is not a list of strings.
 alice's manifest in `examples/nested` holds two `homeManager`
 additions, both with the laptop's name path as their `level`. One is
 `nixos-parent`, which caisson's default NixOS module adds through
-`caisson.forChildren`. The other is `git-identity`.
+`caisson.forDirectChildren`, so its entry also holds `direct = true`.
+The other is `git-identity`.
 
 ## Child systems
 

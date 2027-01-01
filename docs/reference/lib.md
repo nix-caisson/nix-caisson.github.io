@@ -552,6 +552,15 @@ set it returned. They are the values that the lib was built from, and
 nothing forces them until
 `definers` does.
 
+Each configuration manifest has `refusal`, the refusal of a
+configuration that caisson refuses, such as a configuration with no
+source for the ecosystem its evaluator comes from, and null for a
+configuration that caisson does not refuse. The value, the outputs,
+and the checks of a refused configuration fail with that refusal. Its
+history and its selection record come from an evaluation of the
+options under `caisson` alone, so topside reports the refusal in their
+place.
+
 Each configuration manifest has a `history` too. A configuration has
 a childless manifest, from the evaluation without its children, and a
 full manifest, from the evaluation with them.
@@ -584,6 +593,11 @@ In a `declaration` event, the key says what the module is:
   selected from the registry, and the event records the project that
   registered it. The key holds the whole registry name, so the module
   registered as `modules/flake/dev@shell` is `modules.flake.dev@shell`.
+  The key names the entry of the configuration's library that wraps
+  the module, as the selection record names it, whichever library the
+  module was taken from. So `nixos-parent`, which caisson's library
+  adds, is `modules.homeManager.caisson/nixos-parent` in a library that
+  lists caisson as `caisson`.
 - `configs.<integration>.<name>`, such as `configs.nixos.laptop`, marks
   the configuration module taken from the registry by the configuration
   name. The event records the project and the file that registered it.
@@ -735,7 +749,9 @@ level. Args given as something other than an attribute set, where
 `argsNeeded` declares an attribute set of args, fail with an error
 that names the path they were given at. That error does not start with
 `caisson-deferred: needs`, so a tool reports it as a failure, not as a
-missing arg.
+missing arg. A leaf of `argsNeeded` that `mkArg` did not make fails,
+where the arg there is forced, with an error that names its path. That
+error does not start with `caisson-deferred: needs` either.
 
 Every manifest also has `discoverArgs`, a function of
 `{ system }`. It returns a derivation whose program prints the args it
@@ -2188,7 +2204,8 @@ nested configurations.
   builds each as `mkConfiguration` builds it without `configModule`.
 - `mkTopConfiguration` takes the same arguments as `mkConfiguration`.
   It finalizes the configuration in a top configuration, and returns the
-  evaluation result.
+  evaluation result, or the evaluation results by system when it is
+  evaluated for more than one system.
 
 {{#include generated/lib-caisson-nixos-minimal.md}}
 
@@ -3604,7 +3621,8 @@ the closure that the configuration builds leaves out the nixpkgs and
 the other inputs that the terranix flake pins. A top configuration
 publishes it as `terranixConfigurations.infra`, the name that the
 terranix flake-parts module gives its configurations. A terranix
-configuration that is a top configuration is that file.
+configuration that is a top configuration is that file, or the files by
+system when it is evaluated for more than one system.
 
 terranix evaluates its modules itself, on the library in the package
 set, and caisson cannot pass it the composed library as the library

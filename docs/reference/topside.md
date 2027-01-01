@@ -388,7 +388,9 @@ from, such as `(deferred: args cached 2026-10-27 05:41 UTC)`, and the
 lines of its child configurations follow. A configuration whose
 evaluation needs an arg topside lacks ends its line with
 `(blocked on <arg>)`. A configuration that fails for another reason
-ends its line with `(failed: <message>)`. topside still draws the
+ends its line with `(failed: <message>)`, and so does a configuration
+that caisson refuses, with the refusal its manifest records as
+`refusal`. topside still draws the
 branches beside a configuration that stopped. The state comes after
 the path when `--paths` is given.
 
@@ -506,7 +508,10 @@ the origin. Each block is headed by its manifest in short, as
 `manifest show` names manifests. `--ancestors` prints the blocks of
 the ancestors first, from the outermost manifest down. `--recursive` adds a
 block for each configuration nested in the configuration, at any
-depth. `--operation` keeps the events of the given operation.
+depth. `--operation` keeps the events of the given operation. For a
+configuration that caisson refuses, the command fails with the refusal
+and exits with status 1, since the history of such a configuration
+comes from an evaluation of the options under `caisson` alone.
 
 A `declaration` event records a module that the evaluation received.
 `(one unit)` marks the module list of an ecosystem, such as the NixOS
@@ -544,7 +549,10 @@ entry, each file with its project, and what the configuration adds to
 the defaults of its descendants. Each of those rows ends with the
 option that adds it: `through caisson.forChildren`, `through
 caisson.forNearestChildren`, or `through caisson.forDirectChildren`.
-For the installer nested in the modules example's laptop:
+For a configuration that caisson refuses, the command fails with the
+refusal and exits with status 1, since the selection record of such a
+configuration comes from an evaluation of the options under `caisson`
+alone. For the installer nested in the modules example's laptop:
 
 ```console
 $ topside selection show nixosConfigurations.laptop.laptop-installer
@@ -710,10 +718,17 @@ $ topside option list nixosConfigurations.laptop networking.host
 {{#include ../../tests/examples/topside/nested-option-list.txt}}
 ```
 
-With `--json`, it prints `manifest`, `projects`, `options`, and
-`events`. `options` holds each option with `loc`, its path as a list,
-its type, and its declarations. `events` holds the configuration's
-declaration events, from which the text picks each option's event.
+With `--json`, it prints `manifest`, `projects`, `options`, `events`,
+and `holders`. `options` holds each option with `loc`, its path as a
+list, its type, and its declarations. `events` holds the
+configuration's declaration events, from which the text picks each
+option's event. `holders` holds each module of the import graph that
+is keyed `caisson.<…>`, as a declaration event is keyed, with its key
+and the files that it and its imports hold. A file that no event's
+file or directory holds takes the event of the module that imports it,
+of such modules the one with the fewest files. A configuration whose
+evaluation records no import graph, such as a terranix configuration,
+has no `holders`, and such a file takes no event.
 
 ### option show
 
@@ -743,7 +758,9 @@ With `--json`, it prints the same fields as an object:
 - `declarations`, the positions that declare the option;
 - `priorityNames`, the names that the library gives to priorities,
   each with its `name` and `priority`;
-- `events`, the configuration's declaration events.
+- `events`, the configuration's declaration events;
+- `holders`, the files of each module of the import graph keyed
+  `caisson.<…>`, as `option list` gives them.
 
 ### package show
 

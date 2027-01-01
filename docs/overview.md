@@ -53,12 +53,15 @@ started shows each of them in a small project.
   and `lib.caisson.home-manager` evaluates home-manager
   configurations. Each integration has a `mkConfiguration` function
   that declares a configuration.
-- A **registry** is an attribute set of the files that a project
-  registers. By default, caisson reads modules from
-  `modules/<class>/<name>/default.nix` into the module registry. It
-  reads configurations from
-  `configs/<integration>/<name>/default.nix` into the configuration
-  registry.
+- A **registry** is an attribute set, keyed by name, of a project's
+  modules of one class, its configurations of one integration, its
+  library overlays, or its package overlays. `lib.caisson.modules.nixos` is the registry
+  of NixOS modules, and `lib.caisson.configs.nixos` the registry of
+  NixOS configurations. By default, caisson fills the module
+  registries from `modules/<class>/<name>/default.nix` and the
+  configuration registries from
+  `configs/<integration>/<name>/default.nix`. A registry also holds
+  the entries of that kind that the projects in `projects` export.
 - A configuration **nested** in another is one that a module of the
   other declares. The declaring configuration is the **parent**, and
   the declared configuration is its **child**. A NixOS configuration

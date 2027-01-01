@@ -3,10 +3,11 @@
 One caisson project can use the library functions, packages, and
 modules that another caisson project registers. The project that
 uses them lists the other project in the `projects` argument to
-`mkLib`. A registry is an attribute set, keyed by name, of one kind
-of file, such as NixOS modules. A project's NixOS module registry
-holds the modules in its `modules/nixos/` directory and the NixOS
-modules that the projects it lists export.
+`mkLib`. What the other project exports joins the registries of the
+project that lists it. The registry `lib.caisson.modules.nixos`, for
+example, holds the NixOS modules in the project's `modules/nixos/`
+directory and the NixOS modules that the projects it lists export.
+The [Overview](../overview.md#terms) defines registries.
 [Getting started](../getting-started.md#the-files) introduces the
 directories.
 

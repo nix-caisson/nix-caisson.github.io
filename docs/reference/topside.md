@@ -311,7 +311,9 @@ name, then its integration and the system it is evaluated for, in
 parentheses. A configuration evaluated for no system, such as a
 structural or flake-parts configuration, shows its integration alone.
 A system is not drawn: the configurations evaluated for it carry it
-in their parentheses. The names the configuration is published under,
+in their parentheses. A path that names a system draws that system as
+the root, and the configurations evaluated for it carry it in their
+parentheses. The names the configuration is published under,
 read from the caisson top's export record, follow in a column aligned
 across the tree. Its name in `configurations.<integration>.<name>`
 comes first, then the names in the outputs derived from it, such as

@@ -756,7 +756,8 @@ with builtins alone and an option type is built on the nixpkgs library.
   `caisson.exports.libOverlays`.
 - `types.dataDirs` is the registered directories by kind and then
   name, as a configuration exports them. Each entry is a path or a
-  string that names a store path. The definitions are joined kind by
+  string with store-path context, such as an entry constructor
+  returns. The definitions are joined kind by
   kind with `//`, and an entry is checked when it is read.
   `caisson.exports.evalDataDirs` and `caisson.exports.sourceDirs` use
   it.
@@ -986,7 +987,8 @@ system is activated.
 under
 [drift detection](#drift-detection-caissonactivation-marker-moduleshomemanagercaissonactivation-drift).
 With it, a home-manager configuration prints a warning when it is
-activated on a system other than the system it was built for.
+activated by hand after being built for a different version of the
+NixOS configuration than the version that is applied.
 
 `caisson/default` also imports
 [`caisson/hjem-activation`](#modulesgenericcaissonhjem-activation), which
@@ -2252,8 +2254,9 @@ configuration adds `nixos-parent` as well, and a nix-darwin
 configuration adds `darwin-parent`. The home-manager `default` module
 gives the home-manager configuration `activation-drift`, which
 declares `caisson.drift.warn`. The home-manager standalone activation
-prints a warning when it is activated on a system other than the
-system it was built for. The NixOS configuration activates the
+prints a warning when it is activated by hand after being built for a
+different version of the NixOS configuration than the version that is
+applied. The NixOS configuration activates the
 home-manager configuration with the `generic` module
 `home-manager-activation`. See
 [`modules.nixos."caisson/default"`](#modulesnixoscaissondefault-moduleshomemanagercaissonnixos-parent).

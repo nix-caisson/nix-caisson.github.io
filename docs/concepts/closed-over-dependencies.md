@@ -103,9 +103,11 @@ with `key = toString path`. Because of the key, a file passed through
 `mkModule` in two places is imported once, as when the same path is
 imported twice.
 
-Passing a value that is not a function, such as an attribute set, a
-path to a plain module, or `null`, is an error. A plain module is
-imported or registered directly, without `mkModule`.
+Passing a value that is not a function is an error, such as `null`,
+a path to a plain module, or an attribute set other than a wrapper. A
+wrapper is `{ _file; imports = [ <function> ]; }`, and its entry gets
+the closure. A plain module is imported or registered directly,
+without `mkModule`.
 
 ## mkLibOverlay
 

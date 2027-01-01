@@ -183,8 +183,16 @@ with a flake, and refuses `--override-input` with a file.
   metadata, as `nixos-rebuild` passes it. It may be repeated. topside
   refuses it with `--file`, and when no `flake.nix` is found and the
   caisson top is the current directory's `default.nix`, since a file
-  has no flake lock that an override could change. It refuses a name
-  that is not an input of the flake, and names the flake's inputs.
+  has no flake lock that an override could change: `topside:
+  --override-input replaces an input of a flake, and the caisson top
+  is the file <path>; drop --override-input, or name a flake with
+  --flake`. It refuses a name that is not an input of the flake before
+  it evaluates anything: `topside: --override-input <name> names no
+  input of the flake <reference>; its inputs are <inputs>`, with the
+  flake's inputs sorted. For a nested name such as `caisson/nixpkgs`,
+  the refusal names the segment that is missing: ``topside:
+  --override-input <name> names no input of the flake <reference>: the
+  input `<input>` has no input `<segment>`; its inputs are <inputs>``.
   `dependency upgrade` refuses it, since that command writes the pin
   files and an override replaces an input for one evaluation alone.
 - `--discover-deferred` runs the discovery program of a deferred
@@ -513,8 +521,10 @@ applied `moduleImports` and whether it is the default selection, the
 default selection appended to, or a replacement. It then prints the
 default selection, with the configuration and file that added each
 entry, each file with its project, and what the configuration adds to
-the defaults of its descendants. For the installer nested in the
-laptop of the modules example:
+the defaults of its descendants. Each of those rows ends with the
+option that adds it: `through caisson.forChildren`, `through
+caisson.forNearestChildren`, or `through caisson.forDirectChildren`.
+For the installer nested in the laptop of the modules example:
 
 ```console
 $ topside selection show nixosConfigurations.laptop.laptop-installer
@@ -541,8 +551,12 @@ With `--json`, it prints these fields:
 - `defaultModuleImports`: the default selection by class, each entry
   with its `level` and `file`, and the `project` of the file where
   caisson records one.
-- `addedForChildren`: by class, the files of the modules that the
-  configuration adds to the defaults of its descendants.
+- `addedForChildren`, `addedForNearestChildren`, and
+  `addedForDirectChildren`: by class, the modules that the
+  configuration adds to the defaults of its descendants through
+  `caisson.forChildren`, `caisson.forNearestChildren`, and
+  `caisson.forDirectChildren`. Each module is given by its `file`,
+  with the `project` of the file where caisson records one.
 
 ### ecosystem list
 

@@ -611,9 +611,9 @@ record holds the names alone, so nothing past them is evaluated.
 Module configurations, package sets, and the library record the
 names, so the path may name any of them, and `--file` may name a
 library that caisson composed. A manifest that records no names, such
-as one from an older caisson, is refused with `topside: the manifest
-at <path> (<type>) records no namespaces; module configurations,
-package sets, and the lib record them`. For the laptop's NixOS
+as one from an older caisson, is refused with ``topside: the manifest
+at `<path>` (<type>) records no namespaces; module configurations,
+package sets, and the lib record them``. For the laptop's NixOS
 configuration, the first lines are:
 
 ```console
@@ -912,8 +912,9 @@ whose reader was called with the wrong arguments, prints as
 `«error»`, and an `overridden` that does not evaluate adds the note
 `overridden «error»`. Under the table, topside then prints each
 distinct error once, as ``topside: the pin of `<name>` does not
-evaluate: <message>``, with the names of every dependency that shares
-the message.
+evaluate: <message>``. Where several dependencies share the message,
+the line names each of them, as ``topside: the pins of `<name>`,
+`<name>`, and `<name>` do not evaluate: <message>``.
 
 With `--json`, it prints `manifest`, the `name` of the project, the
 `root`, and `dependencies`, each dependency by name with `pin` and

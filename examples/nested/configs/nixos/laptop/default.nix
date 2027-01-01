@@ -26,9 +26,9 @@
     lib.caisson.modules.homeManager.git-identity
   ];
 
-  # A file that holds the name git records for alice, read from her
+  # A file that holds the name git records for alice, taken from her
   # home-manager configuration. The childless evaluation of this NixOS
-  # configuration holds no home-manager configuration to read.
+  # configuration holds no home-manager configuration to take it from.
   environment.etc."alice-git-name".text =
     let
       alice = config.caisson.children.home-manager.alice.x86_64-linux;

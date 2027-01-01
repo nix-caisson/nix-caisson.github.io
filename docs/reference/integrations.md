@@ -72,7 +72,7 @@ check it declares.
 | `nixidy` | `nixidy` | `nixidy` |
 
 [Source use by integration](#source-use-by-integration)
-says what an integration with two keys reads from the second one,
+says what an integration with two keys takes from the second one,
 and how the integrations without a key evaluate.
 
 A caisson top publishes each configuration it exports in its
@@ -182,7 +182,7 @@ for example, is in the form that colmena's `makeHive` takes.
   module and sets `disko.devices`.
 - A `caisson-facter` configuration is the hardware in a computer, read
   from its nixos-facter report. caisson checks the report against the
-  report versions it knows. A project can add options for more of the
+  report versions it supports. A project can add options for more of the
   report. The hardware configuration declares the NixOS configurations
   and disk layouts on that computer. nixos-facter has no
   upstream-compatible integration. A NixOS configuration reads a
@@ -190,7 +190,7 @@ for example, is in the form that colmena's `makeHive` takes.
 - A `caisson-microvm` configuration's guests are nested in the NixOS
   configuration that runs them. That NixOS configuration gets the
   `microvm-host` module. The `microvm` integration takes a guest in
-  the form that microvm.nix reads. The `microvm-host` module imports
+  the form that microvm.nix takes. The `microvm-host` module imports
   microvm.nix's host module from the composition's `microvm` source.
   It refuses a host with a guest on another microvm.nix
   source.
@@ -262,7 +262,7 @@ The nixpkgs library that the integrations call is loaded by caisson's
 
 ### Source use by integration
 
-The integrations read the following from their sources. The last
+The integrations take the following from their sources. The last
 entry lists the integrations that resolve no source:
 
 - `caisson.nixos` takes the NixOS module collection under the `nixos`
@@ -288,12 +288,12 @@ entry lists the integrations that resolve no source:
   user module `modules/common/user.nix` from that source, with hjem's
   library from `lib.nix`.
 - `caisson.caisson-colmena` and `caisson.colmena` take the colmena
-  flake. They read the hive schema from its `lib.makeHive` and the
+  flake. They take the hive schema from its `lib.makeHive` and the
   deployment options from its `nixosModules`.
 - `caisson.caisson-nixops4-composite`,
   `caisson.caisson-nixops4-resource`, and `caisson.nixops4` take the
   NixOps4 flake. They evaluate components with NixOps4's component
-  modules under `nix/component`. The NixOS adapter reads the `local`
+  modules under `nix/component`. The NixOS adapter takes the `local`
   provider from the `modules` of the NixOps4 flake that the resource
   resolves. caisson's `nixops4-apply` NixOS module takes the
   nixops4-nixos flake, for the `apply` NixOS module in its `modules`.
@@ -317,11 +317,11 @@ entry lists the integrations that resolve no source:
   `flake.nix` with the composed library as `nixpkgs-lib`.
 - `caisson.treefmt-nix` takes the treefmt-nix flake or source tree
   under the `treefmt-nix` key. It imports treefmt-nix's library from
-  its `default.nix`, which reads the options in `module-options.nix`.
+  its `default.nix`, which imports the options in `module-options.nix`.
 - `caisson.nvf` takes the nvf flake under the `nvf` key. It imports
   nvf's library from its `lib` and its modules from
   `modules/modules.nix`. It passes them the flake `inputs`, which
-  nvf's modules read.
+  nvf's modules use.
 - `caisson.nix-topology` takes the nix-topology flake or source tree
   under the `nix-topology` key. It evaluates the topology modules
   under its `topology` directory. It extends the package set with the
@@ -347,7 +347,7 @@ entry lists the integrations that resolve no source:
 ### Source requirements
 
 Each integration checks the source it resolves before its evaluator
-reads it. It refuses a source that lacks a file or attribute in this
+loads anything from it. It refuses a source that lacks a file or attribute in this
 list.
 [Refused sources](../concepts/ecosystem-sources.md#refused-sources)
 describes the refusal.
@@ -385,10 +385,10 @@ describes the refusal.
   `nixosModules.assertionModule`, `nixosModules.keyChownModule`, and
   `nixosModules.keyServiceModule` attributes from the `colmena`
   source.
-- The `colmena-deployment` NixOS module reads the colmena source of
+- The `colmena-deployment` NixOS module uses the colmena source of
   the caisson-colmena configuration that its NixOS configuration is
   nested in. A NixOS configuration nested in no caisson-colmena
-  configuration reads the composition's `colmena` source, and needs
+  configuration uses the composition's `colmena` source, and needs
   the `nixosModules` attributes above from it.
 - `caisson.caisson-nixops4-composite`,
   `caisson.caisson-nixops4-resource`, and `caisson.nixops4` need
@@ -432,5 +432,5 @@ describes the refusal.
 - `caisson.nixidy` needs the `lib.mkEnv` attribute from the `nixidy`
   source.
 
-An attribute is read from a flake. A source given as a path publishes
+Only a flake publishes attributes. A source given as a path publishes
 no attribute, so a key that requires one takes the flake.

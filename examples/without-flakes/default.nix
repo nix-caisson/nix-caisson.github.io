@@ -12,7 +12,7 @@ let
     dependencies = caisson.lib.caisson.pins.npins ./npins;
 
     # npins does not record the revision of this repository, so the root
-    # is read from the git working tree.
+    # is taken from the git working tree.
     root = caisson.lib.caisson.roots.git ./.;
 
     name = "my-project";

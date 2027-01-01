@@ -15,13 +15,13 @@
     inputs@{ caisson, ... }:
     let
       lib = caisson.lib.caisson.mkLib {
-        # The pinned dependencies of the project, read from the inputs
+        # The pinned dependencies of the project, taken from the inputs
         # of the flake.
         dependencies = caisson.lib.caisson.pins.flake inputs;
 
-        # The identity of the project, read from `inputs.self`, and its
-        # location, the directory of this file. By default, mkLib reads
-        # the registrations from the directories under it.
+        # The identity of the project, taken from `inputs.self`, and its
+        # location, the directory of this file. By default, mkLib fills
+        # its registries from the directories under it.
         root = caisson.lib.caisson.roots.flake inputs ./.;
 
         # The name of the project: the namespace its lib overlays

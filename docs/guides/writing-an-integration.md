@@ -86,7 +86,7 @@ what it was evaluated with. Each call under
   finds the git-hooks.nix source. It is the `ecosystemSrc` argument
   to the configuration, the `git-hooks` entry in
   `defaultEcosystemSrc`, or the dependency named `git-hooks`. `holds`
-  lists the files the overlay reads from that source. A source that
+  lists the files the overlay imports from that source. A source that
   lacks one is refused with a message that names the configuration,
   the key, the source, and the file, before the overlay imports it.
   `ecosystemAccountOf`, returned under `ecosystems`, records where the
@@ -132,22 +132,22 @@ project root, from the manifest.
 
 With `deferOptionCheck`, a configuration that fails does not fail the
 outputs from other configurations. The module system checks the
-option definitions each time `config` or `options` is read from an
-evaluation. A configuration that another configuration declares is
+option definitions each time `config` or `options` of an evaluation is
+forced. A configuration that another configuration declares is
 nested in it, as
 [Nested configurations](../concepts/nested-configurations.md)
 describes. To find the outputs that the caisson top publishes,
-caisson reads the options under `caisson` in every nested
+caisson evaluates the options under `caisson` in every nested
 configuration other than a deferred configuration or a configuration
-nested in a deferred configuration. If caisson reads them with the
+nested in a deferred configuration. If caisson evaluates them with the
 check on, a misspelled option or a refusal in a single configuration fails every output that
 the caisson top publishes. A git-hooks configuration with no file
 under `configs/git-hooks/` is such a refusal. For a nested
 configuration, `deferOptionCheck` evaluates the modules a second time
-with the check off, for caisson to read. For a caisson top, it uses
-the evaluation as it is, with the check on. It returns `value` and
-`confirm`. `value` is the evaluation, and each of its attributes is
-read after the check passes. `confirm` is a function that returns its
+with the check off, for caisson to evaluate. For a top configuration,
+it uses the evaluation as it is, with the check on. It returns `value`
+and `confirm`. `value` is the evaluation, and each of its attributes
+is forced only after the check passes. `confirm` is a function that returns its
 argument after the check passes and the assertions hold.
 
 `evaluate` returns these attributes:
@@ -158,7 +158,7 @@ argument after the check passes and the assertions hold.
 - `outputs`, the git-hooks.nix options that the caisson top uses:
   `run`, the derivation that runs the hooks, `shellHook`, which
   installs them, and `enabledPackages`, the packages that the enabled
-  hooks use. Each is read through `confirm`, so a misspelled option or
+  hooks use. Each passes through `confirm`, so a misspelled option or
   a refusal fails it.
 
 ## `mkModuleConfiguration`
@@ -310,10 +310,10 @@ homelab's `default` overlay is one of them. That project's library
 then has `lib.caisson.git-hooks`, and its configurations have the
 `caisson.children.git-hooks` option. Its git-hooks
 configurations can select the homelab's module, which is named
-`homelab/default` there. They read their files from
+`homelab/default` there. Their files are registered from
 `configs/git-hooks/` in that project.
 
-## Further reading
+## Alternative integrations
 
 An integration that evaluates a class another integration owns, with
 a different evaluator, is made with `mkAltIntegration`, as

@@ -34,7 +34,7 @@ reference](../reference/topside.md) describes every command.
 ## Naming a configuration
 
 A topside command is a noun and a verb, such as
-`configuration tree`. A command that reads one configuration takes
+`configuration tree`. A command about one configuration takes
 an attribute path that points to it. A name that the caisson top
 publishes is such a path. The caisson top publishes each configuration
 it exports as `configurations.<integration>.<name>`, such as
@@ -66,7 +66,7 @@ it, works as well.
 | `package show <package set path> <package>` | the overrides and the `callPackage` that made a package in a set |
 | `profile list <path>` | the Nix profiles for a configuration |
 
-`--json` prints what a command read as JSON. For the NixOS
+`--json` prints the result of a command as JSON. For the NixOS
 configuration of [Hardware and disks](hardware-and-disks.md), the
 first lines of `manifest show` are:
 
@@ -181,11 +181,11 @@ The caisson top declares `registries` for each system in force. It
 checks the project's registries, such as `lib.caisson.modules.nixos`,
 the attribute set of the project's NixOS modules keyed by name. The
 [Overview](../overview.md#terms) defines registries. The
-check reads each registry entry. It fails on an entry that throws
-when it is read, such as a stray file in a directory that caisson
-reads into a registry. It also fails on a module that the project
+check forces each registry entry. It fails on an entry that throws
+when it is forced, such as a stray file in a directory that caisson
+fills a registry from. It also fails on a module that the project
 itself registers whose file throws when it is imported, though
-reading that module's entry does not throw.
+forcing that module's entry does not throw.
 
 The check evaluates each registry module that a configuration
 selects, in that configuration. It also evaluates each module that
@@ -198,9 +198,9 @@ caisson, such as one built with `nixpkgs.lib.nixosSystem`, declares
 no option under `caisson`.
 
 Evaluating a module alone gives it each argument that it or a module
-it imports asks for beyond the arguments the module system gives,
-such as `modulesPath`, `osClass`, or `inputs`. Each of those
-arguments is a value that throws when it is read. The check skips an
+it imports names in its argument pattern beyond the arguments the
+module system gives, such as `modulesPath`, `osClass`, or `inputs`.
+Each of those arguments is a value that throws when it is forced. The check skips an
 unselected module whose evaluation alone throws. Such an evaluation
 throws when the module imports another module through `modulesPath`,
 for example. It also throws when the module's definitions depend on

@@ -62,7 +62,7 @@
   </p>
   <p class="hero-actions">
     <a class="button" href="#get-started">Get started</a>
-    <a class="button ghost" href="docs/">Read the docs</a>
+    <a class="button ghost" href="docs/">Documentation</a>
   </p>
 </section>
 <svg class="bridge-band" viewBox="0 0 1280 620" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
@@ -312,7 +312,7 @@ imports = [ inputs.nixvim.homeModules.nixvim ];
       <tr><td><code>disko</code></td><td>a standalone disk layout, published as <code>diskoConfigurations</code></td></tr>
       <tr><td><code>caisson-facter</code></td><td>the hardware in a machine, as a nixos-facter report</td></tr>
       <tr><td><code>caisson-microvm</code></td><td>microvm.nix guests nested in the NixOS configuration for the machine that runs them</td></tr>
-      <tr><td><code>microvm</code></td><td>a microvm.nix guest written as microvm.nix reads it</td></tr>
+      <tr><td><code>microvm</code></td><td>a microvm.nix guest in microvm.nix's upstream form</td></tr>
       <tr><td><code>caisson-nixops4-composite</code></td><td>a NixOps4 composite, a component that holds members</td></tr>
       <tr><td><code>caisson-nixops4-resource</code></td><td>a NixOps4 resource, a component that a provider manages</td></tr>
       <tr><td><code>nixops4</code></td><td>the root modules for NixOps4, for porting existing root modules</td></tr>
@@ -327,7 +327,9 @@ imports = [ inputs.nixvim.homeModules.nixvim ];
       <tr><td><code>structural</code></td><td>a configuration that declares other configurations and publishes them, without flake-parts</td></tr>
     </table>
     <p>
-      Each integration is a library overlay that caisson exports. A
+      Each integration is a library overlay that caisson exports, under
+      <code>lib.caisson.&lt;integration&gt;</code>, whose functions evaluate
+      the configurations written for one tool. A
       project can also apply the overlays with
       <a href="https://github.com/nix-caisson/caisson-core">caisson-core</a>
       directly. An integration can take the source for its tool as an

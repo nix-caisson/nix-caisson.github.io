@@ -27,8 +27,8 @@ that `mkLib` builds, and plain flake-parts modules work with it.
 caisson adds conventions that its functions enforce:
 
 - Each file registered with a constructor such as `mkModule` takes a
-  first argument set from caisson, and reads from it the dependencies
-  its project pins, instead of reading `inputs` from the flake that
+  first argument set from caisson, and takes from it the dependencies
+  its project pins, instead of taking `inputs` from the flake that
   evaluates it.
 - Library overlays add functions under the project name by convention
   and declare the overlays they depend on, and caisson-core combines
@@ -54,7 +54,7 @@ and auto-generated outputs (packages, overlays, formatters), with the
 stance that what can be done automatically, should be.
 
 caisson leans the other way. Namespaces are explicit, and
-dependencies between overlays are declared. By default, caisson reads
+dependencies between overlays are declared. By default, caisson fills
 each registry from one directory, and a project can name each
 registration by path instead. caisson generates no outputs from the
 files. A package is published because a module defines it, and a
@@ -87,20 +87,20 @@ file implements a feature across the configurations it touches. NixOS,
 home-manager, and nix-darwin modules are stored as `deferredModule`
 values in options on the top-level configuration and merged by name.
 Files are commonly imported automatically with import-tree, and values
-that more than one file uses are read from the shared top-level `config`
+that more than one file uses are taken from the shared top-level `config`
 instead of being passed through `specialArgs`.
 
 caisson agrees with more of this than with the generators above.
 Dendritic and caisson build on flake-parts. They avoid passing values
-through `specialArgs`: dendritic reads them from the shared top-level
-`config`, and caisson reads them from the arguments it passes to each
-file and from the library. They group modules by the
+through `specialArgs`: in dendritic a module takes them from the shared
+top-level `config`, and in caisson a file gets them in the arguments
+caisson passes to it and in the library. They group modules by the
 module system they belong to: dendritic by option path, and caisson by
 module class.
 
 The differences are scope and mechanism. Dendritic organizes
 configurations by feature, and with import-tree it derives the
-imports from the file tree. caisson reads modules and overlays into
+imports from the file tree. caisson registers modules and overlays in
 registries, and a configuration imports the ones it selects by name.
 Dendritic keeps everything in a single module evaluation. caisson
 builds the library before any module is evaluated. It can export
@@ -137,7 +137,7 @@ host lists in `classes` the classes Den configures for that user, and
 the default is `[ "user" ]`. When a user lists `homeManager`, Den
 imports Home Manager into the host and puts the `homeManager` module
 of the user's aspect into the host's `home-manager.users.<user>`. Den
-reads nixpkgs, home-manager, and the other tools it builds with from
+takes nixpkgs, home-manager, and the other tools it builds with from
 the `inputs` the user passes. These are a flake's inputs, or sources
 pinned with a tool such as npins when Den runs without flakes. Den's
 flake has no inputs. Den takes nix-effects and gen from the user's
@@ -186,11 +186,11 @@ compares the options.
 caisson has no includes that take a context such as a host or a
 user. caisson has nothing that corresponds to Den's entity schemas.
 Den attributes share data between aspects. In caisson, one
-configuration's modules share data through options. A module reads
-settings from a configuration above it with `nearestOf`. A parent
-reads a child's settings from the child's manifest in the parent's
-full evaluation. These readers cover part of what Den attributes are
-used for. `caisson.forChildren`, `caisson.forNearestChildren`, and
+configuration's modules share data through options. A module gets
+the settings of a configuration above it with `nearestOf`. A parent
+gets a child's settings from the child's manifest in the parent's
+full evaluation. These two routes cover part of what Den attributes
+are used for. `caisson.forChildren`, `caisson.forNearestChildren`, and
 `caisson.forDirectChildren` do part of what Den's policies do.
 
 Den derives configurations from the declared hosts, the entries of
@@ -215,7 +215,7 @@ another project in `projects` selects that project's modules by name,
 such as `modules.nixos."acme/gaming"`. Den's template for use
 without flakes pins its inputs with npins and evaluates its modules
 with `lib.evalModules`. caisson's example without flakes reads its
-npins pins with `pins.npins` and reads its repository's revision
+npins pins with `pins.npins` and gets its repository's revision
 with `roots.git`. The example is evaluated with `--file`.
 
 ## caisson-specific features
@@ -239,7 +239,7 @@ in conventions above:
   ecosystem's name. It refuses the resolved source, whichever of the
   three supplied it, when the source lacks a file listed in the
   integration's `holds` or an attribute listed in its `publishes`. The
-  refusal comes before the evaluator reads the source. The
+  refusal comes before the evaluator loads anything from the source. The
   configuration's manifest records where each source came from and,
   when the source is a pinned dependency, which one.
 - **Configurations for different tools nest**: the integrations for

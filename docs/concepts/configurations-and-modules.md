@@ -47,8 +47,8 @@ passes to any module.
 [Closed-over dependencies](closed-over-dependencies.md) describes the
 closure.
 
-`mkLib`'s default conventions read `configs/` and `modules/` into
-registries.
+`mkLib`'s default conventions fill registries from `configs/` and
+`modules/`.
 `lib.caisson.configs` holds the configurations, and
 `lib.caisson.modules` holds the modules.
 

@@ -3,7 +3,8 @@
 The example project is a flake with a library function
 `lib.my-project.greeting`, a package `greet` built from it, a check
 that tests the function, and a development shell. Each of these sits
-in a separate file, and caisson finds the file by its path.
+in a separate file, and caisson registers the file under the name
+that its path gives.
 [Without flakes](#without-flakes) builds the same project without
 flakes, pinned with npins. The page uses the terms that the
 [Overview](overview.md#terms) defines, such as
@@ -24,9 +25,11 @@ modules/flake/default/default.nix
 pkg-overlays/default/default.nix
 ```
 
-caisson reads each directory into a registry, an attribute set of
-entries. Each entry is keyed by the name of the directory that holds
-it. Under `configs/` and `modules/`, the first directory level is the
+caisson fills a registry from each directory. A registry is an
+attribute set, keyed by name, of a project's modules of one class, its
+configurations of one integration, its library overlays, or its
+package overlays. Each entry is keyed by the name of the directory
+that holds it. Under `configs/` and `modules/`, the first directory level is the
 **registry key**, and the entries are grouped under it.
 
 - `configs/<integration>/<name>/default.nix` is a configuration. The
@@ -44,9 +47,9 @@ it. Under `configs/` and `modules/`, the first directory level is the
 
 An entry named `default` is what caisson uses when nothing else is
 selected. A NixOS configuration imports the NixOS modules named
-`default`, for example, unless it asks for others.
+`default`, for example, unless its `moduleImports` selects others.
 [Repository layout](layout.md), the next page, lists every directory
-that caisson reads.
+that caisson registers entries from.
 
 ## flake.nix
 
@@ -56,13 +59,13 @@ that caisson reads.
 
 `caisson.lib.caisson.mkLib` builds the project's library, `lib`. The
 library holds the project's functions, the functions of the caisson
-projects it lists, and the registries. The rest of `flake.nix` reads
-from that library. The call gives `mkLib` these arguments:
+projects it lists, and the registries. The rest of `flake.nix` uses
+that library. The call gives `mkLib` these arguments:
 
-- `dependencies` comes from `pins.flake`, which reads the flake
+- `dependencies` comes from `pins.flake`, which takes the flake
   inputs. Each input but `self` becomes a dependency under its input
   name. caisson calls the dependencies the project's pins. A file in
-  the project reads them through the
+  the project refers to them through the
   [closure](#the-caisson-top-configsflake-partsmy-project), which a
   section below defines.
 - `root` comes from `roots.flake inputs ./.`. It identifies the
@@ -89,14 +92,14 @@ Listing caisson adds its integrations to the library, as
 as `caisson/<name>`.
 
 The call names no directories. Because it gives a `root`, `mkLib`
-reads the registries from the directories under `root.path` by
-default. It reads modules from `modules/`, configurations from
-`configs/`, library overlays from `lib-overlays/`, and package
-overlays from `pkg-overlays/`. The function that decides this is
+fills the registries from the directories under `root.path` by
+default. It registers the modules in `modules/`, the configurations in
+`configs/`, the library overlays in `lib-overlays/`, and the package
+overlays in `pkg-overlays/`. The function that decides this is
 `lib.caisson.conventions`. An argument that the call gives, such as
 `modules`, takes the place of the one from `conventions`.
 [Repository layout](layout.md) lists every directory that
-`conventions` reads, and
+`conventions` registers, and
 [`conventions`](reference/lib-caisson.md#lib.caisson.conventions) says how to turn it off.
 
 A `name` with no configuration registered under it is refused, and
@@ -163,8 +166,8 @@ caisson calls the first argument set the closure. The word does not
 mean a Nix store closure here. A module's closure holds two values:
 
 - `closure-lib` is the library that `mkLib` builds for the project
-  that registered the file. The file reads that project's pins as
-  `closure-lib.caisson.dependencies.<name>`, so it sees the same pins
+  that registered the file. The file refers to that project's pins as
+  `closure-lib.caisson.dependencies.<name>`, so it gets the same pins
   when another project imports it.
 - `mkModule` turns a file written in this two-argument shape into a
   module, by applying the closure to it. It is bound to the registry
@@ -225,7 +228,8 @@ each command and how to install topside.
 ```
 
 The overlay adds `greeting` under `lib.my-project`. It keeps what
-earlier overlays put under `lib.my-project` by reading `prev`. As
+earlier overlays put under `lib.my-project` by extending
+`prev.my-project`. As
 with modules, the library applies every library overlay named
 `core`. It also applies those named `default`, unless the
 `libOverlayImports` argument to `mkLib` names others.
@@ -297,8 +301,8 @@ enters the shell with `nixfmt`.
 
 A project pinned with another tool calls the same `mkLib`, with its
 pins read by a different function. A `default.nix` takes the place of
-`flake.nix`: it calls `mkLib`, evaluates the caisson top, and is read
-by Nix with `--file`. This example pins its dependencies with
+`flake.nix`: it calls `mkLib` and evaluates the top configuration, and
+the tools evaluate it with `--file`. This example pins its dependencies with
 [npins](https://github.com/andir/npins). It is
 [`examples/without-flakes`](https://github.com/nix-caisson/nix-caisson.github.io/tree/main/examples/without-flakes)
 in the site repository, and CI evaluates it with the other examples.
@@ -328,9 +332,9 @@ npins add github nix-caisson caisson -b main
   project. The `projects` function imports the tree, and the
   project is what that `default.nix` evaluates to.
 - npins records no revision for the repository that holds the pins,
-  so `roots.git ./.` reads `root` from the git working tree.
-  `root.path` is the directory of `default.nix`. That read needs an
-  impure evaluation. `--file` evaluations are impure by default.
+  so `roots.git ./.` takes `root` from the git working tree.
+  `root.path` is the directory of `default.nix`. Fetching the working
+  tree needs an impure evaluation. `--file` evaluations are impure by default.
 - By default, `mkLib` registers the directories under `root.path`, as
   in the flake above. This project has only `configs`.
 - `defaultEcosystemSrc` is a function of the dependencies that
@@ -343,7 +347,7 @@ npins add github nix-caisson caisson -b main
   `mkTopConfiguration` returns the published outputs. One is
   `configurations`, which holds every published configuration by
   integration and name. The others are the outputs that the tools of
-  each ecosystem read, such as `nixosConfigurations`. It also returns
+  each ecosystem use, such as `nixosConfigurations`. It also returns
   the manifest under `caisson.manifest` and the library as `lib`. The
   manifest lists the configurations, and topside reads it.
 
@@ -362,7 +366,7 @@ arguments and returns an ordinary NixOS module:
 {{#include ../examples/without-flakes/configs/nixos/laptop/default.nix}}
 ```
 
-The tools read `default.nix` with their file flags:
+The tools evaluate `default.nix` with their file flags:
 
 ```sh
 nixos-rebuild build --file . --attr nixosConfigurations.laptop
@@ -384,7 +388,7 @@ the `default.nix` then build from the same pinned trees.
 ## Next steps
 
 The next page, [Repository layout](layout.md), lists the directories
-that caisson reads. The concept pages follow it.
+that caisson registers entries from. The concept pages follow it.
 [Configurations and modules](concepts/configurations-and-modules.md)
 says what a configuration evaluates.
 [Module classes](concepts/module-classes.md) covers registering and

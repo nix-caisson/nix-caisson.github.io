@@ -23,7 +23,7 @@
           };
 
           # The source of git-hooks.nix, and the files this overlay
-          # reads from it.
+          # imports from it.
           ecosystem = {
             name = "git-hooks";
             inherit (messages) context;
@@ -83,9 +83,9 @@
             // integrations.ecosystemArgsBeside { } args
           );
 
-          # Defer the check of option definitions. caisson reads the
-          # options under `caisson` with the check off, and every
-          # value read from `value` runs the check.
+          # Defer the check of option definitions. caisson evaluates the
+          # options under `caisson` with the check off, and forcing any
+          # value in `value` runs the check.
           deferred = integrations.deferOptionCheck manifest evaluation;
           inherit (deferred) value confirm;
         in
@@ -104,7 +104,7 @@
             explicit = args.ecosystemSrc or null;
             inherit manifest;
           };
-          # Each output is read after the check, so a misspelled
+          # Each output is forced after the check, so a misspelled
           # option or a refusal fails it.
           outputs = builtins.mapAttrs (_: confirm) {
             inherit (value.config) run shellHook enabledPackages;

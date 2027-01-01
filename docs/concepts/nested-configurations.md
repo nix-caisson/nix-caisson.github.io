@@ -8,11 +8,12 @@ goes through colmena's hive. Each tool has different options for
 arguments, package sets, and shared modules. In a caisson project,
 nesting works the same way for every tool.
 
-A nested configuration is a configuration that another configuration
-declares in its modules. The caisson top declares the laptop's NixOS
-configuration, and the laptop's NixOS configuration declares alice's
-home-manager configuration. The configuration that declares another is
-its parent, and the declared configuration is a child of that parent.
+One configuration is nested in another when the other sets it as a
+value of its `caisson.children` option. The top configuration sets the
+laptop's NixOS configuration there, and the laptop's NixOS
+configuration sets alice's home-manager configuration. The
+configuration that sets another in `caisson.children` is its parent,
+and the configuration it sets is a child of that parent.
 A child is evaluated with what its parent gives it: the project's
 library and pins, the systems, the package set, and modules added to
 its defaults. The child's modules can use the parent's settings, and
@@ -96,8 +97,8 @@ library as the caisson top. In that library, `lib.caisson.evalManifest`
 is the manifest of the evaluation in progress. The manifest records
 the integration that made the evaluation as `type`. It also records
 the evaluation's `name`, its `parent`, and its `ancestors` from the
-caisson top down. A module learns from the manifest where its
-configuration sits. caisson's default NixOS module sets
+caisson top down. A module takes from the manifest the place of its
+configuration in the tree. caisson's default NixOS module sets
 `networking.hostName` to `name` from the manifest, so the laptop's
 host name is `laptop`.
 
@@ -121,8 +122,8 @@ configurations nested in it, with the `dependencies` argument. The
 with the pins in `eval-data-dirs/flake-pins/dev-dependencies`. That is
 an eval data directory, a directory of files that evaluation reads
 ([Repository layout](../layout.md#eval-data-dirs)). It holds a
-`flake.nix` and a `flake.lock`. The caisson
-top reads it as `lib.caisson.evalDataDirs.flake-pins.dev-dependencies`,
+`flake.nix` and a `flake.lock`. The top configuration refers to it as
+`lib.caisson.evalDataDirs.flake-pins.dev-dependencies`,
 and `lib.caisson.pins.flake-compat` loads it:
 
 ```nix
@@ -337,9 +338,9 @@ configuration `laptop` is `configurations.nixos.laptop`, and alice's
 home-manager configuration is
 `configurations.home-manager."alice@laptop"`.
 
-The caisson top derives a compatibility output from `configurations`
-for each integration whose ecosystem's tools read one, such as
-`nixosConfigurations`, which `nixos-rebuild` reads. The integration
+The top configuration derives a compatibility output from
+`configurations` for each integration whose ecosystem's tools use one,
+such as `nixosConfigurations`, which `nixos-rebuild` evaluates. The integration
 declares the output's name. The laptop is also published as
 `nixosConfigurations.laptop`, and alice's configuration as
 `homeConfigurations."alice@laptop"`. Each is the same value as its
@@ -348,7 +349,7 @@ value, such as `colmenaHive` and `formatter`. Such an output takes the
 one configuration exported to it, whatever its name. It refuses a
 second one, from the same integration or from another integration
 that maps to the same output. `caisson.exported.<integration>` chooses
-the one to export. An integration whose ecosystem reads no output
+the one to export. An integration whose ecosystem's tools use no output
 publishes its configurations in `configurations` alone.
 
 A configuration is published under its name alone when that name is
@@ -366,8 +367,7 @@ the caisson top and a NixOS configuration `laptop` nested in it are
 published as `laptop` and `laptop/laptop`. Their paths fork beneath
 the outer `laptop`, where its path ends. A segment is written as
 `type/name` where configurations of two types hold its name at that
-point, or where its name alone would let two published names read the
-same. [`elide`](../reference/lib-caisson.md#lib.caisson.elide) states the rule.
+point, or where its name alone would make two published names equal. [`elide`](../reference/lib-caisson.md#lib.caisson.elide) states the rule.
 
 `caisson.exported.<integration>` on the parent selects which of the
 parent's children of that integration the parent exports. By default

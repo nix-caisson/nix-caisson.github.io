@@ -11,8 +11,8 @@ A project that uses this layout registers all of its files by giving
 then calls `lib.caisson.conventions` with `root.path`, the directory
 of `flake.nix`. `conventions` returns the registry arguments to
 `mkLib`: `modules`, `configs`, `libOverlays`, `pkgOverlays`,
-`evalDataDirs`, and `sourceDirs`. Each of them reads the directory
-named after it, such as `eval-data-dirs` for `evalDataDirs`. For each
+`evalDataDirs`, and `sourceDirs`. Each of them registers the entries
+of the directory named after it, such as `eval-data-dirs` for `evalDataDirs`. For each
 of these arguments that the call leaves out, `mkLib` takes the one
 that `conventions` returns. `conventions`
 also gives `pkgSets`, which declares a package config for each
@@ -46,7 +46,7 @@ grouped by integration, and modules by module class, because
 integrations can share a module class: a configuration in
 `configs/nixos-minimal/` is evaluated by the nixos-minimal
 integration with NixOS modules, and the nixos integration does not
-read it.
+evaluate it.
 
 The caisson top is named after the project: in caisson it is
 `configs/flake-parts/caisson/`. Other configurations are named for the
@@ -73,7 +73,7 @@ takes the arguments caisson passes, `{ closure-lib, ... }:`, and returns
 `{ imports ? [ ], overlay }`.
 [Library Overlays](concepts/library-overlays.md) describes the fields.
 A library overlay holds functions. A module that a function needs
-stays in `modules/`, and the overlay reads it from the module
+stays in `modules/`, and the overlay refers to it in the module
 registry as `closure-lib.caisson.modules.<class>.<name>`.
 
 ## pkg-overlays/
@@ -82,8 +82,8 @@ registry as `closure-lib.caisson.modules.<class>.<name>`.
 pkg-overlays/<overlay>/default.nix
 ```
 
-Package overlays, by overlay name, read into the `pkgOverlays`
-argument to `mkLib`. An overlay file is a function that takes the
+Package overlays, by overlay name, registered through the
+`pkgOverlays` argument to `mkLib`. An overlay file is a function that takes the
 arguments caisson passes, `{ closure-lib, ... }:`, and returns
 `{ imports ? [ ], overlay }`, where `overlay` is a nixpkgs overlay. A
 package config that selects no overlays applies the overlays named
@@ -122,14 +122,14 @@ eval-data-dirs/<kind>/<name>/
 Each directory two levels down is an entry, which holds files that
 evaluation reads. The first level groups the entries by kind, such as
 `ssh-keys` or `flake-pins`, and caisson keeps no list of kinds. The
-second level is the name of the entry. `mkLib` reads the tree into its
-`evalDataDirs` argument. A configuration gets an entry by name, as
+second level is the name of the entry. `conventions` builds the
+`evalDataDirs` argument to `mkLib` from the tree. A configuration gets an entry by name, as
 `lib.caisson.evalDataDirs.<kind>.<name>`, so the path does not depend
 on where the configuration file sits.
 
-A pin reader is a function under `lib.caisson.pins` that reads a set
+A pin reader is a function under `lib.caisson.pins` that turns a set
 of pins into the `dependencies` argument to `mkLib`, as `pins.flake`
-reads the flake inputs. A kind that holds pins is named after the pin
+does with the flake inputs. A kind that holds pins is named after the pin
 reader that reads them. `eval-data-dirs/flake-pins/<name>/` holds a
 `flake.nix` and a `flake.lock` that `lib.caisson.pins.flake-compat`
 reads.
@@ -154,8 +154,8 @@ Each directory two levels down is an entry, which holds files that a
 derivation takes as input, such as the source of a package, a
 wallpaper, or a web root. The first level groups the entries by kind, such as
 `rust-crates`, `go-modules`, or `python-packages`, and the second
-level is the name of the entry. `mkLib` reads the tree into its
-`sourceDirs` argument. A configuration gets an entry by name, as
+level is the name of the entry. `conventions` builds the
+`sourceDirs` argument to `mkLib` from the tree. A configuration gets an entry by name, as
 `lib.caisson.sourceDirs.<kind>.<name>`.
 
 Each entry is copied to a separate store path. A derivation that takes

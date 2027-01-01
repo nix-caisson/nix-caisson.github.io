@@ -1,18 +1,18 @@
 # SPDX-License-Identifier: MIT
 #
-# The options under `caisson` that caisson declares, read from one
+# The options under `caisson` that caisson declares, taken from one
 # module evaluation for each module class, without any module of the
 # upstream tool that the class belongs to.
 #
 # `library` is caisson's composed library. Each class with entries in
 # its module registry, `library.caisson.modules.<class>`, is evaluated
 # with `lib.evalModules` over the entries of the class. An entry whose
-# evaluation throws while its imports are read is left out of the
+# evaluation throws while its imports are loaded is left out of the
 # evaluation of its class and listed in `skipped`. Such an entry
 # imports a module of an upstream tool from an ecosystem source that
 # the library resolves none for. Every definition that no option of
 # the evaluation declares, such as a definition of an upstream option,
-# goes to a free-form option, so the evaluation reads no upstream
+# goes to a free-form option, so the evaluation imports no upstream
 # module. The options of the package config class, `nixpkgsConfig`,
 # come from the evaluation of a package config that the nixpkgs
 # integration builds over `nixpkgs`, a nixpkgs source.
@@ -77,7 +77,7 @@ let
       ];
     };
 
-  # Whether evaluating an entry alone reads its imports without a
+  # Whether evaluating an entry alone loads its imports without a
   # throw.
   loads =
     class: entry:
@@ -136,7 +136,7 @@ let
   foundIn = deep: found (builtins.concatMap (optionsUnder deep) evaluations);
 
   # The placeholder module is evaluated alone, so the module system
-  # knows no file that declares its options. The placeholder's options
+  # records no file that declares its options. The placeholder's options
   # take the declarations of the first integration's options, which
   # caisson's `core` module declares.
   declared = byName (builtins.concatMap (optionsUnder false) evaluations);

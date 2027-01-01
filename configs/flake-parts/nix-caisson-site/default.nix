@@ -229,7 +229,7 @@ in
                 bash ${../../../tests/include-ranges.sh} ${../../../.}
                 touch $out
               '';
-              # No Nix file, and no block of Nix in docs/, reads the
+              # No Nix file, and no block of Nix in docs/, refers to the
               # source tree through `self`, as `self.outPath` or
               # `self + "/..."`.
               self-out-path =
@@ -264,7 +264,7 @@ in
               # section in docs/reference/lib.md, and not both. A
               # function has a lib.md section when the page's
               # `handWritten` lists it and a heading in the namespace's
-              # lib.md section names it. The functions are read from
+              # lib.md section names it. The functions are taken from
               # the evaluated namespace.
               lib-reference-coverage =
                 pkgs.runCommand "lib-reference-coverage"
@@ -315,7 +315,7 @@ in
                   '';
               # The constructors of every integration in the caisson of
               # the library reference take the arguments that their doc
-              # comments list under `# Inputs`. `functionArgs` reads
+              # comments list under `# Inputs`. `functionArgs` returns
               # the arguments when the check evaluates, and calls no
               # constructor.
               constructor-inputs =

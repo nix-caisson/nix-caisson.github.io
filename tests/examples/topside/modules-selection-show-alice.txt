@@ -5,7 +5,6 @@ children.structural.workstations.children.system.x86_64-linux.children.nixos.lap
     modules.homeManager.default                  the registry entry named default
     modules.homeManager."caisson/nixos-parent"   from children.structural.workstations.children.system.x86_64-linux.children.nixos.laptop   caisson: modules/nixos/default/caisson
   added above, by class
-    hjem          from children.structural.workstations.children.system.x86_64-linux.children.nixos.laptop   caisson: modules/nixos/default/caisson
     homeManager   from children.structural.workstations.children.system.x86_64-linux.children.nixos.laptop   caisson: modules/nixos/default/caisson
     nixos         from children.structural.workstations                                                      homelab: configs/structural/workstations
   added to the defaults of its descendants

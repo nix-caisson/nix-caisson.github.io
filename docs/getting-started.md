@@ -209,7 +209,8 @@ published under.
 topside finds the project in the nearest directory upward that has a
 `flake.nix`, and otherwise uses `default.nix` in the current
 directory. `--flake <ref>` names a flake, and `--file <path>` names a
-Nix file. topside passes `--override-input` on to Nix. The commands on
+Nix file. For a flake, topside passes `--override-input` on to Nix.
+The commands on
 the rest of this site write `topside` for
 `nix run github:nix-caisson/topside --`. `topside --help` lists the
 commands, and the [topside reference](reference/topside.md) describes

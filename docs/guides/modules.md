@@ -232,8 +232,8 @@ $ topside selection show nixosConfigurations.laptop.alice
 Alice's configuration imports caisson's `caisson/default` and
 `caisson/nixos-parent`, and this project's `default` and `dev-tools`.
 The laptop's NixOS configuration adds `caisson/nixos-parent` to the
-modules that the home-manager configurations nested in it import by
-default.
+modules that the home-manager configurations declared in it import by
+default, through `caisson.forDirectChildren`.
 
 ## `excludedDefaultModuleImports`
 

@@ -163,21 +163,40 @@ current directory. The caisson top is the flake in the nearest
 directory that holds a `flake.nix`, the current directory or one
 above it. Where no directory up to the root holds one, the caisson top
 is the current directory's `default.nix`, read as `--file` reads it.
-topside refuses `--flake` and `--file` together, and refuses `--attr`
-with a flake.
+topside refuses `--flake` and `--file` together, refuses `--attr`
+with a flake, and refuses `--override-input` with a file.
 
 ### Global options
 
 `<global options>` stands for the options every command takes:
 
 - `--json` prints the data the command read as JSON instead of text.
-  The section of each command gives the shape.
+  The output is an object, and the section of each command names its
+  fields. Where a command's object holds `manifest`, it says where the
+  manifest stands, as `configuration tree` gives it. Where it holds
+  `projects`, it lists the projects whose files the output names, each
+  with its `name` and `prefix`, the store path of its tree. The text
+  prints a file under a prefix as that project and the file within it.
 - `--override-input <input> <ref>` replaces an input of the flake for
-  the evaluation. topside passes it to each `nix` call that evaluates
-  the caisson top or reads its flake metadata, as `nixos-rebuild`
-  passes it. It may be repeated. `dependency upgrade` refuses it,
-  since that command writes the pin files and an override replaces an
-  input for one evaluation alone.
+  the evaluation. It goes with a flake. topside passes it to each
+  `nix` call that evaluates the caisson top or reads its flake
+  metadata, as `nixos-rebuild` passes it. It may be repeated. topside
+  refuses it with `--file`, and when no `flake.nix` is found and the
+  caisson top is the current directory's `default.nix`, since a file
+  has no flake lock that an override could change: `topside:
+  --override-input replaces an input of a flake, and the caisson top
+  is the file <path>; drop --override-input, or name a flake with
+  --flake`. It refuses a name that is not an input of the flake before
+  it evaluates anything: `topside: --override-input <name> names no
+  input of the flake <reference>; its inputs are <inputs>`, with the
+  flake's inputs sorted. For a nested name such as `caisson/nixpkgs`,
+  the refusal names the segment that is missing: ``topside:
+  --override-input <name> names no input of the flake <reference>: the
+  input `<input>` has no input `<segment>`; its inputs are <inputs>``.
+  When the first segment is missing, that part reads ``the flake
+  <reference> has no input `<segment>` ``.
+  `dependency upgrade` refuses it, since that command writes the pin
+  files and an override replaces an input for one evaluation alone.
 - `--discover-deferred` runs the discovery program of a deferred
   configuration first, as [Deferred
   configurations](#deferred-configurations) describes.
@@ -230,7 +249,11 @@ The samples on this page are the output of topside on the
 that the guides include. This site's examples check runs each of
 these commands on its example, with the pins in
 `tests/examples/flake.lock` and caisson's main branch, and compares
-the output with the sample. In the samples, the example's directory,
+the output with the sample. It also runs each command that prints
+fields with `--json` on an example, and requires each field of the
+output to be named in the command's section of this page, or in
+[Global options](#global-options) for `manifest` and `projects`. In the
+samples, the example's directory,
 its `lastModified` and `narHash`, the hashes of store paths,
 revisions, narHashes, and the line numbers of positions in caisson's
 `lib-overlays/` are cut to `…`.
@@ -422,7 +445,7 @@ $ topside ancestor list nixosConfigurations.laptop.alice
 {{#include ../../tests/examples/topside/nested-ancestor-list.txt}}
 ```
 
-With `--json`, it prints the manifest, `ancestors`, and `nearest`.
+With `--json`, it prints `manifest`, `ancestors`, and `nearest`.
 `ancestors` is the chain as a list, and `nearest` holds the nearest
 ancestor by integration. Each manifest is given as
 `configuration tree` gives where a manifest stands.
@@ -450,8 +473,8 @@ $ topside export list
 {{#include ../../tests/examples/topside/colmena-export-list.txt}}
 ```
 
-With `--json`, it prints `exportRecord`, a list of the entries of the
-export record. Each entry holds its published `path` and `from` with
+With `--json`, it prints `manifest`, `projects`, and `exportRecord`,
+a list of the export record's entries. Each entry holds its published `path` and `from` with
 the `namePath` of the configuration it came from. An entry in
 `configurations` also holds `notes` and `code`, the positions of its
 code. An entry in a derived output holds `derivedFrom`, the path in
@@ -501,17 +524,42 @@ applied `moduleImports` and whether it is the default selection, the
 default selection appended to, or a replacement. It then prints the
 default selection, with the configuration and file that added each
 entry, each file with its project, and what the configuration adds to
-the defaults of its descendants. For the installer nested in the
-laptop of the modules example:
+the defaults of its descendants. Each of those rows ends with the
+option that adds it: `through caisson.forChildren`, `through
+caisson.forNearestChildren`, or `through caisson.forDirectChildren`.
+For the installer nested in the modules example's laptop:
 
 ```console
 $ topside selection show nixosConfigurations.laptop.laptop-installer
 {{#include ../../tests/examples/topside/modules-selection-show-installer.txt}}
 ```
 
-With `--json`, it prints the applied selection with how it came to
-be, the default selection by class with where each entry came from,
-and what the configuration adds for its descendants.
+For a library's manifest, such as the one that `--file` finds
+in a library that caisson composed, the first row is
+`libOverlayImports`: how the composition selected its library
+overlays, as the library manifest records it. It holds `act`
+(`default`, `appended`, or `reset`), `core` and `default`, the
+entries named `core` and `default`, and `selected`, the keys that the
+selection names. A manifest that records no library overlay
+selection, such as a configuration's manifest, prints no such
+row.
+
+With `--json`, it prints these fields:
+
+- `manifest`: where the manifest stands.
+- `moduleImports`: the applied selection with how it came to be, or
+  null for a manifest that selects no modules from a class.
+- `libOverlayImports`: the library overlay selection that the
+  manifest records, or null.
+- `defaultModuleImports`: the default selection by class, each entry
+  with its `level` and `file`, and the `project` of the file where
+  caisson records one.
+- `addedForChildren`, `addedForNearestChildren`, and
+  `addedForDirectChildren`: by class, the modules that the
+  configuration adds to the defaults of its descendants through
+  `caisson.forChildren`, `caisson.forNearestChildren`, and
+  `caisson.forDirectChildren`. Each module is given by its `file`,
+  with the `project` of the file where caisson records one.
 
 ### ecosystem list
 
@@ -526,7 +574,7 @@ $ topside ecosystem list nixosConfigurations.laptop
 {{#include ../../tests/examples/topside/nested-ecosystem-list.txt}}
 ```
 
-With `--json`, it prints `ecosystems`, each ecosystem by name with its
+With `--json`, it prints `manifest`, `ecosystems`, each ecosystem by name with its
 source and how the source was chosen, and `pins`, the url, revision,
 and overridden flag of each pinned dependency by name.
 
@@ -546,7 +594,7 @@ $ topside tag list
 {{#include ../../tests/examples/topside/modules-tag-list.txt}}
 ```
 
-With `--json`, it prints `children`, by integration and then name,
+With `--json`, it prints `manifest` and `children`, by integration and then name,
 each child with its `tags`, its tags by system under `systems`, or
 `declared`, false for a child whose manifest records no declaration.
 A system with no declaration has null tags.
@@ -566,27 +614,37 @@ $ topside pkgset list
 {{#include ../../tests/examples/topside/package-configs-pkgset-list.txt}}
 ```
 
-With `--json`, it prints each visible package config with its systems
-and overlays, and the selected package config with the level that
-selected it.
+With `--json`, it prints `manifest`, `pkgSets`, and `pkgSet`.
+`pkgSets` holds each visible package config by name, with its
+`manifest`, its `systems`, and its `overlays`. `pkgSet` is the
+selected package config with the level that selected it, or null.
 
 ### namespace show
 
 `namespace show [<path>]` prints the names of `lib.caisson` in the
 library that the manifest runs on. It also prints the names of
 `lib.caisson-core`, which `lib.caisson` mirrors under the same names. The
-record holds the names alone, so nothing past them is evaluated. For
-the laptop's NixOS configuration, the first lines are:
+record holds the names alone, so nothing past them is evaluated.
+Module configurations, package sets, and the library record the
+names, so the path may name any of them, and `--file` may name a
+library that caisson composed. A manifest that records no names, such
+as one from an older caisson, is refused with ``topside: the manifest
+at `<path>` (<type>) records no namespaces; module configurations,
+package sets, and the lib record them``. For the laptop's NixOS
+configuration, the first lines are:
 
 ```console
 $ topside namespace show nixosConfigurations.laptop
 {{#include ../../tests/examples/topside/nested-namespace-show.txt}}
 ```
 
-With `--json`, it prints `namespaces`. Its `caisson` is an object
+With `--json`, it prints `manifest` and `namespaces`. Its `caisson` is an object
 from each name of `lib.caisson` to the list of names under it, or to
 null for a name that holds no attribute set. Its `caisson-core` is the
-list of the names of `lib.caisson-core`.
+list of the names of `lib.caisson-core`. A library's record also
+holds the namespace of the composition and of each project it lists,
+in the shape of `caisson`, as [the library
+manifest](lib.md#manifest) describes.
 
 ### value show
 
@@ -616,10 +674,10 @@ $ topside option list nixosConfigurations.laptop networking.host
 {{#include ../../tests/examples/topside/nested-option-list.txt}}
 ```
 
-With `--json`, it prints `options` and `events`. `options` holds each
-option with `loc`, its path as a list, its type, and its
-declarations. `events` holds the declaration events of the
-configuration, from which the text picks the event of each option.
+With `--json`, it prints `manifest`, `projects`, `options`, and
+`events`. `options` holds each option with `loc`, its path as a list,
+its type, and its declarations. `events` holds the configuration's
+declaration events, from which the text picks each option's event.
 
 ### option show
 
@@ -633,7 +691,23 @@ $ topside option show nixosConfigurations.laptop networking.hostName
 {{#include ../../tests/examples/topside/nested-option-show.txt}}
 ```
 
-With `--json`, it prints the same fields as an object.
+With `--json`, it prints the same fields as an object:
+
+- `manifest` and `projects`, as [Global options](#global-options)
+  describes them;
+- `path`, the option path as given, and `loc`, the option's path as a
+  list;
+- `crossed`, the option paths of the submodule options that the path
+  goes through, empty for an option that no submodule declares;
+- `type`, `default`, `example`, and `description`;
+- `value`, the merged value, or null where it does not evaluate;
+- `isDefined`, `definitions`, each with its `file` and `value`, and
+  `highestPrio`, each null for an option under a submodule,
+  whose definitions the declaration does not hold;
+- `declarations`, the positions that declare the option;
+- `priorityNames`, the names that the library gives to priorities,
+  each with its `name` and `priority`;
+- `events`, the configuration's declaration events.
 
 ### package show
 
@@ -641,8 +715,10 @@ With `--json`, it prints the same fields as an object.
 prints how the package that the attribute path `<package>` names in a
 package set was made. It prints the steps from the last override down
 to the `callPackage`, with the names each step touched and its
-position. At the bottom it prints the function's file, the set it
-resolved from, and the arguments it took from the set. A package
+position. At the bottom it prints the function's file, the package
+set it was called in, and the arguments it took from the call's
+scope: the package set, or a scope in it such as `python3Packages`.
+The text labels those arguments `from its scope`. A package
 config keeps a second, traced copy of each of its sets, `traced` on
 the package config's manifest. The traced copy records the
 `callPackage` and override steps that made each package, and topside
@@ -655,8 +731,19 @@ $ topside package show pkgSets.default.children.nixpkgs.x86_64-linux hello
 {{#include ../../tests/examples/topside/getting-started-package-show.txt}}
 ```
 
-With `--json`, it prints the steps of the chain and the call at the
-bottom.
+With `--json`, it prints these fields:
+
+- `manifest` and `projects`, as [Global options](#global-options)
+  describes them;
+- `name`, the name of the package's derivation;
+- `drvPath` and `tracedDrvPath`, the package's `drvPath` in the set
+  and in its traced copy;
+- `chain`, the steps from the last override down to the
+  `callPackage`. Each step holds `step`, its `drvPath`, `from`, the
+  `drvPath` it was applied to, `touched`, and `position`. The
+  `callPackage` at the bottom also holds `file`, `set`, the package
+  set the call was made in, and `resolved`, the names that the
+  function took from the call's scope.
 
 ### profile list
 
@@ -687,8 +774,16 @@ $ topside profile list nixosConfigurations.laptop.alice
 ```
 
 topside refuses a configuration whose integration records no profile
-adapter. With `--json`, it prints the activation program and each
-profile with its path, what sets it, and the store path it holds.
+adapter. With `--json`, it prints these fields:
+
+- `manifest`: where the manifest stands.
+- `activate`: the program that activates the configuration.
+- `profiles`: each profile by name, with its `path`, `setBy`, what
+  sets it, and `holds`, the store path it holds.
+- `systemConfiguration`: where the nearest NixOS, nix-darwin, or
+  system-manager configuration above the configuration stands, whose
+  switch sets the profiles that a switch sets, or null where there is
+  none.
 
 ## Checks
 
@@ -828,8 +923,21 @@ $ topside dependency list
 {{#include ../../tests/examples/topside/nested-dependency-list.txt}}
 ```
 
-With `--json`, it prints the `name` of the project, the `root`, and
-`dependencies`, each dependency by name with `pin` and `upgrade`. The
+A url or `follows` of a pin that does not evaluate, such as the url
+of a pin whose reader was called with the wrong arguments, prints as
+`«error»`, and an `overridden` that does not evaluate adds the note
+`overridden «error»`. Under the table, topside then prints each
+distinct error once, as ``topside: the pin of `<name>` does not
+evaluate: <message>``. Where several dependencies share the message,
+the line names each of them, as ``topside: the pins of `<name>`,
+`<name>`, and `<name>` do not evaluate: <message>``.
+
+With `--json`, it prints `manifest`, the `name` of the project, the
+`root`, and `dependencies`, each dependency by name with `pin` and
+`upgrade`, and `errors`, a list of the distinct errors, empty when
+every pin evaluates. Each error holds `dependencies`, the names of the
+dependencies that share it, `fields`, the pin fields that fail with
+it, and `message`. The
 `root` holds the fields the root reader records. Its `path` is the
 location of the tree, as a string or `null`, and its `storePath` is
 the store path of the tree. The `pin` holds the pin system and its

@@ -355,6 +355,7 @@ manifest :: {
   defaultEcosystemSrc :: AttrSet -> AttrSet;
   systems :: Null | [String];
   projects :: AttrSet;
+  namespaces :: AttrSet;
   childless :: Bool;
   inputs :: [a];
   parent :: Null | Manifest;
@@ -389,6 +390,19 @@ The manifest is an attribute set that describes the composition.
   inside `root.outPath`, its pin files are written relative to the
   root. Otherwise `pin.dir` is kept. Each dependency with a `pin` also
   has `upgrade`, described below.
+- `namespaces` holds the names of the library's namespaces, and
+  nothing past them. Reading it evaluates each name of a project's
+  namespace only far enough to tell whether it holds an attribute
+  set. Its `caisson-core` is the list of the names in
+  `lib.caisson-core`. The namespace of the composition, under its
+  `name`, and the namespace of each listed project, under its name in
+  `projects`, map each of their names to the list of names under it,
+  or to null for a name that holds no attribute set or throws. A
+  listed project whose namespace the library does not hold as an
+  attribute set is left out. So a library that lists caisson holds
+  `namespaces.caisson`. Every manifest of a library has it: the core,
+  bootstrap, registered, and full ones. A package set's manifest
+  records it too. `topside namespace show` prints it.
 - `libOverlays`, `modules`, `pkgOverlays`, `evalDataDirs`, and
   `sourceDirs` are the registries.
   Entries from listed projects appear as `<project>/<name>` beside the
@@ -977,9 +991,14 @@ default it gets the same settings from the home-manager module
 `caisson/default` is the `default` NixOS module caisson registers. A
 NixOS configuration imports every registered module named `default`
 unless it passes `moduleImports`. This module sets
-`caisson.forChildren.extraDefaultModuleImports.homeManager`, which adds
-`caisson/nixos-parent` to the modules that the home-manager
-configurations nested in the NixOS configuration import by default.
+`caisson.forDirectChildren.extraDefaultModuleImports.homeManager`,
+which adds `caisson/nixos-parent` to the modules that the home-manager
+configurations declared in the NixOS configuration import by default.
+A home-manager configuration declared in a structural configuration
+inside the NixOS configuration gets it too. A home-manager
+configuration gets the parent module of the NixOS, nix-darwin, or
+system-manager configuration that it is declared in, and none from a
+system configuration further up.
 It also imports
 [`caisson/home-manager-activation`](#modulesgenericcaissonhome-manager-activation),
 which activates those home-manager configurations when the NixOS
@@ -998,7 +1017,7 @@ activates the hjem configurations nested in the NixOS
 configuration, and adds
 the hjem module
 [`caisson/nixos-parent`](#moduleshjemcaissonnixos-parent) to the modules
-those configurations import by default.
+that the hjem configurations declared in it import by default.
 
 `caisson/default` also imports `caisson/profile-activation`, described
 under [profiles](#profiles-caissonprofile-activation). It activates the
@@ -1050,8 +1069,9 @@ A NixOS configuration or a home-manager configuration can take
 
 - A NixOS configuration that passes `moduleImports` selects its
   modules itself. It does not import `caisson/default`, and then no
-  home-manager configuration nested in that NixOS configuration gets
-  `nixos-parent` from caisson.
+  home-manager configuration declared in that NixOS configuration gets
+  `nixos-parent` from caisson, even where a NixOS configuration above
+  it imports `caisson/default`.
 - A home-manager configuration that passes `moduleImports` selects
   its modules itself, and then that home-manager configuration does
   not get `nixos-parent`.
@@ -1064,8 +1084,9 @@ selection.
 
 `nixos-parent` reads the settings of the nearest NixOS or
 system-manager configuration above the home-manager configuration
-from the home-manager manifest. So only a home-manager configuration
-with a NixOS or system-manager configuration above it can import it. A
+from the home-manager manifest. By default, that is the configuration
+that gives it the module. So only a home-manager configuration with a NixOS or
+system-manager configuration above it can import it. A
 system-manager configuration gives it to its home-manager
 configurations through
 [`caisson/default`](#modulessystemmanagercaissondefault) in the
@@ -1245,8 +1266,12 @@ configuration the user's home directory from the NixOS configuration.
 
 - **Source:** `modules/hjem/nixos-parent/`
 
-A NixOS configuration adds it, through `caisson/default`, to the
-modules that its nested hjem configurations import by default. It
+A NixOS configuration adds it, through `caisson/default` and
+`caisson.forDirectChildren`, to the modules that the hjem
+configurations declared in it import by default, directly or in a
+structural configuration. A hjem configuration declared in a NixOS,
+nix-darwin, or system-manager configuration nested further down gets
+the parent module of that configuration instead. It
 sets `directory` to `users.users.<user>.home` from the NixOS
 configuration, at `mkDefault` priority. When the NixOS configuration
 has no account for the user, reading `directory` fails
@@ -1470,10 +1495,18 @@ described under [profiles](#profiles-caissonprofile-activation), and the
 `generic` module `caisson/activation-marker`, described under
 [drift detection](#drift-detection-caissonactivation-marker-moduleshomemanagercaissonactivation-drift).
 
-It adds the home-manager module `caisson/darwin-parent` to the modules
-that the home-manager configurations nested in the nix-darwin
-configuration import by default, and the hjem module
-`caisson/darwin-parent` to those of the hjem configurations. They set
+Through `caisson.forDirectChildren`, it adds the home-manager module
+`caisson/darwin-parent` to the modules that the home-manager
+configurations declared in the nix-darwin configuration import by
+default, and the hjem module `caisson/darwin-parent` to those of the
+hjem configurations. A configuration declared in a structural
+configuration inside the nix-darwin configuration gets them too. A
+home-manager or hjem configuration declared in a NixOS or
+system-manager configuration nested in the nix-darwin configuration
+gets the parent module of that configuration instead. Each
+`darwin-parent` module reads the nearest NixOS, nix-darwin, or
+system-manager configuration above it, and sets its options only when
+that is a nix-darwin configuration. They set
 what home-manager's and hjem's nix-darwin modules set from the
 nix-darwin configuration:
 
@@ -1730,7 +1763,7 @@ computer running another Linux distribution.
 
 `caisson/default` imports the same `generic` modules as
 `caisson/default` in the `nixos` class, and sets
-`caisson.forChildren` the same way:
+`caisson.forDirectChildren` the same way:
 
 | Part | What it does |
 | --- | --- |
@@ -1738,7 +1771,7 @@ computer running another Linux distribution.
 | [`caisson/hjem-activation`](#modulesgenericcaissonhjem-activation) | writes the hjem units that apply each hjem configuration nested in the system-manager configuration, and adds the packages for each user to `users.users.<user>.packages` |
 | [`caisson/profile-activation`](#profiles-caissonprofile-activation) | activates the profile of each nvf, nixvim, or nemacs configuration nested in the system-manager configuration, and puts their programs on `PATH` |
 | [`caisson/activation-marker`](#drift-detection-caissonactivation-marker-moduleshomemanagercaissonactivation-drift) | records what the system-manager configuration applied |
-| `caisson.forChildren` | gives each home-manager configuration the home-manager module [`caisson/nixos-parent`](#modulesnixoscaissondefault-moduleshomemanagercaissonnixos-parent) and each hjem configuration the hjem module [`caisson/nixos-parent`](#moduleshjemcaissonnixos-parent) |
+| `caisson.forDirectChildren` | gives each home-manager configuration declared in the system-manager configuration the home-manager module [`caisson/nixos-parent`](#modulesnixoscaissondefault-moduleshomemanagercaissonnixos-parent) and each hjem configuration the hjem module [`caisson/nixos-parent`](#moduleshjemcaissonnixos-parent) |
 
 The modules `caisson/home-manager-activation`,
 `caisson/hjem-activation`, `caisson/profile-activation`, and
@@ -2254,7 +2287,10 @@ configuration also imports the home-manager module `nixos-parent`,
 which the NixOS configuration adds, and which sets the home-manager
 options that come from the NixOS configuration. A system-manager
 configuration adds `nixos-parent` as well, and a nix-darwin
-configuration adds `darwin-parent`. The home-manager `default` module
+configuration adds `darwin-parent`. A home-manager configuration gets
+the parent module of the system configuration that it is declared in,
+directly or in a structural configuration, and none from a system
+configuration further up. The home-manager `default` module
 gives the home-manager configuration `activation-drift`, which
 declares `caisson.drift.warn`. The home-manager standalone activation
 prints a warning when it is activated by hand after being built for a
@@ -2343,7 +2379,7 @@ is what `hjem standalone switch --config` reads from a file.
 **Nested in a NixOS configuration.** By default, a NixOS configuration
 activates its nested hjem configurations with
 [`caisson/hjem-activation`](#modulesgenericcaissonhjem-activation), and
-gives each of them the hjem module
+gives each hjem configuration declared in it the hjem module
 [`caisson/nixos-parent`](#moduleshjemcaissonnixos-parent), which sets
 `directory` from the account for the user in the NixOS configuration.
 Such a hjem configuration also imports `modules/nixos/systemd.nix`
@@ -2356,7 +2392,8 @@ not used.
 configuration applies its nested hjem configurations with the launchd
 agent from
 [`caisson/hjem-activation`](#modulesdarwincaissonhjem-activation). It
-gives each of them the hjem module `caisson/darwin-parent`, which sets
+gives each hjem configuration declared in it the hjem module
+`caisson/darwin-parent`, which sets
 `directory` from the account for the user in the nix-darwin
 configuration.
 The module with the agent refuses a hjem configuration whose user has
@@ -2366,7 +2403,8 @@ no account there, or whose account sets no home directory.
 system-manager configuration activates its nested hjem configurations
 with the same
 `caisson/hjem-activation` module and units as a NixOS configuration.
-It gives each of them the hjem module `caisson/nixos-parent`, which
+It gives each hjem configuration declared in it the hjem module
+`caisson/nixos-parent`, which
 gets the settings of the nearest NixOS or system-manager configuration
 above the hjem configuration. See
 [`modules.systemManager."caisson/default"`](#modulessystemmanagercaissondefault).

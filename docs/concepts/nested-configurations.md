@@ -206,7 +206,11 @@ class, and every class takes it.
 
 caisson adds modules to default selections in the same way. caisson's
 default NixOS module adds the `nixos-parent` home-manager module to the
-home-manager configurations that a NixOS configuration declares.
+home-manager configurations that a NixOS configuration declares,
+through `caisson.forDirectChildren`, described below. So a
+home-manager configuration gets the parent module of the NixOS,
+nix-darwin, or system-manager configuration that it is declared in,
+and none from a system configuration further up.
 `nixos-parent` sets alice's home directory from `users.users.alice`.
 The caisson-colmena default module adds `colmena-deployment` to the
 NixOS configurations it deploys.
@@ -269,8 +273,8 @@ not depend on a child.
 `osConfig` is particular to home-manager. A module of any class gets
 the settings of a configuration above it from its manifest with
 `nearestOf`, which takes a list of integrations and finds the nearest
-configuration above of one of them. `nixos-parent` passes `[ "nixos" ]`,
-so it gets the settings of the laptop's NixOS configuration:
+configuration above whose integration is one of them. A module that passes
+`[ "nixos" ]` gets the settings of the laptop's NixOS configuration:
 
 ```nix
 let

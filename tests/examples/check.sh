@@ -28,7 +28,11 @@
 # Then it runs the commands whose output the docs include, the samples
 # below, and compares what each printed with its file under
 # tests/examples/topside/. With TOPSIDE_SAMPLES=update the script
-# writes those files from the output instead. topside is the program
+# writes those files from the output instead. It also runs the commands
+# of json_commands with `--json`, and requires each top-level key of
+# the output in the section of docs/reference/topside.md for that
+# command, or in its section "Global options" for `manifest` and
+# `projects`. topside is the program
 # the topside pin of tests/examples/flake.lock builds, or the program
 # $TOPSIDE names. With EXAMPLES_TOPSIDE=skip the script runs no topside
 # command and says so in its last line.
@@ -272,6 +276,84 @@ samples[package-configs-pkgset-list]="package-configs|pkgset list"
 samples[modules-selection-show-installer]="modules|selection show nixosConfigurations.laptop.laptop-installer"
 samples[without-flakes-configuration-tree]="without-flakes|configuration tree"
 
+# The commands whose `--json` output the check compares with
+# docs/reference/topside.md, by command: the example and the command
+# with its arguments, separated by `|`. Each top-level key that
+# `topside --json <command>` prints must stand, backquoted, in the
+# section `### <command>` of the reference. `manifest` and `projects`
+# may stand in the section "Global options" instead. `value show`
+# prints the value it reads, and `dependency upgrade` writes the pin
+# files, so neither is run here.
+declare -A json_commands
+json_commands["configuration tree"]="nested|configuration tree"
+json_commands["manifest show"]="hardware-disks|manifest show nixosConfigurations.box-1"
+json_commands["ancestor list"]="nested|ancestor list nixosConfigurations.laptop.alice"
+json_commands["export list"]="colmena|export list"
+json_commands["history show"]="nested|history show nixosConfigurations.laptop"
+json_commands["selection show"]="modules|selection show nixosConfigurations.laptop"
+json_commands["ecosystem list"]="nested|ecosystem list nixosConfigurations.laptop"
+json_commands["tag list"]="modules|tag list"
+json_commands["pkgset list"]="package-configs|pkgset list"
+json_commands["namespace show"]="nested|namespace show nixosConfigurations.laptop"
+json_commands["option list"]="nested|option list nixosConfigurations.laptop networking.host"
+json_commands["option show"]="nested|option show nixosConfigurations.laptop networking.hostName"
+json_commands["package show"]="getting-started|package show pkgSets.default.children.nixpkgs.x86_64-linux hello"
+json_commands["profile list"]="nixos-home-manager|profile list nixosConfigurations.laptop.alice"
+json_commands["check list"]="hardware-disks|check list"
+json_commands["check build"]="hardware-disks|check build registries"
+json_commands["dependency list"]="nested|dependency list"
+
+# The lines of the section of docs/reference/topside.md headed
+# `### <title>`, up to the next heading of level 3 or above.
+reference_section() {
+  awk -v heading="### $1" '
+    $0 == heading { inside = 1; next }
+    inside && /^###? / { exit }
+    inside { print }
+  ' "$root/docs/reference/topside.md"
+}
+
+# run_json_keys <example> <program>...: runs the program, which runs
+# topside on the example, with `--json` and the command in each
+# json_commands entry for the example, and requires each top-level key of
+# the output in the command's section of the reference.
+run_json_keys() {
+  local example=$1 title spec command out key global section
+  shift
+  [ "$run_topside" = skip ] && return 0
+  global=$(reference_section "Global options")
+  mapfile -t titles < <(printf '%s\n' "${!json_commands[@]}" | sort)
+  for title in "${titles[@]}"; do
+    spec=${json_commands[$title]}
+    [ "${spec%%|*}" = "$example" ] || continue
+    command=${spec#*|}
+    echo "== $example: topside --json $command (keys)"
+    # shellcheck disable=SC2086
+    if ! out=$("$@" --json $command | jq -r 'keys[]'); then
+      failed+=("$example: keys of --json $command")
+      continue
+    fi
+    section=$(reference_section "$title")
+    if [ -z "$section" ]; then
+      echo "docs/reference/topside.md has no section ### $title" >&2
+      failed+=("$example: keys of --json $command")
+      continue
+    fi
+    while IFS= read -r key; do
+      if grep -qF "\`$key\`" <<<"$section"; then
+        continue
+      fi
+      case "$key" in
+      manifest | projects)
+        grep -qF "\`$key\`" <<<"$global" && continue
+        ;;
+      esac
+      echo "docs/reference/topside.md: the section ### $title does not name \`$key\`, which topside --json $title prints" >&2
+      failed+=("$example: key $key of --json $command")
+    done <<<"$out"
+  done
+}
+
 # What changes from one checkout, pin, or caisson revision to the next
 # is cut to `…` before a sample is written or compared: the directory of
 # a flake example and its lastModified and narHash in a flake
@@ -377,6 +459,7 @@ check_flake() {
     fi
   done
   run_samples "$example" "${topside[@]}" --flake "path:$dir" "${overrides[@]}"
+  run_json_keys "$example" "${topside[@]}" --flake "path:$dir" "${overrides[@]}"
   [ -z "$tmp" ] || rm -rf "$tmp"
 }
 
@@ -416,6 +499,7 @@ check_file() {
     fi
   done
   run_samples "$example" topside_in_tmp
+  run_json_keys "$example" topside_in_tmp
   rm -rf "$tmp"
 }
 

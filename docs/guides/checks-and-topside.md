@@ -178,8 +178,8 @@ the entry's name and fails with an error that says so.
 ### The `registries` check
 
 The caisson top declares `registries` for each system in force. A
-registry is an attribute set of the files a project registers from
-one directory, such as `modules/nixos/`, as
+registry is an attribute set, keyed by name, of one kind of file,
+such as the NixOS modules in `modules/nixos/`, as
 [Getting started](../getting-started.md#the-files) describes. The
 check reads each registry entry. It fails on an entry that throws
 when it is read, such as a stray file in a directory that caisson

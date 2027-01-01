@@ -171,16 +171,17 @@ caisson looks for a source in these places, in priority order:
 A selection that returns null, and a `defaultEcosystemSrc` entry that
 is null, give no source, and the next place is used.
 
-When none of these places provides a needed ecosystem source, caisson
-refuses the configuration that reads the key, as it refuses a source
-of the wrong kind ([Refused sources](#refused-sources)). A nested
-configuration with no source for the ecosystem its evaluator comes
-from, such as a NixOS configuration with no `nixos` source, fails with
+When none of these places provides the source for a key that a
+configuration's integration resolves, caisson refuses that
+configuration, as it refuses a source of the wrong kind
+([Refused sources](#refused-sources)). A nested configuration with no
+source for the ecosystem its evaluator comes from, such as a NixOS configuration with no `nixos` source, fails with
 a message that names it and the key. It has no nested configurations
 and no exports, and the configurations beside it and above it
 evaluate ([Error scope](../reference/options.md#error-scope)).
-A nested configuration with no `nixpkgs` source for its package set
-fails only the outputs built from that configuration.
+A package set is not refused this way. A nested configuration with no
+`nixpkgs` source for its package set fails only the outputs built from
+that configuration.
 
 A NixOS configuration that selects another module collection with
 `ecosystemSrc` is still evaluated on the flake's library;

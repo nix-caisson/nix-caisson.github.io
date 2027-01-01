@@ -897,9 +897,11 @@ names are fixed and the values are lazy. A root from `roots.flake` or
 `roots.mkRoot` reads nothing of the tree until a value is read.
 `roots.git` finds and fetches the working tree before it gives any
 name. `roots.mkRoot` refuses `info` that holds no `outPath`. It
-also refuses an `outPath` that is null when it is read. `mkLib`
-refuses a root whose `outPath` is null when it reads the out path. It
-checks no earlier because a flake's root reads `self.outPath`.
+also refuses an `outPath` that is null when it is read, and a `path`
+that is neither a path value nor null. `mkLib` refuses a root whose
+`path` is neither a path value nor null when it reads the path.
+`mkLib` refuses a root whose `outPath` is null when it reads the out
+path. It checks no earlier because a flake's root reads `self.outPath`.
 Reading `self.outPath` needs the flake's output names, so a read
 recurses when something that determines those names, such as a
 registry, depends on it. A read in a check's value does not recurse.
@@ -1851,8 +1853,9 @@ integrations can share an ecosystem. The table in
 keys, and [Ecosystem sources](integrations.md#ecosystem-sources) gives
 the source each key takes. The integrations `structural`, `nemacs`,
 `caisson-facter`, and `nix-unit` resolve no ecosystem source. When
-none of these places gives a source, the entry point throws an error
-that names them. A composition built without `mkLib` has no manifest,
+none of these places gives a source, the configuration is refused
+with a message that names the configuration, the key, and these
+places. A composition built without `mkLib` has no manifest,
 and accepts only the explicit argument.
 
 The integrations share these conventions:

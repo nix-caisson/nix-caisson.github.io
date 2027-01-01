@@ -39,9 +39,14 @@ caisson is a Nix library for such projects. It does the following:
   of the project that uses it. A module that another flake imports
   keeps the versions its publisher pinned, and the importing flake
   needs no matching inputs.
-
-A project can be a flake. It can also be a plain `default.nix`, with
-its dependencies pinned by another tool, such as npins.
+- It works with and without flakes. A project can be a flake, or a
+  plain `default.nix` whose dependencies are pinned with npins or
+  read from a `flake.lock` by `lib.caisson.pins.flake-compat`. Flake
+  and non-flake projects can depend on each other. A flake can list
+  a project that has only a `default.nix` in `projects`, and a
+  project without flakes can use a flake project by evaluating its
+  `flake.nix` with `lib.caisson.callConsumerFlake`, with inputs it
+  pins itself.
 
 ## Terms
 

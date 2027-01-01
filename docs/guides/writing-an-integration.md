@@ -19,8 +19,8 @@ In this example, the homelab flake adds an integration for
 [git-hooks.nix](https://github.com/cachix/git-hooks.nix), a collection
 of modules that describe the git hooks in a repository. The homelab
 then declares a git-hooks configuration in its top configuration. The
-top configuration is the outermost configuration, which caisson evaluates
-into the flake outputs. `nix flake check` runs the hooks over the
+top configuration is the outermost configuration, as the
+[Overview](../overview.md#terms) defines. `nix flake check` runs the hooks over the
 repository, and `nix develop` installs them into its `.git/hooks`.
 
 The project is

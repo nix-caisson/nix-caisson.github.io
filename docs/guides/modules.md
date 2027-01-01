@@ -126,8 +126,7 @@ that another configuration declares is nested in it, and the
 declaring configuration is its parent.
 [Nested configurations](../concepts/nested-configurations.md)
 describes what a parent gives the configurations nested in it. The
-outermost configuration is the top configuration, which caisson evaluates
-into the flake's outputs, as the
+outermost configuration is the top configuration, as the
 [Overview](../overview.md#terms) defines.
 
 A structural configuration builds nothing. It groups the

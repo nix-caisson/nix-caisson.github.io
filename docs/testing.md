@@ -114,8 +114,8 @@ for the full signature.
 
 A configuration is a file that caisson evaluates with one tool, as
 [Configurations and modules](concepts/configurations-and-modules.md)
-describes. The top configuration is the outermost configuration, which
-caisson evaluates into the flake outputs. It collects the checks from
+describes. The top configuration is the outermost configuration, as
+the [Overview](overview.md#terms) defines. It collects the checks from
 the configurations nested in it, other than a
 [deferred configuration](reference/lib.md#deferred-configurations) or
 a configuration nested in a deferred configuration. By default, it

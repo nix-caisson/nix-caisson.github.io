@@ -254,7 +254,9 @@ prints as the project that holds it and the file within that project,
 such as `nixpkgs: nixos/modules/module-list.nix`. A position in a file
 adds its line number after a colon, and its column after another colon
 where the position records one. A parenthesis beside a column is an
-annotation and not data.
+annotation and not data. topside aligns columns by counting
+characters, so a name with characters that a terminal draws two
+columns wide, such as `"日本語"`, shifts the rest of its row.
 
 The samples on this page are the output of topside on the
 [example projects](https://github.com/nix-caisson/nix-caisson.github.io/tree/main/examples)
@@ -448,7 +450,10 @@ With `--json`, it prints an object with `manifest` and `fields`.
 `manifest` is where the manifest stands, as `configuration tree`
 gives it. `fields` holds each field by name with `summary`, the short
 account the text prints, and `special`, true for a field that the
-text prints with a format made for that field.
+text prints with a format made for that field. The `summary` of
+`history` holds `total`, `own`, `inherited`, and `nested`: the events
+in the list, those of the configuration, those it inherits, and those
+that the configurations nested in it add, which end the list.
 
 ### ancestor list
 

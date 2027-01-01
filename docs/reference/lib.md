@@ -65,10 +65,13 @@ Terms used below:
   `lib.caisson.nixos`, whose `mkConfiguration` declares and evaluates
   one tool's configurations, and which names their module class. See
   [Integrations](integrations.md).
-- The **top configuration** is the outermost configuration of a project. It
-  is the flake-parts or structural configuration registered under the
-  project name, such as `configs/flake-parts/my-project/default.nix`.
-  `mkTopConfiguration` evaluates it into the outputs.
+- A **top configuration** is the configuration with no parent that an
+  integration's `mkTopConfiguration` finalizes. A flake-parts or
+  structural top configuration evaluates into the flake outputs, and
+  by default it is the configuration registered under the project
+  name, such as `configs/flake-parts/my-project/default.nix`. Another
+  integration's top configuration, such as a NixOS configuration,
+  evaluates into its value.
 - One configuration is **nested** in another when the other sets it
   as a value of its `caisson.children` option. The configuration that
   sets the option is its parent. See

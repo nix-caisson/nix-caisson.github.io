@@ -114,13 +114,19 @@ output, such as a nixos-test or nix-unit configuration, is not in
 | `caisson-nixops4-resource` | see below | |
 | `nixops4` | `nixops4` | |
 | `terranix` | `terranixConfigurations.<name>` | `json` |
-| `treefmt-nix` | `formatter.<system>` | `treefmt` |
+| `treefmt-nix` | `formatter.<system>` | |
 | `nvf` | `configurations.nvf.<name>` | `activation` |
 | `nixvim` | `nixvimConfigurations.<system>.<name>` | `activation` |
 | `nemacs` | `configurations.nemacs.<name>` | `activation` |
 | `nix-topology` | `topology.<system>` | `output` |
 | `kubenix` | `configurations.kubenix.<name>` | `result` |
 | `nixidy` | `nixidyEnvs.<system>.<name>` | `environment` |
+
+A top configuration with a root (`mkLib`'s `root`) has the check
+`treefmt` in the `format` category. It checks the root with the
+treefmt-nix configuration that `formatter.<system>` takes. A
+treefmt-nix configuration declares no check, so it has the check
+`evaluation`.
 
 A structural configuration publishes the outputs of the configurations
 nested in it. The nixpkgs configurations' package sets are published

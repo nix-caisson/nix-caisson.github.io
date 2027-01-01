@@ -85,8 +85,12 @@ started shows each of them in a small project.
   nested in it. The configuration that sets the option is the
   **parent**, and the configuration it sets is its **child**.
 - The **top configuration** is a project's outermost configuration,
-  the one an integration's `mkTopConfiguration` returns. `flake.nix`
-  or `default.nix` evaluates it, and it publishes the outputs. Every
+  the configuration with no parent that an integration's
+  `mkTopConfiguration` finalizes. A flake-parts or structural top
+  configuration evaluates into the flake outputs, and another
+  integration's top configuration, such as a NixOS configuration,
+  evaluates into its value. `flake.nix` or `default.nix` evaluates a
+  project's top configuration, and it publishes the outputs. Every
   configuration other than a package config is nested in the top
   configuration. A package config is declared in `mkLib`'s `pkgSets`,
   and its parent is the library. The top configuration publishes the

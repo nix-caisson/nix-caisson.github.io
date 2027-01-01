@@ -53,8 +53,7 @@ describes it.
 
 ## The hardware
 
-The top configuration is the outermost configuration, which caisson
-evaluates into the flake outputs, as the
+The top configuration is the outermost configuration, as the
 [Overview](../overview.md#terms) defines. The
 project's top configuration,
 `configs/flake-parts/homelab/default.nix`, declares the hardware

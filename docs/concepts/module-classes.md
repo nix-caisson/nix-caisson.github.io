@@ -8,8 +8,10 @@ is for which system. flake-parts does this with its `flake.modules`
 output, which publishes modules under a class name, such as
 `flake.modules.nixos.<name>`.
 
-A module class is the module system a module is written for, such as
-`nixos`, `homeManager`, or `flake` for flake-parts. caisson registers
+A module class is the name of the module system that a module is
+written for, such as `nixos`, `homeManager`, or `flake` for
+flake-parts. It is the first directory level under `modules/` and the
+key of the module registry. caisson registers
 each module under its class, and the class decides where the module
 is published:
 
@@ -25,9 +27,10 @@ to each registered module, as
 ## Registering a module
 
 A flake laid out as `modules/<class>/<name>/default.nix` registers its
-modules by naming the directory. `lib.caisson.mkModules` reads the
-directory into the registration, keyed by class. It reads
-`configs/<integration>/<name>` the same way, keyed by integration.
+modules by naming the directory. `lib.caisson.mkModules` registers
+each module in the directory, keyed by class. It registers the
+configurations in `configs/<integration>/<name>` the same way, keyed
+by integration.
 nixos and nixos-minimal share the `nixos` class, and a configuration
 written for nixos is not a configuration for nixos-minimal, or the
 other way round.
@@ -176,14 +179,14 @@ in `projects` composes the upstream library overlays into its `lib`. A
 downstream package config applies the upstream `default` package
 overlay by default. A downstream configuration built without caisson
 has neither. Such a configuration can apply the upstream `overlays`
-output to its package set. A module that reads `pkgs.<name>` from an
-upstream package overlay then works there. A module that reads
+output to its package set. A module that uses `pkgs.<name>` from an
+upstream package overlay then works there. A module that uses
 `lib.<name>` from a library overlay, the options under `caisson`, or
 the library under `lib.caisson` works only in an evaluation that
 caisson makes.
 
 In [Using another caisson project](../guides/other-projects.md),
-acme's `motd` module reads `closure-lib.acme.motd` and
+acme's `motd` module uses `closure-lib.acme.motd` and
 `pkgs.acme.status`. A NixOS configuration built with `nixosSystem`
 imports it:
 
@@ -199,7 +202,7 @@ Per-class export controls live under:
 - `caisson.modules.<class>.export.enabled`
 - `caisson.modules.<class>.exported`
 
-The exported modules are in the manifest. `mkLib` reads them from
+The exported modules are in the manifest. `mkLib` takes them from
 there for each entry of `projects`.
 
 The exported modules are also published under
@@ -232,7 +235,7 @@ imported into a `homeManager` evaluation.
 ## Registry keys
 
 The registry, keyed by class, is in the library manifest, and
-`lib.caisson.modules` reads it from there. Each `lib.caisson.modules`
+`lib.caisson.modules` takes it from there. Each `lib.caisson.modules`
 entry wraps its module in an outer module and an inner module. The
 outer module has the outer key `modules.<class>.<name>@<project>`,
 which joins the registry key and the project that registered the
@@ -269,7 +272,7 @@ a name and is listed under two names keeps one inner key for each
 entry. A configuration that selects such an entry under both names
 imports it once. A project that declares no name keys its entries by
 the name it is listed under, so `mkLib` refuses it listed under two
-names from the same source. The error asks for a `name` in the
+names from the same source. The error suggests a `name` in the
 project's `mkLib` call, or a single listing. A listed project must not
 key its entries by the name of the flake that lists it either, as a
 flake named `caisson` that lists caisson would. The error names the
@@ -293,16 +296,16 @@ too.
 ## Non-module entries
 
 An entry is a directory that holds a `default.nix`, or a symlink to
-such a directory. caisson reads a symlink as what it points to. Any
-other entry in a directory being read is listed under its name, and
-reading it throws an error that names it. A symlink to a file and a
+such a directory. A symlink counts as what it points to. Any other
+entry in a directory being read is listed under its name, and forcing
+it throws an error that names it. A symlink to a file and a
 symlink that points to nothing are such entries. A stray file at the
 first level, such as `modules/README.md`, is listed as a class that
 holds one entry under the same name. The configuration registry is
-keyed by integration. Reading an entry in a group that names no
+keyed by integration. Forcing an entry in a group that names no
 integration, such as `configs/README.md` or `configs/flake/<name>`,
-throws too. The `registries` check on the caisson top reads every
-entry and lists each entry that throws. `nix flake check` fails while
+throws too. The `registries` check of the top configuration forces
+every entry and lists each entry that throws. `nix flake check` fails while
 a directory holds such an entry. A stray file cannot silently vanish
 from a registry.
 

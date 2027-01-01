@@ -27,9 +27,9 @@ the input either. The check fails with the message `unable to
 download`.
 
 The `nix-unit.inputs` option prevents that. It is an attribute set of
-input names and store paths. nix-unit reads each input it lists from
+input names and store paths. nix-unit loads each input it lists from
 the store path given, and the builder can see those store paths. Each
-flake input that the tests read has to be in the set.
+flake input that the tests use has to be in the set.
 
 A flake that the tests use as a caisson project has inputs too. Those
 inputs also have to be in the set, under names such as
@@ -47,7 +47,8 @@ the function fewer inputs.
 
 ## Integration tests
 
-Integration tests check what a flake that uses the project sees. They
+Integration tests check what a flake that uses the project gets from
+it. They
 are nested flakes in `tests/integration/`.
 Each one takes the project as an input and tests that the project
 behaves as documented. They are written as ordinary flakes:
@@ -89,19 +90,19 @@ with `callConsumerFlake` too, as `deps`. A nested flake that declares
 `nixpkgs.follows = "deps/nixpkgs"` then gets the `nixpkgs` that the
 partition pins. In the partition, `self` is the flake under test.
 
-The partition reads the nested flake under `lib.caisson.root.path`,
-the source tree of the flake under test. It is the `./.` that
-flake.nix gives `roots.flake`, so reading it reads nothing of the
-flake's outputs. Reading `self` needs the flake's output names, and
-caisson computes those from the registries, so a read of `self` that
-a registry depends on recurses. A read of `self` in a check's value,
-such as `parent = self` above, does not.
+The partition imports the nested flake from under
+`lib.caisson.root.path`, the source tree of the flake under test. It
+is the `./.` that flake.nix gives `roots.flake`, so using it forces
+nothing of the flake's outputs. Forcing `self` needs the flake's
+output names, and caisson computes those from the registries, so a
+use of `self` that a registry depends on recurses. A use of `self` in
+a check's value, such as `parent = self` above, does not.
 
 `callConsumerFlake` resolves each input that the nested flake declares
 by name: from `overrides` first, then through `follows`, then from the
 pool. An input that it cannot resolve throws an error that names the
 input and says what to do. Nothing is fetched and no lock file is
-read, so the test sees exactly the inputs you pass. The outputs from
+read, so the test gets exactly the inputs you pass. The outputs from
 a nested flake can be passed in the `overrides` for another. A test
 can chain them that way, to test a flake that uses a flake that uses
 the flake under test.

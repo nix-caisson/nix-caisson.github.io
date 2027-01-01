@@ -60,12 +60,12 @@ the `pkgs.acme.status` package:
 ```
 
 The NixOS module, `provider/modules/nixos/motd/default.nix`, uses
-the library function and the package. It reads the function from
+the library function and the package. It takes the function from
 `closure-lib`, acme's library. `closure-lib` is in the closure, the
 first argument set that caisson passes to each registered file,
 before the arguments the module system gives.
 [Closed-over dependencies](../concepts/closed-over-dependencies.md)
-describes the closure. The module reads the package from `pkgs`, the
+describes the closure. The module takes the package from `pkgs`, the
 package set that comes from the configuration importing the module:
 
 ```nix
@@ -82,7 +82,7 @@ manifest is the data caisson records about each configuration.
 The [Overview](../overview.md#terms) defines
 both. acme's caisson top is
 `provider/configs/flake-parts/acme/default.nix`. In a project that
-uses acme, `mkLib` reads the exports from that manifest.
+uses acme, `mkLib` takes the exports from that manifest.
 caisson's flake-parts support also publishes the exports as flake
 outputs:
 

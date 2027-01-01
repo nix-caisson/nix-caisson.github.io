@@ -6,7 +6,7 @@ home-manager configuration for the user `alice`, so that switching
 the laptop also activates alice's home-manager configuration. The
 third step deploys the laptop and a server with colmena. Each tool
 keeps its usual commands: `nixos-rebuild`, `home-manager`, and
-`colmena` read the outputs that the flake publishes.
+`colmena` evaluate the outputs that the flake publishes.
 
 Each step is a complete example in
 [`examples/`](https://github.com/nix-caisson/nix-caisson.github.io/tree/main/examples)
@@ -206,7 +206,7 @@ to a full hostname:
 
 The flake publishes the hive as
 `configurations.caisson-colmena.colmenaHive`. It derives
-`colmenaHive`, the output colmena reads, from that entry. The nodes
+`colmenaHive`, the output colmena evaluates, from that entry. The nodes
 are also published as `nixosConfigurations.laptop` and
 `nixosConfigurations.server-1`, and alice's configuration as
 `homeConfigurations."alice@laptop"`, so `nixos-rebuild` and
@@ -231,8 +231,8 @@ activation package for each home-manager configuration. The hive
 builds nothing, so it declares the
 [`evaluation`](checks-and-topside.md#the-evaluation-check) check.
 That check fails when a module in the hive misspells an option. The
-caisson top adds the `registries` check, which reads each file the
-project registers. `nix flake check` builds the checks, and
+top configuration adds the `registries` check, which forces each entry
+the project registers. `nix flake check` builds the checks, and
 `topside check list` lists them:
 
 ```console

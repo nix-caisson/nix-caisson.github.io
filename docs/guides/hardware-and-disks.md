@@ -73,7 +73,7 @@ declares the disk layout:
 
 `facter.json` is the report that `nixos-facter` writes on the computer.
 In this example it is the report from the nixpkgs nixos-facter test.
-caisson-facter refuses a report whose `version` it does not know.
+caisson-facter refuses a report whose `version` it does not support.
 
 Each value in the report becomes the default for the option with the
 same attribute path under `facter.report`. A module that defines a
@@ -143,8 +143,8 @@ configuration and the NixOS configuration under the disk layout.
 NixOS configuration declare. The hardware configuration declares no
 check, so caisson gives it the
 [`evaluation`](checks-and-topside.md#the-evaluation-check) check.
-The caisson top adds the `registries` check, which reads each file
-the project registers:
+The top configuration adds the `registries` check, which forces each
+entry the project registers:
 
 ```console
 $ topside configuration tree
@@ -154,8 +154,8 @@ $ topside check list
 ```
 
 A module in the NixOS configuration that needs more of the hardware
-report or the disk layout reads the configurations above the NixOS
-configuration through the manifest. It reads them as
+report or the disk layout refers to the configurations above the
+NixOS configuration through the manifest, as
 `lib.caisson.evalManifest.nearest.caisson-facter` and
 `lib.caisson.evalManifest.nearest.caisson-disko`.
 `topside ancestor list` lists the configurations above the NixOS

@@ -29,23 +29,27 @@ and CI evaluates it against caisson's main branch. It is a flake.
 
 ## Module registration
 
-A module in caisson is a file under `modules/` that configurations
-import. A configuration is a file under `configs/` that caisson
-evaluates with one tool, such as NixOS.
+A module in caisson is a module of a module system, such as a NixOS
+module, that configurations import. Each is registered from a file
+under `modules/`. A configuration is one evaluation of a module
+system, such as one NixOS system, declared in a file under
+`configs/`.
 [Configurations and modules](../concepts/configurations-and-modules.md)
 explains how the two differ.
 
 The `mkLib` call in `flake.nix` gives a `root`, which says where the
-project is. By default, `mkLib` then reads the files in `modules/`
-and `configs/` under the root into registries. A registry is an
-attribute set of the files a project registers, keyed by name:
+project is. By default, `mkLib` then fills registries from the files
+in `modules/` and `configs/` under the root. A registry is an
+attribute set, keyed by name, of a project's modules of one class, its
+configurations of one integration, its library overlays, or its
+package overlays:
 
 ```nix
 {{#include ../../examples/modules/flake.nix}}
 ```
 
 Each module is a file named `modules/<class>/<name>/default.nix`.
-The class is the module system the module is written for, such as
+The class is the name of the module system the module is written for, such as
 `nixos` or `homeManager`.
 [Module classes](../concepts/module-classes.md) lists the classes.
 This project has these modules:
@@ -197,7 +201,7 @@ $ topside selection show nixosConfigurations.laptop.laptop-installer
 
 A configuration chooses exactly which modules it imports with
 `moduleImports`. `server-1` passes `moduleImports`, a function that
-receives the lib and returns the modules to import. It reads them
+receives the lib and returns the modules to import. It takes them
 from the registered NixOS modules in `lib.caisson.modules.nixos`:
 
 ```nix
@@ -284,7 +288,7 @@ same container adds modules to.
 Each configuration records its tags in its declaration, the inputs of
 its evaluation. Its parent records the declarations of its children
 as `childDeclarations`, so the parent, topside, and the siblings of a
-configuration read its tags without evaluating it. `topside tag list`
+configuration get its tags without evaluating it. `topside tag list`
 prints the tags of a configuration's children:
 
 ```console

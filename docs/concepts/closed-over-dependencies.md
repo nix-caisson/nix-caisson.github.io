@@ -10,7 +10,7 @@ publishes it gets them in one of these ways:
 - The consuming flake passes them in `specialArgs`, which gives them to
   every module in the evaluation.
 - A module sets them in `config._module.args`, and the modules that
-  read them do not show where they came from.
+  take them as arguments do not show where they came from.
 - Each place that imports the module passes them by hand.
 
 In each of these, the consuming flake supplies the publishing flake's
@@ -76,10 +76,10 @@ The closure contains these attributes:
 
 | Key | Value |
 |---|---|
-| `closure-lib` | The composed `lib` of the project that registered the file. It is a different value from the `lib` module argument. A module imports another module from the same project by name from `closure-lib.caisson.modules.<class>`. A module reads a dependency that project pins from `closure-lib.caisson.dependencies.<name>`. |
+| `closure-lib` | The composed `lib` of the project that registered the file. It is a different value from the `lib` module argument. A module imports another module from the same project by name from `closure-lib.caisson.modules.<class>`. A module refers to a dependency that project pins as `closure-lib.caisson.dependencies.<name>`. |
 | `mkModule` | The `mkModule` function bound to the same registry key, for a module that registers further modules |
 
-`closure-lib.caisson.dependencies` is read from
+`closure-lib.caisson.dependencies` is taken from
 `closure-lib.caisson.libManifest.dependencies`. It holds the
 registering project's pinned sources under their names, without
 `self`. The flake-parts `inputs` module argument is a different value.
@@ -121,11 +121,11 @@ attribute set `{ imports ? [ ], overlay }`:
 - `imports` lists the overlays that this overlay depends on.
 
 `closure-lib` is the composed library of the project that registered
-the overlay, and it is bound lazily. An overlay reads `closure-lib`
+the overlay, and it is bound lazily. An overlay uses `closure-lib`
 inside the `overlay` function. While the overlay is being registered,
-`closure-lib` does not exist yet, so `imports` cannot read it. An
-integration reads, through `closure-lib`, the registry of the project
-that registered the integration:
+`closure-lib` does not exist yet, so `imports` cannot use it. An
+integration refers, through `closure-lib`, to the registry of the
+project that registered the integration:
 
 ```nix
 { closure-lib, ... }:
@@ -154,7 +154,7 @@ exports. The entry is in the registry when `projects` lists
 | `mkLib` | Composes a library from the overlays a project registers |
 | `lib.caisson.flake-parts.mkTopConfiguration` | Evaluates the caisson top into the flake outputs |
 
-## Further reading
+## Related pages and examples
 
 - [Closing over dependencies](../deep-dives/how-dependencies-are-closed-over.md):
   when caisson applies the closure, and what each kind of registered

@@ -22,7 +22,7 @@ function, and each of those functions takes a module list and a
 package set. A flake that puts a home-manager configuration in a NixOS
 configuration calls each function by hand, and decides which modules
 and which package set each one gets. caisson has an integration for
-each of these tools. The integrations take the same arguments, read
+each of these tools. The integrations take the same arguments, use
 the same module registry and package configs, and record the
 configurations they evaluate in the same manifest, which
 [topside](reference/topside.md) prints. Because of this, a NixOS
@@ -31,7 +31,7 @@ and the caisson top publishes them.
 
 ### Where does a registered file find its dependencies?
 
-A registered file reads them as
+A registered file refers to them as
 `closure-lib.caisson.dependencies.<name>`:
 
 ```nix
@@ -50,12 +50,12 @@ the first argument set that `mkLibOverlay` and `mkModule` pass to each
 registered file. caisson records the arguments given to `mkLib`,
 such as `dependencies` and `systems`, in
 `closure-lib.caisson.libManifest`, and
-`closure-lib.caisson.dependencies` is read from its `dependencies`
+`closure-lib.caisson.dependencies` is taken from its `dependencies`
 field.
 
-A file always reads the dependencies pinned by the flake that
+A file always gets the dependencies pinned by the flake that
 registered it. When another flake imports the overlay or module, the
-file still sees those dependencies, and the importing flake needs no
+file still gets those dependencies, and the importing flake needs no
 matching inputs.
 [Closed-over Dependencies](concepts/closed-over-dependencies.md)
 describes the convention in full.
@@ -68,7 +68,7 @@ overlay that adds to an attribute set or a list from an earlier
 overlay writes `prev.<name> // { … }` or `prev.<name> ++ [ … ]`, and
 then both definitions are kept. For any other value, the later
 definition wins. These are conventions, not rules that caisson
-enforces: an overlay reads what the overlays before it returned as
+enforces: an overlay gets what the overlays before it returned as
 `prev`, so it can combine the values in any way it needs.
 
 
@@ -79,8 +79,8 @@ from flake-parts, and plain flake-parts modules work unchanged. We
 recommend starting by composing a library with `lib.caisson.mkLib`.
 You can hand your existing top-level module to `mkTopConfiguration`
 and let the conventions spread file by file from there. By default,
-a `mkLib` call that gives a `root` reads the directories under it
-that are named after a registry, such as `modules`. An existing flake
+a `mkLib` call that gives a `root` fills each registry from the
+directory under it named after the registry, such as `modules`. An existing flake
 whose `modules` directory is laid out another way opts out of this
 default, as [`conventions`](reference/lib-caisson.md#lib.caisson.conventions) describes.
 

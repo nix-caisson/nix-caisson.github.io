@@ -13,7 +13,7 @@ the other nix-caisson projects, published at <https://nix-caisson.org/>.
 `examples/` holds the projects the guides include, as directories a
 reader can copy. `tests/examples/check.sh` evaluates them against
 caisson's main branch and the pins in `tests/examples/flake.lock`,
-and reads them with topside. It compares the output of the topside
+and runs topside on them. It compares the output of the topside
 commands that the docs show with the files under
 `tests/examples/topside/`, which the docs include. With
 `TOPSIDE_SAMPLES=update`, it writes those files from the output.

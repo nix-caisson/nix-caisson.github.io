@@ -68,9 +68,9 @@ contract.
 
 When `mkLibOverlay` registers an overlay, it passes the registering
 flake's dependencies to the overlay through the closure. Each
-overlay reads the pinned sources it was written against, whichever
+overlay uses the pinned sources it was written against, whichever
 flake composes the final `lib`. Overlays from different upstream
-flakes each read the dependencies that their flake pins, even when
+flakes each use the dependencies that their flake pins, even when
 they are composed into the same `lib`.
 [Closed-over Dependencies](./closed-over-dependencies.md) describes
 the mechanism.
@@ -227,7 +227,7 @@ depth of the dependency graph.
 
 The base library is added to the composition as an opaque attribute
 set. An overlay that overrides an attribute in the base library
-changes what readers of the composed library see. The functions inside
+changes the attribute that code using the composed library gets. The functions inside
 the base library keep calling the original attribute.
 
 For most flakes the overhead is small. It is larger when a flake
@@ -235,7 +235,7 @@ composes many upstream library overlays. The
 [eval-weight harness](../eval-weight.md) measures the cost and holds it
 to a ceiling.
 
-## Further reading
+## Related pages and examples
 
 - [Composing `lib`](../deep-dives/how-lib-is-composed.md): the
   whole composition pass

@@ -12,7 +12,7 @@ describes.
 
 Each integration overlay imports this overlay by key. Composing any
 integration therefore composes this overlay as well. The integration
-reads these functions through `final`.
+calls these functions through `final`.
 
 nixdoc generates the sections below from the doc comments in
 caisson. [`integrations`](lib.md#integrations) on the Library page

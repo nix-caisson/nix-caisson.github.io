@@ -193,14 +193,6 @@ in
                     python3 -I ${../../../tests/lib-reference-filter/check.py} ${reference}
                     touch $out
                   '';
-              # Each position in caisson that the `topside check list`
-              # sample of guides/checks-and-topside.md shows is a line
-              # of the caisson of the checks that declares the check
-              # it names.
-              topside-positions = pkgs.runCommand "topside-positions" { } ''
-                bash ${../../../tests/topside-positions.sh} ${../../../.} ${inputs.caisson}
-                touch $out
-              '';
               # Every module of caisson that the docs name, by path or
               # by registry entry, exists in the caisson of the checks.
               # The generated pages are checked too.

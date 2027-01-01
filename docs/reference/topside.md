@@ -711,8 +711,11 @@ top gathers, with the volatile ones marked, and the caisson top's
 stages, with the number of checks each selects.
 [Checks, upgrades, and topside](../guides/checks-and-topside.md#checks)
 shows the output for the project of [Hardware and
-disks](../guides/hardware-and-disks.md). With `--json`, it prints the
-system and each check's entry of the record.
+disks](../guides/hardware-and-disks.md). With `--json`, it prints
+`system`, `systems` (the systems the record holds checks for),
+`recorded` (whether the caisson top has a check record), `checks`
+(each check's entry of the record), `categories`, `stages`, and
+`manifest`, the caisson top it read.
 
 ### check build
 
@@ -725,9 +728,10 @@ is selected when, for each of the names, `--category`, and `--stage`
 that is given, it matches a value given: its name, its category, or a
 stage whose `select` returns true for its entry of the check record.
 With no selector, every check the record holds for the system is
-selected. topside reads the record without evaluating any derivation,
-selects the checks, and evaluates the derivations of the selected
-checks alone.
+selected. A name, a category, a stage, or a `--system` that the record
+does not hold is refused. topside reads the record without evaluating
+any derivation, selects the checks, and evaluates the derivations of
+the selected checks alone.
 
 Each check is reported as present, when its outputs were in the local
 store already, as built, or as failed, with the `nix log` command that

@@ -1016,7 +1016,10 @@ parentheses, separated by commas and written as the row writes
 arguments. The plan finds where a native move goes by running the
 same tool on a copy of the lock: `nix flake update --output-lock-file`
 into a temporary file, and npins in lockfile mode on a copy of
-`sources.json`.
+`sources.json`. The plan shows a native move of a flake input as
+`(unchanged)` when its revision and its narHash stay the same. A pin
+with no revision, such as a `path` flake input, shows its narHash, as
+`narHash sha256-yRFA…`. A dependency named twice is moved once.
 
 For a copy of the project of [Hardware and
 disks](../guides/hardware-and-disks.md), locked with `nix flake lock`,
@@ -1038,11 +1041,12 @@ The examples check does not run this command or `check build`, since
 their output depends on the revisions upstream and on the local
 store.
 
-`dependency upgrade` refuses `--override-input`. It writes a flake's
-pin files only when the flake is a directory on this machine. A pin
-whose files lie outside the root, or that belongs to a top configuration
-with no root, records the directory that holds its files, and topside
-writes them there. Otherwise it writes the pin files of a top
+`dependency upgrade` refuses `--override-input`, and refuses a flake
+on this machine that has no flake.lock. It writes a flake's
+pin files only when the flake is a directory on this machine outside
+the Nix store. A pin that a reader given a directory made,
+`pins.flake-compat` or `pins.npins`, records that directory, and
+topside writes its files there. Otherwise it writes the pin files of a top
 configuration evaluated with `--file` under the location its root
 records. When the root
 records no location, or a location in the Nix store, topside writes
@@ -1053,13 +1057,17 @@ A top configuration evaluated with `--file` can pin flake inputs, such as a
 flake writer moves those inputs in the directory that holds the lock,
 as a `path:` flake: it runs `nix flake update <name> --flake
 path:<directory>`, and `nix flake lock path:<directory>` for a move of
-the ref.
+the ref. A pin that `pins.flake` made records no directory, since
+`pins.flake` gets the inputs of a flake and not its directory. topside
+refuses to move it when the directory it takes for the root holds no
+flake.lock; move it through its flake with `--flake`.
 
 With `--json`, it prints `top`, `dependencies`, and `written`. `top`
 is the top configuration as the text names it, `dependencies` holds the
 rows of the plan, and `written` holds the lines of the writers. A row
 holds `name`, `updater`, `from` and `to` with their
-`ref` and `rev`, `by`, `notes`, and whether it was `refused`.
+`ref`, `rev`, and `narHash`, `by`, `notes`, and whether it was
+`refused`.
 
 #### The updaters topside ships
 

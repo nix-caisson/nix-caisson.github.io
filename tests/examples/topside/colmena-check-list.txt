@@ -11,7 +11,7 @@ declared
   activation          caisson-colmena colmenaHive / nixos laptop / home-manager alice   caisson: lib-overlays/home-manager/default.nix:…, homelab: configs/nixos/laptop/default.nix:16
   evaluation          caisson-colmena colmenaHive                                       caisson: lib-overlays/integrations/module-configuration.nix:…, homelab: configs/flake-parts/homelab/default.nix:8
   laptop/toplevel     caisson-colmena colmenaHive / nixos laptop                        caisson: lib-overlays/nixos/default.nix:…, homelab: configs/caisson-colmena/colmenaHive/default.nix:8
-  registries          the caisson top                                                   caisson: lib-overlays/integrations/registries-check.nix:…
+  registries          the top configuration                                             caisson: lib-overlays/integrations/registries-check.nix:…
   server-1/toplevel   caisson-colmena colmenaHive / nixos server-1                      caisson: lib-overlays/nixos/default.nix:…, homelab: configs/caisson-colmena/colmenaHive/default.nix:9
 
 categories

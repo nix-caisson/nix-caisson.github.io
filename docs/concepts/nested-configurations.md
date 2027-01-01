@@ -27,7 +27,7 @@ describes a single configuration.
 
 ## Declaring a child
 
-A configuration declares a child in its modules. The caisson top,
+A configuration declares a child in its modules. The top configuration,
 `configs/flake-parts/homelab/default.nix`, declares the NixOS
 configurations `laptop` and `server-1` and a flake-parts
 configuration named `checks`:
@@ -93,11 +93,11 @@ set, and modules added to the child's default selection.
 ### The library
 
 A child is evaluated on the project's composed library, the same
-library as the caisson top. In that library, `lib.caisson.evalManifest`
+library as the top configuration. In that library, `lib.caisson.evalManifest`
 is the manifest of the evaluation in progress. The manifest records
 the integration that made the evaluation as `type`. It also records
 the evaluation's `name`, its `parent`, and its `ancestors` from the
-caisson top down. A module takes from the manifest the place of its
+top configuration down. A module takes from the manifest the place of its
 configuration in the tree. caisson's default NixOS module sets
 `networking.hostName` to `name` from the manifest, so the laptop's
 host name is `laptop`.
@@ -118,7 +118,7 @@ in its manifest.
 
 A flake-parts configuration can add pins for itself and the
 configurations nested in it, with the `dependencies` argument. The
-`checks` configuration that the caisson top above declares does that
+`checks` configuration that the top configuration above declares does that
 with the pins in `eval-data-dirs/flake-pins/dev-dependencies`. That is
 an eval data directory, a directory of files that evaluation reads
 ([Repository layout](../layout.md#eval-data-dirs)). It holds a
@@ -143,13 +143,13 @@ parent already pins keeps the parent's pin. `dev-dependencies` pins
 `nixpkgs`, and `flake.lock` pins it too, so the `checks` configuration
 runs on the nixpkgs from `flake.lock`. Its manifest records the pin it
 did not use under `shadowedDependencies.nixpkgs`. An added pin cannot
-replace a pin from the caisson top, so a project evaluates with a
+replace a pin from the top configuration, so a project evaluates with a
 single nixpkgs however deep a configuration is declared.
 
 A project that uses `homelab` as an input locks the pins that
 `homelab` records in `flake.lock`, and not those in
 `dev-dependencies`. `nix flake check` on `homelab` builds the
-`treefmt` formatting check from the added pin. The caisson top refuses
+`treefmt` formatting check from the added pin. The top configuration refuses
 `dependencies`, because its pins are the ones passed to `mkLib`.
 
 ### Systems for nested configurations
@@ -330,7 +330,7 @@ setting takes.
 ## Publishing children
 
 By default, a configuration exports its child configurations to its
-parent, which exports them in turn. The caisson top publishes each of
+parent, which exports them in turn. The top configuration publishes each of
 them in its `configurations` output, under the integration that
 declares it and then under its name. The `modules` output holds
 modules under their class and name in the same way. The NixOS
@@ -355,15 +355,15 @@ publishes its configurations in `configurations` alone.
 A configuration is published under its name alone when that name is
 unique in the project. Names that
 collide gain the path segments that tell them apart, from the segment
-nearest the caisson top. A segment is the name of a
+nearest the top configuration. A segment is the name of a
 configuration above or the system of an evaluation. A NixOS
-configuration `web` declared in the caisson top and another declared
+configuration `web` declared in the top configuration and another declared
 in the structural configuration `group` are published as
 `x86_64-linux/web` and `group/web`. Their paths differ at the first
-segment. That segment is the system for the `web` in the caisson top
+segment. That segment is the system for the `web` in the top configuration
 and `group` for the `web` in `group`. A path that ends where the paths
 fork keeps its name alone. A NixOS configuration `laptop` declared in
-the caisson top and a NixOS configuration `laptop` nested in it are
+the top configuration and a NixOS configuration `laptop` nested in it are
 published as `laptop` and `laptop/laptop`. Their paths fork beneath
 the outer `laptop`, where its path ends. A segment is written as
 `type/name` where configurations of two types hold its name at that
@@ -376,8 +376,8 @@ configuration is published under no name, since neither integration
 has an output to publish it to.
 For such a child, `caisson.exported.<integration>` decides only whether
 the configurations nested in it are passed up. In `examples/nested`,
-the caisson top publishes no output for its flake-parts configuration
-`checks`. The caisson top gathers checks from every configuration
+the top configuration publishes no output for its flake-parts configuration
+`checks`. The top configuration gathers checks from every configuration
 nested in it, at any depth, other than a package config, a
 [deferred configuration](../reference/lib.md#deferred-configurations),
 or a configuration nested in a deferred configuration. It gathers

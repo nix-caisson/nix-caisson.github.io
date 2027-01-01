@@ -30,7 +30,7 @@ check it declares.
   describes the keys.
 - **Published as** is the flake output a configuration appears under.
 - **Check** is the check that the integration declares for each
-  configuration. For each configuration that the caisson top
+  configuration. For each configuration that the top configuration
   [gathers checks from](../guides/checks-and-topside.md#checks),
   [`topside check list`](topside.md#check-list) lists it, and
   `nix flake check` builds it. A configuration that has no
@@ -75,14 +75,14 @@ check it declares.
 says what an integration with two keys takes from the second one,
 and how the integrations without a key evaluate.
 
-A caisson top publishes each configuration it exports in its
+A top configuration publishes each configuration it exports in its
 `configurations` output, as `configurations.<integration>.<name>`.
 `<integration>` is the integration whose `caisson.children` option
 declares the configuration. A configuration of an integration that
 evaluates another integration's class is declared under that
 integration, so a microvm guest is in `configurations.nixos`. The
-table names each integration's compatibility output, which the caisson
-top derives from `configurations` through the integration's upstream
+table names each integration's compatibility output, which the top
+configuration derives from `configurations` through the integration's upstream
 mapping. The values in a compatibility output are the values
 in `configurations`. A configuration whose integration publishes no
 output, such as a nixos-test or nix-unit configuration, is not in
@@ -135,7 +135,7 @@ caisson-microvm configuration publishes no output. Its guests are
 published as `nixosConfigurations.<guest>`. A
 caisson-nixops4-resource configuration publishes no output. The
 composite it is nested in deploys it. nvf, nemacs, and kubenix define
-no flake output, so a caisson top publishes their configurations in
+no flake output, so a top configuration publishes their configurations in
 its `configurations` output alone, which holds them by integration and
 then by name. The
 name of a configuration evaluated for more than one system starts

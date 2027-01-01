@@ -65,7 +65,7 @@ Terms used below:
   `lib.caisson.nixos`, whose `mkConfiguration` declares and evaluates
   one tool's configurations, and which names their module class. See
   [Integrations](integrations.md).
-- The **caisson top** is the outermost configuration of a project. It
+- The **top configuration** is the outermost configuration of a project. It
   is the flake-parts or structural configuration registered under the
   project name, such as `configs/flake-parts/my-project/default.nix`.
   `mkTopConfiguration` evaluates it into the outputs.
@@ -273,7 +273,7 @@ after the packages they hold, such as `rust-crates`, `go-modules`, or
 `python-packages`.
 
 A project exports the entries that `caisson.evalDataDirs.exported` and
-`caisson.sourceDirs.exported` select in its caisson top. By default
+`caisson.sourceDirs.exported` select in its top configuration. By default
 they select the entries that its composition registers itself (see
 [options](options.md)). A composition that lists the project in
 `projects` takes them from its manifest.
@@ -492,7 +492,7 @@ has `{ updater = "native"; args = { }; position = null; }`. The
 null `position` tells that default apart from a declared `native`. A
 flake input declared as a `follows` has that default too. `mkLib`
 refuses an `upgrades` entry that names such an input. A flake-parts
-configuration nested in the caisson top can add dependencies with its
+configuration nested in the top configuration can add dependencies with its
 `dependencies` argument. Such a dependency with a `pin` has the
 same default. A dependency given as a bare path or string, or as an
 attribute set with no `pin`, is recorded as it is, without `upgrade`.
@@ -523,7 +523,7 @@ it composed them.
 
 ```
 event :: {
-  # [ ] for the root lib and the caisson top
+  # [ ] for the root lib and the top configuration
   manifest :: [{ type :: String; name :: String; }];
   # "lib", or the integration
   type :: String;
@@ -564,9 +564,9 @@ full manifest, from the evaluation with them.
 So the history in a child manifest begins with the history in the
 parent's childless manifest. The `manifest` field in an event is the
 name path to its configuration: the `{ type, name }` of each manifest
-from the caisson top down to the configuration. The name path is also
+from the top configuration down to the configuration. The name path is also
 the attribute path to the configuration under `children`, starting
-from the caisson top manifest. A configuration evaluated per system
+from the top configuration manifest. A configuration evaluated per system
 has its system as a segment.
 
 In a `declaration` event, the key says what the module is:
@@ -1340,7 +1340,7 @@ an activation has the activations `activationPackage` and
   configuration above activates a hjem configuration with the units of
   its `hjem-activation` module instead.
 - `standaloneActivationPackage` runs the drift check and then
-  `activate` from `activationPackage`. This is what a caisson top
+  `activate` from `activationPackage`. This is what a top configuration
   publishes, and what `home-manager switch` runs.
 
 For a configuration with nothing above it to check,
@@ -1398,16 +1398,16 @@ changing the home-manager configuration.
 For a NixOS configuration with a home-manager configuration, which has
 an nvf configuration:
 
-| Activation | Checks, under a structural or flake-parts caisson top | Checks, with the NixOS configuration as the caisson top |
+| Activation | Checks, under a structural or flake-parts top configuration | Checks, with the NixOS configuration as the top configuration |
 | --- | --- | --- |
 | a NixOS switch | nothing | nothing |
 | `home-manager switch` | the NixOS configuration | not published, so there is no such activation |
 | the nvf standalone activation | the home-manager configuration and the NixOS configuration | not published, so there is no such activation |
 
 A configuration is only activated apart from the configurations above
-it through what a caisson top publishes (`activatedApartOf`). A
-structural or flake-parts caisson top publishes the configurations
-exported to it, with their standalone activations. A caisson top that
+it through what a top configuration publishes (`activatedApartOf`). A
+structural or flake-parts top configuration publishes the configurations
+exported to it, with their standalone activations. A top configuration that
 is published under a name itself, such as a NixOS or a hjem
 configuration, publishes none of the configurations nested in it.
 Those configurations are activated only by an activation that starts
@@ -1641,7 +1641,7 @@ from `activationPackage` points a Nix profile at the program with
 garbage-collector root. The `activate` script from
 `standaloneActivationPackage` first checks for
 [drift](#drift-detection-caissonactivation-marker-moduleshomemanagercaissonactivation-drift)
-against the configurations above. A caisson top publishes
+against the configurations above. A top configuration publishes
 `standaloneActivationPackage` as `activationPackage`. When the
 profile already points at the program, `activate` changes nothing, so
 activating the same generation again adds no generation. The profile
@@ -1658,7 +1658,7 @@ keeps its generations, so it can be rolled back with
 | a hjem configuration nested in a nix-darwin configuration | the same | a step of `postActivation`, as the user, after the hjem agents are restarted |
 | a hjem configuration with no NixOS, nix-darwin, or system-manager configuration above it, on Linux | the same | the systemd user service `caisson-profiles` in the hjem files, when the systemd user manager starts and at each `hjem standalone switch` |
 | a hjem configuration with no NixOS, nix-darwin, or system-manager configuration above it, on macOS | the same | the launchd agent `org.caisson.profiles` in the hjem files, when launchd loads it at login and at each `hjem standalone switch` |
-| nothing (a caisson top) | the same | running `activate` by hand |
+| nothing (a top configuration) | the same | running `activate` by hand |
 
 `<kind>` is `nvf`, `nixvim`, or `nemacs`. A hjem configuration has no
 activation step that a configuration can add to. By default, a NixOS,
@@ -1909,7 +1909,7 @@ The integrations share these conventions:
   class with (`lib.caisson.mkModule` bound to the class). Variants and
   helpers specific to the ecosystem are in the same
   namespace. An integration whose configurations can stand as a
-  caisson top also exports `mkTopConfiguration`; `caisson.nixos-test`
+  top configuration also exports `mkTopConfiguration`; `caisson.nixos-test`
   and `caisson.nix-unit` declare their configurations inside other
   configurations and have none.
 - Every integration exports `types`, the option types that
@@ -1960,7 +1960,7 @@ The integrations share these conventions:
   path the module is expected at, `configs/<integration>/<name>`, and
   lists the configurations registered for the integration. So a name
   that differs from its registered file name fails. A `name` on
-  `mkLib` that names no registered caisson top fails too. The file
+  `mkLib` that names no registered top configuration fails too. The file
   registered for a configuration is not available to the
   configurations nested inside it. Suppose a configuration takes the
   file registered as `configs/nixos/laptop` by its name. A lookup of
@@ -1979,7 +1979,7 @@ The integrations share these conventions:
   configuration `laptop` may declare a NixOS configuration `laptop` with
   another module. The configuration stays registered for the
   configurations beside it and for every other reader of
-  `lib.caisson.configs`. A caisson top whose `mkLib` call passes no
+  `lib.caisson.configs`. A top configuration whose `mkLib` call passes no
   `name` has no name to find a registered configuration under. With
   configurations registered for its integration, it is refused. The
   error lists them and says to pass a `name` or a `configModule`. With none
@@ -1988,9 +1988,9 @@ The integrations share these conventions:
   no config module passes `configModule = { }`. A nested structural
   configuration and the package config `default` need no registration.
   Each has no config module when nothing is registered under its name.
-  A structural caisson top needs no registration where nothing is
+  A structural top configuration needs no registration where nothing is
   registered for the structural integration. Where configurations are
-  registered for it, a structural caisson top whose name finds none of
+  registered for it, a structural top configuration whose name finds none of
   them is refused.
 - `defaultPkgs` is taken by the nixos, nixos-minimal, nixos-test,
   nix-unit, nix-darwin, hjem, home-manager, home-manager-minimal, terranix,
@@ -2009,7 +2009,7 @@ The integrations share these conventions:
   is not evaluated for one system. It declares the default check
   `<package>-package` for each package in its `packages` output, for
   each system in its `systems`. A configuration declares or annotates
-  its checks under `caisson.checks`. The caisson top gathers them
+  its checks under `caisson.checks`. The top configuration gathers them
   under `checks.<system>`, from every configuration other than a
   package config, a deferred configuration, or a configuration nested
   in a deferred configuration, and `caisson.exportedChecks` selects
@@ -2060,7 +2060,7 @@ The integrations share these conventions:
 ### `caisson.structural` (module class `structural`)
 
 A structural configuration groups other configurations, or serves as
-a caisson top that only exports registry entries. It evaluates no
+a top configuration that only exports registry entries. It evaluates no
 tool's modules.
 
 - **Source:** `lib-overlays/structural/default.nix`
@@ -2070,7 +2070,7 @@ ecosystem, and its class holds the caisson `core` module and nothing
 else: the manifest, the child configurations, the registry selectors,
 and `caisson.exports`. A structural configuration has these uses:
 
-- the caisson top of a repository whose point is what it exports, such
+- the top configuration of a repository whose point is what it exports, such
   as the `default.nix` in caisson;
 - a group of configurations nested in another configuration under
   `caisson.children.structural`.
@@ -2091,7 +2091,7 @@ and `caisson.exports`. A structural configuration has these uses:
 ### `caisson.flake-parts` (module class `flake`)
 
 A flake-parts configuration evaluates flake-parts modules into flake
-outputs. A flake's caisson top is usually one.
+outputs. A flake's top configuration is usually one.
 
 - **Source:** `lib-overlays/flake-parts/default.nix`
 - `mkModule : freeformModule -> module` registers a flake-parts
@@ -2104,9 +2104,9 @@ outputs. A flake's caisson top is usually one.
   there is refused. Without a `name` on `mkLib`, it is refused when
   `configs/flake-parts` holds a configuration. The error lists the
   configurations there. A project with nothing registered there, such
-  as a library that only registers modules, gets a caisson top with no
+  as a library that only registers modules, gets a top configuration with no
   config module. It returns the flake outputs, `outputs.flake`. A
-  `flake.nix` returns that value from `outputs`. A caisson top without a
+  `flake.nix` returns that value from `outputs`. A top configuration without a
   flake that keeps flake-parts returns it from `default.nix`.
 - `mkConfigurations` builds a configuration for each configuration
   registered for the integration as `configs/flake-parts/<name>`. It
@@ -2141,7 +2141,7 @@ evaluation result as `nearest.nixos`.
 
 A NixOS configuration records an `exportsTo` whose value is the
 evaluated configuration and whose upstream mapping names
-`nixosConfigurations`. A flake-parts or structural caisson top
+`nixosConfigurations`. A flake-parts or structural top configuration
 publishes the NixOS configurations exported to it in
 `configurations.nixos`, under names made from their paths. It derives
 `nixosConfigurations` from `configurations.nixos`.
@@ -2175,7 +2175,7 @@ nested configurations.
   registered for the integration as `configs/nixos-minimal/<name>`. It
   builds each as `mkConfiguration` builds it without `configModule`.
 - `mkTopConfiguration` takes the same arguments as `mkConfiguration`.
-  It finalizes the configuration in a caisson top, and returns the
+  It finalizes the configuration in a top configuration, and returns the
   evaluation result.
 
 {{#include generated/lib-caisson-nixos-minimal.md}}
@@ -2254,7 +2254,7 @@ macOS runner. Activation on a running machine is not tested.
 - `mkModule : freeformModule -> module` is `mkModule` bound to the
   darwin class.
 - `mkTopConfiguration` takes the same arguments as `mkConfiguration`.
-  It finalizes the configuration in a caisson top, and returns the
+  It finalizes the configuration in a top configuration, and returns the
   evaluation result, or the evaluation results by system when it is
   evaluated for more than one system.
 
@@ -2282,7 +2282,7 @@ or system-manager configuration that activates it.
   `x86_64-linux` and `aarch64-linux`, and the `activationPackage` of
   each configuration is under its system. With no system, it is the
   empty set.
-- A caisson top publishes home-manager configurations as
+- A top configuration publishes home-manager configurations as
   `homeConfigurations.<name>`. A home-manager configuration declared
   inside a NixOS, nix-darwin, or system-manager configuration is
   published under the name the home-manager configuration is declared
@@ -2366,7 +2366,7 @@ hjem tools evaluate:
 A failed assertion in the user module fails `manifest`,
 `manifestFile`, and `packages` with its message.
 
-A caisson top publishes the configuration as `hjemConfigurations.alice`,
+A top configuration publishes the configuration as `hjemConfigurations.alice`,
 with `manifest`, `packages`, and `caisson.activationPackage`. The
 `activate` script from `caisson.activationPackage` checks for
 [drift](#drift-detection-caissonactivation-marker-moduleshomemanagercaissonactivation-drift)
@@ -2383,7 +2383,7 @@ does not check for drift.
 from the flake in the current directory. So it finds the
 configuration for the user who runs it, when the names are the same.
 `--flake-attr` names another attribute. A hjem configuration that is
-a caisson top has `manifest` and `packages` in its value too, which
+a top configuration has `manifest` and `packages` in its value too, which
 is what `hjem standalone switch --config` reads from a file.
 
 **Nested in a NixOS configuration.** By default, a NixOS configuration
@@ -2428,7 +2428,7 @@ machine is not tested.
 - `mkModule : freeformModule -> module` is `mkModule` bound to the hjem
   class.
 - `mkTopConfiguration` takes the same arguments as `mkConfiguration`.
-  It finalizes the configuration in a caisson top, and returns its
+  It finalizes the configuration in a top configuration, and returns its
   value, or the values by system when it is evaluated for more than
   one system.
 
@@ -2657,9 +2657,9 @@ asserted against `makeHive` in the colmena source, so a colmena
 revision that changes it fails during evaluation.
 
 A colmena configuration is published as its hive in
-`configurations.caisson-colmena.<name>`. A caisson top derives
+`configurations.caisson-colmena.<name>`. A top configuration derives
 `colmenaHive` from that entry. `colmenaHive` holds a single value, so
-a caisson top publishes one colmena configuration in it, under any
+a top configuration publishes one colmena configuration in it, under any
 name, and refuses a second one. The configuration's nodes are also
 published as
 `nixosConfigurations.<name>`, from the same evaluation result, so
@@ -2770,7 +2770,7 @@ NixOps4 is not published as `nixosConfigurations`.
 The root is a composite that no composite holds, here declared under
 the name `nixops4`. Its members are the composites and resources
 nested in the root. A resource may hold the caisson configurations it
-deploys, such as a NixOS configuration. A caisson top declares the
+deploys, such as a NixOS configuration. A top configuration declares the
 root with
 
 ```nix
@@ -2802,9 +2802,9 @@ These files are the flake
 [`examples/nixops4`](https://github.com/nix-caisson/nix-caisson.github.io/tree/main/examples/nixops4).
 
 The root is published in `configurations.caisson-nixops4-composite`.
-A caisson top derives the flake output `nixops4` from that entry, and
+A top configuration derives the flake output `nixops4` from that entry, and
 the NixOps4 command evaluates `nixops4`. The output holds a single value,
-so a caisson top publishes one root in it, under any name, and refuses
+so a top configuration publishes one root in it, under any name, and refuses
 a second one. A composite nested in another composite is a member and
 is not published. The output holds `_type = "nixops4Component"`,
 `rootFunction`, and `getProviders`, as NixOps4's `mkRoot` returns them.
@@ -2977,8 +2977,8 @@ Its configuration module is a root module, as NixOps4 users
 write root modules for `mkRoot`, in the `nixops4Component` class.
 caisson evaluates each component. A nixops4 configuration is the
 root. It is a composite and a deferred configuration, as a native
-composite is. It is published in `configurations.nixops4`. A caisson
-top derives the `nixops4` output from it, as it does from the native
+composite is. It is published in `configurations.nixops4`. A top
+configuration derives the `nixops4` output from it, as it does from the native
 root:
 
 ```nix
@@ -3535,8 +3535,8 @@ that names it:
   sandbox cannot register it again. Register it from a file, as the
   caisson-core directory readers do.
 - A file outside the Nix store, which is not in the sandbox. Nix
-  copies the files of a flake to the store. Evaluate the caisson top
-  as a flake, or move the file into a source that the caisson top
+  copies the files of a flake to the store. Evaluate the top configuration
+  as a flake, or move the file into a source that the top configuration
   pins.
 - A file under `root.path` that the store path of the root does not
   hold, such as a file that git does not track. Git copies only
@@ -3546,7 +3546,7 @@ that names it:
   again. Register the directory with `lib.caisson.mkSourceDir`.
 - A `defaultEcosystemSrc` that returns a source that is none of the
   dependencies of the library.
-- A project with no `outPath`, such as the caisson top that
+- A project with no `outPath`, such as the top configuration that
   `import dependencies.<name>` returns. The sandbox evaluates each
   project again from its source tree. Select the project from the
   dependencies that `pins.flake` or `pins.flake-compat` returns.
@@ -3582,10 +3582,10 @@ Terraform reads, written as `terranixConfiguration` in the terranix
 flake writes it, with the evaluated configuration under
 `passthru.config`. caisson does not evaluate the terranix flake. So
 the closure that the configuration builds leaves out the nixpkgs and
-the other inputs that the terranix flake pins. A caisson top
+the other inputs that the terranix flake pins. A top configuration
 publishes it as `terranixConfigurations.infra`, the name that the
 terranix flake-parts module gives its configurations. A terranix
-configuration that is a caisson top is that file.
+configuration that is a top configuration is that file.
 
 terranix evaluates its modules itself, on the library in the package
 set, and caisson cannot pass it the composed library as the library
@@ -3612,7 +3612,7 @@ outputs built from it fail.
 - `mkModule : freeformModule -> module` is `mkModule` bound to the
   `terranix` class.
 - `mkTopConfiguration` takes the same arguments. It finalizes the
-  configuration in a caisson top, and returns its `config.tf.json`, or
+  configuration in a top configuration, and returns its `config.tf.json`, or
   the files by system when it is evaluated for more than one system.
 
 {{#include generated/lib-caisson-terranix.md}}
@@ -3648,21 +3648,21 @@ modules need are taken from the type that the treefmt-nix
 A flake registers the configuration as `configs/treefmt-nix/formatter/default.nix`
 and declares it with
 `caisson.children.treefmt-nix.formatter = lib.caisson.treefmt-nix.mkConfiguration { };`.
-A caisson top publishes the wrapper of each exported treefmt-nix
+A top configuration publishes the wrapper of each exported treefmt-nix
 configuration in `configurations.treefmt-nix`. It derives
 `formatter.<system>` from `configurations.treefmt-nix`, and `nix fmt`
-runs that output. `formatter` holds one configuration. A caisson top
+runs that output. `formatter` holds one configuration. A top configuration
 with a second treefmt-nix configuration chooses one with
 `caisson.exported.treefmt-nix`. Otherwise `formatter` refuses the two.
 
-A caisson top whose `mkLib` is given a `root` has the `treefmt` check,
+A top configuration whose `mkLib` is given a `root` has the `treefmt` check,
 in the `format` category. The check is the `check` that the
 treefmt-nix configuration in `formatter` builds over that root,
-whatever the configuration's name. The caisson top gathers it into
+whatever the configuration's name. The top configuration gathers it into
 its `checks`, as `checks.<system>.treefmt` when no other check has
 that name, and lists it in its check record. So `nix flake check`
-builds it, and fails when the source tree is not formatted. A caisson
-top that exports no
+builds it, and fails when the source tree is not formatted. A top
+configuration that exports no
 treefmt-nix configuration has no `treefmt` check. One that exports two
 has a `treefmt` check that fails with `formatter`'s refusal. The
 check is listed whether or not the configuration evaluates. When the
@@ -3684,7 +3684,7 @@ evaluating.
 - `mkModule : freeformModule -> module` is `mkModule` bound to the
   `treefmt` class.
 - `mkTopConfiguration` takes the same arguments. It finalizes the
-  configuration in a caisson top, and returns its evaluation result,
+  configuration in a top configuration, and returns its evaluation result,
   or the evaluation results by system when it is evaluated for more
   than one system.
 
@@ -3712,7 +3712,7 @@ flake from the dependencies passed to `mkLib`
 from the composition under the name `nvf`.
 
 The output is `neovim`, the wrapped Neovim that `neovimConfiguration`
-returns. A caisson top publishes the configuration as
+returns. A top configuration publishes the configuration as
 `configurations.nvf.<name>`, in the shape that
 `neovimConfiguration` returns, `neovim`, `config`, and `options`, with
 the [profile](#profiles-caissonprofile-activation) outputs
@@ -3729,7 +3729,7 @@ default. See
 - `mkModule : freeformModule -> module` is `mkModule` bound to the
   `nvf` class.
 - `mkTopConfiguration` takes the same arguments. It finalizes the
-  configuration in a caisson top, and returns its evaluation result,
+  configuration in a top configuration, and returns its evaluation result,
   or the evaluation results by system when it is evaluated for more
   than one system.
 
@@ -3763,7 +3763,7 @@ from its flake packages, so the Neovim that a nixvim configuration
 builds has none.
 
 The output is `package`, the Neovim (`config.build.package`). A
-caisson top publishes the evaluated configuration as
+top configuration publishes the evaluated configuration as
 `nixvimConfigurations.<system>.<name>`, the name that the nixvim flake
 publishes configurations under, with the
 [profile](#profiles-caissonprofile-activation) outputs
@@ -3779,7 +3779,7 @@ default. See
 - `mkModule : freeformModule -> module` is `mkModule` bound to the
   `nixvim` class.
 - `mkTopConfiguration` takes the same arguments. It finalizes the
-  configuration in a caisson top, and returns its evaluation result,
+  configuration in a top configuration, and returns its evaluation result,
   or the evaluation results by system when it is evaluated for more
   than one system.
 
@@ -3810,7 +3810,7 @@ on the composed library, with `pkgs` given as a module argument, as
 the nemacs `evalNemacs` function gives it.
 
 The output is `package`, the editor, which is `config.build.package`
-in the evaluation. A caisson top publishes the configuration as
+in the evaluation. A top configuration publishes the configuration as
 `configurations.nemacs.<name>`, with `package`,
 `activationPackage`, `profile`, `config`, and `options`.
 `activationPackage` holds the `activate` script for the profile
@@ -3830,7 +3830,7 @@ class. `activate` switches the editor alone.
 - `mkModule : freeformModule -> module` is `mkModule` bound to the
   `nemacs` class.
 - `mkTopConfiguration` takes the same arguments. It finalizes the
-  configuration in a caisson top, and returns its evaluation result,
+  configuration in a top configuration, and returns its evaluation result,
   or the evaluation results by system when it is evaluated for more
   than one system.
 
@@ -3855,9 +3855,9 @@ to the NixOS configurations that belong to the nix-topology
 configuration. They are evaluated for the system that the
 nix-topology configuration is evaluated for. Each is keyed by the name
 that the nix-topology configuration publishes it under, relative to the
-nix-topology configuration, and not by the name that the caisson top
+nix-topology configuration, and not by the name that the top configuration
 publishes it under. A NixOS configuration `h1` in the nix-topology
-configuration `topology` is keyed `h1`. The caisson top publishes it as
+configuration `topology` is keyed `h1`. The top configuration publishes it as
 `topology/h1` when another `h1` sits beside `topology`. A NixOS
 configuration belongs to the nix-topology configuration when no other
 NixOS configuration sits between them. A NixOS configuration nested in
@@ -3880,7 +3880,7 @@ flake or source tree from the dependencies passed to `mkLib`
 resolved under the name `nix-topology`.
 
 The outputs are `output`, the rendered diagram, and `ecosystemSrc`, the
-nix-topology source. A caisson top publishes each exported
+nix-topology source. A top configuration publishes each exported
 nix-topology configuration in `configurations.nix-topology`, and
 derives `topology.<system>` from the one exported configuration.
 `topology` refuses a second one, and `caisson.exported.nix-topology`
@@ -3918,7 +3918,7 @@ When it is absent, it is resolved under the name `kubenix`.
 
 The output is `result`, the resources as the JSON file that
 `kubectl apply -f` reads. It is the `kubernetes.result` from the
-kubenix `k8s` module. A caisson top publishes the configuration as
+kubenix `k8s` module. A top configuration publishes the configuration as
 `configurations.kubenix.<name>`, the evaluation result that
 the kubenix `evalModules` returns, whose `config.kubernetes.result`
 is the result. Tests in caisson check that the result is the result
@@ -3961,18 +3961,18 @@ configuration takes the name it is declared under there, not the name
 it is published under. Two nixidy configurations declared under the
 same name in different configurations render the same environment
 into the same root path, unless a module in one sets other values. A
-nixidy configuration that is a caisson top is declared under no name,
+nixidy configuration that is a top configuration is declared under no name,
 so caisson sets neither `nixidy.env` nor `nixidy.target.rootPath`. It
 keeps the nixidy defaults, the environment `default` and the root
 path `./`.
 
 The outputs are `environmentPackage`, the rendered manifests,
-`activationPackage`, and `bootstrapPackage`. A caisson top publishes
+`activationPackage`, and `bootstrapPackage`. A top configuration publishes
 the configuration as `nixidyEnvs.<system>.<name>`, which the nixidy CLI
 evaluates. Tests in caisson check that the environment for a nixidy
 configuration is the environment that `mkEnvs` renders under the same
 name from the same module. For a nixidy configuration that is a
-caisson top, they check that its environment is the environment that
+top configuration, they check that its environment is the environment that
 `mkEnv` renders from the same module.
 
 The nix-topology, kubenix, and nixidy integrations each take the same
@@ -3997,7 +3997,7 @@ flake registers it as `configs/system-manager/default/default.nix`
 and declares it with
 `caisson.children.system-manager.default = lib.caisson.system-manager.mkConfiguration { };`.
 Its value and its output `toplevel` are the system, with the evaluated
-configuration under `passthru.config`. A caisson top publishes it as
+configuration under `passthru.config`. A top configuration publishes it as
 `systemConfigs.default`, which `system-manager switch --flake .` builds
 when it is given no name. By default, a system-manager configuration
 activates its nested home-manager and hjem configurations, and the
@@ -4059,7 +4059,7 @@ sources need it.
 - `mkModule : freeformModule -> module` is `mkModule` bound to the
   `systemManager` class.
 - `mkTopConfiguration` takes the same arguments. It finalizes the
-  configuration in a caisson top, and returns its system, or the
+  configuration in a top configuration, and returns its system, or the
   systems by system when it is evaluated for more than one system.
 
 {{#include generated/lib-caisson-system-manager.md}}

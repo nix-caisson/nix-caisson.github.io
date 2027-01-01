@@ -9,7 +9,7 @@ dependency pinned to, and what would an update move it to?
 caisson project. It answers each of these. caisson also declares
 checks for each configuration other than a package config.
 `nix flake check` and `topside check build` build those that the
-caisson top gathers, as [Checks](#checks) describes.
+top configuration gathers, as [Checks](#checks) describes.
 
 A configuration, in caisson, is a file that caisson evaluates with
 one tool, such as a NixOS configuration.
@@ -20,7 +20,7 @@ declares is nested in it, as
 describes.
 
 topside prints what it reads from the manifest, the data caisson
-records about each configuration. The caisson top, the outermost
+records about each configuration. The top configuration, the outermost
 configuration, publishes the manifest with the flake outputs.
 The [Overview](../overview.md#terms) defines
 both.
@@ -35,8 +35,8 @@ reference](../reference/topside.md) describes every command.
 
 A topside command is a noun and a verb, such as
 `configuration tree`. A command about one configuration takes
-an attribute path that points to it. A name that the caisson top
-publishes is such a path. The caisson top publishes each configuration
+an attribute path that points to it. A name that the top configuration
+publishes is such a path. The top configuration publishes each configuration
 it exports as `configurations.<integration>.<name>`, such as
 `configurations.nixos.box-1`. A name in an output derived from it,
 such as `nixosConfigurations.box-1`, names the same configuration.
@@ -51,7 +51,7 @@ it, works as well.
 
 | Command | Prints |
 | --- | --- |
-| `configuration tree` | the configurations, drawn as a tree under the caisson top, and the names they are published under, with the name in `configurations` first |
+| `configuration tree` | the configurations, drawn as a tree under the top configuration, and the names they are published under, with the name in `configurations` first |
 | `manifest show <path>` | the manifest fields, each with the command that prints it in full |
 | `ancestor list <path>` | the configurations above a configuration, and the nearest of each integration |
 | `selection show <path>` | the modules a configuration imports and where each selection comes from |
@@ -82,7 +82,7 @@ configuration. [Integrations](../reference/integrations.md) lists the
 integrations. An integration can declare checks for its
 configurations. The NixOS integration declares `toplevel`, which
 builds the system closure. caisson-disko declares `format`, which
-builds the format script for the disk layout. The caisson top
+builds the format script for the disk layout. The top configuration
 collects the checks from every configuration nested in it, other
 than a package config, a
 [deferred configuration](../reference/lib.md#deferred-configurations),
@@ -146,7 +146,7 @@ declares the `evaluation` check for that system. Such a
 configuration declares no other check, or turns off each check it
 has, as a NixOS configuration with
 `caisson.checks.toplevel.enable = false;` does. Each configuration
-whose checks the caisson top gathers therefore has a check that fails
+whose checks the top configuration gathers therefore has a check that fails
 with its error. A structural configuration that declares no check
 under `perSystem` has the
 `evaluation` check, and so does a flake-parts configuration without
@@ -161,7 +161,7 @@ for each of those systems. A structural configuration also declares
 it for each system that its `caisson.forChildren.systems` leaves out,
 among the systems in force where the configuration is declared. A
 flake-parts configuration declares it for each such system that its
-`systems` leaves out. A caisson top has the `registries` check on
+`systems` leaves out. A top configuration has the `registries` check on
 each of those systems instead.
 
 A `caisson.checks.evaluation` entry with `enable = false` turns the
@@ -177,7 +177,7 @@ the entry's name and fails with an error that says so.
 
 ### The `registries` check
 
-The caisson top declares `registries` for each system in force. It
+The top configuration declares `registries` for each system in force. It
 checks the project's registries, such as `lib.caisson.modules.nixos`,
 the attribute set of the project's NixOS modules keyed by name. The
 [Overview](../overview.md#terms) defines registries. The

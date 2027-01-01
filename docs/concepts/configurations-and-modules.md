@@ -55,8 +55,8 @@ closure.
 ## Declaring a configuration
 
 A configuration exists when a module declares it. The outermost
-configuration is the caisson top, the configuration that `flake.nix`
-evaluates. In `examples/modules`, the caisson top,
+configuration is the top configuration, the configuration that `flake.nix`
+evaluates. In `examples/modules`, the top configuration,
 `configs/flake-parts/homelab/default.nix`, declares the NixOS
 configuration `server-1`:
 
@@ -70,8 +70,8 @@ name, `server-1`. The NixOS integration then looks for
 `nixos` integration under that name. It evaluates that file as the
 module for `server-1`.
 
-A configuration that the caisson top declares can declare more
-configurations in turn. The caisson top above also declares the
+A configuration that the top configuration declares can declare more
+configurations in turn. The top configuration above also declares the
 configuration `workstations`, which declares the laptop's NixOS
 configuration as `caisson.children.nixos.laptop`
 ([Module order](#module-order) shows that file). The NixOS

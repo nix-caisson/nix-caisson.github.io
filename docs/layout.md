@@ -29,7 +29,7 @@ project with another layout writes its registrations by hand.
 A project that is a flake has a `flake.nix`, and a project without a
 flake has a `default.nix`. A project can have a `flake.nix` and a
 `default.nix`. The file calls `mkLib`, and its last expression is a
-`mkTopConfiguration` call that evaluates the caisson top, the
+`mkTopConfiguration` call that evaluates the top configuration, the
 outermost configuration. The rest of the project lives in the
 directories below.
 
@@ -48,7 +48,7 @@ integrations can share a module class: a configuration in
 integration with NixOS modules, and the nixos integration does not
 evaluate it.
 
-The caisson top is named after the project: in caisson it is
+The top configuration is named after the project: in caisson it is
 `configs/flake-parts/caisson/`. Other configurations are named for the
 thing they describe, such as the `networking.hostName` of a NixOS
 configuration, the user a home-manager configuration is for, or a

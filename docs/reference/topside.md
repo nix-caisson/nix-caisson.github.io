@@ -1,14 +1,14 @@
 # topside
 
 [topside](https://github.com/nix-caisson/topside) is the command-line
-tool for a caisson project. It prints the records of a caisson top,
-builds the checks the caisson top lists, and moves the project's
+tool for a caisson project. It prints the records of a top configuration,
+builds the checks the top configuration lists, and moves the project's
 pinned dependencies. This page describes every command, how topside
 finds the project, and how to install it.
 
-The caisson top is a project's outermost configuration, the one that
+The top configuration is a project's outermost configuration, the one that
 `flake.nix` or `default.nix` evaluates with `mkTopConfiguration`. The
-caisson top publishes a manifest for each library, package set, and
+top configuration publishes a manifest for each library, package set, and
 configuration it builds. A manifest is an attribute set that records
 the project and file a library, package set, or configuration came
 from, the modules and overlays it selected, its registries, and the
@@ -20,19 +20,19 @@ The manifest of the top configuration holds the manifests of the
 configurations nested in it under `children`, so topside finds the
 manifest of any configuration in the manifest of the top
 configuration. The
-caisson top's manifest also holds two records that collect facts from
+top configuration's manifest also holds two records that collect facts from
 the whole project:
 
 - The export record, `exportRecord`, lists each output name the
-  caisson top publishes, with the manifest of the configuration it
-  came from. The caisson top publishes each configuration it exports
+  top configuration publishes, with the manifest of the configuration it
+  came from. The top configuration publishes each configuration it exports
   as `configurations.<integration>.<name>`, such as
   `configurations.nixos.laptop`, with the positions of the code that
   named it. The record also lists the names in the outputs derived
   from `configurations`, such as `nixosConfigurations.laptop`, each
   with the name in `configurations` it is derived from.
 - The check record, `checkRecord`, lists for each system the checks
-  that the caisson top gathers from its configurations, with the
+  that the top configuration gathers from its configurations, with the
   category and description of each check and the positions of the
   code that declared it.
 
@@ -102,7 +102,7 @@ A topside command is a noun, then a verb, then the arguments of the
 command:
 
 ```
-topside <caisson-top> [<global options>] <noun> <verb> [<argument>...]
+topside <top-configuration> [<global options>] <noun> <verb> [<argument>...]
 ```
 
 The verbs mean the same thing on every noun:
@@ -124,7 +124,7 @@ describes a command. A flag may come anywhere on the command line.
 | --- | --- |
 | [`configuration tree [<path>]`](#configuration-tree) | the nested configurations, drawn as a tree |
 | [`manifest show [<path>]`](#manifest-show) | every field of a manifest's record, each cut short |
-| [`ancestor list [<path>]`](#ancestor-list) | the chain of manifests from the caisson top down, and the nearest of each integration |
+| [`ancestor list [<path>]`](#ancestor-list) | the chain of manifests from the top configuration down, and the nearest of each integration |
 | [`dependency list [<path>]`](#dependency-list) | the dependencies, their pins, and the source tree |
 | [`dependency upgrade [<dependency>...]`](#dependency-upgrade) | the plan for moving pinned dependencies, and the changes to the pin files |
 | [`export list [<path>]`](#export-list) | the export record |
@@ -139,12 +139,12 @@ describes a command. A flag may come anywhere on the command line.
 | [`option show <path> <option path>`](#option-show) | one option in full |
 | [`package show <set path> <package>`](#package-show) | how a package of a package set was made |
 | [`profile list [<path>]`](#profile-list) | the Nix profiles of a configuration |
-| [`check list`](#check-list) | the checks of the caisson top for a system |
+| [`check list`](#check-list) | the checks of the top configuration for a system |
 | [`check build [<name>...]`](#check-build) | what came of building the selected checks |
 
 ### Finding the project
 
-`<caisson-top>` stands for the options that choose the caisson top:
+`<top-configuration>` stands for the options that choose the top configuration:
 
 - `--flake <ref>` evaluates the `caisson.manifest` output of the flake
   that the flake reference names, such as `.` or
@@ -161,9 +161,9 @@ describes a command. A flag may come anywhere on the command line.
   value first. It goes with `--file`.
 
 With neither `--flake` nor `--file`, topside searches upward from the
-current directory. The caisson top is the flake in the nearest
+current directory. The top configuration is the flake in the nearest
 directory that holds a `flake.nix`, the current directory or one
-above it. Where no directory up to the root holds one, the caisson top
+above it. Where no directory up to the root holds one, the top configuration
 is the current directory's `default.nix`, which topside evaluates as
 `--file` does.
 topside refuses `--flake` and `--file` together, refuses `--attr`
@@ -182,12 +182,12 @@ with a flake, and refuses `--override-input` with a file.
   prints a file under a prefix as that project and the file within it.
 - `--override-input <input> <ref>` replaces an input of the flake for
   the evaluation. It goes with a flake. topside passes it to each
-  `nix` call that evaluates the caisson top or reads its flake
+  `nix` call that evaluates the top configuration or reads its flake
   metadata, as `nixos-rebuild` passes it. It may be repeated. topside
   refuses it with `--file`, and when no `flake.nix` is found and the
-  caisson top is the current directory's `default.nix`, since a file
+  top configuration is the current directory's `default.nix`, since a file
   has no flake lock that an override could change: `topside:
-  --override-input replaces an input of a flake, and the caisson top
+  --override-input replaces an input of a flake, and the top configuration
   is the file <path>; drop --override-input, or name a flake with
   --flake`. It refuses a name that is not an input of the flake before
   it evaluates anything: `topside: --override-input <name> names no
@@ -206,20 +206,20 @@ with a flake, and refuses `--override-input` with a file.
 
 ### Attribute paths
 
-A `<path>` is the attribute path of a manifest under the caisson
-top's manifest. The path follows `caisson.manifest` in the
+A `<path>` is the attribute path of a manifest under the manifest
+of the top configuration. The path follows `caisson.manifest` in the
 expression, so `topside history show
 children.system.x86_64-linux.children.nixos.laptop` evaluates
 `.#caisson.manifest.children.system.x86_64-linux.children.nixos.laptop`.
 A configuration evaluated per system is nested in its system, so a
-NixOS configuration of a flake-parts caisson top is under
+NixOS configuration of a flake-parts top configuration is under
 `children.system.<system>`. The manifest of a package config is under
 `pkgSets.<name>`, and the manifest of its package set for a system is
 under `pkgSets.<name>.children.nixpkgs.<system>`.
 
-A name the caisson top publishes is an attribute path too:
+A name the top configuration publishes is an attribute path too:
 `configurations.nixos.laptop` names the configuration published under
-that name, through the caisson top's export record.
+that name, through the top configuration's export record.
 `nixosConfigurations.laptop`, which is derived from it, names the same
 configuration. The names after a published name are the names of the
 published configuration's child configurations, a name per level of
@@ -230,7 +230,7 @@ declares. `configuration tree` prints such a name for a configuration
 that is not published itself, and the name it continues is the
 configuration's name in `configurations`. A path
 whose first name is a field of the manifest of the top configuration
-is a manifest path. No path, or `.`, is the caisson top.
+is a manifest path. No path, or `.`, is the top configuration.
 
 ### Output
 
@@ -238,7 +238,7 @@ The output is Nix syntax. A name that is not an identifier is quoted
 the way `lib.strings.escapeNixIdentifier` quotes it. An attribute path
 topside prints can be given back to it, except a path with a name that
 contains a control character other than newline, carriage return, and
-tab. The caisson top prints as the flake reference Nix locked it to,
+tab. The top configuration prints as the flake reference Nix locked it to,
 such as `path:/home/alice/homelab?lastModified=…&narHash=…`, or as the
 flags that named the file, such as `--file ./default.nix`. A file
 prints as the project that holds it and the file within that project,
@@ -282,8 +282,8 @@ needs the arg stops, and topside says which arg the evaluation waits
 for.
 
 `--discover-deferred` runs the discovery program that the manifest's
-`discoverArgs` gives for the system topside runs on, in the caisson
-top's directory. The program may read the state of the deployment and
+`discoverArgs` gives for the system topside runs on, in the directory of
+the top configuration. The program may read the state of the deployment and
 use the network. topside keeps the args that the configuration marks
 cacheable in a file only the user can read, under
 `$XDG_CACHE_HOME/topside/deferred`. It passes the args to `nix eval`
@@ -307,7 +307,7 @@ It exits with status 1 in these cases:
 - a failure of `nix`, with the error `nix` printed;
 - a check that failed under `check build`, or, under
   `check build --no-run`, a check that needs a build;
-- under `dependency upgrade`, a dependency the caisson top lacks, a
+- under `dependency upgrade`, a dependency the top configuration lacks, a
   named dependency without a pin, a dependency that was refused, or a
   writer's tool that failed.
 
@@ -320,14 +320,14 @@ Every other error prints a message that topside writes.
 `configuration tree [<path>] [--paths]` draws the configurations
 nested in the configuration that the path names, as a tree, the way
 coreutils `tree` draws directories. With no path, it draws the
-configurations nested in the caisson top.
+configurations nested in the top configuration.
 
-The first line is the root. For the caisson top, the root is its
+The first line is the root. For the top configuration, the root is its
 name, its integration in parentheses, and the flake reference or
 `--file` flags that name it. An integration is the part of caisson
 that evaluates a kind of configuration, such as `nixos` or
-`home-manager`. A caisson top that is a flake-parts configuration
-shows `flake-parts`, and a caisson top of caisson's `structural`
+`home-manager`. A top configuration that is a flake-parts configuration
+shows `flake-parts`, and a top configuration of caisson's `structural`
 integration shows `structural`. With a path, the root is the
 configuration that the path names.
 
@@ -386,7 +386,7 @@ the path when `--paths` is given.
 them. With `--json`, it prints an object with these fields:
 
 - `manifest`: where the root manifest stands, an object with `kind`
-  (`top` for the caisson top, `path` for a manifest under it), `path`,
+  (`top` for the top configuration, `path` for a manifest under it), `path`,
   its attribute path as a list of names, and `type`, its integration.
 - `root`: the root node. A node holds `type`, `name`, `system`,
   `path`, and `children`, a list of nodes. A system is a node of type
@@ -394,12 +394,12 @@ them. With `--json`, it prints an object with these fields:
   topside needs of it, and `status`, its state as the text
   prints it. A configuration whose evaluation stopped holds `stopped`
   and `status`.
-- `pkgSets`: for the caisson top, each package config by name, with
+- `pkgSets`: for the top configuration, each package config by name, with
   its `systems` and `sets`, the systems it has a package set for.
-- `exportRecord`: the entries of the caisson top's export record,
+- `exportRecord`: the entries of the top configuration's export record,
   each with `path`, the published name as a list, `from`, whose
   `namePath` lists the `type` and `name` of each configuration from
-  the caisson top down to the one it came from, and `derivedFrom`.
+  the top configuration down to the one it came from, and `derivedFrom`.
   For a name in an output derived from `configurations`, `derivedFrom`
   is the path in `configurations` that it is derived from, as a list.
   For a name in `configurations`, it is null.
@@ -438,7 +438,7 @@ text prints with a format made for that field.
 ### ancestor list
 
 `ancestor list [<path>]` prints the chain of manifests from the
-caisson top down to the parent of the manifest that the path names,
+top configuration down to the parent of the manifest that the path names,
 and the nearest ancestor of each integration, as the record holds
 them. For alice's home-manager configuration in the NixOS
 configuration `laptop`:
@@ -456,7 +456,7 @@ ancestor by integration. Each manifest is given as
 ### export list
 
 `export list [<path>]` prints the export record of the manifest that
-the path names, or of the caisson top when no path is given. It
+the path names, or of the top configuration when no path is given. It
 prints each published name and the manifest it came from. The names
 in `configurations` come first, each with the notes the integrations
 wrote and the positions of the code that named it. The names in the
@@ -490,7 +490,7 @@ code. An entry in a derived output holds `derivedFrom`, the path in
 history: the operation, the key in the syntax of what it names, and
 the origin. Each block is headed by its manifest in short, as
 `manifest show` names manifests. `--ancestors` prints the blocks of
-the ancestors first, from the caisson top down. `--recursive` adds a
+the ancestors first, from the top configuration down. `--recursive` adds a
 block for each configuration nested in the configuration, at any
 depth. `--operation` keeps the events of the given operation.
 
@@ -590,7 +590,7 @@ tags from `childDeclarations`, the declarations that the
 configuration's manifest records, so it evaluates no child. A child
 evaluated per system has a line for each system. A child whose
 manifest records no declaration, such as a deferred child, shows as
-`(no declaration)`. For the caisson top of the modules example:
+`(no declaration)`. For the top configuration of the modules example:
 
 ```console
 $ topside tag list
@@ -654,7 +654,7 @@ manifest](lib.md#manifest) describes.
 `value show <path> <value path>` prints a path under the manifest's
 `value` as `nix eval --json` prints it. The value of a module system
 evaluation result holds `config` and `options`, and the value of a
-package set is the set. The path `.` is the caisson top.
+package set is the set. The path `.` is the top configuration.
 
 ```console
 $ topside value show nixosConfigurations.laptop config.networking.hostName
@@ -790,7 +790,7 @@ adapter. With `--json`, it prints these fields:
 
 ## Checks
 
-A check is a derivation that the caisson top gathers under
+A check is a derivation that the top configuration gathers under
 `checks.<system>.<name>` of its outputs, and its entry in the check
 record says what it checks. [Checks, upgrades, and
 topside](../guides/checks-and-topside.md#checks) describes the checks
@@ -798,20 +798,20 @@ caisson declares.
 
 ### check list
 
-`check list [--system <system>]` lists the checks that the caisson
-top's check record holds for a system, the system topside runs on
+`check list [--system <system>]` lists the checks that the check
+record of the top configuration holds for a system, the system topside runs on
 unless `--system` names another. Each line holds the name, the
 category, the system features the derivation requires, the stages
 that select the check, and its description. The configuration that
 declares each check and the positions of the code that declare it
-follow. Then come the categories declared for the checks the caisson
-top gathers, with the volatile ones marked, and the caisson top's
+follow. Then come the categories declared for the checks the top
+configuration gathers, with the volatile ones marked, and the top configuration's
 stages, with the number of checks each selects.
 [Checks, upgrades, and topside](../guides/checks-and-topside.md#checks)
 shows the output for the project of [Hardware and
 disks](../guides/hardware-and-disks.md). With `--json`, it prints
 `system`, `systems` (the systems the record holds checks for),
-`recorded` (whether the caisson top has a check record), `checks`
+`recorded` (whether the top configuration has a check record), `checks`
 (each check's entry of the record), `categories`, `stages`, and
 `manifest`, the top configuration it evaluated.
 
@@ -952,7 +952,7 @@ the position that declared it.
 
 `dependency upgrade [<dependency>...] [--updater <name> [--arg <key>
 <value>]...] [--dry-run]` moves the named pinned dependencies of the
-caisson top, or every pinned dependency when none is named. It leaves
+top configuration, or every pinned dependency when none is named. It leaves
 out a dependency without a pin, and refuses a run that names one with
 `topside: the dependency <name> has no pin, so no pin system moves
 it`. It takes each dependency's pin system and pin files from the
@@ -1006,7 +1006,7 @@ store.
 
 `dependency upgrade` refuses `--override-input`. It writes a flake's
 pin files only when the flake is a directory on this machine. A pin
-whose files lie outside the root, or that belongs to a caisson top
+whose files lie outside the root, or that belongs to a top configuration
 with no root, records the directory that holds its files, and topside
 writes them there. Otherwise it writes the pin files of a top
 configuration evaluated with `--file` under the location its root
@@ -1022,7 +1022,7 @@ path:<directory>`, and `nix flake lock path:<directory>` for a move of
 the ref.
 
 With `--json`, it prints `top`, `dependencies`, and `written`. `top`
-is the caisson top as the text names it, `dependencies` holds the
+is the top configuration as the text names it, `dependencies` holds the
 rows of the plan, and `written` holds the lines of the writers. A row
 holds `name`, `updater`, `from` and `to` with their
 `ref` and `rev`, `by`, `notes`, and whether it was `refused`.

@@ -107,7 +107,7 @@ revision.
 The nixpkgs.lib mirror follows the nixpkgs `master` branch and is
 updated about once a week. Its revision therefore rarely matches the
 nixpkgs revision a package set comes from. A project that only publishes
-modules and overlays runs its registrations and its caisson top on
+modules and overlays runs its registrations and its top configuration on
 that library, and nothing else. The flakes that list the project
 evaluate its modules and overlays on the listing flake's lib, so the
 difference does not affect them. A project that also builds packages

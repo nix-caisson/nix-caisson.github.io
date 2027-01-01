@@ -265,7 +265,7 @@ this section describes for the additions.
   parent's `defaultModuleImports`. It then appends the parent's
   `forChildren` additions. Each addition carries `level`, the
   parent's name path, which lists the `{ type, name }` of each
-  manifest from the caisson top down to the parent. Every
+  manifest from the top configuration down to the parent. Every
   configuration below the parent inherits these additions.
 - `nearestPendingBeneath` carries the `forNearestChildren` entries
   down as `nearestPending`, by field and then by class. A configuration of a given class removes
@@ -280,7 +280,7 @@ this section describes for the additions.
   the `system` manifest. A manifest whose integration passes
   `structural = true` to `mkConfiguration` records `structural`, and
   is no level either: `directLevelsOf` goes on to the level above it,
-  and lists the levels nearest the caisson top first. A structural
+  and lists the levels nearest the top configuration first. A structural
   configuration gets no `forDirectChildren` additions. The entries
   added here carry `nearest = true` or `direct = true`.
   `inheritedFrom` leaves them out of what the configuration passes
@@ -337,8 +337,8 @@ evaluated for that system alone. alice's `systems` is
 `x86_64-linux` declares alice's configuration.
 
 A configuration evaluated once, such as a structural or flake-parts
-configuration, keeps the list in force and passes it on. The caisson
-top's parent is the library's manifest. That manifest's `systems` is
+configuration, keeps the list in force and passes it on. The parent of the
+top configuration is the library's manifest. That manifest's `systems` is
 the list given to `mkLib`. A configuration evaluated once that states
 a `system` must name one of the systems in force. Its children are
 evaluated for that system alone.
@@ -372,7 +372,7 @@ laptop's evaluation for `x86_64-linux`.
 ## Publishing children
 
 Publishing starts in each configuration's full evaluation and ends in
-the caisson top. In each configuration,
+the top configuration. In each configuration,
 `modules/generic/caisson/children.nix` sets
 `caisson.exports.configurations`. In the childless evaluation that list
 is empty. In the full evaluation, `exportedSelectionOf` applies
@@ -395,26 +395,26 @@ It has a `system` segment for each configuration evaluated per
 system. `entriesOf` also takes each selected configuration's
 `caisson.exports.configurations`. It prefixes the path of each of
 those entries with the selected configuration's segment. Each
-configuration passes its descendants up this way. The caisson top
+configuration passes its descendants up this way. The top configuration
 therefore receives every configuration that each selector along the
 path chose.
 
 A structural or flake-parts configuration has no `exportsTo`, so it is
 published under no name. The configurations it exports still pass
-through it. The caisson top's export record describes each name the
-caisson top publishes. In `examples/nested`, that record lists the
+through it. The top configuration's export record describes each name the
+top configuration publishes. In `examples/nested`, that record lists the
 `nixos` and `home-manager` configurations in `configurations`. It
 also lists the compatibility outputs `nixosConfigurations` and
 `homeConfigurations`, whose entries name the paths in
 `configurations` that they are derived from. The record has no entry
-for the `checks` flake-parts configuration. The caisson top gathers
+for the `checks` flake-parts configuration. The top configuration gathers
 the checks of every nested configuration other than a package config,
 a deferred configuration, or a configuration nested in a deferred
 configuration into its `checks` output separately, whatever
 `caisson.exported.<integration>` selects.
 `caisson.exportedChecks` can leave them out.
 
-In a flake-parts caisson top, `modules/flake/core/caisson/exports.nix`
+In a flake-parts top configuration, `modules/flake/core/caisson/exports.nix`
 calls `lib.caisson.integrations.publish` on the entries.
 `publicationOf` groups the entries by integration into
 `configurations`. `namedByPath` names each entry with
@@ -424,13 +424,13 @@ and the segments where paths that end in the same name fork.
 their paths. `publicationOf` then groups the entries that carry an
 upstream mapping by the mapping's attribute set, names them in the
 same way, and takes each value from `configurations`. `recordOf`
-builds the export record from the same entries. The caisson top
+builds the export record from the same entries. The top configuration
 publishes that record in `caisson.manifest.exportRecord`.
 
 ## Child errors
 
 Nix needs every attribute name of a flake's outputs before it returns
-any output. The names of a caisson top's outputs come from the
+any output. The names of a top configuration's outputs come from the
 configurations nested in it, their systems, and what each
 `caisson.exported.<integration>` selects. caisson evaluates those
 options in each configuration other than a deferred configuration
@@ -441,7 +441,7 @@ them fails every output.
 A misspelled option or a failed assertion in a nested configuration
 fails fewer outputs. Each integration that caisson provides returns
 its module evaluation through `deferOptionCheck` or a variant of it.
-For a configuration nested in the caisson top,
+For a configuration nested in the top configuration,
 `deferOptionCheckFollowing` evaluates the modules again with
 `uncheckedModule`, which sets `_module.check` to false. caisson takes
 `config`, `options`, and the import graph from that evaluation. It
@@ -460,9 +460,9 @@ the output names, is confined the same way. A `refusalModule` defines
 forces that definition. The evaluation that is published raises the
 error.
 
-The caisson top is evaluated with the check on. `deferOptionCheck`
+The top configuration is evaluated with the check on. `deferOptionCheck`
 returns the evaluation of the top configuration unchanged, because
-every output is taken from that evaluation. An error in the caisson top's modules
+every output is taken from that evaluation. An error in the top configuration's modules
 fails every output.
 
 These errors fail every output, because the output names depend on

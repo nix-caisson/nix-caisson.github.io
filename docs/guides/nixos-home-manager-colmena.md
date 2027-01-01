@@ -49,7 +49,7 @@ describes it. The files in these examples don't use it, so they write
 
 The outermost configuration is the flake-parts configuration named
 after the project, here `configs/flake-parts/homelab/default.nix`.
-caisson calls it the caisson top, as the
+caisson calls it the top configuration, as the
 [Overview](../overview.md#terms) defines. Every
 other configuration is declared in it, or in a configuration
 declared in it. The call
@@ -74,7 +74,7 @@ needs them.
 [Ecosystem sources](../concepts/ecosystem-sources.md) describes how
 an integration finds its source.
 
-The caisson top declares a NixOS configuration, `laptop`:
+The top configuration declares a NixOS configuration, `laptop`:
 
 ```nix
 {{#include ../../examples/nixos/configs/flake-parts/homelab/default.nix}}
@@ -109,7 +109,7 @@ with that name:
 ```
 
 The laptop's NixOS configuration declares alice's home-manager
-configuration, the same way the caisson top declared the laptop.
+configuration, the same way the top configuration declared the laptop.
 alice's home-manager configuration is then nested in the laptop's
 NixOS configuration, and the laptop is its parent:
 
@@ -173,7 +173,7 @@ This step manages both the laptop and a server with colmena. Add a
 {{#include ../../examples/colmena/flake.nix:2:10}}
 ```
 
-The caisson top now declares a colmena hive instead of the laptop:
+The top configuration now declares a colmena hive instead of the laptop:
 
 ```nix
 {{#include ../../examples/colmena/configs/flake-parts/homelab/default.nix}}

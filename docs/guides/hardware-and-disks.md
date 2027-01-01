@@ -53,10 +53,10 @@ describes it.
 
 ## The hardware
 
-The caisson top is the outermost configuration, which caisson
+The top configuration is the outermost configuration, which caisson
 evaluates into the flake outputs, as the
 [Overview](../overview.md#terms) defines. The
-project's caisson top,
+project's top configuration,
 `configs/flake-parts/homelab/default.nix`, declares the hardware
 configuration `box-1`:
 
@@ -169,7 +169,7 @@ $ topside ancestor list nixosConfigurations.box-1
 ## Deploying with colmena
 
 To deploy `box-1` with colmena, nest the hardware configuration in a
-colmena configuration instead of declaring it in the caisson top. By
+colmena configuration instead of declaring it in the top configuration. By
 default, the nearest NixOS configurations nested in a colmena
 configuration are its nodes. The NixOS configuration `box-1` is
 nested in the disk layout, the disk layout is nested in the hardware
@@ -177,7 +177,7 @@ configuration, and the NixOS configuration is still a node.
 
 The example
 [`examples/hardware-disks-colmena`](https://github.com/nix-caisson/nix-caisson.github.io/tree/main/examples/hardware-disks-colmena)
-adds the `colmena` input and changes these files. The caisson top,
+adds the `colmena` input and changes these files. The top configuration,
 `configs/flake-parts/homelab/default.nix`, declares the colmena
 configuration:
 

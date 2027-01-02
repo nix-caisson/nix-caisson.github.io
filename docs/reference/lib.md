@@ -1895,8 +1895,9 @@ below). The module exports from their package sets:
   caisson gets a working overlay.
 - `pkgs.export.enabled` says whether to export `legacyPackages`.
 - The `packages` output holds each package of the `packages` registry,
-  keyed by its attribute path in Nix syntax, as
-  `packages.x86_64-linux."kdePackages.qtTopside"`.
+  keyed by its attribute path as its directory name writes it, as
+  `packages.x86_64-linux."kdePackages.qtTopside"` and
+  `packages.x86_64-linux."1password"`.
   [`lib.caisson.nixpkgs.packagesOutput`](lib.md#lib.caisson.nixpkgs.packagesOutput)
   takes each from `pkgs`, so it is the derivation a consumer gets. A
   project without packages has an empty `packages` output.

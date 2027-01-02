@@ -103,6 +103,7 @@ update_samples=${TOPSIDE_SAMPLES:-compare}
 declare -A attrs commands
 attrs[getting-started]="
   packages.x86_64-linux.default.drvPath
+  packages.x86_64-linux.greet.name==\"greet\"
   checks.x86_64-linux.greeting.drvPath
   devShells.x86_64-linux.default.drvPath
 "
@@ -154,7 +155,7 @@ attrs[projects]="
 commands[projects]="configuration tree|selection show nixosConfigurations.laptop|dependency list"
 attrs[package-configs]="
   packages.x86_64-linux.status.name==\"homelab-status\"
-  packages.x86_64-linux.tools.name==\"homelab-tools\"
+  lib.caisson.nixpkgs.pkgSets.default.children.nixpkgs.x86_64-linux.value.homelab.tools.name==\"homelab-tools\"
 "
 commands[package-configs]="configuration tree|pkgset list"
 attrs[hardware-disks]="

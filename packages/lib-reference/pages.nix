@@ -82,6 +82,7 @@ let
     nixpkgs = {
       files = [
         "default.nix"
+        "packages.nix"
         "trace.nix"
       ];
       class = "module class `nixpkgsConfig`";

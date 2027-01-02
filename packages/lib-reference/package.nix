@@ -5,11 +5,10 @@
 # caisson-core that caisson pins. Pages under docs/reference/ include
 # them from docs/reference/generated/. The site package puts them
 # there.
-{
-  callPackage,
-  caisson,
-}:
+{ closure-lib, ... }:
+{ callPackage }:
 let
+  caisson = closure-lib.caisson.dependencies.caisson;
   repository = name: src: {
     inherit src;
     url =

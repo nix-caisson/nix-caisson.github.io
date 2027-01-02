@@ -22,13 +22,9 @@ in
 
   imports = [ inputs.flake-parts.flakeModules.partitions ];
 
-  # The website's package is the `default` entry of this flake's package
-  # overlay registry (pkg-overlays/, registered on mkLib). The package
-  # set applies it by default, and the flake exports its scope as the
-  # `packages` output, so `nix build '.#site'` builds the website.
-  caisson.nixpkgs = {
-    packages.export.enabled = true;
-  };
+  # The website's package is packages/site/package.nix. caisson places
+  # it in the package sets and publishes it as `packages.<system>.site`,
+  # so `nix build '.#site'` builds the website.
 
   partitionedAttrs.checks = "checks";
   partitionedAttrs.formatter = "formatter";
@@ -125,7 +121,7 @@ in
                       builtins.attrNames (book.output.html.redirect or { })
                     )
                   );
-                  generator = ../../../pkg-overlays/default/packages/site/sitemap.sh;
+                  generator = ../../../packages/site/sitemap.sh;
                 in
                 pkgs.runCommand "sitemap" { nativeBuildInputs = [ pkgs.libxml2 ]; } ''
                   bash ${../../../tests/sitemap.sh} ${site} ${site.origin} ${stubs}
@@ -291,12 +287,9 @@ in
               lib-reference-filter =
                 let
                   fixture = import ../../../tests/lib-reference-filter;
-                  reference =
-                    pkgs.callPackage
-                      ../../../pkg-overlays/default/packages/lib-reference/generate.nix
-                      {
-                        inherit (fixture) pages library repositories;
-                      };
+                  reference = pkgs.callPackage ../../../packages/lib-reference/generate.nix {
+                    inherit (fixture) pages library repositories;
+                  };
                 in
                 pkgs.runCommand "lib-reference-filter" { nativeBuildInputs = [ pkgs.python3 ]; }
                   ''

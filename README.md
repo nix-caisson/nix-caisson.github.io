@@ -20,7 +20,7 @@ commands that the docs show with the files under
 `.github/workflows/examples.yml` runs it on pull requests, on pushes
 to `main`, and daily.
 
-`flake.nix`, `configs/`, and `pkg-overlays/` make up the caisson flake
+`flake.nix`, `configs/`, and `packages/` make up the caisson flake
 that builds the website as its `site` package.
 `eval-data-dirs/flake-pins/dev-dependencies/` pins the inputs that the
 checks and the formatter use.
@@ -65,8 +65,8 @@ mkdir -p docs/reference/generated
 cp result/*.md docs/reference/generated/
 ```
 
-`pkg-overlays/default/packages/lib-reference/pages.nix` lists those
-pages and the caisson and caisson-core files that each page reads.
+`packages/lib-reference/pages.nix` lists those pages and the caisson
+and caisson-core files that each page documents.
 
 The options reference, `docs/reference/options.md`, includes the
 entries that `nixosOptionsDoc` generates from the options under
@@ -78,8 +78,8 @@ nix build '.#options-reference'
 cp result/options.md docs/reference/generated/
 ```
 
-`pkg-overlays/default/packages/options-reference/options.nix`
-evaluates the options of each module class.
+`packages/options-reference/options.nix` evaluates the options of
+each module class.
 
 `nix flake check` builds the website and checks how the Nix files are
 formatted and how wide the code lines are. Against the caisson that

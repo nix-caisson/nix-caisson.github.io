@@ -19,6 +19,9 @@
       lib = caisson.lib.caisson.mkLib {
         dependencies = caisson.lib.caisson.pins.flake inputs;
         root = caisson.lib.caisson.roots.flake inputs ./.;
+        # The repository, which packages/site/package.nix builds the
+        # website from.
+        sourceDirs = lib: { websites.nix-caisson-site = lib.caisson.mkSourceDir ./.; };
         name = "nix-caisson-site";
         systems = [
           "x86_64-linux"

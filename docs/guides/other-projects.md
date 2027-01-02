@@ -40,10 +40,12 @@ pinned with npins, and a project pinned that way lists `acme` in
 {{#include ../../examples/projects/provider/flake.nix}}
 ```
 
-acme registers a library overlay, a package overlay, and a NixOS
-module. A library overlay adds functions to `lib`, as
+acme registers a library overlay, a package, and a NixOS module. A
+library overlay adds functions to `lib`, as
 [Library overlays](../concepts/library-overlays.md) describes. A
-package overlay adds packages to `pkgs`.
+package in `packages/` is placed under `pkgs.acme`, and caisson
+registers the overlay that places it as acme's package overlay
+`default`.
 
 The library overlay, `provider/lib-overlays/default/default.nix`, adds
 the `lib.acme.motd` function to the library:
@@ -52,11 +54,11 @@ the `lib.acme.motd` function to the library:
 {{#include ../../examples/projects/provider/lib-overlays/default/default.nix}}
 ```
 
-The package overlay, `provider/pkg-overlays/default/default.nix`, adds
-the `pkgs.acme.status` package:
+The package, `provider/packages/status/package.nix`, is
+`pkgs.acme.status`:
 
 ```nix
-{{#include ../../examples/projects/provider/pkg-overlays/default/default.nix}}
+{{#include ../../examples/projects/provider/packages/status/package.nix}}
 ```
 
 The NixOS module, `provider/modules/nixos/motd/default.nix`, uses
@@ -192,7 +194,7 @@ declares the boot loader and the root file system:
 
 The laptop's NixOS configuration gets `users.motd` from acme's module
 and library function, and the `acme-status` command from acme's
-package overlay:
+package `status`:
 
 ```console
 $ nix eval .#nixosConfigurations.laptop.config.users.motd

@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: MIT
 #
 # The generated options reference. `nixosOptionsDoc` documents the
-# options under `caisson` that the module classes of the pinned
-# caisson, the `caisson` argument, declare (options.nix).
+# options under `caisson` that the module classes of `caisson`, the
+# caisson that this project pins, declare (options.nix).
 # docs/reference/options.md includes the page from
 # docs/reference/generated/options.md. The site package puts it there.
 #
@@ -16,15 +16,16 @@
 # for each declaration. A declaration links to its file and line on
 # GitHub, in the revision of `caisson`, or to its file alone when Nix
 # gives the declaration no line.
+{ closure-lib, ... }:
 {
   lib,
   path,
   runCommand,
   python3,
   nixosOptionsDoc,
-  caisson,
 }:
 let
+  caisson = closure-lib.caisson.dependencies.caisson;
   library = caisson.lib;
   evaluated = import ./options.nix {
     inherit lib library;

@@ -13,6 +13,9 @@
 # each `@origin@` in the landing page and robots.txt with the URL that
 # GitHub Pages serves the site at.
 # The output is the directory that .github/workflows/pages.yml uploads.
+# flake.nix registers the repository as the source directory
+# `websites.nix-caisson-site`.
+{ closure-lib, ... }:
 {
   lib,
   stdenvNoCC,
@@ -22,7 +25,7 @@
   options-reference,
 }:
 let
-  root = ../../../..;
+  root = closure-lib.caisson.sourceDirs.websites.nix-caisson-site;
   # The URL that GitHub Pages serves the site at: the custom domain set
   # in the repository's Pages settings.
   origin = "https://nix-caisson.org";

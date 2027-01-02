@@ -22,7 +22,7 @@ flake.nix
 configs/flake-parts/my-project/default.nix
 lib-overlays/default/default.nix
 modules/flake/default/default.nix
-pkg-overlays/default/default.nix
+packages/greet/package.nix
 ```
 
 caisson fills a registry from each directory. A registry is an
@@ -43,8 +43,10 @@ that holds it. Under `configs/` and `modules/`, the first directory level is the
 - `lib-overlays/<name>/default.nix` is a library overlay. It holds a
   Nix overlay, a `final: prev:` function. The overlay adds functions
   to the project's library, `lib`.
-- `pkg-overlays/<name>/default.nix` is a package overlay. It holds a
-  nixpkgs overlay that adds packages to `pkgs`.
+- `packages/<name>/package.nix` is a package. It holds the function
+  that `callPackage` calls, as a `package.nix` in nixpkgs does. The
+  package is `pkgs.<project>.<name>` in the project's package sets and
+  `packages.<system>.<name>` in the flake's outputs.
 
 An entry named `default` is what caisson uses when nothing else is
 selected. A NixOS configuration imports the NixOS modules named
@@ -95,8 +97,9 @@ as `caisson/<name>`.
 The call names no directories. Because it gives a `root`, `mkLib`
 fills the registries from the directories under `root.path` by
 default. It registers the modules in `modules/`, the configurations in
-`configs/`, the library overlays in `lib-overlays/`, and the package
-overlays in `pkg-overlays/`. The function that decides this is
+`configs/`, the library overlays in `lib-overlays/`, the package
+overlays in `pkg-overlays/`, and the packages in `packages/`. The
+function that decides this is
 `lib.caisson.conventions`. An argument that the call gives, such as
 `modules`, takes the place of the one from `conventions`.
 [Repository layout](layout.md) lists every directory that
@@ -129,7 +132,8 @@ nixpkgs settings. The project registers nothing in `configs/nixpkgs`,
 so `lib.caisson.conventions` declares a package config named
 `default`. It builds a package set
 from the `nixpkgs` source for each of the `systems` and applies the
-package overlays named `default`. A configuration uses the `default`
+package overlays named `default`, which include the overlay that
+places the project's packages. A configuration uses the `default`
 package set unless it selects another.
 [Package configs](guides/package-configs.md) shows how a project
 declares its package configs.
@@ -237,19 +241,25 @@ with modules, the library applies every library overlay named
 [Library overlays](concepts/library-overlays.md) explains how overlays
 combine.
 
-## A package overlay
+## A package
 
-`pkg-overlays/default/default.nix`:
+`packages/greet/package.nix`:
 
 ```nix
-{{#include ../examples/getting-started/pkg-overlays/default/default.nix}}
+{{#include ../examples/getting-started/packages/greet/package.nix}}
 ```
 
-The file takes the closure and returns `{ overlay }`, where `overlay`
-is a nixpkgs overlay. It calls the library function through
-`closure-lib`. The `default` package config applies the package
-overlays named `default`, so `pkgs.my-project.greet` is in the `pkgs`
-that `perSystem` receives.
+The file takes the closure, as a module file does, and returns the
+function that `callPackage` calls. It calls the library function
+through `closure-lib`, the project's library. Its `lib` is the `lib`
+of the package set, the nixpkgs library. caisson registers each
+package in `packages/` in the `packages` registry and places it
+under `pkgs.my-project`, so `pkgs.my-project.greet` is in the `pkgs`
+that `perSystem` receives. The flake publishes it as
+`packages.x86_64-linux.greet`.
+[Repository layout](layout.md#packages) says how a directory name
+places a package deeper in the package set, such as in
+`kdePackages`.
 
 ## A module
 
@@ -295,8 +305,9 @@ nix develop
 ```
 
 `nix build` builds `packages.x86_64-linux.default`, the `greet`
-script. `nix flake check` builds the `greeting` check. `nix develop`
-enters the shell with `nixfmt`.
+script, which the top configuration names as the default package.
+`nix flake check` builds the `greeting` check. `nix develop` enters
+the shell with `nixfmt`.
 
 ## Without flakes
 

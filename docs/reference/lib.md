@@ -161,7 +161,7 @@ lib = caisson.lib.caisson.mkLib {
 | Group | Names under `lib.caisson` |
 | --- | --- |
 | composing | `mkLib`, `pins`, `roots`, `conventions`, `callFlake`, `callConsumerFlake`, `realizeInputs`, `compose`, `resolve`, `coreEntries`, `mkExtendedLib`, `defaultDirs` |
-| building entries and registries | `mkModule`, `mkModules`, `mkLibOverlay`, `mkLibOverlays`, `mkPkgOverlay`, `mkPkgOverlays`, `mkEvalDataDir`, `mkEvalDataDirs`, `mkSourceDir`, `mkSourceDirs`, `importApply` |
+| building entries and registries | `mkModule`, `mkModules`, `mkLibOverlay`, `mkLibOverlays`, `mkPkgOverlay`, `mkPkgOverlays`, `mkEvalDataDir`, `mkEvalDataDirs`, `mkSourceDir`, `mkSourceDirs`, `mkPackage`, `mkPackages`, `mkShardedPackages`, `importApply` |
 | registries | `modules`, `configs`, `libOverlays`, `pkgOverlays`, `evalDataDirs`, `sourceDirs`, `pkgOverlaysFor`, `definers`, `namedKeys`, `projectOfFile` |
 | manifests | `libManifest`, `pkgsManifest`, `evalManifest`, `manifestOf`, `namePathOf`, `isManifest`, `isNoEvaluations`, `withManifests`, `withEvaluation`, `dependencies`, `root` |
 | configurations | `mkConfiguration`, `finalizeTop`, `finalizeChild`, `elide`, `ecosystemSrc`, `selectedSourceName` |
@@ -228,8 +228,8 @@ mirrored.
 A configuration refers to a directory of the project's files by name
 through these registries, so it needs no relative path. `evalDataDirs`
 holds directories whose files evaluation reads, such as pin files or keys.
-`sourceDirs` holds directories that are copied to the store, such as
-a package's source.
+`sourceDirs` holds directories of data that packages build from, such
+as the source of a package.
 [`lib.caisson.mkEvalDataDir`](lib-caisson.md#lib.caisson.mkEvalDataDir)
 and [`lib.caisson.mkSourceDir`](lib-caisson.md#lib.caisson.mkSourceDir)
 build their entries, and
@@ -251,9 +251,12 @@ over a project entry of the same name.
 
 The files in `evalDataDirs` entries are read during evaluation, such as a
 `flake.nix` and a `flake.lock` that a pin reader reads, or a key file
-that a NixOS configuration reads. Files meant to end up in the store,
-such as the source of a package, a wallpaper, or a web root, go in
-`sourceDirs`:
+that a NixOS configuration reads. Data that packages build from, such
+as the source of a package, a wallpaper, or a web root, goes in
+`sourceDirs`. An entry is the directory as a path. A derivation that
+takes it as `src` depends on that directory alone, not on the whole
+tree it is in. `lib.fileset.toSource` takes an entry as `root`, to
+narrow it to the files a build reads:
 
 ```nix
 packages.app = pkgs.rustPlatform.buildRustPackage {
@@ -264,9 +267,8 @@ packages.app = pkgs.rustPlatform.buildRustPackage {
 };
 ```
 
-Nothing in either registry is for secrets:
-an entry of `sourceDirs` is copied into the store, and an entry of
-`evalDataDirs` is in the store whenever the tree that holds it is.
+Nothing in either registry is for secrets: the entries of both are in
+the store whenever the tree that holds them is.
 
 An `evalDataDirs` kind that holds pins is named after the format of the
 pins, followed by `-pins`: `flake-pins` holds a `flake.nix` and a
@@ -313,6 +315,32 @@ their imports, a key that the project registered itself (a key without a
 entry. A key that names an entry from another project (a key
 with a `/`) is kept, so projects that import the same entry import
 a single entry.
+
+### Package entries
+
+The `packages` argument of `mkLib` holds the project's packages, one
+entry for each `package.nix`. See [`packages/`](../layout.md#packages).
+[`mkPackages`](lib-caisson.md#lib.caisson.mkPackages) and
+[`mkShardedPackages`](lib-caisson.md#lib.caisson.mkShardedPackages)
+build the entries from a directory, and
+[`mkPackage`](lib-caisson.md#lib.caisson.mkPackage) applies the
+closure to a package file.
+
+The library manifest records the entries as
+`lib.caisson.libManifest.packages`. Each entry has these attributes:
+
+- `attrPath` is the attribute path of the package, as a list.
+- `package` is the function that `callPackage` calls.
+- `file` is the `package.nix` it was built from.
+- `project` is the `name` of the library that registered it.
+
+An entry holds no scope and no package set.
+[`lib.caisson.nixpkgs.packagesOverlay`](lib.md#lib.caisson.nixpkgs.packagesOverlay)
+places the entries in a package set, and `lib.caisson.mkLib` registers
+that overlay as the package overlay `default` where the project has
+packages. An entry `default` that the call or `conventions` registers
+takes its place. A project that lists this one gets its packages
+through that package overlay, not as entries.
 
 ### `modules`
 
@@ -1866,9 +1894,12 @@ below). The module exports from their package sets:
   entries it imports composed in, so a consumer that does not use
   caisson gets a working overlay.
 - `pkgs.export.enabled` says whether to export `legacyPackages`.
-  `packages.export.enabled` says whether to export the flake package
-  scope as `packages`. The scope is `pkgs.<name>`, where `<name>` is
-  the `name` given to `mkLib`.
+- The `packages` output holds each package of the `packages` registry,
+  keyed by its attribute path in Nix syntax, as
+  `packages.x86_64-linux."kdePackages.qtTopside"`.
+  [`lib.caisson.nixpkgs.packagesOutput`](lib.md#lib.caisson.nixpkgs.packagesOutput)
+  takes each from `pkgs`, so it is the derivation a consumer gets. A
+  project without packages has an empty `packages` output.
 
 ### `integrations`
 
@@ -2610,8 +2641,10 @@ lib.caisson.nixpkgs.pkgSets :: AttrsOf Manifest
 
 `types.nixpkgsOverlay` and `types.nixpkgs` are option types. `types`
 also holds `module` and `configuration`. The overlay constructors
-`mkScope`, `mkPackagesOverlay`, and `mkPolyfillOverlay` below build
-the nixpkgs overlays that a project registers as package overlays.
+`mkScope` and `mkPolyfillOverlay` below build the nixpkgs overlays
+that a project registers as package overlays. `packagesOverlay` below
+builds the overlay that places the project's packages, and
+`packagesOutput` the flat `packages` output.
 
 {{#include generated/lib-caisson-nixpkgs.md}}
 

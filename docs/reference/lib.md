@@ -365,7 +365,15 @@ manifest :: {
   evalDataDirProjects :: AttrsOf (AttrsOf (Null | String));
   sourceDirs :: AttrsOf (AttrsOf (Path | String));
   sourceDirProjects :: AttrsOf (AttrsOf (Null | String));
-  defaultEcosystemSrc :: AttrSet -> AttrSet;
+  defaultEcosystemSrc :: AttrSet;
+  defaultEcosystemSrcNames :: AttrsOf (Null | String);
+  libOverlayImports? :: {
+    act :: String;
+    core :: [AttrSet];
+    default :: [AttrSet];
+    selected :: [Null | String];
+  };
+  pkgSets :: AttrsOf Manifest;
   systems :: Null | [String];
   projects :: AttrSet;
   namespaces :: AttrSet;
@@ -398,7 +406,8 @@ The manifest is an attribute set that describes the composition.
   the registered manifest as its `parent`.
 - `dependencies`, `root`, `defaultEcosystemSrc`, `systems`,
   `projects`, and `configs` are the `mkLib` arguments as given, with
-  these changes. `projects` is what the `projects` function returned.
+  these changes. `projects` and `defaultEcosystemSrc` are what those
+  functions returned.
   When a directory pin reader reads a directory inside `root.path` or
   inside `root.outPath`, its pin files are written relative to the
   root. Otherwise `pin.dir` is kept. Each dependency with a `pin` also

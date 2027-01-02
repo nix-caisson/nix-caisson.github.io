@@ -384,8 +384,12 @@ describes the refusal.
 - `caisson.system-manager` needs `nixos/lib/utils.nix`,
   `nixos/modules/module-list.nix`, `nixos/modules/config/nix.nix`, and
   `nixos/modules/services/system/userborn.nix` from the `nixos` source.
-- `caisson.flake-parts` needs `flake.nix` and `lib.nix` from the
-  `flake-parts` source.
+- `caisson.flake-parts` needs `lib.nix`, `modules/flake.nix`,
+  `modules/perSystem.nix`, `extras/flakeModules.nix`, and
+  `extras/modules.nix` from the `flake-parts` source. It imports
+  `lib.nix` with every `.nix` file in `modules` as a built-in module
+  and every `.nix` file in `extras` as an extra module, as the
+  flake-parts flake does.
 - `caisson.home-manager` and `caisson.home-manager-minimal` need
   `modules/lib/default.nix` and `modules/modules.nix` from the
   `home-manager` source.

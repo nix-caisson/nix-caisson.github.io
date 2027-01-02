@@ -318,6 +318,8 @@ It exits with status 1 in these cases:
 - a failure of `nix`, with the error `nix` printed;
 - a check that failed under `check build`, or, under
   `check build --no-run`, a check that needs a build;
+- a check name, category, stage, or system given to `check build` that
+  the check record does not hold;
 - under `dependency upgrade`, a dependency the top configuration lacks, a
   named dependency without a pin, a dependency that was refused, or a
   writer's tool that failed.
@@ -892,7 +894,11 @@ With no selector, every check the record holds for the system is
 selected. A name, a category, a stage, or a `--system` that the record
 does not hold is refused. topside evaluates the record without evaluating
 any derivation, selects the checks, and evaluates the derivations of
-the selected checks alone.
+the selected checks alone. A check whose entry caisson refuses, as
+`check list` shows, cannot be built. When the selection holds such a
+check, or a stage given whose `select` throws for it, the command
+builds nothing, prints the refusal of each such check by name, and
+exits with status 1.
 
 Each check is reported as present, when its outputs were in the local
 store already, as built, or as failed, with the `nix log` command that

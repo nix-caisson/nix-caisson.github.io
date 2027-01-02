@@ -122,9 +122,10 @@ output, such as a nixos-test or nix-unit configuration, is not in
 | `kubenix` | `configurations.kubenix.<name>` | `result` |
 | `nixidy` | `nixidyEnvs.<system>.<name>` | `environment` |
 
-A top configuration with a root (`mkLib`'s `root`) has the check
-`treefmt` in the `format` category. It checks the root with the
-treefmt-nix configuration that `formatter.<system>` takes. A
+A top configuration with a root (`mkLib`'s `root`) that exports a
+treefmt-nix configuration has the check `treefmt`, in the `format`
+category. It checks the root with the treefmt-nix configuration that
+`formatter.<system>` takes. A
 treefmt-nix configuration declares no check, so it has the check
 `evaluation`.
 
@@ -196,9 +197,12 @@ for example, is in the form that colmena's `makeHive` takes.
   upstream-compatible integration. A NixOS configuration reads a
   `facter.json` by setting nixpkgs' `hardware.facter.reportPath`.
 - A `caisson-microvm` configuration's guests are nested in the NixOS
-  configuration that runs them. That NixOS configuration gets the
-  `microvm-host` module. The `microvm` integration takes a guest in
-  the form that microvm.nix takes. The `microvm-host` module imports
+  configuration that runs them. That NixOS configuration selects the
+  `microvm-host` module to run them, as `caisson/microvm-host` in a
+  flake that lists caisson in `projects`. The guests get the
+  `microvm-guest` module by default. The `microvm` integration takes a
+  guest in the form that microvm.nix takes. The `microvm-host` module
+  imports
   microvm.nix's host module from the composition's `microvm` source.
   It refuses a host with a guest on another microvm.nix
   source.
@@ -244,11 +248,11 @@ Each key takes a source of one shape.
 | Key | Source |
 | --- | --- |
 | `nixpkgs-lib` | a source tree that holds nixpkgs' `lib` directory, or that directory |
-| `nixpkgs` | nixpkgs source tree |
-| `nixos` | nixpkgs source tree |
-| `flake-parts` | flake-parts source tree |
+| `nixpkgs` | nixpkgs flake or source tree |
+| `nixos` | nixpkgs flake or source tree |
+| `flake-parts` | flake-parts flake or source tree |
 | `nix-darwin` | nix-darwin flake or source tree |
-| `home-manager` | home-manager source tree |
+| `home-manager` | home-manager flake or source tree |
 | `hjem` | hjem flake or source tree |
 | `colmena` | colmena flake |
 | `nixops4` | NixOps4 flake |
@@ -323,8 +327,8 @@ entry lists the integrations that resolve no source:
   It imports the flake's `nix/lib.nix` for `printAttrPos` alone.
   It also takes the `nixos` key, for the NixOS module collection that
   it mixes into the evaluation.
-- `caisson.flake-parts` takes a flake-parts source tree and calls its
-  `flake.nix` with the composed library as `nixpkgs-lib`.
+- `caisson.flake-parts` takes the flake-parts flake or source tree and
+  calls its `flake.nix` with the composed library as `nixpkgs-lib`.
 - `caisson.treefmt-nix` takes the treefmt-nix flake or source tree
   under the `treefmt-nix` key. It imports treefmt-nix's library from
   its `default.nix`, which imports the options in `module-options.nix`.

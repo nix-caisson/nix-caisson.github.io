@@ -409,7 +409,13 @@ them. With `--json`, it prints an object with these fields:
   for another manifest that topside is given, and `path` for any other
   manifest. `path` is its attribute path relative to the manifest
   topside is given, as a list of names, such as `[ "parent" ]` for the
-  library above a top configuration. `type` is its integration.
+  library above a top configuration. `type` is its integration. `at`
+  says where the manifest stands in its project, the position that
+  `manifest show` names it by. It is an object with `kind` and `path`.
+  Its `kind` is `lib` for a library, `system` for a system above a top
+  configuration, `top` for the top configuration, and `path` for any
+  other manifest. Its `path` is the manifest's attribute path under
+  the top configuration, or under `pkgSets` for a package config.
 - `root`: the root node. A node holds `type`, `name`, `system`,
   `path`, and `children`, a list of nodes. A system is a node of type
   `system`. A deferred configuration holds `deferred`, what

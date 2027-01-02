@@ -19,9 +19,11 @@ they already say.
 The manifest of the top configuration holds the manifests of the
 configurations nested in it under `children`, so topside finds the
 manifest of any configuration in the manifest of the top
-configuration. The
-top configuration's manifest also holds two records that collect facts from
-the whole project:
+configuration. The manifest of a structural or flake-parts top
+configuration also holds two records that collect facts from the whole
+project. The top configuration of another integration, such as the one
+that `hjem.mkTopConfiguration` returns, holds neither, and `check list`
+and `export list` say that it has no record:
 
 - The export record, `exportRecord`, lists each output name the
   top configuration publishes, with the manifest of the configuration it
@@ -401,12 +403,13 @@ the path when `--paths` is given.
 `configuration tree` draws no package configs; `pkgset list` prints
 them. With `--json`, it prints an object with these fields:
 
-- `manifest`: where the root manifest stands, an object with `kind`
-  (`lib` for a library, one that `--file` names or one above the top
-  configuration, `system` for a system above a top configuration
-  evaluated per system, `top` for the top configuration, and `path` for
-  a manifest under it), `path`, its attribute path as a list of names,
-  and `type`, its integration.
+- `manifest` says where the root manifest stands. It is an object with
+  `kind`, `path`, and `type`. `kind` is `lib` for a library that
+  `--file` names, `system` for a system that topside is given, `top`
+  for another manifest that topside is given, and `path` for any other
+  manifest. `path` is its attribute path relative to the manifest
+  topside is given, as a list of names, such as `[ "parent" ]` for the
+  library above a top configuration. `type` is its integration.
 - `root`: the root node. A node holds `type`, `name`, `system`,
   `path`, and `children`, a list of nodes. A system is a node of type
   `system`. A deferred configuration holds `deferred`, what

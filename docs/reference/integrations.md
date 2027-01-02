@@ -185,8 +185,9 @@ for example, is in the form that colmena's `makeHive` takes.
 - A `caisson-disko` configuration is a disk layout. The disk layout
   declares the NixOS configurations installed on its disks in
   `caisson.children.nixos`. The `disko` integration takes a
-  standalone layout, or a NixOS configuration that selects the `disko`
-  module and sets `disko.devices`.
+  standalone layout. The other form of disko, a NixOS configuration
+  that sets `disko.devices`, is a NixOS configuration that selects the
+  `disko` NixOS module of caisson.
 - A `caisson-facter` configuration is the hardware in a computer, read
   from its nixos-facter report. caisson checks the report against the
   report versions it supports. A project can add options for more of the
@@ -306,8 +307,10 @@ entry lists the integrations that resolve no source:
   nixops4-nixos flake, for the `apply` NixOS module in its `modules`.
 - `caisson.caisson-disko` and `caisson.disko` take the disko flake or
   source tree. They build disko's type library from its
-  `lib/default.nix`. `caisson.disko` gives its NixOS configurations
-  the NixOS module in disko's `module.nix`.
+  `lib/default.nix`. The `disko` NixOS module of caisson gives a
+  NixOS configuration that selects it the NixOS module in the
+  `module.nix` of disko, from the source that the composition
+  declares or pins as `disko`.
 - `caisson.terranix` takes the terranix flake or source tree and
   imports terranix's core from its `core/default.nix`.
   `caisson.nixvim` takes the nixvim flake or source tree and imports

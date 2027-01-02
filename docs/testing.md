@@ -68,8 +68,10 @@ reads. The library holds each one by kind and name.
 [Repository layout](layout.md#eval-data-dirs) describes them. The
 library holds this one as
 `lib.caisson.evalDataDirs.flake-pins.dev-dependencies`. The checks
-are in a flake-parts partition. The partition takes its inputs as
-`lib.caisson.pins.flake-compat lib.caisson.evalDataDirs.flake-pins.dev-dependencies`.
+are in a flake-parts configuration nested in the top configuration.
+It adds those pins to the flake's pins with
+`dependencies = lib.caisson.pins.flake-compat lib.caisson.evalDataDirs.flake-pins.dev-dependencies;`,
+so a flake that uses the project locks none of them.
 `pins.flake-compat` reads the lock file without evaluating the flake.
 
 ## Evaluating the nested flakes
@@ -78,25 +80,33 @@ To evaluate a nested flake from a check, the check has to call the
 `outputs` function in the nested flake with `self`, which refers back
 to those outputs, and with each of its inputs resolved.
 `lib.caisson.callConsumerFlake` makes that call. In
-`examples/testing`, the flake under test declares its checks in a
-flake-parts partition:
+`examples/testing`, the top configuration of the flake under test
+declares a flake-parts configuration nested in it, `checks`:
 
 ```nix
 {{#include ../examples/testing/configs/flake-parts/my-project/default.nix:checks}}
 ```
 
-The partition evaluates the `dev-dependencies` flake from its source
-with `callConsumerFlake` too, as `deps`. A nested flake that declares
-`nixpkgs.follows = "deps/nixpkgs"` then gets the `nixpkgs` that the
-partition pins. In the partition, `self` is the flake under test.
+The nested configuration `checks` declares the checks:
 
-The partition imports the nested flake from under
-`lib.caisson.root.path`, the source tree of the flake under test. It
-is the `./.` that flake.nix gives `roots.flake`, so using it forces
-nothing of the flake's outputs. Forcing `self` needs the flake's
-output names, and caisson computes those from the registries, so a
-use of `self` that a registry depends on recurses. A use of `self` in
-a check's value, such as `parent = self` above, does not.
+```nix
+{{#include ../examples/testing/configs/flake-parts/checks/default.nix:checks}}
+```
+
+The configuration evaluates the `dev-dependencies` flake from its
+source with `callConsumerFlake` too, as `deps`. A nested flake that
+declares `nixpkgs.follows = "deps/nixpkgs"` then gets the `nixpkgs`
+that the configuration pins. It evaluates the flake under test the
+same way, from `lib.caisson.root.path`, and passes it to the nested
+flake as `parent`. In a nested configuration, `self` is the flake of
+that configuration, so `self` cannot stand for the flake under test.
+
+`lib.caisson.root.path` is the source tree of the flake under test,
+and the configuration imports the nested flake from under it. It is
+the `./.` that flake.nix gives `roots.flake`, so using it forces
+nothing of the flake's outputs. The top configuration gathers the
+checks of `checks` into its `checks` output, with `registries` and
+`default-package`.
 
 `callConsumerFlake` resolves each input that the nested flake declares
 by name: from `overrides` first, then through `follows`, then from the

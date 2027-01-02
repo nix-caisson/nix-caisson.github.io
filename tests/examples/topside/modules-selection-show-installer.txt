@@ -5,7 +5,7 @@ children.structural.workstations.children.system.x86_64-linux.children.nixos.lap
     modules.nixos.default             the registry entry named default
     modules.nixos.desktop             from children.structural.workstations   homelab: configs/structural/workstations
   added above, by class
-    nixos   from children.structural.workstations   homelab: configs/structural/workstations
+    nixos   from children.structural.workstations   homelab: configs/structural/workstations   through caisson.forChildren
   added to the defaults of its descendants
     hjem          caisson: modules/nixos/default/caisson   through caisson.forDirectChildren
     homeManager   caisson: modules/nixos/default/caisson   through caisson.forDirectChildren

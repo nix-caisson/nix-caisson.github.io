@@ -17,7 +17,6 @@
 
 - [colmena, NixOS, and home-manager](guides/nixos-home-manager-colmena.md)
 - [Modules and default selections](guides/modules.md)
-- [Aspects](guides/aspects.md)
 - [Package configs](guides/package-configs.md)
 - [Using another caisson project](guides/other-projects.md)
 - [Hardware and disks](guides/hardware-and-disks.md)
@@ -36,6 +35,7 @@
 
 - [Integrations](reference/integrations.md)
 - [Library](reference/lib.md)
+  - [lib.caisson](reference/lib-caisson.md)
   - [lib.caisson.integrations](reference/lib-caisson-integrations.md)
 - [Options](reference/options.md)
 - [topside](reference/topside.md)

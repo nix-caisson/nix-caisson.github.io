@@ -2,8 +2,8 @@
 #
 # For each page in pages.nix and each namespace that its sources
 # name: the namespace's functions in the evaluated library `library`,
-# with the page's `handWritten` and `libMdSection` entries for the
-# namespace. tests/lib-reference-coverage.py compares the functions
+# with the page's `handWritten`, `elsewhere`, and `libMdSection`
+# entries for the namespace. tests/lib-reference-coverage.py compares the functions
 # with the entries the page shows. A function is a value that
 # `lib.isFunction` accepts: a lambda or a set with `__functor`.
 {
@@ -23,6 +23,7 @@ lib.mapAttrs (
         builtins.attrNames namespace
       );
       handWritten = page.handWritten.${path} or [ ];
+      elsewhere = page.elsewhere.${path} or { };
       libMdSection = page.libMdSection.${path} or null;
     }
   )

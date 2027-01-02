@@ -27,13 +27,13 @@ can come from. Integrations can share a key, each with a different
 evaluator over the same source.
 [Ecosystem sources](../reference/integrations.md#ecosystem-sources)
 in the Integrations reference lists each integration's keys and the
-source each key takes. It also lists what each integration reads from
-its source.
+source each key takes. It also lists the files and attributes that each
+integration takes from its source.
 
 ## The nixpkgs keys
 
-caisson reads the nixpkgs library, package set, and NixOS modules from
-separate keys. A key does not fall back to another key:
+caisson takes the nixpkgs library, package set, and NixOS modules from
+the sources of separate keys. A key does not fall back to another key:
 
 - `nixpkgs-lib`: the library (`lib/`: the module system
   `lib.evalModules`, `lib.types`, `lib.mkOption`, and the rest), which
@@ -41,8 +41,8 @@ separate keys. A key does not fall back to another key:
 - `nixpkgs`: the package set and its configuration
   (`pkgs/top-level`).
 - `nixos`: the NixOS module collection (`nixos/modules`,
-  `nixos/lib/eval-config.nix`). NixOS configurations read it, and
-  system-manager reads its NixOS modules from it. The key names the
+  `nixos/lib/eval-config.nix`). NixOS configurations are evaluated
+  from it, and system-manager imports its NixOS modules from it. The key names the
   module collection. The Linux distribution is a use of that
   collection.
 
@@ -67,7 +67,7 @@ inputs.nixpkgs-lib.follows = "nixpkgs";
 
 An input declared with `follows` is another input under a second
 name: Nix resolves it to the input it names, and the lock records no
-separate revision for it. `pins.flake` reads it as the `nixpkgs-lib`
+separate revision for it. `pins.flake` gives it as the `nixpkgs-lib`
 dependency, with the `nixpkgs` source tree and
 `pin.follows = [ "nixpkgs" ]`. The `nixpkgs-lib` key then resolves to
 the nixpkgs checkout through the exact-name fallback below. The
@@ -96,7 +96,8 @@ nixpkgs `lib/` directory:
 inputs.nixpkgs-lib.url = "github:nix-community/nixpkgs.lib";
 ```
 
-Listing a project reads its outputs, and reading them builds its lib.
+Listing a project evaluates its outputs, and evaluating them builds
+its lib.
 Building that lib fetches the library source the project pins. The
 nixpkgs.lib mirror is about 1.4 MB in the store, and a nixpkgs
 checkout is about 210 MB. A flake that lists projects fetches the
@@ -106,7 +107,7 @@ revision.
 The nixpkgs.lib mirror follows the nixpkgs `master` branch and is
 updated about once a week. Its revision therefore rarely matches the
 nixpkgs revision a package set comes from. A project that only publishes
-modules and overlays runs its registrations and its caisson top on
+modules and overlays runs its registrations and its top configuration on
 that library, and nothing else. The flakes that list the project
 evaluate its modules and overlays on the listing flake's lib, so the
 difference does not affect them. A project that also builds packages
@@ -133,7 +134,7 @@ are written against the package-set libraries from the same revision.
 The general utilities still come from the nixpkgs.lib mirror, which
 follows the unstable branch. So the packages in a package set from a
 stable release call general utilities from a later revision. nixpkgs
-reads `maintainers` and `teams` from its `maintainers` directory
+imports `maintainers` and `teams` from its `maintainers` directory
 beside `lib/`, so a package set needs them from that source in any
 case.
 
@@ -168,15 +169,20 @@ caisson looks for a source in these places, in priority order:
    the `dependencies` passed to `mkLib` is used. For a flake that
    declares that input anyway, this is the common case.
 
-When none of these places provides a needed ecosystem source, the
-evaluation fails with an error. The configurations nested in a
-configuration are read from its evaluation. A nested configuration
-with no source for the ecosystem its evaluator comes from, such as a
-NixOS configuration with no `nixos` source, therefore fails every
-output of the caisson top, `lib` and `packages` included
-([Error scope](../reference/options.md#error-scope)).
-A nested configuration with no `nixpkgs` source for its package set
-fails only the outputs built from that configuration.
+A selection that returns null, and a `defaultEcosystemSrc` entry that
+is null, give no source, and the next place is used.
+
+When none of these places provides the source for a key that a
+configuration's integration resolves, caisson refuses that
+configuration, as it refuses a source of the wrong kind
+([Refused sources](#refused-sources)). A nested configuration with no
+source for the ecosystem its evaluator comes from, such as a NixOS
+configuration with no `nixos` source, fails with a message that names
+it and the key. It has no nested configurations and no exports, and
+the configurations beside it and above it evaluate ([Error scope](../reference/options.md#error-scope)).
+A package set is not refused this way. A nested configuration with no
+`nixpkgs` source for its package set fails only the outputs built from
+that configuration.
 
 A NixOS configuration that selects another module collection with
 `ecosystemSrc` is still evaluated on the flake's library;
@@ -193,9 +199,9 @@ system-manager configuration's `nixos` key come from
 ### Refused sources
 
 caisson refuses a source of the wrong kind. Each integration checks
-the source it resolves before its evaluator reads it. The source must
-hold every file that the integration reads directly from it. It must
-also publish every attribute that the integration reads from it. A
+the source it resolves before its evaluator uses it. The source must
+hold every file that the integration imports directly from it. It must
+also publish every attribute that the integration uses from it. A
 file that those files load is not checked, such as a module that
 nixpkgs lists in `module-list.nix`.
 caisson refuses any other source, such as the home-manager source
@@ -218,23 +224,29 @@ remedy names the argument that selects the key, such as `microvmSrc`
 for a microvm configuration's microvm.nix source. For a key that no
 argument selects, such as a nix-darwin configuration's `nixpkgs` key,
 the remedy names `defaultEcosystemSrc` and the dependency of that name
-alone. caisson's NixOS modules that read a source from the composition
+alone. caisson's NixOS modules that take a source from the composition
 give that remedy too. A refused source fails the configuration that
-reads the key. Its value, its outputs, and its checks fail with the
+uses the key. Its value, its outputs, and its checks fail with the
 refusal, and it has no nested configurations and no exports. The
 configurations beside it and above it evaluate, and so do the outputs
-that do not read it.
-caisson's NixOS modules that read a source, such as `disko` and
+that do not use it.
+caisson's NixOS modules that take a source, such as `disko` and
 `microvm-host`, refuse the NixOS configuration that imports them in
 the same way. An `ecosystemSrc` that is not a function fails its
-configuration the same way, and caisson resolves no source for it. A
-home-manager configuration whose `ecosystemSrc` selects a home-manager
-other than the one the composition declares fails the same way. A
+configuration the same way, and caisson resolves no source for it.
+The source of a key whose integration imports files from it is refused
+the same way when it is not a path, a string that starts with `/`, or
+an attribute set whose `outPath` is one of them. A flake reference
+written as a string is refused this way. A key whose integration uses
+only attributes of its source, such as `colmena`, takes any attribute
+set that publishes them. A home-manager configuration whose
+`ecosystemSrc` selects a home-manager other than the one the
+composition declares fails the same way. A
 home-manager evaluation runs on the library that holds `lib.hm` from
 the declared home-manager. A refused `nixpkgs-lib` source fails every
 output, since every configuration runs on that library. A refused
 `nixpkgs` source for a package config fails the package sets built from
-it, wherever they are read.
+it, wherever they are used.
 
 [Source requirements](../reference/integrations.md#source-requirements)
 in the Integrations reference lists the files and attributes that
@@ -261,5 +273,5 @@ the pinned dependencies, where the manifest records its revision under
 value in another way, such as a directory inside a source. A package
 config also lists, under `nixpkgs.libraries`, the names its sets take
 from their source
-([`ecosystemAccountOf`](../reference/lib.md#ecosystemaccountof) has the
+([`ecosystemAccountOf`](../reference/lib-caisson-integrations.md#lib.caisson.integrations.ecosystemAccountOf) has the
 details).

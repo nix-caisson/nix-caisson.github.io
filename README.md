@@ -1,7 +1,7 @@
 # nix-caisson.github.io
 
 The website for [caisson](https://github.com/nix-caisson/caisson) and
-the other nix-caisson projects, published at <https://nix-caisson.github.io/>.
+the other nix-caisson projects, published at <https://nix-caisson.org/>.
 
 | Path | Content |
 |---|---|
@@ -13,7 +13,7 @@ the other nix-caisson projects, published at <https://nix-caisson.github.io/>.
 `examples/` holds the projects the guides include, as directories a
 reader can copy. `tests/examples/check.sh` evaluates them against
 caisson's main branch and the pins in `tests/examples/flake.lock`,
-and reads them with topside. It compares the output of the topside
+and runs topside on them. It compares the output of the topside
 commands that the docs show with the files under
 `tests/examples/topside/`, which the docs include. With
 `TOPSIDE_SAMPLES=update`, it writes those files from the output.
@@ -54,8 +54,9 @@ it. Open the landing page from `site/index.html` directly; it links
 to the book by relative path.
 
 Some library reference pages include sections that nixdoc generates
-from the doc comments in caisson. The generated sections are not
-committed. `mdbook serve` needs them in `docs/reference/generated/`
+from the doc comments in caisson and caisson-core. The generated
+sections are not committed. `mdbook serve` needs them in
+`docs/reference/generated/`
 first:
 
 ```
@@ -64,19 +65,32 @@ mkdir -p docs/reference/generated
 cp result/*.md docs/reference/generated/
 ```
 
-`packages/lib-reference/pages.nix` lists those
-pages and the caisson files that each page reads.
+`packages/lib-reference/pages.nix` lists those pages and the caisson
+and caisson-core files that each page documents.
+
+The options reference, `docs/reference/options.md`, includes the
+entries that `nixosOptionsDoc` generates from the options under
+`caisson` and their descriptions in caisson. `mdbook serve` needs
+them in `docs/reference/generated/` too:
+
+```
+nix build '.#options-reference'
+cp result/options.md docs/reference/generated/
+```
+
+`packages/options-reference/options.nix` evaluates the options of
+each module class.
 
 `nix flake check` builds the website and checks how the Nix files are
 formatted and how wide the code lines are. Against the caisson that
 `eval-data-dirs/flake-pins/dev-dependencies/flake.lock` pins, it
-checks that every caisson module the docs name exists, and that the
-constructors for every integration take the arguments
-`docs/reference/lib.md` gives them. Against the caisson that
-`flake.lock` pins, it checks the namespaces that the generated pages
-show. Each function in them is documented exactly once: by a doc
-comment, or by a section of `docs/reference/lib.md` that `pages.nix`
-lists it for.
+checks that every caisson module the docs name exists. Against the
+caisson that `flake.lock` pins, it checks the namespaces that the
+generated pages show. Each function in them is documented exactly
+once, by a doc comment. It also checks that the constructors
+for every integration take the arguments that their doc comments
+list, and that every option the options reference shows has a
+description and a declared type.
 `nix fmt` formats the Nix files.
 
 ## Publishing

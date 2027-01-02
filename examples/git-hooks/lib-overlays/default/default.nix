@@ -15,16 +15,18 @@
           integrations = lib.caisson.integrations;
           inherit (manifest) system;
           name = manifest.name or null;
+          # Every refusal of the integration opens with
+          # `caisson.git-hooks`, and names the configuration.
           messages = {
-            context = "lib.caisson.git-hooks.mkConfiguration";
+            context = "caisson.git-hooks";
             what = "the git-hooks configuration `${name}` for ${system}";
           };
 
           # The source of git-hooks.nix, and the files this overlay
-          # reads from it.
+          # imports from it.
           ecosystem = {
             name = "git-hooks";
-            context = "caisson.git-hooks";
+            inherit (messages) context;
             holds = [
               "nix/call-tools.nix"
               "modules/all-modules.nix"
@@ -65,7 +67,7 @@
           # The `ecosystemArgs` of `mkConfigurationWithEcosystemArgs`
           # are merged over the call to `lib.evalModules`.
           special = integrations.ecosystemSpecialArgsOf {
-            context = "${messages.context}WithEcosystemArgs";
+            inherit (messages) context;
           } { inherit lib; } args;
           evaluation = lib.evalModules (
             {
@@ -81,9 +83,9 @@
             // integrations.ecosystemArgsBeside { } args
           );
 
-          # Defer the check of option definitions. caisson reads the
-          # options under `caisson` with the check off, and every
-          # value read from `value` runs the check.
+          # Defer the check of option definitions. caisson evaluates the
+          # options under `caisson` with the check off, and forcing any
+          # value in `value` runs the check.
           deferred = integrations.deferOptionCheck manifest evaluation;
           inherit (deferred) value confirm;
         in
@@ -102,7 +104,7 @@
             explicit = args.ecosystemSrc or null;
             inherit manifest;
           };
-          # Each output is read after the check, so a misspelled
+          # Each output is forced after the check, so a misspelled
           # option or a refusal fails it.
           outputs = builtins.mapAttrs (_: confirm) {
             inherit (value.config) run shellHook enabledPackages;
@@ -164,7 +166,15 @@
     in
     {
       caisson = (prev.caisson or { }) // {
-        git-hooks = (prev.caisson.git-hooks or { }) // integration.namespace;
+        git-hooks =
+          let
+            prevNs = prev.caisson.git-hooks or { };
+          in
+          prevNs
+          // integration.namespace
+          // {
+            types = (prevNs.types or { }) // integration.namespace.types;
+          };
       };
     };
   # ANCHOR_END: integration

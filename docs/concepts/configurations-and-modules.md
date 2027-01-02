@@ -8,8 +8,9 @@ in two kinds of file.
 
 A configuration is one evaluation of a module system: one NixOS
 system, one home-manager user environment, or the flake outputs. An
-integration is the part of caisson that evaluates one kind of
-configuration. `lib.caisson.nixos` evaluates NixOS configurations, and
+integration is the attribute set under `lib.caisson`, such as
+`lib.caisson.nixos`, whose `mkConfiguration` declares and evaluates
+one tool's configurations. `lib.caisson.nixos` evaluates NixOS configurations, and
 `lib.caisson.home-manager` evaluates home-manager configurations.
 [Integrations](../reference/integrations.md) lists the
 integrations. A module is a set of settings that configurations
@@ -47,16 +48,16 @@ passes to any module.
 [Closed-over dependencies](closed-over-dependencies.md) describes the
 closure.
 
-`mkLib`'s default conventions read `configs/` and `modules/` into
-registries.
+`mkLib`'s default conventions fill registries from `configs/` and
+`modules/`.
 `lib.caisson.configs` holds the configurations, and
 `lib.caisson.modules` holds the modules.
 
 ## Declaring a configuration
 
 A configuration exists when a module declares it. The outermost
-configuration is the caisson top, the configuration that `flake.nix`
-evaluates. In `examples/modules`, the caisson top,
+configuration is the top configuration, the configuration that `flake.nix`
+evaluates. In `examples/modules`, the top configuration,
 `configs/flake-parts/homelab/default.nix`, declares the NixOS
 configuration `server-1`:
 
@@ -70,8 +71,8 @@ name, `server-1`. The NixOS integration then looks for
 `nixos` integration under that name. It evaluates that file as the
 module for `server-1`.
 
-A configuration that the caisson top declares can declare more
-configurations in turn. The caisson top above also declares the
+A configuration that the top configuration declares can declare more
+configurations in turn. The top configuration above also declares the
 configuration `workstations`, which declares the laptop's NixOS
 configuration as `caisson.children.nixos.laptop`
 ([Module order](#module-order) shows that file). The NixOS
@@ -170,9 +171,10 @@ a second configuration needs it, or when another project should get
 it.
 
 `services.openssh.enable` in `examples/modules` is such a setting.
-The laptop and `server-1` would each run SSH, so it lives in
+The laptop and `laptop-installer` each run SSH, so it lives in
 `modules/nixos/default/default.nix` and not in each configuration
-file:
+file. `server-1`, which passes `moduleImports`, would have to list
+that module or set the option itself:
 
 ```nix
 {{#include ../../examples/modules/modules/nixos/default/default.nix}}

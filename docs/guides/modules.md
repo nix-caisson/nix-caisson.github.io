@@ -29,23 +29,28 @@ and CI evaluates it against caisson's main branch. It is a flake.
 
 ## Module registration
 
-A module in caisson is a file under `modules/` that configurations
-import. A configuration is a file under `configs/` that caisson
-evaluates with one tool, such as NixOS.
+A module in caisson is a module of a module system, such as a NixOS
+module, that configurations import. Each is registered from a file
+under `modules/`. A configuration is one evaluation of a module
+system, such as one NixOS system, declared in a file under
+`configs/`.
 [Configurations and modules](../concepts/configurations-and-modules.md)
 explains how the two differ.
 
 The `mkLib` call in `flake.nix` gives a `root`, which says where the
-project is. By default, `mkLib` then reads the files in `modules/`
-and `configs/` under the root into registries. A registry is an
-attribute set of the files a project registers, keyed by name:
+project is. By default, `mkLib` then fills registries from the files
+in `modules/` and `configs/` under the root. A registry is an
+attribute set, keyed by name, of a project's modules of one class, its
+configurations of one integration, its library overlays, its package
+overlays, its evaluation data directories (`evalDataDirs`), or its
+source directories (`sourceDirs`):
 
 ```nix
 {{#include ../../examples/modules/flake.nix}}
 ```
 
 Each module is a file named `modules/<class>/<name>/default.nix`.
-The class is the module system the module is written for, such as
+The class is the name of the module system the module is written for, such as
 `nixos` or `homeManager`.
 [Module classes](../concepts/module-classes.md) lists the classes.
 This project has these modules:
@@ -121,13 +126,12 @@ that another configuration declares is nested in it, and the
 declaring configuration is its parent.
 [Nested configurations](../concepts/nested-configurations.md)
 describes what a parent gives the configurations nested in it. The
-outermost configuration is the caisson top, which caisson evaluates
-into the flake's outputs, as the
+outermost configuration is the top configuration, as the
 [Overview](../overview.md#terms) defines.
 
 A structural configuration builds nothing. It groups the
 configurations declared in it and publishes their outputs. The
-project's caisson top, `configs/flake-parts/homelab/default.nix`,
+project's top configuration, `configs/flake-parts/homelab/default.nix`,
 declares the NixOS configuration `server-1` and the structural
 configuration `workstations`:
 
@@ -156,8 +160,10 @@ configurations nested in it import by default with these options:
   them. Here `backup` goes to `laptop`. `laptop` declares
   `laptop-installer`, which does not get `backup`.
 - `caisson.forDirectChildren.extraDefaultModuleImports.<class>` adds
-  modules to the configurations that the configuration declares
-  directly.
+  modules to the direct children of the configuration: the first
+  configuration on each path down that is not structural. A
+  structural configuration only groups the configurations in it, so
+  the modules pass through it to the configurations it declares.
 
 The value is a function, and caisson calls it with the library of
 each configuration that receives the modules. The function names a
@@ -195,7 +201,7 @@ $ topside selection show nixosConfigurations.laptop.laptop-installer
 
 A configuration chooses exactly which modules it imports with
 `moduleImports`. `server-1` passes `moduleImports`, a function that
-receives the lib and returns the modules to import. It reads them
+receives the lib and returns the modules to import. It takes them
 from the registered NixOS modules in `lib.caisson.modules.nixos`:
 
 ```nix
@@ -230,5 +236,62 @@ $ topside selection show nixosConfigurations.laptop.alice
 Alice's configuration imports caisson's `caisson/default` and
 `caisson/nixos-parent`, and this project's `default` and `dev-tools`.
 The laptop's NixOS configuration adds `caisson/nixos-parent` to the
-modules that the home-manager configurations nested in it import by
-default.
+modules that the home-manager configurations declared in it import by
+default, through `caisson.forDirectChildren`.
+
+## `excludedDefaultModuleImports`
+
+With `excludedDefaultModuleImports`, a configuration leaves modules
+out of its default selection. If the laptop's installer has no use
+for `desktop`, which `workstations` adds, it passes:
+
+```nix
+laptop-installer = lib.caisson.nixos.mkConfiguration {
+  excludedDefaultModuleImports = lib: [ lib.caisson.modules.nixos.desktop ];
+};
+```
+
+caisson matches each module by its registry key and removes it from
+the entries named `default` and the additions of the parents. The
+module never enters the evaluation of `laptop-installer`, and `laptop`
+keeps it. Naming a module the default selection does not hold is not
+an error. A module that `extraModuleImports` selects is imported even
+when an exclusion names it.
+
+A parent excludes modules for the configurations nested in it with
+`caisson.forChildren.excludedDefaultModuleImports.<class>`,
+`caisson.forNearestChildren.excludedDefaultModuleImports.<class>`,
+and `caisson.forDirectChildren.excludedDefaultModuleImports.<class>`.
+Each applies to the configurations that the matching
+`extraDefaultModuleImports` option adds modules to.
+
+## Tags
+
+A configuration has a set of tags, strings that name what it is for.
+caisson manages them as it manages the module selection. `server-1`
+passes `tags = [ "server" ];`, which replaces its default tags. The
+structural configuration `workstations` gives every NixOS configuration
+nested in it the tag `workstation`:
+
+```nix
+caisson.forChildren.extraDefaultTags.nixos = [ "workstation" ];
+```
+
+A configuration constructed with `extraTags` adds tags to its default
+tags, and one constructed with `excludedDefaultTags` removes tags from
+them. A parent removes tags with `excludedDefaultTags` of
+`caisson.forChildren`, `caisson.forNearestChildren`, and
+`caisson.forDirectChildren`. Each tag option applies to the
+configurations that the `extraDefaultModuleImports` option of the
+same container adds modules to.
+
+Each configuration records its tags in its declaration, the inputs of
+its evaluation. Its parent records the declarations of its children
+as `childDeclarations`, so the parent, topside, and the siblings of a
+configuration get its tags without evaluating it. `topside tag list`
+prints the tags of a configuration's children:
+
+```console
+$ topside tag list
+{{#include ../../tests/examples/topside/modules-tag-list.txt}}
+```

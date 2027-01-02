@@ -2,11 +2,11 @@ path:…/examples/git-hooks?lastModified=…&narHash=…   2 checks for x86_64-l
 
 name         category   needs   stages   description
 git-hooks    hooks                       the enabled hooks pass on the source tree
-registries   eval                        every registry entry can be read, and every registry entry that defines an option under `caisson` imports a module that declares it
+registries   eval                        every registry entry can be evaluated, and every registry entry that defines an option under `caisson` imports a module that declares it
 
 declared
-  git-hooks    git-hooks default   homelab: lib-overlays/default/default.nix:…, homelab: configs/flake-parts/homelab/default.nix:8
-  registries   the caisson top     caisson: lib-overlays/integrations/registries-check.nix:…
+  git-hooks    git-hooks default       homelab: lib-overlays/default/default.nix:…, homelab: configs/flake-parts/homelab/default.nix:8
+  registries   the top configuration   caisson: lib-overlays/integrations/registries-check.nix:…
 
 categories
   build       The artifact itself builds: a system closure, an activation package, a package.

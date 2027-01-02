@@ -28,9 +28,6 @@
           "aarch64-linux"
           "aarch64-darwin"
         ];
-        projects = dependencies: {
-          inherit (dependencies) caisson;
-        };
       };
     in
     lib.caisson.flake-parts.mkTopConfiguration { };

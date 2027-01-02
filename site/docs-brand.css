@@ -27,7 +27,7 @@
 
 
 /* The way back up to the landing page, in mdBook's sticky menu bar so
-   it stays reachable while reading. theme/index.hbs places it. */
+   it stays on screen as the page scrolls. theme/index.hbs places it. */
 
 /* A flex row centers the mark against the word. The box is exactly
    as tall as the bar and aligns to the top of the line box, so it

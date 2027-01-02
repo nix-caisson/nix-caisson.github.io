@@ -1,25 +1,26 @@
 # Writing an integration
 
-An integration is the part of caisson that evaluates one kind of
-configuration: `lib.caisson.nixos` evaluates NixOS configurations, and
-`lib.caisson.home-manager` evaluates home-manager configurations.
+An integration is the attribute set under `lib.caisson`, such as
+`lib.caisson.nixos`, whose `mkConfiguration` declares and evaluates
+one tool's configurations. `lib.caisson.nixos` evaluates NixOS
+configurations, and `lib.caisson.home-manager` evaluates home-manager
+configurations.
 A configuration is one evaluation of modules, such as one NixOS
 system, registered as a file, as
 [Configurations and modules](../concepts/configurations-and-modules.md)
 describes. caisson ships integrations for the tools that
 [Integrations](../reference/integrations.md) lists. A project can add an
 integration for another tool that is built on the module system, from
-one of its library overlays. An integration is a set of functions
-under `lib.caisson.<integration>`. A library overlay adds functions
-to `lib`, as
+one of its library overlays. A library overlay
+adds functions to `lib`, as
 [Library overlays](../concepts/library-overlays.md) describes.
 
 In this example, the homelab flake adds an integration for
 [git-hooks.nix](https://github.com/cachix/git-hooks.nix), a collection
 of modules that describe the git hooks in a repository. The homelab
-then declares a git-hooks configuration in its caisson top. The
-caisson top is the outermost configuration, which caisson evaluates
-into the flake outputs. `nix flake check` runs the hooks over the
+then declares a git-hooks configuration in its top configuration. The
+top configuration is the outermost configuration, as the
+[Overview](../overview.md#terms) defines. `nix flake check` runs the hooks over the
 repository, and `nix develop` installs them into its `.git/hooks`.
 
 The project is
@@ -34,7 +35,7 @@ flake.nix                                 pins git-hooks.nix
 lib-overlays/default/default.nix          the integration
 modules/gitHooks/default/default.nix      a module of the class gitHooks
 configs/git-hooks/default/default.nix     the hooks of the repository
-configs/flake-parts/homelab/default.nix   the caisson top
+configs/flake-parts/homelab/default.nix   the top configuration
 ```
 
 A module's class is the module system it is written for, and the
@@ -86,7 +87,7 @@ what it was evaluated with. Each call under
   finds the git-hooks.nix source. It is the `ecosystemSrc` argument
   to the configuration, the `git-hooks` entry in
   `defaultEcosystemSrc`, or the dependency named `git-hooks`. `holds`
-  lists the files the overlay reads from that source. A source that
+  lists the files the overlay imports from that source. A source that
   lacks one is refused with a message that names the configuration,
   the key, the source, and the file, before the overlay imports it.
   `ecosystemAccountOf`, returned under `ecosystems`, records where the
@@ -117,6 +118,14 @@ what it was evaluated with. Each call under
   holds a module that fails the check on option definitions with the
   refusal, as a misspelled option fails that check.
 
+`resolveEcosystemSrc`, `pkgSetsForSystem`, `pkgSetOf`, and
+`ecosystemSpecialArgsOf` take a `context`, and their refusals open
+with it. A refusal of an integration opens with `caisson.<namespace>`,
+where `lib.caisson.<namespace>` holds the constructor the
+configuration was made with. caisson's integrations follow this rule,
+so the overlay passes `caisson.git-hooks` to each of these calls.
+`messages.what` names the configuration in the refusals.
+
 `upstream` is the module that stands in for `nix/run.nix`: it sets the
 `pkgs` module argument and the `tools` and `rootSrc` options.
 `rootSrc` is the tree the hooks run over, and it defaults to the
@@ -124,21 +133,22 @@ project root, from the manifest.
 
 With `deferOptionCheck`, a configuration that fails does not fail the
 outputs from other configurations. The module system checks the
-option definitions each time `config` or `options` is read from an
-evaluation. A configuration that another configuration declares is
+option definitions each time `config` or `options` of an evaluation is
+forced. A configuration that another configuration declares is
 nested in it, as
 [Nested configurations](../concepts/nested-configurations.md)
-describes. To find the outputs that the caisson top publishes,
-caisson reads the options under `caisson` in every nested
-configuration. If caisson reads them with the check on, a misspelled
-option or a refusal in a single configuration fails every output that
-the caisson top publishes. A git-hooks configuration with no file
+describes. To find the outputs that the top configuration publishes,
+caisson evaluates the options under `caisson` in every nested
+configuration other than a deferred configuration or a configuration
+nested in a deferred configuration. If caisson evaluates them with the
+check on, a misspelled option or a refusal in a single configuration fails every output that
+the top configuration publishes. A git-hooks configuration with no file
 under `configs/git-hooks/` is such a refusal. For a nested
 configuration, `deferOptionCheck` evaluates the modules a second time
-with the check off, for caisson to read. For a caisson top, it uses
-the evaluation as it is, with the check on. It returns `value` and
-`confirm`. `value` is the evaluation, and each of its attributes is
-read after the check passes. `confirm` is a function that returns its
+with the check off, for caisson to evaluate. For a top configuration,
+it uses the evaluation as it is, with the check on. It returns `value`
+and `confirm`. `value` is the evaluation, and each of its attributes
+is forced only after the check passes. `confirm` is a function that returns its
 argument after the check passes and the assertions hold.
 
 `evaluate` returns these attributes:
@@ -146,10 +156,10 @@ argument after the check passes and the assertions hold.
 - `value`, `config`, `options`, `graph`, and `confirm`, from
   `deferOptionCheck`;
 - `modules`, the module list;
-- `outputs`, the git-hooks.nix options that the caisson top uses:
+- `outputs`, the git-hooks.nix options that the top configuration uses:
   `run`, the derivation that runs the hooks, `shellHook`, which
   installs them, and `enabledPackages`, the packages that the enabled
-  hooks use. Each is read through `confirm`, so a misspelled option or
+  hooks use. Each passes through `confirm`, so a misspelled option or
   a refusal fails it.
 
 ## `mkModuleConfiguration`
@@ -167,13 +177,13 @@ caisson evaluates where a module declares it:
 - `type` is the integration name, which the manifest records.
 - `perSystem = true` evaluates the configuration once for each system,
   as caisson evaluates a NixOS configuration. A git-hooks
-  configuration declared in the caisson top gets an evaluation result
+  configuration declared in the top configuration gets an evaluation result
   for each of the `systems` on `mkLib`.
 - `selection` names the class the configuration selects modules
   from, and `defaultPkgs` selects its package set.
 - `checkCategories` declares the `hooks` category, and `checks`
   declares the `git-hooks` check, the `run` derivation. By default,
-  the caisson top publishes the checks from every configuration in its
+  the top configuration publishes the checks of a git-hooks configuration in its
   `checks` output, so `nix flake check` builds it.
 
 ## `mkIntegration`
@@ -196,8 +206,8 @@ point.
 
 The overlay merges the `namespace` that `mkIntegration` returns over
 `lib.caisson.git-hooks`, so an attribute that an earlier overlay put
-there stays. The namespace holds `mkConfiguration`,
-`mkConfigurationWithEcosystemArgs`, the `class`, and what
+there stays. Its `types` merges the same way. The namespace holds
+`mkConfiguration`, `mkConfigurationWithEcosystemArgs`, the `class`, and what
 `mkIntegration` adds:
 
 - `mkModule`, which makes a module of the class;
@@ -248,7 +258,7 @@ the formatter in the project uses.
 
 ## The git-hooks configuration
 
-The caisson top, `configs/flake-parts/homelab/default.nix`, declares
+The top configuration, `configs/flake-parts/homelab/default.nix`, declares
 the git-hooks configuration:
 
 ```nix
@@ -260,7 +270,7 @@ configuration `default`, and the integration finds its file,
 `configs/git-hooks/default/default.nix`, under that name.
 
 The development shell uses the configuration's `shellHook` and
-`enabledPackages` for the shell's system. The caisson top gets the
+`enabledPackages` for the shell's system. The top configuration gets the
 manifest from
 `config.caisson.children.git-hooks.default.<system>`, and its
 `outputs` are the `outputs` that `evaluate` returned. When a
@@ -284,7 +294,7 @@ the shell, and its `shellHook` installs the hooks, so `git commit`
 runs them on the files in the commit.
 
 [topside](../reference/topside.md) draws the git-hooks configuration
-under the caisson top, and lists the check it declares:
+under the top configuration, and lists the check it declares:
 
 ```console
 $ topside configuration tree
@@ -301,10 +311,10 @@ homelab's `default` overlay is one of them. That project's library
 then has `lib.caisson.git-hooks`, and its configurations have the
 `caisson.children.git-hooks` option. Its git-hooks
 configurations can select the homelab's module, which is named
-`homelab/default` there. They read their files from
+`homelab/default` there. Their files are registered from
 `configs/git-hooks/` in that project.
 
-## Further reading
+## Alternative integrations
 
 An integration that evaluates a class another integration owns, with
 a different evaluator, is made with `mkAltIntegration`, as

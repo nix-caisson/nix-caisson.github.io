@@ -7,7 +7,7 @@
 <meta name="description" content="caisson is a structural framework for composing Nix libraries, modules, and configurations across ecosystems: closed-over dependencies, library overlays, and a uniform interface to integrations for NixOS, nix-darwin, Home Manager, and more.">
 <meta property="og:title" content="caisson">
 <meta property="og:description" content="The foundation framework for composable Nix.">
-<meta property="og:image" content="assets/social-card.png">
+<meta property="og:image" content="@origin@/assets/social-card.png">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="stylesheet" href="style.css">
 <script>
@@ -57,12 +57,12 @@
     stands on. caisson keeps library functions, modules, and
     configurations in separate files, and evaluates them the same way
     for NixOS, nix-darwin, Home Manager, and other tools. Each file
-    reads the dependencies pinned by the project that defines it,
+    gets the dependencies pinned by the project that defines it,
     and library functions live under the project name.
   </p>
   <p class="hero-actions">
     <a class="button" href="#get-started">Get started</a>
-    <a class="button ghost" href="docs/">Read the docs</a>
+    <a class="button ghost" href="docs/">Documentation</a>
   </p>
 </section>
 <svg class="bridge-band" viewBox="0 0 1280 620" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
@@ -271,7 +271,6 @@ imports = [ inputs.nixvim.homeModules.nixvim ];
         <span class="a">root</span> = caisson.lib.caisson.roots.flake inputs <span class="p">./.</span>;
         <span class="a">name</span> = <span class="s">"my-project"</span>;
         <span class="a">systems</span> = [ <span class="s">"x86_64-linux"</span> ];
-        <span class="a">projects</span> = dependencies: { <span class="k">inherit</span> (dependencies) caisson; };
       };
     <span class="k">in</span>
     lib.caisson.flake-parts.mkTopConfiguration { };
@@ -313,7 +312,7 @@ imports = [ inputs.nixvim.homeModules.nixvim ];
       <tr><td><code>disko</code></td><td>a standalone disk layout, published as <code>diskoConfigurations</code></td></tr>
       <tr><td><code>caisson-facter</code></td><td>the hardware in a machine, as a nixos-facter report</td></tr>
       <tr><td><code>caisson-microvm</code></td><td>microvm.nix guests nested in the NixOS configuration for the machine that runs them</td></tr>
-      <tr><td><code>microvm</code></td><td>a microvm.nix guest written as microvm.nix reads it</td></tr>
+      <tr><td><code>microvm</code></td><td>a microvm.nix guest in microvm.nix's upstream form</td></tr>
       <tr><td><code>caisson-nixops4-composite</code></td><td>a NixOps4 composite, a component that holds members</td></tr>
       <tr><td><code>caisson-nixops4-resource</code></td><td>a NixOps4 resource, a component that a provider manages</td></tr>
       <tr><td><code>nixops4</code></td><td>the root modules for NixOps4, for porting existing root modules</td></tr>
@@ -328,7 +327,10 @@ imports = [ inputs.nixvim.homeModules.nixvim ];
       <tr><td><code>structural</code></td><td>a configuration that declares other configurations and publishes them, without flake-parts</td></tr>
     </table>
     <p>
-      Each integration is a library overlay that caisson exports. A
+      An integration is the attribute set under <code>lib.caisson</code>,
+      such as <code>lib.caisson.nixos</code>, whose
+      <code>mkConfiguration</code> declares and evaluates one tool's
+      configurations. caisson exports a library overlay for each. A
       project can also apply the overlays with
       <a href="https://github.com/nix-caisson/caisson-core">caisson-core</a>
       directly. An integration can take the source for its tool as an

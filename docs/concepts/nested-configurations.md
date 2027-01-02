@@ -6,13 +6,14 @@ through home-manager's NixOS module and gets extra arguments from
 `home-manager.extraSpecialArgs`. A NixOS system deployed by colmena
 goes through colmena's hive. Each tool has different options for
 arguments, package sets, and shared modules. In a caisson project,
-every configuration nests in any other configuration the same way.
+nesting works the same way for every tool.
 
-A nested configuration is a configuration that another configuration
-declares in its modules. The caisson top declares the laptop's NixOS
-configuration, and the laptop's NixOS configuration declares alice's
-home-manager configuration. The configuration that declares another is
-its parent, and the declared configuration is a child of that parent.
+One configuration is nested in another when the other sets it as a
+value of its `caisson.children` option. The top configuration sets the
+laptop's NixOS configuration there, and the laptop's NixOS
+configuration sets alice's home-manager configuration. The
+configuration that sets another in `caisson.children` is its parent,
+and the configuration it sets is a child of that parent.
 A child is evaluated with what its parent gives it: the project's
 library and pins, the systems, the package set, and modules added to
 its defaults. The child's modules can use the parent's settings, and
@@ -26,7 +27,7 @@ describes a single configuration.
 
 ## Declaring a child
 
-A configuration declares a child in its modules. The caisson top,
+A configuration declares a child in its modules. The top configuration,
 `configs/flake-parts/homelab/default.nix`, declares the NixOS
 configurations `laptop` and `server-1` and a flake-parts
 configuration named `checks`:
@@ -74,12 +75,14 @@ evaluation when a module in that evaluation declares it. caisson's
 options module, `lib.caisson.modules.generic."caisson/caisson"`,
 imports a module that declares the option for every integration in
 `lib.caisson`. The `generic` class holds modules that any class may
-import. Every configuration of a caisson integration imports the
-options module. The integration adds caisson's `core` module for the
-class to each evaluation, and that `core` module imports the options
-module. For a class that has no `core` module in caisson, the
-integration adds the options module directly, through
-`frameworkModules`.
+import. Every configuration of a caisson integration other than a
+package config imports the options module. The integration adds
+caisson's `core` module for the class to each evaluation, and that
+`core` module imports the options module. For a class that has no
+`core` module in caisson, the integration adds the options module
+directly, through `frameworkModules`. A package config has no
+`caisson.children` option. Its children are its package sets, one
+for each system.
 
 ## Parent contributions
 
@@ -90,12 +93,12 @@ set, and modules added to the child's default selection.
 ### The library
 
 A child is evaluated on the project's composed library, the same
-library as the caisson top. In that library, `lib.caisson.evalManifest`
+library as the top configuration. In that library, `lib.caisson.evalManifest`
 is the manifest of the evaluation in progress. The manifest records
 the integration that made the evaluation as `type`. It also records
 the evaluation's `name`, its `parent`, and its `ancestors` from the
-caisson top down. A module learns from the manifest where its
-configuration sits. caisson's default NixOS module sets
+top configuration down. A module takes from the manifest the place of its
+configuration in the tree. caisson's default NixOS module sets
 `networking.hostName` to `name` from the manifest, so the laptop's
 host name is `laptop`.
 
@@ -115,12 +118,12 @@ in its manifest.
 
 A flake-parts configuration can add pins for itself and the
 configurations nested in it, with the `dependencies` argument. The
-`checks` configuration that the caisson top above declares does that
+`checks` configuration that the top configuration above declares does that
 with the pins in `eval-data-dirs/flake-pins/dev-dependencies`. That is
 an eval data directory, a directory of files that evaluation reads
 ([Repository layout](../layout.md#eval-data-dirs)). It holds a
-`flake.nix` and a `flake.lock`. The caisson
-top reads it as `lib.caisson.evalDataDirs.flake-pins.dev-dependencies`,
+`flake.nix` and a `flake.lock`. The top configuration refers to it as
+`lib.caisson.evalDataDirs.flake-pins.dev-dependencies`,
 and `lib.caisson.pins.flake-compat` loads it:
 
 ```nix
@@ -140,13 +143,13 @@ parent already pins keeps the parent's pin. `dev-dependencies` pins
 `nixpkgs`, and `flake.lock` pins it too, so the `checks` configuration
 runs on the nixpkgs from `flake.lock`. Its manifest records the pin it
 did not use under `shadowedDependencies.nixpkgs`. An added pin cannot
-replace a pin from the caisson top, so a project evaluates with a
+replace a pin from the top configuration, so a project evaluates with a
 single nixpkgs however deep a configuration is declared.
 
 A project that uses `homelab` as an input locks the pins that
 `homelab` records in `flake.lock`, and not those in
 `dev-dependencies`. `nix flake check` on `homelab` builds the
-`treefmt` formatting check from the added pin. The caisson top refuses
+`treefmt` formatting check from the added pin. The top configuration refuses
 `dependencies`, because its pins are the ones passed to `mkLib`.
 
 ### Systems for nested configurations
@@ -204,7 +207,11 @@ class, and every class takes it.
 
 caisson adds modules to default selections in the same way. caisson's
 default NixOS module adds the `nixos-parent` home-manager module to the
-home-manager configurations that a NixOS configuration declares.
+home-manager configurations that a NixOS configuration declares,
+through `caisson.forDirectChildren`, described below. So a
+home-manager configuration gets the parent module of the NixOS,
+nix-darwin, or system-manager configuration that it is declared in,
+and none from a system configuration further up.
 `nixos-parent` sets alice's home directory from `users.users.alice`.
 The caisson-colmena default module adds `colmena-deployment` to the
 NixOS configurations it deploys.
@@ -226,9 +233,12 @@ for the `homeManager` class:
   `alice` gets its modules too. A configuration of the `homeManager`
   class nested in `alice` would not get them.
 - `caisson.forDirectChildren.extraDefaultModuleImports.homeManager`
-  adds its modules only to the configurations that `laptop` declares
-  itself.
-  `users` declares `alice`, so `alice` gets none of its modules.
+  adds its modules only to the direct children of `laptop`: the first
+  configuration on each path down that is not structural. `users` is
+  structural, so it passes the modules on, and `alice` gets them. A
+  home-manager configuration that `alice` declared would not get
+  them, and neither would one declared in a configuration of another
+  integration, such as a NixOS configuration nested in `laptop`.
 
 [Modules and default selections](../guides/modules.md) works through
 `forChildren` and `forNearestChildren` with NixOS configurations nested
@@ -264,8 +274,8 @@ not depend on a child.
 `osConfig` is particular to home-manager. A module of any class gets
 the settings of a configuration above it from its manifest with
 `nearestOf`, which takes a list of integrations and finds the nearest
-configuration above of one of them. `nixos-parent` passes `[ "nixos" ]`,
-so it gets the settings of the laptop's NixOS configuration:
+configuration above whose integration is one of them. A module that passes
+`[ "nixos" ]` gets the settings of the laptop's NixOS configuration:
 
 ```nix
 let
@@ -299,7 +309,7 @@ use another child's settings.
 `caisson.forChildren.unsafeCrossChildReferences`, set by class on the
 parent, gives its children of that class the parent's full result
 beside the childless one, as
-`lib.caisson-core.evalManifest.crossChildLevel`. `osConfig`,
+`lib.caisson.evalManifest.crossChildLevel`. `osConfig`,
 `nearestOf`, `parent`, and the other readers of a configuration's
 ancestors give the childless result. The children of other classes do
 not get the full result. A child declared as a plain function of
@@ -320,7 +330,7 @@ setting takes.
 ## Publishing children
 
 By default, a configuration exports its child configurations to its
-parent, which exports them in turn. The caisson top publishes each of
+parent, which exports them in turn. The top configuration publishes each of
 them in its `configurations` output, under the integration that
 declares it and then under its name. The `modules` output holds
 modules under their class and name in the same way. The NixOS
@@ -328,9 +338,9 @@ configuration `laptop` is `configurations.nixos.laptop`, and alice's
 home-manager configuration is
 `configurations.home-manager."alice@laptop"`.
 
-The caisson top derives a compatibility output from `configurations`
-for each integration whose ecosystem's tools read one, such as
-`nixosConfigurations`, which `nixos-rebuild` reads. The integration
+The top configuration derives a compatibility output from
+`configurations` for each integration whose ecosystem's tools use one,
+such as `nixosConfigurations`, which `nixos-rebuild` evaluates. The integration
 declares the output's name. The laptop is also published as
 `nixosConfigurations.laptop`, and alice's configuration as
 `homeConfigurations."alice@laptop"`. Each is the same value as its
@@ -339,26 +349,25 @@ value, such as `colmenaHive` and `formatter`. Such an output takes the
 one configuration exported to it, whatever its name. It refuses a
 second one, from the same integration or from another integration
 that maps to the same output. `caisson.exported.<integration>` chooses
-the one to export. An integration whose ecosystem reads no output
+the one to export. An integration whose ecosystem's tools use no output
 publishes its configurations in `configurations` alone.
 
 A configuration is published under its name alone when that name is
 unique in the project. Names that
 collide gain the path segments that tell them apart, from the segment
-nearest the caisson top. A segment is the name of a
+nearest the top configuration. A segment is the name of a
 configuration above or the system of an evaluation. A NixOS
-configuration `web` declared in the caisson top and another declared
+configuration `web` declared in the top configuration and another declared
 in the structural configuration `group` are published as
 `x86_64-linux/web` and `group/web`. Their paths differ at the first
-segment. That segment is the system for the `web` in the caisson top
+segment. That segment is the system for the `web` in the top configuration
 and `group` for the `web` in `group`. A path that ends where the paths
 fork keeps its name alone. A NixOS configuration `laptop` declared in
-the caisson top and a NixOS configuration `laptop` nested in it are
+the top configuration and a NixOS configuration `laptop` nested in it are
 published as `laptop` and `laptop/laptop`. Their paths fork beneath
 the outer `laptop`, where its path ends. A segment is written as
 `type/name` where configurations of two types hold its name at that
-point, or where its name alone would let two published names read the
-same. [`elide`](../reference/lib.md#elide) states the rule.
+point, or where its name alone would make two published names equal. [`elide`](../reference/lib-caisson.md#lib.caisson.elide) states the rule.
 
 `caisson.exported.<integration>` on the parent selects which of the
 parent's children of that integration the parent exports. By default
@@ -367,9 +376,12 @@ configuration is published under no name, since neither integration
 has an output to publish it to.
 For such a child, `caisson.exported.<integration>` decides only whether
 the configurations nested in it are passed up. In `examples/nested`,
-the caisson top publishes no output for its flake-parts configuration
-`checks`. The caisson top gathers checks from every configuration
-nested in it, at any depth, into its `checks` output, whatever
+the top configuration publishes no output for its flake-parts configuration
+`checks`. The top configuration gathers checks from every configuration
+nested in it, at any depth, other than a
+[deferred configuration](../reference/lib.md#deferred-configurations)
+or a configuration nested in a deferred configuration. It gathers
+them into its `checks` output, whatever
 `caisson.exported.<integration>` selects.
 `caisson.exportedChecks` can leave them out. `nix flake check`
 therefore builds `treefmt`. The

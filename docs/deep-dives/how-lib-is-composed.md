@@ -67,7 +67,7 @@ overlays for downstream consumers without applying them to its `lib`.
 
 `mkLib` builds the library in stages. Each stage is a new fixed point
 over the empty attribute set. Some arguments to `mkLib` are functions
-of a library, and such a function can see only what was built before
+of a library, and such a function gets only what was built before
 it:
 
 - The core lib is the `caisson-core` entries with the lib overlay
@@ -87,12 +87,13 @@ it:
 - The full lib adds the package configs to the manifest, and `mkLib`
   returns it.
 
-Each stage records a manifest in `lib.caisson-core.libManifest`. The
+Each stage records a manifest in `lib.caisson-core.libManifest`,
+which `lib.caisson.libManifest` mirrors. The
 history in each manifest begins with the history of the stage before
 it. For an entry registered in an earlier stage, `closure-lib`
-is still the full lib. So a module reads the other modules in its
-flake from `closure-lib.caisson.modules`, which reads the registry
-from the manifest in the full lib.
+is still the full lib. So a module refers to the other modules in its
+flake as `closure-lib.caisson.modules`, which is the registry in the
+manifest of the full lib.
 
 ## The sequence
 
@@ -116,7 +117,7 @@ or a module evaluation fills them in. The manifest contains the
 registries. The modules, overlays, and data directories in them come
 from the flake and its listed projects. The configurations in them
 come from the flake alone.
-`lib.caisson.modules` reads the module registry from the manifest.
+`lib.caisson.modules` is the module registry in the manifest.
 
 Before the overlays apply, the selected overlays are put in order. A
 built overlay is an `{ imports, overlay }` value. An `imports` entry
@@ -151,14 +152,14 @@ The fixed point has these consequences:
 - The attribute *names* that an overlay returns must not depend on
   `final`. A fixed point whose shape depends on itself diverges.
 - The base library is added as an opaque value. An overlay that
-  overrides a base library attribute changes what readers of the
-  composed library see. The functions inside the base library keep
+  overrides a base library attribute changes what code that uses the
+  composed library gets. The functions inside the base library keep
   calling the original attribute. To change a function for the base
   library too, patch the base source that you pass in.
 
 ## Composing without mkLib
 
-`mkLib` is a convenience over `caisson-core.compose`, which works on
+`mkLib` is a convenience over `lib.caisson.compose`, which works on
 *entries*, overlay-shaped pieces with identity:
 
 ```nix
@@ -188,7 +189,7 @@ Keys change the rules:
 
 Keys make patching a dependency reliable. A polyfill imports the entry
 it patches, so the patched entry is present and has applied when the
-polyfill reads `prev`:
+polyfill uses `prev`:
 
 ```nix
 polyfill = {
@@ -236,7 +237,7 @@ there (see [Library overlays](../concepts/library-overlays.md)).
 The `my-flake` values are in the output at `lib.my-flake`.
 
 The manifest is in the output too, at
-`lib.caisson-core.evalManifest`. The manifest is published in `lib`
+`lib.caisson.evalManifest`. The manifest is published in `lib`
 because the other flake outputs each have a fixed shape. The manifest
 holds what the flake exports, as `outputs.exports`: the lib overlays,
 package overlays, and modules that the `exported` selectors chose.
@@ -244,7 +245,7 @@ package overlays, and modules that the `exported` selectors chose.
 `producer` is a flake that exports a lib overlay. `consumer` is a
 flake that lists `producer` in `projects`.
 
-`consumer` reads what `producer` exports from the `producer` manifest,
+`consumer` takes what `producer` exports from the `producer` manifest,
 and ignores the `producer` flake outputs. `consumer` adds the lib
 overlay to the library that `consumer` composes.
 

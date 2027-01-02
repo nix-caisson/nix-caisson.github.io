@@ -26,8 +26,8 @@ in
 ```
 
 A file that needs nothing from the closure still takes the argument
-set, as `{ ... }:`. So each registered file has the same shape, and a
-reader knows what the first line is.
+set, as `{ ... }:`. So each registered file has the same shape, and
+its first line is always the closure's argument set.
 
 ## Defining the closure
 
@@ -56,12 +56,12 @@ passes each registration argument a lib that contains the helpers:
   and `lib.caisson.mkModule` that they are built from, have the
   `dependencies` bound in the same way.
 
-A registration sees the dependencies that the registering flake passed
+A registration gets the dependencies that the registering flake passed
 to `mkLib`, and no others. They do not include `self`. The manifest
-records them as `lib.caisson-core.libManifest.dependencies`. A
-registration reads them as `closure-lib.caisson.dependencies`, which
-is read from that field. A registration reads the flake root from
-`closure-lib.caisson.root`, and finds another module from
+records them as `lib.caisson.libManifest.dependencies`. A
+registration refers to them as `closure-lib.caisson.dependencies`,
+which is taken from that field. A registration refers to the flake
+root as `closure-lib.caisson.root`, and finds another module from
 the same flake in `closure-lib.caisson.modules`.
 
 ## Applying the closure
@@ -72,13 +72,13 @@ registered function with the closure and keep the result. So the
 registry, and what the flake exports, holds an ordinary overlay or
 module with the closure already applied. `closure-lib` in the closure
 is lazy. It is the registering project's composed library, and a file
-reads it in a module body or an overlay function.
+uses it in a module body or an overlay function.
 
 Exports work because of this order. A consumer who imports
 `my-flake.modules.nixos.my-service` receives a plain NixOS module.
 The closure was applied when my-flake registered the file, so the
 module uses my-flake's dependencies. The consumer does not
-declare them, pin them with `follows`, or know about them.
+declare them, pin them with `follows`, or name them anywhere.
 
 ## Closure contents
 
@@ -92,11 +92,11 @@ the library of the project that defines the overlay:
   lazily. In the `overlay` function, `final` and `prev` are the library
   being composed, which may belong to a consumer. `closure-lib` is the
   defining flake's library. Through `closure-lib`, an integration
-  reads the registry of the project that registered it, such as its
-  `core` module, in whichever flake it is composed. An overlay reads
+  refers to the registry of the project that registered it, such as its
+  `core` module, in whichever flake it is composed. An overlay uses
   `closure-lib` in the overlay function, or in a function that the
   overlay defines. `closure-lib` does not exist yet while the overlay
-  is being registered. caisson reads the `imports` list during
+  is being registered. caisson forces the `imports` list during
   registration, so `imports` names registry entries as strings such as
   `"some-flake/default"`. The dependencies that flake pins are
   `closure-lib.caisson.dependencies`.
@@ -140,8 +140,8 @@ differ once a module is exported. A consumer evaluates the module, so
 the `lib` argument is the library the consumer composed, and
 `closure-lib` is still the library of the defining flake. A module
 that formats a string with a `lib.<name>` helper from the registering
-flake reads it from `closure-lib`. A module that inspects the
-configuration it is evaluated into reads the ordinary arguments.
+flake takes it from `closure-lib`. A module that inspects the
+configuration it is evaluated into uses the ordinary arguments.
 
 The same split decides which nixpkgs a module builds against. An
 exported module that uses `closure-lib.caisson.dependencies.nixpkgs`
@@ -171,14 +171,14 @@ imports = [
 
 Here `listener.nix` begins with `{ port }:` and receives the arguments
 as its first argument set. A plain lambda around the module would also
-work, but the module system would see an anonymous function, and
+work, but the module system would get an anonymous function, and
 error messages would not point at the file.
 
 ## The example flake
 
 `examples/literate-flake/` is a working flake that uses this
 convention. Its `flake.nix` passes the dependencies to `mkLib`, and a
-comment there explains how a file reads them as
+comment there explains how a file refers to them as
 `closure-lib.caisson.dependencies`. Its modules take the closure and
 the module arguments.
 [The homelab](../guides/other-projects.md#the-homelab)

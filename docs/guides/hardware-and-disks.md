@@ -53,10 +53,9 @@ describes it.
 
 ## The hardware
 
-The caisson top is the outermost configuration, which caisson
-evaluates into the flake outputs, as the
+The top configuration is the outermost configuration, as the
 [Overview](../overview.md#terms) defines. The
-project's caisson top,
+project's top configuration,
 `configs/flake-parts/homelab/default.nix`, declares the hardware
 configuration `box-1`:
 
@@ -73,7 +72,7 @@ declares the disk layout:
 
 `facter.json` is the report that `nixos-facter` writes on the computer.
 In this example it is the report from the nixpkgs nixos-facter test.
-caisson-facter refuses a report whose `version` it does not know.
+caisson-facter refuses a report whose `version` it does not support.
 
 Each value in the report becomes the default for the option with the
 same attribute path under `facter.report`. A module that defines a
@@ -91,15 +90,18 @@ nearest disk layouts are defined the same way.
   configuration get the `caisson-facter-hardware` NixOS module. The
   module defines each `hardware.facter.report` value from the report,
   with `mkDefault` priority.
-- The nearest disk layouts nested in the hardware configuration get
-  the `caisson-facter-hardware` caisson-disko module. The module sets
+- The nearest disk layouts nested in the hardware configuration with
+  no NixOS configuration between them get the
+  `caisson-facter-hardware` caisson-disko module. A disk layout nested
+  in a NixOS configuration, such as the disk of an image or a guest,
+  does not get it. The module sets
   `facter.report` in the disk layout to the report.
 
 The manifest is the data caisson records about a configuration, such
 as its name and the configurations it is nested in. In a module,
-`lib.caisson-core.evalManifest` is the manifest of the configuration
+`lib.caisson.evalManifest` is the manifest of the configuration
 being evaluated. In the hardware configuration file,
-`lib.caisson-core.evalManifest.name` is the attribute name that
+`lib.caisson.evalManifest.name` is the attribute name that
 configuration is declared under, `box-1` for
 `caisson.children.caisson-facter.box-1`. The disk layout is
 declared under that attribute name too, so `mkConfiguration { }` uses
@@ -143,8 +145,8 @@ configuration and the NixOS configuration under the disk layout.
 NixOS configuration declare. The hardware configuration declares no
 check, so caisson gives it the
 [`evaluation`](checks-and-topside.md#the-evaluation-check) check.
-The caisson top adds the `registries` check, which reads each file
-the project registers:
+The top configuration adds the `registries` check, which forces each
+entry the project registers:
 
 ```console
 $ topside configuration tree
@@ -154,10 +156,10 @@ $ topside check list
 ```
 
 A module in the NixOS configuration that needs more of the hardware
-report or the disk layout reads the configurations above the NixOS
-configuration through the manifest. It reads them as
-`lib.caisson-core.evalManifest.nearest.caisson-facter` and
-`lib.caisson-core.evalManifest.nearest.caisson-disko`.
+report or the disk layout refers to the configurations above the
+NixOS configuration through the manifest, as
+`lib.caisson.evalManifest.nearest.caisson-facter` and
+`lib.caisson.evalManifest.nearest.caisson-disko`.
 `topside ancestor list` lists the configurations above the NixOS
 configuration:
 
@@ -169,7 +171,7 @@ $ topside ancestor list nixosConfigurations.box-1
 ## Deploying with colmena
 
 To deploy `box-1` with colmena, nest the hardware configuration in a
-colmena configuration instead of declaring it in the caisson top. By
+colmena configuration instead of declaring it in the top configuration. By
 default, the nearest NixOS configurations nested in a colmena
 configuration are its nodes. The NixOS configuration `box-1` is
 nested in the disk layout, the disk layout is nested in the hardware
@@ -177,7 +179,7 @@ configuration, and the NixOS configuration is still a node.
 
 The example
 [`examples/hardware-disks-colmena`](https://github.com/nix-caisson/nix-caisson.github.io/tree/main/examples/hardware-disks-colmena)
-adds the `colmena` input and changes these files. The caisson top,
+adds the `colmena` input and changes these files. The top configuration,
 `configs/flake-parts/homelab/default.nix`, declares the colmena
 configuration:
 

@@ -12,12 +12,10 @@ describes.
 
 Each integration overlay imports this overlay by key. Composing any
 integration therefore composes this overlay as well. The integration
-reads these functions through `final`.
+calls these functions through `final`.
 
-This page shows the functions that build an evaluator call and
-resolve an ecosystem source. nixdoc generates their sections from the
-doc comments in caisson. The other `lib.caisson.integrations`
-functions are documented in [`integrations`](lib.md#integrations) on
-the Library page.
+nixdoc generates the sections below from the doc comments in
+caisson. [`integrations`](lib.md#integrations) on the Library page
+introduces the namespace.
 
 {{#include generated/lib-caisson-integrations.md}}

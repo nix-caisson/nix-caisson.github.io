@@ -1,8 +1,9 @@
 # Integrations
 
 This page lists caisson's integrations and what each one publishes
-and checks. An integration is the part of caisson that evaluates one
-kind of configuration, such as NixOS or home-manager configurations.
+and checks. An integration is the attribute set under `lib.caisson`,
+such as `lib.caisson.nixos`, whose `mkConfiguration` declares and
+evaluates one tool's configurations.
 A configuration is one evaluation of modules, such as one NixOS
 system or one user's home-manager setup.
 [Configurations and modules](../concepts/configurations-and-modules.md)
@@ -30,8 +31,10 @@ check it declares.
   describes the keys.
 - **Published as** is the flake output a configuration appears under.
 - **Check** is the check that the integration declares for each
-  configuration. [`topside check list`](topside.md#check-list) lists
-  it, and `nix flake check` builds it. A configuration that has no
+  configuration. For each configuration that the top configuration
+  [gathers checks from](../guides/checks-and-topside.md#checks),
+  [`topside check list`](topside.md#check-list) lists it, and
+  `nix flake check` builds it. A configuration that has no
   check enabled for a system declares the
   [`evaluation`](../guides/checks-and-topside.md#the-evaluation-check)
   check for that system.
@@ -70,17 +73,17 @@ check it declares.
 | `nixidy` | `nixidy` | `nixidy` |
 
 [Source use by integration](#source-use-by-integration)
-says what an integration with two keys reads from the second one,
+says what an integration with two keys takes from the second one,
 and how the integrations without a key evaluate.
 
-A caisson top publishes each configuration it exports in its
+A top configuration publishes each configuration it exports in its
 `configurations` output, as `configurations.<integration>.<name>`.
 `<integration>` is the integration whose `caisson.children` option
 declares the configuration. A configuration of an integration that
 evaluates another integration's class is declared under that
 integration, so a microvm guest is in `configurations.nixos`. The
-table names each integration's compatibility output, which the caisson
-top derives from `configurations` through the integration's upstream
+table names each integration's compatibility output, which the top
+configuration derives from `configurations` through the integration's upstream
 mapping. The values in a compatibility output are the values
 in `configurations`. A configuration whose integration publishes no
 output, such as a nixos-test or nix-unit configuration, is not in
@@ -111,13 +114,20 @@ output, such as a nixos-test or nix-unit configuration, is not in
 | `caisson-nixops4-resource` | see below | |
 | `nixops4` | `nixops4` | |
 | `terranix` | `terranixConfigurations.<name>` | `json` |
-| `treefmt-nix` | `formatter.<system>` | `treefmt` |
+| `treefmt-nix` | `formatter.<system>` | |
 | `nvf` | `configurations.nvf.<name>` | `activation` |
 | `nixvim` | `nixvimConfigurations.<system>.<name>` | `activation` |
 | `nemacs` | `configurations.nemacs.<name>` | `activation` |
 | `nix-topology` | `topology.<system>` | `output` |
 | `kubenix` | `configurations.kubenix.<name>` | `result` |
 | `nixidy` | `nixidyEnvs.<system>.<name>` | `environment` |
+
+A top configuration with a root (`mkLib`'s `root`) that exports a
+treefmt-nix configuration has the check `treefmt`, in the `format`
+category. It checks the root with the treefmt-nix configuration that
+`formatter.<system>` takes. A
+treefmt-nix configuration declares no check, so it has the check
+`evaluation`.
 
 A structural configuration publishes the outputs of the configurations
 nested in it. The nixpkgs configurations' package sets are published
@@ -133,7 +143,7 @@ caisson-microvm configuration publishes no output. Its guests are
 published as `nixosConfigurations.<guest>`. A
 caisson-nixops4-resource configuration publishes no output. The
 composite it is nested in deploys it. nvf, nemacs, and kubenix define
-no flake output, so a caisson top publishes their configurations in
+no flake output, so a top configuration publishes their configurations in
 its `configurations` output alone, which holds them by integration and
 then by name. The
 name of a configuration evaluated for more than one system starts
@@ -176,19 +186,23 @@ for example, is in the form that colmena's `makeHive` takes.
 - A `caisson-disko` configuration is a disk layout. The disk layout
   declares the NixOS configurations installed on its disks in
   `caisson.children.nixos`. The `disko` integration takes a
-  standalone layout, or a NixOS configuration that selects the `disko`
-  module and sets `disko.devices`.
+  standalone layout. The other form of disko, a NixOS configuration
+  that sets `disko.devices`, is a NixOS configuration that selects the
+  `disko` NixOS module of caisson.
 - A `caisson-facter` configuration is the hardware in a computer, read
   from its nixos-facter report. caisson checks the report against the
-  report versions it knows. A project can add options for more of the
+  report versions it supports. A project can add options for more of the
   report. The hardware configuration declares the NixOS configurations
   and disk layouts on that computer. nixos-facter has no
   upstream-compatible integration. A NixOS configuration reads a
   `facter.json` by setting nixpkgs' `hardware.facter.reportPath`.
 - A `caisson-microvm` configuration's guests are nested in the NixOS
-  configuration that runs them. That NixOS configuration gets the
-  `microvm-host` module. The `microvm` integration takes a guest in
-  the form that microvm.nix reads. The `microvm-host` module imports
+  configuration that runs them. That NixOS configuration selects the
+  `microvm-host` module to run them, as `caisson/microvm-host` in a
+  flake that lists caisson in `projects`. The guests get the
+  `microvm-guest` module by default. The `microvm` integration takes a
+  guest in the form that microvm.nix takes. The `microvm-host` module
+  imports
   microvm.nix's host module from the composition's `microvm` source.
   It refuses a host with a guest on another microvm.nix
   source.
@@ -234,11 +248,11 @@ Each key takes a source of one shape.
 | Key | Source |
 | --- | --- |
 | `nixpkgs-lib` | a source tree that holds nixpkgs' `lib` directory, or that directory |
-| `nixpkgs` | nixpkgs source tree |
-| `nixos` | nixpkgs source tree |
-| `flake-parts` | flake-parts source tree |
+| `nixpkgs` | nixpkgs flake or source tree |
+| `nixos` | nixpkgs flake or source tree |
+| `flake-parts` | flake-parts flake or source tree |
 | `nix-darwin` | nix-darwin flake or source tree |
-| `home-manager` | home-manager source tree |
+| `home-manager` | home-manager flake or source tree |
 | `hjem` | hjem flake or source tree |
 | `colmena` | colmena flake |
 | `nixops4` | NixOps4 flake |
@@ -260,7 +274,7 @@ The nixpkgs library that the integrations call is loaded by caisson's
 
 ### Source use by integration
 
-The integrations read the following from their sources. The last
+The integrations take the following from their sources. The last
 entry lists the integrations that resolve no source:
 
 - `caisson.nixos` takes the NixOS module collection under the `nixos`
@@ -286,19 +300,21 @@ entry lists the integrations that resolve no source:
   user module `modules/common/user.nix` from that source, with hjem's
   library from `lib.nix`.
 - `caisson.caisson-colmena` and `caisson.colmena` take the colmena
-  flake. They read the hive schema from its `lib.makeHive` and the
+  flake. They take the hive schema from its `lib.makeHive` and the
   deployment options from its `nixosModules`.
 - `caisson.caisson-nixops4-composite`,
   `caisson.caisson-nixops4-resource`, and `caisson.nixops4` take the
   NixOps4 flake. They evaluate components with NixOps4's component
-  modules under `nix/component`. The NixOS adapter reads the `local`
+  modules under `nix/component`. The NixOS adapter takes the `local`
   provider from the `modules` of the NixOps4 flake that the resource
   resolves. caisson's `nixops4-apply` NixOS module takes the
   nixops4-nixos flake, for the `apply` NixOS module in its `modules`.
 - `caisson.caisson-disko` and `caisson.disko` take the disko flake or
   source tree. They build disko's type library from its
-  `lib/default.nix`. `caisson.disko` gives its NixOS configurations
-  the NixOS module in disko's `module.nix`.
+  `lib/default.nix`. The `disko` NixOS module of caisson gives a
+  NixOS configuration that selects it the NixOS module in the
+  `module.nix` of disko, from the source that the composition
+  declares or pins as `disko`.
 - `caisson.terranix` takes the terranix flake or source tree and
   imports terranix's core from its `core/default.nix`.
   `caisson.nixvim` takes the nixvim flake or source tree and imports
@@ -311,15 +327,15 @@ entry lists the integrations that resolve no source:
   It imports the flake's `nix/lib.nix` for `printAttrPos` alone.
   It also takes the `nixos` key, for the NixOS module collection that
   it mixes into the evaluation.
-- `caisson.flake-parts` takes a flake-parts source tree and calls its
-  `flake.nix` with the composed library as `nixpkgs-lib`.
+- `caisson.flake-parts` takes the flake-parts flake or source tree and
+  calls its `flake.nix` with the composed library as `nixpkgs-lib`.
 - `caisson.treefmt-nix` takes the treefmt-nix flake or source tree
   under the `treefmt-nix` key. It imports treefmt-nix's library from
-  its `default.nix`, which reads the options in `module-options.nix`.
+  its `default.nix`, which imports the options in `module-options.nix`.
 - `caisson.nvf` takes the nvf flake under the `nvf` key. It imports
   nvf's library from its `lib` and its modules from
   `modules/modules.nix`. It passes them the flake `inputs`, which
-  nvf's modules read.
+  nvf's modules use.
 - `caisson.nix-topology` takes the nix-topology flake or source tree
   under the `nix-topology` key. It evaluates the topology modules
   under its `topology` directory. It extends the package set with the
@@ -345,7 +361,7 @@ entry lists the integrations that resolve no source:
 ### Source requirements
 
 Each integration checks the source it resolves before its evaluator
-reads it. It refuses a source that lacks a file or attribute in this
+loads anything from it. It refuses a source that lacks a file or attribute in this
 list.
 [Refused sources](../concepts/ecosystem-sources.md#refused-sources)
 describes the refusal.
@@ -366,8 +382,8 @@ describes the refusal.
 - `caisson.nixos-test` needs `nixos/lib/default.nix` from the `nixos`
   source.
 - `caisson.system-manager` needs `nixos/lib/utils.nix`,
-  `nixos/modules/module-list.nix`, and `nixos/modules/config/nix.nix`
-  from the `nixos` source.
+  `nixos/modules/module-list.nix`, `nixos/modules/config/nix.nix`, and
+  `nixos/modules/services/system/userborn.nix` from the `nixos` source.
 - `caisson.flake-parts` needs `flake.nix` and `lib.nix` from the
   `flake-parts` source.
 - `caisson.home-manager` and `caisson.home-manager-minimal` need
@@ -383,10 +399,10 @@ describes the refusal.
   `nixosModules.assertionModule`, `nixosModules.keyChownModule`, and
   `nixosModules.keyServiceModule` attributes from the `colmena`
   source.
-- The `colmena-deployment` NixOS module reads the colmena source of
+- The `colmena-deployment` NixOS module uses the colmena source of
   the caisson-colmena configuration that its NixOS configuration is
   nested in. A NixOS configuration nested in no caisson-colmena
-  configuration reads the composition's `colmena` source, and needs
+  configuration uses the composition's `colmena` source, and needs
   the `nixosModules` attributes above from it.
 - `caisson.caisson-nixops4-composite`,
   `caisson.caisson-nixops4-resource`, and `caisson.nixops4` need
@@ -416,6 +432,7 @@ describes the refusal.
   the `inputs` attribute from the `nvf` source.
 - `caisson.system-manager` needs `nix/lib.nix`,
   `nix/modules/default.nix`, `nix/modules/upstream/nixpkgs/default.nix`,
+  `nix/modules/upstream/nixpkgs/userborn.nix`,
   `nix/packages/wrapper.nix`, `package.nix`, and the `inputs.userborn`
   attribute from the `system-manager` source.
 - `caisson.treefmt-nix` needs `default.nix` and `module-options.nix`
@@ -429,5 +446,5 @@ describes the refusal.
 - `caisson.nixidy` needs the `lib.mkEnv` attribute from the `nixidy`
   source.
 
-An attribute is read from a flake. A source given as a path publishes
+Only a flake publishes attributes. A source given as a path publishes
 no attribute, so a key that requires one takes the flake.

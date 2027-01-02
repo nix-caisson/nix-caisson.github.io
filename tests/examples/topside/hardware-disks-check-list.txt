@@ -3,13 +3,13 @@ path:…/examples/hardware-disks?lastModified=…&narHash=…   4 checks for x86
 name         category   needs   stages   description
 evaluation   eval                        the configuration defines no option that does not exist, its assertions hold, and caisson refuses none of its arguments
 format       build                       the format script of the disk layout, which disko's command runs, builds
-registries   eval                        every registry entry can be read, and every registry entry that defines an option under `caisson` imports a module that declares it
+registries   eval                        every registry entry can be evaluated, and every registry entry that defines an option under `caisson` imports a module that declares it
 toplevel     build                       the system closure of the NixOS configuration builds
 
 declared
   evaluation   caisson-facter box-1                                       caisson: lib-overlays/integrations/module-configuration.nix:…, homelab: configs/flake-parts/homelab/default.nix:7
   format       caisson-facter box-1 / caisson-disko box-1                 caisson: lib-overlays/caisson-disko/default.nix:…, homelab: configs/caisson-facter/box-1/default.nix:9
-  registries   the caisson top                                            caisson: lib-overlays/integrations/registries-check.nix:…
+  registries   the top configuration                                      caisson: lib-overlays/integrations/registries-check.nix:…
   toplevel     caisson-facter box-1 / caisson-disko box-1 / nixos box-1   caisson: lib-overlays/nixos/default.nix:…, homelab: configs/caisson-disko/box-1/default.nix:34
 
 categories

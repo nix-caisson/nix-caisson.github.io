@@ -7,8 +7,9 @@ Does each configuration evaluate and build? Which revision is each
 dependency pinned to, and what would an update move it to?
 [topside](../reference/topside.md) is the command-line tool for a
 caisson project. It answers each of these. caisson also declares
-checks for each configuration, which `nix flake check` and
-`topside check build` build.
+checks for each configuration other than a package config.
+`nix flake check` and `topside check build` build those that the
+top configuration gathers, as [Checks](#checks) describes.
 
 A configuration, in caisson, is a file that caisson evaluates with
 one tool, such as a NixOS configuration.
@@ -19,7 +20,7 @@ declares is nested in it, as
 describes.
 
 topside prints what it reads from the manifest, the data caisson
-records about each configuration. The caisson top, the outermost
+records about each configuration. The top configuration, the outermost
 configuration, publishes the manifest with the flake outputs.
 The [Overview](../overview.md#terms) defines
 both.
@@ -33,9 +34,9 @@ reference](../reference/topside.md) describes every command.
 ## Naming a configuration
 
 A topside command is a noun and a verb, such as
-`configuration tree`. A command that reads one configuration takes
-an attribute path that points to it. A name that the caisson top
-publishes is such a path. The caisson top publishes each configuration
+`configuration tree`. A command about one configuration takes
+an attribute path that points to it. A name that the top configuration
+publishes is such a path. The top configuration publishes each configuration
 it exports as `configurations.<integration>.<name>`, such as
 `configurations.nixos.box-1`. A name in an output derived from it,
 such as `nixosConfigurations.box-1`, names the same configuration.
@@ -50,7 +51,7 @@ it, works as well.
 
 | Command | Prints |
 | --- | --- |
-| `configuration tree` | the configurations, drawn as a tree under the caisson top, and the names they are published under, with the name in `configurations` first |
+| `configuration tree` | the configurations, drawn as a tree under the top configuration, and the names they are published under, with the name in `configurations` first |
 | `manifest show <path>` | the manifest fields, each with the command that prints it in full |
 | `ancestor list <path>` | the configurations above a configuration, and the nearest of each integration |
 | `selection show <path>` | the modules a configuration imports and where each selection comes from |
@@ -59,13 +60,13 @@ it, works as well.
 | `ecosystem list <path>` | each ecosystem a configuration uses, such as nixpkgs, NixOS, and home-manager, with its source and revision and how the source was chosen |
 | `export list` | each published name, the configuration it came from, and the code that named it |
 | `history show <path>` | the events that built a configuration |
-| `namespace show <path>` | the names under `lib.caisson` and `lib.caisson-core` in the library a configuration is evaluated with |
-| `option list <path> <substring>`, `option show <path> <option>` | the options whose path contains the substring, and the declarations, definitions, and value for the named option |
+| `namespace show <path>` | the names under `lib.caisson`, and under `lib.caisson-core`, which `lib.caisson` mirrors, in the library a configuration is evaluated with |
+| `option list <path> <substring>`, `option show <path> <option path>` | the options whose path contains the substring, and the declarations, definitions, and value for the named option |
 | `value show <path> <value path>` | a value under the evaluation result for a configuration, as JSON |
 | `package show <package set path> <package>` | the overrides and the `callPackage` that made a package in a set |
 | `profile list <path>` | the Nix profiles for a configuration |
 
-`--json` prints what a command read as JSON. For the NixOS
+`--json` prints the result of a command as JSON. For the NixOS
 configuration of [Hardware and disks](hardware-and-disks.md), the
 first lines of `manifest show` are:
 
@@ -76,40 +77,24 @@ $ topside manifest show nixosConfigurations.box-1
 
 ## Checks
 
-An integration is the part of caisson that evaluates one kind of
-configuration. [Integrations](../reference/integrations.md) lists the
+An integration is the attribute set under `lib.caisson`, such as
+`lib.caisson.nixos`, whose `mkConfiguration` declares and evaluates
+one tool's configurations. [Integrations](../reference/integrations.md) lists the
 integrations. An integration can declare checks for its
 configurations. The NixOS integration declares `toplevel`, which
 builds the system closure. caisson-disko declares `format`, which
-builds the format script for the disk layout. The caisson top
-collects the checks from every configuration nested in it. By
+builds the format script for the disk layout. The top configuration
+collects the checks from every configuration nested in it, other
+than a
+[deferred configuration](../reference/lib.md#deferred-configurations)
+or a configuration nested in a deferred configuration. By
 default, it publishes them under `checks.<system>`, so
 `nix flake check` builds them. The manifest says what each check
 checks, and `topside check list` prints it:
 
 ```console
 $ topside check list
-path:…/examples/hardware-disks?lastModified=…&narHash=…   4 checks for x86_64-linux
-
-name         category   needs   stages   description
-evaluation   eval                        the configuration defines no option that does not exist, its assertions hold, and caisson refuses none of its arguments
-format       build                       the format script of the disk layout, which disko's command runs, builds
-registries   eval                        every registry entry can be read, and every registry entry that defines an option under `caisson` imports a module that declares it
-toplevel     build                       the system closure of the NixOS configuration builds
-
-declared
-  evaluation   caisson-facter box-1                                       caisson: lib-overlays/integrations/module-configuration.nix:504, homelab: configs/flake-parts/homelab/default.nix:7
-  format       caisson-facter box-1 / caisson-disko box-1                 caisson: lib-overlays/caisson-disko/default.nix:375, homelab: configs/caisson-facter/box-1/default.nix:9
-  registries   the caisson top                                            caisson: lib-overlays/integrations/registries-check.nix:760
-  toplevel     caisson-facter box-1 / caisson-disko box-1 / nixos box-1   caisson: lib-overlays/nixos/default.nix:219, homelab: configs/caisson-disko/box-1/default.nix:34
-
-categories
-  build       The artifact itself builds: a system closure, an activation package, a package.
-  eval        An assertion on evaluation, as a derivation that builds nothing and fails when the assertion does.
-  format      The source files are formatted as the formatter configuration says.
-  qemu        A test that boots firmware, a kernel or a disk image in a QEMU process it starts in the build, without the NixOS test driver, passes.
-  unit        The unit tests of Nix code pass, run with nix-unit.
-  vm          A test that runs virtual machines with the NixOS test driver passes.
+{{#include ../../tests/examples/topside/hardware-disks-check-list.txt}}
 ```
 
 `topside check build` builds the checks you select by name, with
@@ -162,8 +147,9 @@ declares the `evaluation` check for that system. Such a
 configuration declares no other check, or turns off each check it
 has, as a NixOS configuration with
 `caisson.checks.toplevel.enable = false;` does. Each configuration
-therefore has a check that fails with its error. A structural
-configuration that declares no check under `perSystem` has the
+whose checks the top configuration gathers therefore has a check that fails
+with its error. A structural configuration that declares no check
+under `perSystem` has the
 `evaluation` check, and so does a flake-parts configuration without
 packages or checks. A misspelled option in such a configuration
 fails its `evaluation` check. It fails no check on the configurations
@@ -176,7 +162,7 @@ for each of those systems. A structural configuration also declares
 it for each system that its `caisson.forChildren.systems` leaves out,
 among the systems in force where the configuration is declared. A
 flake-parts configuration declares it for each such system that its
-`systems` leaves out. A caisson top has the `registries` check on
+`systems` leaves out. A top configuration has the `registries` check on
 each of those systems instead.
 
 A `caisson.checks.evaluation` entry with `enable = false` turns the
@@ -192,15 +178,15 @@ the entry's name and fails with an error that says so.
 
 ### The `registries` check
 
-The caisson top declares `registries` for each system in force. A
-registry is an attribute set of the files a project registers from
-one directory, such as `modules/nixos/`, as
-[Getting started](../getting-started.md#the-files) describes. The
-check reads each registry entry. It fails on an entry that throws
-when it is read, such as a stray file in a directory that caisson
-reads into a registry. It also fails on a module that the project
+The top configuration declares `registries` for each system in force. It
+checks the project's registries, such as `lib.caisson.modules.nixos`,
+the attribute set of the project's NixOS modules keyed by name. The
+[Overview](../overview.md#terms) defines registries. The
+check forces each registry entry. It fails on an entry that throws
+when it is forced, such as a stray file in a directory that caisson
+fills a registry from. It also fails on a module that the project
 itself registers whose file throws when it is imported, though
-reading that module's entry does not throw.
+forcing that module's entry does not throw.
 
 The check evaluates each registry module that a configuration
 selects, in that configuration. It also evaluates each module that
@@ -213,9 +199,9 @@ caisson, such as one built with `nixpkgs.lib.nixosSystem`, declares
 no option under `caisson`.
 
 Evaluating a module alone gives it each argument that it or a module
-it imports asks for beyond the arguments the module system gives,
-such as `modulesPath`, `osClass`, or `inputs`. Each of those
-arguments is a value that throws when it is read. The check skips an
+it imports names in its argument pattern beyond the arguments the
+module system gives, such as `modulesPath`, `osClass`, or `inputs`.
+Each of those arguments is a value that throws when it is forced. The check skips an
 unselected module whose evaluation alone throws. Such an evaluation
 throws when the module imports another module through `modulesPath`,
 for example. It also throws when the module's definitions depend on
@@ -233,7 +219,7 @@ another updater for a dependency. The flake in
 [Hardware and disks](hardware-and-disks.md) does that for disko:
 
 ```nix
-{{#include ../../examples/hardware-disks/flake.nix:22:26}}
+{{#include ../../examples/hardware-disks/flake.nix:21:25}}
 ```
 
 `topside dependency list` prints the updater for each dependency:

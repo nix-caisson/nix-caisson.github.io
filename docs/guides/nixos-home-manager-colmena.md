@@ -6,7 +6,7 @@ home-manager configuration for the user `alice`, so that switching
 the laptop also activates alice's home-manager configuration. The
 third step deploys the laptop and a server with colmena. Each tool
 keeps its usual commands: `nixos-rebuild`, `home-manager`, and
-`colmena` read the outputs that the flake publishes.
+`colmena` evaluate the outputs that the flake publishes.
 
 Each step is a complete example in
 [`examples/`](https://github.com/nix-caisson/nix-caisson.github.io/tree/main/examples)
@@ -23,9 +23,10 @@ one tool, such as the NixOS configuration for a computer.
 [Configurations and modules](../concepts/configurations-and-modules.md)
 describes configurations. caisson expects you to keep each
 configuration in a separate file, named
-`configs/<integration>/<name>/default.nix`. The integration is the
-part of caisson that evaluates that kind of configuration, such as
-`nixos`. [Integrations](../reference/integrations.md) lists the
+`configs/<integration>/<name>/default.nix`. An integration is the
+attribute set under `lib.caisson`, such as `lib.caisson.nixos`, whose
+`mkConfiguration` declares and evaluates one tool's configurations.
+[Integrations](../reference/integrations.md) lists the
 integrations. The laptop's NixOS configuration is
 `configs/nixos/laptop/default.nix`. The home-manager configuration
 for alice is `configs/home-manager/alice/default.nix`.
@@ -49,10 +50,11 @@ describes it. The files in these examples don't use it, so they write
 
 The outermost configuration is the flake-parts configuration named
 after the project, here `configs/flake-parts/homelab/default.nix`.
-caisson calls it the caisson top, as the
-[Overview](../overview.md#terms) defines. Every
-other configuration is declared in it, or in a configuration
-declared in it. The call
+caisson calls it the top configuration, as the
+[Overview](../overview.md#terms) defines. Every configuration other
+than a package config is nested in the top configuration. A package
+config is declared in `mkLib`'s `pkgSets`, and its parent is the
+library. The call
 `lib.caisson.flake-parts.mkTopConfiguration { }` in the last line of
 `flake.nix` evaluates it into the flake's outputs.
 
@@ -74,7 +76,7 @@ needs them.
 [Ecosystem sources](../concepts/ecosystem-sources.md) describes how
 an integration finds its source.
 
-The caisson top declares a NixOS configuration, `laptop`:
+The top configuration declares a NixOS configuration, `laptop`:
 
 ```nix
 {{#include ../../examples/nixos/configs/flake-parts/homelab/default.nix}}
@@ -109,7 +111,7 @@ with that name:
 ```
 
 The laptop's NixOS configuration declares alice's home-manager
-configuration, the same way the caisson top declared the laptop.
+configuration, the same way the top configuration declared the laptop.
 alice's home-manager configuration is then nested in the laptop's
 NixOS configuration, and the laptop is its parent:
 
@@ -173,7 +175,7 @@ This step manages both the laptop and a server with colmena. Add a
 {{#include ../../examples/colmena/flake.nix:2:10}}
 ```
 
-The caisson top now declares a colmena hive instead of the laptop:
+The top configuration now declares a colmena hive instead of the laptop:
 
 ```nix
 {{#include ../../examples/colmena/configs/flake-parts/homelab/default.nix}}
@@ -206,7 +208,7 @@ to a full hostname:
 
 The flake publishes the hive as
 `configurations.caisson-colmena.colmenaHive`. It derives
-`colmenaHive`, the output colmena reads, from that entry. The nodes
+`colmenaHive`, the output colmena evaluates, from that entry. The nodes
 are also published as `nixosConfigurations.laptop` and
 `nixosConfigurations.server-1`, and alice's configuration as
 `homeConfigurations."alice@laptop"`, so `nixos-rebuild` and
@@ -231,8 +233,8 @@ activation package for each home-manager configuration. The hive
 builds nothing, so it declares the
 [`evaluation`](checks-and-topside.md#the-evaluation-check) check.
 That check fails when a module in the hive misspells an option. The
-caisson top adds the `registries` check, which reads each file the
-project registers. `nix flake check` builds the checks, and
+top configuration adds the `registries` check, which forces each entry
+the project registers. `nix flake check` builds the checks, and
 `topside check list` lists them:
 
 ```console

@@ -2,7 +2,7 @@
 { lib, ... }:
 {
   caisson.checkCategories.online = {
-    description = "a service answers";
+    description = "A service answers.";
     volatile = true;
   };
 

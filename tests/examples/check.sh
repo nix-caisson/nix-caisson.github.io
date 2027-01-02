@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT
 #
-# Evaluates the examples under examples/, which the guides include.
+# Evaluates the examples under examples/: those the guides include, and
+# volatile-checks, the example of `mkVolatileCheck` in the library
+# reference.
 #
 #   tests/examples/check.sh [<example>...]
 #
@@ -208,10 +210,11 @@ attrs[volatile-checks]="
 "
 commands[volatile-checks]="configuration tree|check list"
 attrs[testing]="
+  checks.x86_64-linux|builtins.attrNames==[\"default-package\",\"package\",\"registries\"]
   checks.x86_64-linux.package.drvPath
   packages.x86_64-linux.default.drvPath
 "
-commands[testing]="configuration tree"
+commands[testing]="configuration tree|check list"
 # NixOps4 evaluates the root when it deploys, so nothing in the
 # deployment is evaluated at flake time. The expressions call the root
 # as NixOps4 does. The last expression reads the toplevel that the

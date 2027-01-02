@@ -2577,7 +2577,8 @@ In a traced package set, each derivation that a `callPackage` returns
 has `caissonTrace`. So does each derivation that its `override`,
 `overrideAttrs`, and `overrideDerivation` return. Each record names
 the step, the derivation it was applied to, the names the step was
-given, and the position of the argument set that the caller wrote. The
+given, and the position of the first attribute, by name, of the
+argument set that the caller wrote. The
 first `callPackage` also names the file that holds the package
 function, the arguments it took from the scope, and the package set. The
 trace is attributes beside the derivation, so a traced package has the

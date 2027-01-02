@@ -3906,7 +3906,8 @@ the nix-topology configuration, directly or through a structural group,
 is drawn. A NixOS configuration nested in such a NixOS configuration is
 not drawn. They are taken from the configurations the nix-topology
 configuration exports, so its `caisson.exported.nixos` selector decides
-which are drawn.
+which are drawn. Of those, the ones without the `topology` options are
+not drawn, as nix-topology's flake module leaves them out.
 
 The default module in the class adds the NixOS module `topology` from
 caisson to the nearest NixOS configurations nested in a nix-topology
@@ -3914,9 +3915,10 @@ configuration, through `caisson.forNearestChildren`. That module
 imports the nix-topology NixOS module from the nix-topology source
 that the nix-topology configuration resolved. The nix-topology NixOS
 module declares the `topology` options. A NixOS configuration that
-passes `moduleImports` lists it as `caisson/topology` in a flake that
-lists caisson in `projects`. `ecosystemSrc` selects the nix-topology
-flake or source tree from the dependencies passed to `mkLib`
+passes `moduleImports` is drawn when it lists it, as
+`caisson/topology` in a flake that lists caisson in `projects`.
+`ecosystemSrc` selects the nix-topology flake or source tree from the
+dependencies passed to `mkLib`
 (`dependencies: dependencies.nix-topology`). When it is absent, it is
 resolved under the name `nix-topology`.
 

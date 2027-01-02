@@ -1,6 +1,8 @@
-# The examples the guides include, evaluated against the main branch of
-# caisson by tests/examples/check.sh. The daily run catches a change in
-# caisson that breaks an example before a reader copies it.
+# The examples under examples/, those the guides include and the
+# example of `mkVolatileCheck` in the library reference, evaluated
+# against the main branch of caisson by tests/examples/check.sh. The
+# daily run catches a change in caisson that breaks an example before a
+# reader copies it.
 name: examples
 on:
   push:

@@ -76,10 +76,9 @@ package set that comes from the configuration importing the module:
 
 By default, a project exports the library overlays, package overlays,
 and modules it registers. The exports are recorded in the manifest
-that the top configuration publishes. The top configuration is the outermost
-configuration, which caisson evaluates into the flake outputs. The
-manifest is the data caisson records about each configuration.
-The [Overview](../overview.md#terms) defines
+that the top configuration publishes. The top configuration is the
+outermost configuration. The manifest is the data caisson records
+about each configuration. The [Overview](../overview.md#terms) defines
 both. acme's top configuration is
 `provider/configs/flake-parts/acme/default.nix`. In a project that
 uses acme, `mkLib` takes the exports from that manifest.

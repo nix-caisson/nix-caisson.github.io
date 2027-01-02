@@ -581,9 +581,10 @@ With `--json`, it prints these fields:
   null for a manifest that selects no modules from a class.
 - `libOverlayImports`: the library overlay selection that the
   manifest records, or null.
-- `defaultModuleImports`: the default selection by class, each entry
-  with its `level` and `file`, and the `project` of the file where
-  caisson records one.
+- `defaultModuleImports`: by class, the entries that the
+  configurations above add to the default selection, each with its
+  `level`, its `file`, the `project` of the file where caisson records
+  one, and `nearest` or `direct`.
 - `addedForChildren`, `addedForNearestChildren`, and
   `addedForDirectChildren`: by class, the modules that the
   configuration adds to the defaults of its descendants through
@@ -700,7 +701,9 @@ manifest](lib.md#manifest) describes.
 `value show <path> <value path>` prints a path under the manifest's
 `value` as `nix eval --json` prints it. The value of a module system
 evaluation result holds `config` and `options`, and the value of a
-package set is the set. The path `.` is the top configuration.
+package set is the set. The path `.` is the top configuration. For a
+configuration that caisson refuses, the command fails with the refusal
+and exits with status 1.
 
 ```console
 $ topside value show nixosConfigurations.laptop config.networking.hostName
@@ -716,7 +719,8 @@ the evaluation result whose path holds the substring, each with its
 type, the file and line number that declare it, and the declaration
 event whose module, with its imports, holds that file. `--describe`
 matches descriptions too. The search forces names, types, and
-declarations, and no option value.
+declarations, and no option value. For a configuration that caisson
+refuses, the command fails with the refusal and exits with status 1.
 
 ```console
 $ topside option list nixosConfigurations.laptop networking.host
@@ -740,7 +744,9 @@ has no `holders`, and such a file takes no event.
 `option show <path> <option path>` prints one option: its type,
 default, example, and description, its merged value, where it is
 declared, and where it is defined. The highest priority is printed
-with the name that the evaluation result's library gives it.
+with the name that the evaluation result's library gives it. For a
+configuration that caisson refuses, the command fails with the refusal
+and exits with status 1.
 
 ```console
 $ topside option show nixosConfigurations.laptop networking.hostName
@@ -832,7 +838,9 @@ $ topside profile list nixosConfigurations.laptop.alice
 ```
 
 topside refuses a configuration whose integration records no profile
-adapter. With `--json`, it prints these fields:
+adapter. For a configuration that caisson refuses, the command fails
+with the refusal and exits with status 1. With `--json`, it prints
+these fields:
 
 - `manifest`: where the manifest stands.
 - `activate`: the program that activates the configuration.
